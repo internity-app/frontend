@@ -172,9 +172,6 @@ export interface CheckOutPayload {
   selfie_image: File;
 }
 
-/**
- * `check_out_time` (H:i) mengisi jam pulang siswa yang lupa check-out (hanya saat disetujui).
- */
 export interface VerifyAttendancePayload {
   verification_status: AttendanceVerificationStatus;
   is_overtime?: boolean;

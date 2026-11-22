@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowLeft, CheckSquare, Info, Loader2, Search } from '@lucide/vue';
-import { formatChatLastSeen } from '@/lib/chat';
+import { formatChatLastSeen } from '@/lib/domain/chat';
 import { Button } from '@/components/ui/button';
 import type { ChatRoomDetail, ChatRoomMember } from '@/types/Chat/chat';
 import ChatAvatar from './ChatAvatar.vue';

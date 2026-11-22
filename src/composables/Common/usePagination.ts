@@ -1,9 +1,5 @@
 import { ref } from 'vue';
 
-/**
- * State halaman dan jumlah baris per halaman untuk tabel list. `BaseTable` memakai `pageIndex` dan `perPage`,
- * jadi view cukup membangun query dari kedua ref ini tanpa menyalin `page`/`per_page` ke objek filter.
- */
 export const usePagination = (initialPerPage = 10) => {
   const pageIndex = ref(1);
   const perPage = ref(initialPerPage);

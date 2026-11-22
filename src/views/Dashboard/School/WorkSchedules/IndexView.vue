@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatClock } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useSchoolWorkSchedulesQuery } from '@/hooks/School/WorkSchedules/workSchedule.queries';
 import { useDeleteSchoolWorkScheduleMutation } from '@/hooks/School/WorkSchedules/workSchedule.mutations';
 import { CalendarClock, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { WORK_SCHEDULE_DAYS, type SchoolWorkSchedule, type SchoolWorkScheduleFilters } from '@/types/School/WorkSchedules/workSchedule';
 
 const router = useRouter();
@@ -40,6 +41,7 @@ const queryFilters = computed<SchoolWorkScheduleFilters>(() => {
 
 const { data, isLoading } = useSchoolWorkSchedulesQuery(queryFilters);
 const { mutate: deleteSchedule, isPending: isDeleting } = useDeleteSchoolWorkScheduleMutation();
+const items = computed<SchoolWorkSchedule[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '');
 
@@ -54,60 +56,6 @@ const handleDelete = (schedule: SchoolWorkSchedule) => {
     message: t('schoolPlacement.workSchedules.index.deleteMessage', { name: schedule.name })
   }, () => deleteSchedule(schedule.id));
 };
-
-const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'name',
-    header: t('companyOps.workSchedules.columns.schedule'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name)
-  },
-  {
-    id: 'work_time',
-    header: t('companyOps.workSchedules.columns.workHours'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, `${formatClock(row.original.work_start_time)} - ${formatClock(row.original.work_end_time)}`)
-  },
-  {
-    id: 'late_after',
-    header: t('companyOps.workSchedules.columns.lateAfter'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, formatClock(row.original.late_after))
-  },
-  {
-    id: 'days',
-    header: t('companyOps.workSchedules.columns.workDays'),
-    cell: ({ row }) => h('div', { class: 'flex flex-wrap gap-1' }, WORK_SCHEDULE_DAYS.map((day) =>
-      h(Badge, { key: day.key, variant: row.original[day.key] ? 'teal' : 'outline' }, () => t(`companyOps.workSchedules.days.${day.key}.short`))
-    ))
-  },
-  {
-    id: 'is_active',
-    header: t('companyOps.shared.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive'))
-  },
-  {
-    id: 'actions',
-    header: t('companyOps.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyOps.shared.edit'),
-        onClick: () => router.push({ name: 'school.work-schedules.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('common.actions.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -124,24 +72,96 @@ const columns = computed<ColumnDef<SchoolWorkSchedule>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyOps.shared.no') }}</TableHead>
+              <TableHead>{{ t('companyOps.workSchedules.columns.schedule') }}</TableHead>
+              <TableHead>{{ t('companyOps.workSchedules.columns.workHours') }}</TableHead>
+              <TableHead>{{ t('companyOps.workSchedules.columns.lateAfter') }}</TableHead>
+              <TableHead>{{ t('companyOps.workSchedules.columns.workDays') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.status') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-bold text-navy-internity">{{ row.name }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ formatClock(row.work_start_time) }} - {{ formatClock(row.work_end_time) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ formatClock(row.late_after) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-wrap gap-1">
+                    <Badge
+                      v-for="day in WORK_SCHEDULE_DAYS"
+                      :key="day.key"
+                      :variant="row[day.key] ? 'teal' : 'outline'"
+                    >
+                      {{ t(`companyOps.workSchedules.days.${day.key}.short`) }}
+                    </Badge>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyOps.shared.edit')"
+                      @click="router.push({ name: 'school.work-schedules.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('common.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

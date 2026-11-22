@@ -110,9 +110,6 @@ export const useUploadProposalReplyLetterMutation = () => {
   });
 };
 
-/**
- * Menerima siswa membuat penempatan aktif, jadi daftar penempatan ikut disegarkan.
- */
 export const useUpdateProposalDispositionMutation = () => {
   const queryClient = useQueryClient();
 

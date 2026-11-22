@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { numericInput } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCheckAppVersionQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import { Loader2, Search, ExternalLink, X } from '@lucide/vue';
@@ -34,8 +34,8 @@ const formSchema = computed(() => z.object({
   ),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: { platform: 'Android' as AppVersionPlatform, build_number: undefined },
 });
 
@@ -81,32 +81,29 @@ const verdict = computed<Verdict | null>(() => {
         </DialogDescription>
       </DialogHeader>
 
-      <form id="check-version-form" class="space-y-4" @submit="handleCheck">
+      <form id="check-version-form" class="space-y-4" @submit.prevent="handleCheck">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField name="platform">
-            <FormItem class="space-y-1">
-              <FormLabel>{{ t('platform.appVersions.check.platformLabel') }}</FormLabel>
-              <Select :model-value="form.values.platform" @update:model-value="(v) => form.setFieldValue('platform', String(v) as AppVersionPlatform)">
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.appVersions.check.platformLabel') }}</Label>
+            <Select :model-value="form.values.platform" @update:model-value="(v) => (form.values.platform = String(v) as AppVersionPlatform)">
+              <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField v-slot="{ componentField }" name="build_number">
-            <FormItem class="space-y-1">
-              <FormLabel>{{ t('platform.appVersions.check.buildNumberLabel') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" type="number" min="1" class="w-full" :placeholder="t('platform.appVersions.check.buildNumberPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.appVersions.check.buildNumberLabel') }}</Label>
+            <Input
+              :model-value="form.values.build_number"
+              type="number"
+              min="1"
+              class="w-full"
+              :placeholder="t('platform.appVersions.check.buildNumberPlaceholder')"
+              @update:model-value="(v) => form.setValues({ build_number: v === '' ? undefined : Number(v) })"
+            />
+          </div>
         </div>
       </form>
 

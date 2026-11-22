@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import PlacementFilter from '@/components/ui/PlacementFilter.vue';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import PlacementFilter from '@/components/shared/PlacementFilter.vue';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/Student/Attendances/attendance.queries';
@@ -27,14 +29,13 @@ import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
-import { LOCATION_BADGE } from './_components/attendanceHelpers';
+import { LOCATION_BADGE } from '@/lib/display';
 import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
-import type { Attendance, AttendanceExportPdfParams, AttendanceFile, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type { Attendance, AttendanceExportPdfParams, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
 import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 import type { BulkResult } from '@/types/api';
 
@@ -53,7 +54,6 @@ const canValidate = computed(() => authStore.hasPermission('validate-attendances
 const isVoidedLeave = (attendance: Attendance) =>
   attendance.attendance_status === 'Leave' || attendance.voided_attendance_snapshot !== null;
 
-/** Daftar siswa pada dialog absen manual: alokasi untuk akun perusahaan, penempatan untuk akun lain. */
 const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
@@ -86,7 +86,6 @@ const queryFilters = computed<AttendanceFilters>(() => {
   return f;
 });
 
-/** Endpoint ekspor tidak mengenal filter penempatan. */
 const exportFilters = computed<AttendanceReportExportParams>(() => {
   const f: AttendanceReportExportParams = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -151,6 +150,10 @@ const openDetail = (attendance: Attendance) => {
 const attendances = computed<Attendance[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const isSelectableAttendance = (attendance: Attendance) => attendance.verification_status === 'Pending' && !isVoidedLeave(attendance);
+const selectableIds = computed(() => attendances.value.filter(isSelectableAttendance).map((a) => a.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const isBulkVerify = ref(false);
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -185,109 +188,11 @@ const attendancePhotos = (attendance: Attendance): PreviewImage[] => {
   return photos;
 };
 
-/** Jam presensi; bila ada foto, jam menjadi tombol yang membuka dialog preview foto. */
-const photoTime = (attendance: Attendance, kind: 'in' | 'out', label: string, colorClass: string) => {
-  const file: AttendanceFile | null = kind === 'in' ? attendance.check_in_file : attendance.check_out_file;
-  if (!file) return h('span', { class: `font-mono text-sm font-bold ${colorClass}` }, label);
-  const title = t(kind === 'in' ? 'studentAttendance.attendances.index.checkInPhoto' : 'studentAttendance.attendances.index.checkOutPhoto');
+const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
   const photos = attendancePhotos(attendance);
   const index = kind === 'in' ? 0 : photos.length - 1;
-  return h('button', {
-    type: 'button',
-    title,
-    class: `cursor-pointer font-mono text-sm font-bold underline decoration-dotted underline-offset-4 ${colorClass}`,
-    onClick: () => showPreview(photos, index),
-  }, label);
+  showPreview(photos, index);
 };
-
-const columns = computed<ColumnDef<Attendance>[]>(() => [
-  ...(canValidate.value ? [bulkSelectColumn<Attendance>({
-    selection,
-    rows: () => attendances.value,
-    title: t('studentAttendance.attendances.index.selectAllPending'),
-    isSelectable: (attendance) => attendance.verification_status === 'Pending' && !isVoidedLeave(attendance)
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('studentAttendance.attendances.index.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  ...(isStudent.value ? [] : [{
-    id: 'student',
-    header: t('studentAttendance.attendances.index.columns.student'),
-    cell: ({ row }: { row: { original: Attendance } }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.class?.name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.company_branch?.name || row.original.internship_placement?.company?.name || ''),
-    ]),
-  } satisfies ColumnDef<Attendance>]),
-  {
-    id: 'date',
-    header: t('studentAttendance.attendances.index.columns.dateLocation'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col gap-1' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatDateWithWeekday(row.original.attendance_date ?? row.original.created_at)),
-      h('div', { class: 'flex flex-wrap items-center gap-1.5' }, [
-        row.original.attendance_location && LOCATION_BADGE[row.original.attendance_location]
-          ? h(Badge, { variant: LOCATION_BADGE[row.original.attendance_location].variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
-            h(LOCATION_BADGE[row.original.attendance_location as AttendanceLocation].icon, { class: 'w-3.5 h-3.5' }),
-            labelOf('location', row.original.attendance_location as AttendanceLocation),
-          ])
-          : null,
-        row.original.distance_meter !== null && row.original.distance_meter !== undefined
-          ? h(Badge, { variant: row.original.is_inside_geofence ? 'success' : 'warning', class: 'gap-1.5 px-2.5 py-1' }, () => [
-            h(row.original.is_inside_geofence ? CircleCheck : CircleAlert, { class: 'w-3.5 h-3.5' }),
-            row.original.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius'),
-          ])
-          : null,
-      ]),
-    ]),
-  },
-  {
-    id: 'check_in',
-    header: t('studentAttendance.attendances.index.columns.checkIn'),
-    cell: ({ row }) => photoTime(row.original, 'in', formatTime(row.original.check_in_at) || '-', 'text-teal-internity'),
-  },
-  {
-    id: 'check_out',
-    header: t('studentAttendance.attendances.index.columns.checkOut'),
-    cell: ({ row }) => photoTime(row.original, 'out', row.original.check_out_at ? formatTime(row.original.check_out_at) : t('studentAttendance.attendances.index.notYet'), 'text-amber-600'),
-  },
-  {
-    id: 'status',
-    header: t('studentAttendance.attendances.index.columns.attendance'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
-      row.original.attendance_status
-        ? h(Badge, { variant: ATTENDANCE_STATUS_VARIANTS[row.original.attendance_status] }, () => labelOf('status', row.original.attendance_status as string))
-        : h('span', { class: 'text-sm text-slate-400' }, '-'),
-      row.original.is_mock_location
-        ? h('span', { class: 'flex items-center gap-1 text-xs font-semibold text-red-600' }, [h(TriangleAlert, { class: 'w-3 h-3' }), t('studentAttendance.attendances.fakeGps')])
-        : null,
-    ]),
-  },
-  {
-    id: 'verification',
-    header: t('studentAttendance.attendances.index.columns.verification'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
-      row.original.verification_status
-        ? h(Badge, { variant: ATTENDANCE_VERIFICATION_VARIANTS[row.original.verification_status] }, () => labelOf('verification', row.original.verification_status as string))
-        : h('span', { class: 'text-sm text-slate-400' }, '-'),
-      row.original.is_overtime ? h(Badge, { variant: 'teal' }, () => t('studentAttendance.attendances.overtime')) : null,
-      row.original.session_type === 'Overtime' ? h(Badge, { variant: 'secondary' }, () => t('studentAttendance.attendances.sessionOvertime')) : null,
-      row.original.is_overtime_candidate ? h(Badge, { variant: 'warning' }, () => t('studentAttendance.attendances.overtimeCandidate')) : null,
-    ]),
-  },
-  {
-    id: 'actions',
-    header: t('studentAttendance.attendances.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.viewDetail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canValidate.value && row.original.verification_status === 'Pending' && !isVoidedLeave(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: t('studentAttendance.attendances.index.validate'), onClick: () => openVerify(row.original)
-      }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -323,20 +228,8 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             v-if="academicYears.length || periods.length"
@@ -367,8 +260,170 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canValidate" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('studentAttendance.attendances.index.selectAllPending')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('studentAttendance.attendances.index.columns.no') }}</TableHead>
+              <TableHead v-if="!isStudent">{{ t('studentAttendance.attendances.index.columns.student') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.dateLocation') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.checkIn') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.checkOut') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.attendance') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.verification') }}</TableHead>
+              <TableHead>{{ t('studentAttendance.attendances.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="attendances.length">
+              <TableRow v-for="(row, idx) in attendances" :key="row.id">
+                <TableCell v-if="canValidate" class="text-center">
+                  <input
+                    v-if="isSelectableAttendance(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="!selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell v-if="!isStudent">
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.internship_placement?.student?.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.internship_placement?.student?.class?.name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.internship_placement?.company_branch?.name || row.internship_placement?.company?.name || '' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-1">
+                    <span class="whitespace-nowrap text-sm font-semibold text-navy-internity">
+                      {{ formatDateWithWeekday(row.attendance_date ?? row.created_at) }}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        v-if="row.attendance_location && LOCATION_BADGE[row.attendance_location]"
+                        :variant="LOCATION_BADGE[row.attendance_location].variant"
+                        class="gap-1.5 px-2.5 py-1"
+                      >
+                        <component :is="LOCATION_BADGE[row.attendance_location as AttendanceLocation].icon" class="w-3.5 h-3.5" />
+                        {{ labelOf('location', row.attendance_location as AttendanceLocation) }}
+                      </Badge>
+                      <Badge
+                        v-if="row.distance_meter !== null && row.distance_meter !== undefined"
+                        :variant="row.is_inside_geofence ? 'success' : 'warning'"
+                        class="gap-1.5 px-2.5 py-1"
+                      >
+                        <CircleCheck v-if="row.is_inside_geofence" class="w-3.5 h-3.5" />
+                        <CircleAlert v-else class="w-3.5 h-3.5" />
+                        {{ row.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}
+                      </Badge>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <button
+                    v-if="row.check_in_file"
+                    type="button"
+                    :title="t('studentAttendance.attendances.index.checkInPhoto')"
+                    class="cursor-pointer font-mono text-sm font-bold text-teal-internity underline decoration-dotted underline-offset-4"
+                    @click="openPhotoPreview(row, 'in')"
+                  >
+                    {{ formatTime(row.check_in_at) || '-' }}
+                  </button>
+                  <span v-else class="font-mono text-sm font-bold text-teal-internity">
+                    {{ formatTime(row.check_in_at) || '-' }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <button
+                    v-if="row.check_out_file"
+                    type="button"
+                    :title="t('studentAttendance.attendances.index.checkOutPhoto')"
+                    class="cursor-pointer font-mono text-sm font-bold text-amber-600 underline decoration-dotted underline-offset-4"
+                    @click="openPhotoPreview(row, 'out')"
+                  >
+                    {{ row.check_out_at ? formatTime(row.check_out_at) : t('studentAttendance.attendances.index.notYet') }}
+                  </button>
+                  <span v-else class="font-mono text-sm font-bold text-amber-600">
+                    {{ row.check_out_at ? formatTime(row.check_out_at) : t('studentAttendance.attendances.index.notYet') }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col items-start gap-1">
+                    <Badge v-if="row.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[row.attendance_status]">
+                      {{ labelOf('status', row.attendance_status as string) }}
+                    </Badge>
+                    <span v-else class="text-sm text-slate-400">-</span>
+                    <span v-if="row.is_mock_location" class="flex items-center gap-1 text-xs font-semibold text-red-600">
+                      <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.fakeGps') }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col items-start gap-1">
+                    <Badge v-if="row.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[row.verification_status]">
+                      {{ labelOf('verification', row.verification_status as string) }}
+                    </Badge>
+                    <span v-else class="text-sm text-slate-400">-</span>
+                    <Badge v-if="row.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
+                    <Badge v-if="row.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+                    <Badge v-if="row.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentAttendance.attendances.index.viewDetail')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canValidate && row.verification_status === 'Pending' && !isVoidedLeave(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentAttendance.attendances.index.validate')"
+                      @click="openVerify(row)"
+                    >
+                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <VerifyAttendanceDialog
       v-if="canValidate"
@@ -379,7 +434,8 @@ const columns = computed<ColumnDef<Attendance>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      :result="bulkResult"
     />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
     <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />

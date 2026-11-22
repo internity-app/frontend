@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award } from '@lucide/vue';
 import { DetailEmptyState, DetailLoading, DetailPage, DetailTopBar } from '@/components/ui/detail';
-import CertificateDetailPanel from '@/components/ui/certificate/CertificateDetailPanel.vue';
+import CertificateDetailPanel from '@/components/shared/certificate/CertificateDetailPanel.vue';
 import { useStudentCertificateDetailQuery } from '@/hooks/Student/Certificates/certificate.queries';
 
 const { t, te } = useI18n();

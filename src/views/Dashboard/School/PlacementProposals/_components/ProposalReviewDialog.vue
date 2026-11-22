@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useReceiveProposalMutation, useRejectProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { Check, Loader2, X } from '@lucide/vue';
 
@@ -36,8 +35,8 @@ const schema = computed(() => z.object({
   { message: t('schoolPlacement.proposals.review.validation.reasonRequired'), path: ['reason'] },
 ));
 
-const { handleSubmit, resetForm, setFieldValue, values } = useForm<{ decision: ReviewDecision; proposal_number: string; reason: string }>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<{ decision: ReviewDecision; proposal_number: string; reason: string }>({
+  schema,
   initialValues: { decision: 'receive', proposal_number: '', reason: '' },
 });
 
@@ -73,7 +72,7 @@ const onSubmit = handleSubmit((formValues) => {
       <form id="proposal-review-form" class="space-y-4" @submit.prevent="onSubmit">
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.review.decision') }}</Label>
-          <RadioGroup :model-value="values.decision" class="grid grid-cols-1 gap-2 md:grid-cols-2" @update:model-value="(val) => setFieldValue('decision', val as ReviewDecision)">
+          <RadioGroup :model-value="values.decision" class="grid grid-cols-1 gap-2 md:grid-cols-2" @update:model-value="(val) => { values.decision = val as ReviewDecision; }">
             <label
               class="flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors"
               :class="values.decision === 'receive' ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
@@ -91,26 +90,16 @@ const onSubmit = handleSubmit((formValues) => {
           </RadioGroup>
         </div>
 
-        <FormField v-if="values.decision === 'receive'" v-slot="{ componentField }" name="proposal_number">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.number') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="values.decision === 'receive'" class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.number') }}</Label>
+          <Input v-model="values.proposal_number" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
+        </div>
 
-        <FormField v-if="values.decision === 'reject'" v-slot="{ componentField }" name="reason">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.review.reason') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="4" :placeholder="t('schoolPlacement.proposals.review.reasonPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="values.decision === 'reject'" class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.review.reason') }}</Label>
+          <Textarea v-model="values.reason" rows="4" :placeholder="t('schoolPlacement.proposals.review.reasonPlaceholder')" />
+        </div>
       </form>
 
       <DialogFooter>

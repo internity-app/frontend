@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { DownloadImportReportParams, ImportBatch, ImportBatchFilters } from '@/types/School/Imports/importBatch';
@@ -14,7 +14,6 @@ export const ImportBatchService = {
     return response.data;
   },
 
-  /** Dipakai impor Siswa dan Penempatan: izinnya `*:create`, sama dengan izin mengunggah. */
   async getImportProgress(id: number | string): Promise<ApiResponse<ImportBatch>> {
     const response = await api.get<ApiResponse<ImportBatch>>(`v1/system/imports/${id}`);
     return response.data;

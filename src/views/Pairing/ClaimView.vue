@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import { PinInputInput, PinInputRoot } from 'reka-ui';
 import * as z from 'zod';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePairingPreviewQuery } from '@/hooks/Pairing/pairing.queries';
 import { useClaimPairingMutation } from '@/hooks/Pairing/pairing.mutations';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Link2, CircleCheck, CircleAlert, GraduationCap } from '@lucide/vue';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
-import AuthSplitLayout from '@/components/ui/AuthSplitLayout.vue';
+import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -36,15 +36,14 @@ const showRegisterForm = computed(() => !!code.value && !!preview.value && !prev
 const codeSchema = computed(() => z.object({
   code: z.string().trim().length(CODE_LENGTH, t('pairing.code.length')),
 }));
-const { handleSubmit, defineField, errors } = useForm<{ code: string }>({
-  validationSchema: codeSchema,
+const { values, handleSubmit } = useZodForm<{ code: string }>({
+  schema: codeSchema,
   initialValues: { code: '' },
 });
-const [codeValue] = defineField('code');
 const codeDigits = ref<string[]>([]);
 const setCodeDigits = (digits: string[]) => {
   codeDigits.value = digits.map((digit) => digit.toUpperCase());
-  codeValue.value = codeDigits.value.join('');
+  values.code = codeDigits.value.join('');
 };
 
 const onSubmitCode = handleSubmit((values) => {
@@ -86,7 +85,6 @@ const handleClaim = () => {
           class="h-11 w-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold text-navy-internity uppercase shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-navy-internity focus-visible:ring-3 focus-visible:ring-navy-internity/15"
         />
       </PinInputRoot>
-      <p v-if="errors.code" class="mt-2 text-center text-sm font-medium text-destructive">{{ errors.code }}</p>
 
       <Button type="submit" variant="navy" class="mt-8 h-12 w-full rounded-full text-sm font-semibold shadow-md shadow-navy-internity/20">
         <Link2 class="size-4" />

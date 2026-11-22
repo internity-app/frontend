@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Check, ImagePlus, Loader2, MessageSquare, Search, Users, X } from '@lucide/vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { useChatContactsQuery } from '@/hooks/Chat/chat.queries';
 import { useCreateGroupMutation, useCreatePrivateRoomMutation } from '@/hooks/Chat/chat.mutations';
 import { getRoleTypeLabel } from '@/lib/display';
@@ -55,8 +55,8 @@ const groupSchema = computed(() => z.object({
   ),
 }));
 
-const form = useForm({
-  validationSchema: groupSchema,
+const form = useZodForm({
+  schema: groupSchema,
   initialValues: { name: '', member_ids: [] as number[], avatar: null as File | null },
 });
 
@@ -81,14 +81,14 @@ const toggleContact = (contact: ChatContact) => {
   selectedContacts.value = isSelected(contact)
     ? selectedContacts.value.filter((item) => item.id !== contact.id)
     : [...selectedContacts.value, contact];
-  form.setFieldValue('member_ids', selectedContacts.value.map((item) => item.id));
+  form.values.member_ids = selectedContacts.value.map((item) => item.id);
 };
 
 const handleAvatarChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0] ?? null;
   input.value = '';
-  form.setFieldValue('avatar', file);
+  form.values.avatar = file;
   avatarPreview.value = file ? URL.createObjectURL(file) : null;
 };
 
@@ -128,17 +128,11 @@ const handleCreateGroup = form.handleSubmit((values) => {
             <ImagePlus v-else class="w-6 h-6" />
             <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
           </label>
-          <FormField v-slot="{ componentField }" name="name">
-            <FormItem class="flex-1 space-y-1">
-              <FormLabel>{{ t('chats.newChat.groupNameLabel') }}</FormLabel>
-              <FormControl>
-                <Input :placeholder="t('chats.newChat.groupNamePlaceholder')" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="flex-1 space-y-2">
+            <Label>{{ t('chats.newChat.groupNameLabel') }}</Label>
+            <Input v-model="form.values.name" :placeholder="t('chats.newChat.groupNamePlaceholder')" />
+          </div>
         </div>
-        <p v-if="form.errors.value.avatar" class="text-xs text-red-500">{{ form.errors.value.avatar }}</p>
 
         <div v-if="selectedContacts.length > 0" class="flex flex-wrap gap-1.5">
           <Badge v-for="contact in selectedContacts" :key="contact.id" variant="tealOutline" class="px-2.5 py-1">
@@ -146,7 +140,6 @@ const handleCreateGroup = form.handleSubmit((values) => {
             <Button type="button" variant="ghost" size="icon-xs" class="size-4" @click="toggleContact(contact)"><X class="size-3" /></Button>
           </Badge>
         </div>
-        <p v-if="form.errors.value.member_ids" class="text-xs text-red-500">{{ form.errors.value.member_ids }}</p>
       </form>
 
       <div class="relative">

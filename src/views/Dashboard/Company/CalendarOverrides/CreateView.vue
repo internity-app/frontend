@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCreateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
 import { CalendarOff } from '@lucide/vue';

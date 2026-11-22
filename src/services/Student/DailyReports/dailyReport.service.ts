@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, BulkResult, DownloadedFile } from '@/types/api';
 import type {
@@ -11,10 +11,6 @@ import type {
   VerifyDailyReportPayload,
 } from '@/types/Student/DailyReports/dailyReport';
 
-/**
- * undefined dilewati (tidak diubah); null dikirim sebagai string kosong agar backend
- * (ConvertEmptyStringsToNull) mengosongkan nilai lama. Backend hanya memperbarui key yang dikirim.
- */
 const toFormData = (payload: UpdateDailyReportPayload) => {
   const formData = new FormData();
   const { attachments, ...fields } = payload;
@@ -47,9 +43,6 @@ export const StudentDailyReportService = {
     return response.data;
   },
 
-  /**
-   * PHP tidak membaca multipart pada PUT, jadi pembaruan dikirim sebagai POST dengan _method=PUT.
-   */
   updateDailyReport: async (id: number, payload: UpdateDailyReportPayload) => {
     const formData = toFormData(payload);
     formData.append('_method', 'PUT');

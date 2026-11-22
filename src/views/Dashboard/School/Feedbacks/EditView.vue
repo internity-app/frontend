@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import FeedbackForm from './_components/FeedbackForm.vue';
 import { useFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useUpdateFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';

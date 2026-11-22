@@ -50,13 +50,9 @@ export interface TracerStudyFilters {
   per_page?: number;
   search?: string;
   academic_year_id?: number;
-  /** Tanpa tahun, backend mengembalikan snapshot terbaru tiap alumni. */
   tracer_year?: number;
   major_id?: number;
   career_status?: AlumniCareerStatus;
-  /**
-   * Dikirim sebagai 'true' / 'false' (backend memakai filter_var boolean).
-   */
   is_major_aligned?: 'true' | 'false';
 }
 

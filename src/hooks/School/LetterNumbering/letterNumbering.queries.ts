@@ -30,7 +30,6 @@ export const useLetterNumberingFormatDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-/** Preview memakai POST tetapi tidak mengubah data, jadi dibaca sebagai query yang aktif bila pola terisi. */
 export const useLetterNumberingPreviewQuery = (payload: Ref<LetterNumberingPreviewPayload>) => {
   return useQuery({
     queryKey: ['school-letter-numbering-formats', 'preview', payload],

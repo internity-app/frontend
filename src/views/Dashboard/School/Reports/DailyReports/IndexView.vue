@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
-import * as z from 'zod';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { toast } from '@/lib/toast';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -16,9 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
 import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { BookOpen, Download, Eye, FolderArchive, Loader2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 import DailyReportDetailDialog from './_components/DailyReportDetailDialog.vue';
@@ -26,15 +26,12 @@ import ExportDailyReportDialog from './_components/ExportDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
-} from './_components/dailyReportHelpers';
+} from '@/lib/display';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 
 const { t, te } = useI18n();
 const authStore = useAuthStore();
-/**
- * Sama dengan ExportDailyReportRequest di backend: izin ekspor atau salah satu izin baca.
- */
 const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export')
   || authStore.hasPermission('daily-reports:read')
   || authStore.hasPermission('rekap-daily-reports:read'));
@@ -57,34 +54,19 @@ const filters = ref<DailyReportFilters>({
   end_date: undefined,
 });
 
-interface DateRangeValues {
-  start_date?: string;
-  end_date?: string;
-}
-
-const dateRangeSchema = computed(() =>
-  z
-    .object({
-      start_date: z.string().optional(),
-      end_date: z.string().optional(),
-    })
-    .refine((v) => !v.start_date || !v.end_date || v.end_date >= v.start_date, {
-      message: t('schoolReports.dailyReports.dateRangeError'),
-      path: ['end_date'],
-    })
-);
-
-const dateForm = useForm<DateRangeValues>({
-  validationSchema: dateRangeSchema,
-  initialValues: { start_date: '', end_date: '' },
-});
-const [startDate] = dateForm.defineField('start_date');
-const [endDate] = dateForm.defineField('end_date');
+const startDate = ref('');
+const endDate = ref('');
 
 watch([startDate, endDate], () => {
-  const valid = !dateForm.errors.value.end_date;
+  if (startDate.value && endDate.value && endDate.value < startDate.value) {
+    toast.error(t('schoolReports.dailyReports.dateRangeError'));
+    filters.value.start_date = startDate.value || undefined;
+    filters.value.end_date = undefined;
+    resetPage();
+    return;
+  }
   filters.value.start_date = startDate.value || undefined;
-  filters.value.end_date = valid ? endDate.value || undefined : undefined;
+  filters.value.end_date = endDate.value || undefined;
   resetPage();
 });
 
@@ -115,6 +97,7 @@ const handleDownloadZip = () => {
 
 const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
+const items = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
 const canReadFilterOptions = computed(() => authStore.hasPermission('rekap-daily-reports:read'));
 const { data: filterOptions } = canReadFilterOptions.value ? useDailyReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
 
@@ -150,7 +133,8 @@ const handleResetFilters = () => {
     start_date: undefined,
     end_date: undefined,
   };
-  dateForm.resetForm({ values: { start_date: '', end_date: '' } });
+  startDate.value = '';
+  endDate.value = '';
   resetPage();
 };
 
@@ -165,88 +149,6 @@ const statusLabel = (status: DailyReportStatus): string => {
   const key = `schoolReports.dailyReports.statusLabels.${status}`;
   return te(key) ? t(key) : status;
 };
-
-const columns = computed<ColumnDef<DailyReport>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'report_date',
-    header: t('schoolReports.dailyReports.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.report_date)),
-  },
-  {
-    id: 'student',
-    header: t('schoolReports.shared.student'),
-    cell: ({ row }) =>
-      h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-        h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
-      ]),
-  },
-  {
-    id: 'class',
-    header: t('schoolReports.shared.class'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.class_name || '-'),
-  },
-  {
-    id: 'placement',
-    header: t('schoolReports.shared.placement'),
-    cell: ({ row }) => h('span', { class: 'text-sm font-semibold text-navy-internity' }, getDailyReportPlacementLabel(row.original)),
-  },
-  {
-    id: 'time',
-    header: t('schoolReports.dailyReports.columns.time'),
-    cell: ({ row }) =>
-      h(
-        'span',
-        { class: 'text-sm text-slate-700 whitespace-nowrap' },
-        `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`
-      ),
-  },
-  {
-    id: 'work_description',
-    header: t('schoolReports.dailyReports.columns.description'),
-    cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-xs' }, row.original.work_description || '-'),
-  },
-  {
-    id: 'report_status',
-    header: t('schoolReports.shared.status'),
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: getDailyReportStatusVariant(row.original.report_status) },
-        () => (row.original.report_status ? statusLabel(row.original.report_status) : '-')
-      ),
-  },
-  {
-    id: 'verified',
-    header: t('schoolReports.dailyReports.columns.verified'),
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: row.original.verified_by ? 'success' : 'warning' },
-        () => (row.original.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.notYet'))
-      ),
-  },
-  {
-    id: 'actions',
-    header: t('schoolReports.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolReports.dailyReports.viewDetail'),
-        onClick: () => openDetail(row.original)
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -268,20 +170,8 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -356,13 +246,91 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
               </SelectItem>
             </SelectContent>
           </Select>
-
-          <template #messages>
-            <p v-if="dateForm.errors.value.end_date" class="text-xs text-red-600">{{ dateForm.errors.value.end_date }}</p>
-          </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolReports.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolReports.dailyReports.columns.date') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.student') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.class') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.placement') }}</TableHead>
+              <TableHead>{{ t('schoolReports.dailyReports.columns.time') }}</TableHead>
+              <TableHead>{{ t('schoolReports.dailyReports.columns.description') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.status') }}</TableHead>
+              <TableHead>{{ t('schoolReports.dailyReports.columns.verified') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700 whitespace-nowrap">{{ formatDateLong(row.report_date) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.nis || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.class_name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm font-semibold text-navy-internity">{{ getDailyReportPlacementLabel(row) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700 whitespace-nowrap">{{ formatClock(row.start_time) }} - {{ formatClock(row.end_time) }}</span>
+                </TableCell>
+                <TableCell>
+                  <p class="text-sm text-slate-600 line-clamp-2 max-w-xs">{{ row.work_description || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getDailyReportStatusVariant(row.report_status)">
+                    {{ row.report_status ? statusLabel(row.report_status) : '-' }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.verified_by ? 'success' : 'warning'">
+                    {{ row.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.notYet') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolReports.dailyReports.viewDetail')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <DailyReportDetailDialog v-model:open="showDetailDialog" :report="selectedReport" />
     <ExportDailyReportDialog v-model:open="showExportDialog" :filters="queryFilters" />

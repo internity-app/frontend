@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
 import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import ProgressBar from '@/components/ui/ProgressBar.vue';
+import ProgressBar from '@/components/shared/ProgressBar.vue';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
 import { saveDownloadedFile } from '@/lib/file';
 import { toast } from '@/lib/toast';
@@ -52,7 +52,8 @@ const handleDownload = async (id: number) => {
 </script>
 
 <template>
-  <div v-if="jobStore.activeJobs.length > 0" class="fixed bottom-4 right-4 z-50 flex w-80 max-w-full flex-col gap-3 px-4 sm:w-96 sm:px-0 md:w-112">
+  <Teleport to="body">
+    <div v-if="jobStore.activeJobs.length > 0" class="fixed bottom-4 right-4 z-toast flex w-80 max-w-full flex-col gap-3 px-4 sm:w-96 sm:px-0 md:w-112">
     <div
       v-for="job in jobStore.activeJobs"
       :key="`${job.type}-${job.id}`"
@@ -119,6 +120,7 @@ const handleDownload = async (id: number) => {
       </div>
     </div>
   </div>
+  </Teleport>
 
   <ErrorLogModal v-model:open="isErrorLogOpen" :batch-id="errorLogBatchId" />
 </template>

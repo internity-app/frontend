@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -17,13 +16,15 @@ import {
 import { 
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle 
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useLegalDocumentsQuery } from '@/hooks/Platform/LegalDocuments/legalDocument.queries';
 import { 
   usePublishLegalDocumentMutation, 
   useDeleteLegalDocumentMutation 
 } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
 import { FileText, Plus, UploadCloud, Send, Eye, Edit, Trash2, Info, X } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 
 const router = useRouter();
@@ -67,6 +68,7 @@ const queryFilters = computed(() => {
 const { data, isLoading } = useLegalDocumentsQuery(queryFilters);
 const { mutate: publishDocument } = usePublishLegalDocumentMutation();
 const { mutate: deleteDocument } = useDeleteLegalDocumentMutation();
+const items = computed<LegalDocument[]>(() => data.value?.data?.data ?? []);
 
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmDelete') }, () => deleteDocument(id));
@@ -89,73 +91,6 @@ const handlePublish = (id: number) => {
 };
 
 const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.${type}`) ? t(`platform.legalDocuments.type.${type}`) : type);
-
-const columns = computed<ColumnDef<LegalDocument>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('platform.legalDocuments.index.columns.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'title',
-    header: t('platform.legalDocuments.index.columns.title'),
-  },
-  {
-    accessorKey: 'version',
-    header: t('platform.legalDocuments.index.columns.version'),
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.version),
-  },
-  {
-    accessorKey: 'type',
-    header: t('platform.legalDocuments.index.columns.type'),
-    cell: ({ row }) => h('span', getTypeName(row.original.type)),
-  },
-  {
-    accessorKey: 'is_published',
-    header: t('platform.legalDocuments.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_published ? 'success' : 'secondary' }, () => row.original.is_published ? t('platform.legalDocuments.index.active') : t('platform.legalDocuments.index.draft')),
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('platform.legalDocuments.index.columns.createdAt'),
-    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
-  },
-  {
-    id: 'actions',
-    header: t('platform.legalDocuments.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.legalDocuments.index.view'),
-          onClick: () => handleView(row.original)
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && !row.original.is_published ? h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.legalDocuments.index.edit'),
-          onClick: () => router.push({ name: 'platform.legal-documents.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })) : null,
-        canPublish.value && !row.original.is_published ? h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.legalDocuments.index.publish'),
-          onClick: () => handlePublish(row.original.id)
-        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' })) : null,
-        canDelete.value && !row.original.is_published ? h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('platform.legalDocuments.index.delete'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' })) : null,
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -181,20 +116,8 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
       </div>
     </div>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select v-model="filters.type">
             <SelectTrigger>
@@ -217,8 +140,94 @@ const columns = computed<ColumnDef<LegalDocument>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('platform.legalDocuments.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.version') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.type') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('platform.legalDocuments.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.title }}</TableCell>
+                <TableCell>
+                  <Badge variant="outline">{{ row.version }}</Badge>
+                </TableCell>
+                <TableCell>{{ getTypeName(row.type) }}</TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_published ? 'success' : 'secondary'">
+                    {{ row.is_published ? t('platform.legalDocuments.index.active') : t('platform.legalDocuments.index.draft') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ formatDate(row.created_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.legalDocuments.index.view')"
+                      @click="handleView(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate && !row.is_published"
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.legalDocuments.index.edit')"
+                      @click="router.push({ name: 'platform.legal-documents.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canPublish && !row.is_published"
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.legalDocuments.index.publish')"
+                      @click="handlePublish(row.id)"
+                    >
+                      <Send class="w-4 h-4 text-blue-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && !row.is_published"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('platform.legalDocuments.index.delete')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <Dialog :open="isDetailOpen" @update:open="isDetailOpen = $event">
       <DialogContent class="max-w-2xl flex flex-col">

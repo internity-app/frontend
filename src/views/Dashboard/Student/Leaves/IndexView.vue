@@ -1,31 +1,32 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useStudentLeavesQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useDeleteStudentLeaveMutation, useExportLeavesMutation } from '@/hooks/Student/Leaves/leave.mutations';
-import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, isLeaveEditable, isLeaveFullyApproved, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant } from '@/lib/display';
 import { CalendarOff, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { LEAVE_APPROVAL_STATUS_OPTIONS } from '@/types/Student/Leaves/leave';
 import type { BulkResult, ReportExportFormat } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveFilters, LeaveType } from '@/types/Student/Leaves/leave';
@@ -43,6 +44,19 @@ const typeLabel = (type: LeaveType) => {
   return te(key) ? t(key) : type;
 };
 
+const needsCompanyApproval = (leave: Leave): boolean => leave.internship_placement?.placement_type === 'Industry';
+
+const isLeaveAwaitingVerification = (leave: Leave, isCompanyReviewer: boolean): boolean =>
+  isCompanyReviewer
+    ? needsCompanyApproval(leave) && leave.company_approval_status === 'Pending'
+    : leave.school_approval_status === 'Pending';
+
+const isLeaveFullyApproved = (leave: Leave): boolean =>
+  leave.school_approval_status === 'Approved' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Approved');
+
+const isLeaveEditable = (leave: Leave): boolean =>
+  leave.school_approval_status === 'Pending' && (!needsCompanyApproval(leave) || leave.company_approval_status === 'Pending');
+
 const isStudent = computed(() => authStore.hasRoleType('Student'));
 const isGuardian = computed(() => authStore.hasRoleType('Guardian'));
 const subtitle = computed(() => {
@@ -51,11 +65,6 @@ const subtitle = computed(() => {
   return t('studentServices.leaves.index.subtitleReviewer');
 });
 const canCreate = computed(() => authStore.hasPermission('leaves:create'));
-/**
- * Backend (LeaveService::updateLeave) hanya mengizinkan pemilik izin (siswa/wali) atau pemegang leaves:scope-school,
- * sedangkan hapus/batal (LeaveController::destroy + LeaveService::deleteLeave) juga mengizinkan pembimbing
- * sekolah/perusahaan, jadi tombol hapus cukup memakai leaves:delete.
- */
 const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || authStore.hasPermission('leaves:scope-school'));
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => authStore.hasPermission('leaves:delete'));
@@ -134,6 +143,10 @@ const openDetail = (leave: Leave) => {
 const leaves = computed<Leave[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const isSelectableLeave = (leave: Leave) => isLeaveAwaitingVerification(leave, isCompanyReviewer.value);
+const selectableIds = computed(() => leaves.value.filter(isSelectableLeave).map((l) => l.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const isBulkVerify = ref(false);
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -168,94 +181,6 @@ const handleDelete = (leave: Leave) => {
     ),
   }, () => deleteLeave(leave.id));
 };
-
-const renderStatusBadge = (status: LeaveApprovalStatus) =>
-  h(Badge, { variant: getLeaveStatusVariant(status), class: 'gap-1.5 px-2.5 py-1' }, () => [
-    h(LEAVE_STATUS_ICON[status], { class: 'w-3.5 h-3.5' }),
-    statusLabel(status),
-  ]);
-
-const columns = computed<ColumnDef<Leave>[]>(() => [
-  ...(canVerify.value ? [bulkSelectColumn<Leave>({
-    selection,
-    rows: () => leaves.value,
-    title: t('studentServices.leaves.index.selectAllPending'),
-    isSelectable: (leave) => isLeaveAwaitingVerification(leave, isCompanyReviewer.value)
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('studentServices.leaves.index.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  ...(isStudent.value ? [] : [{
-    id: 'student',
-    header: t('studentServices.leaves.index.columns.student'),
-    cell: ({ row }: { row: { original: Leave } }) => h('div', { class: 'flex flex-col gap-0.5' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
-      ...[
-        { label: t('ui.studentIdentity.nis'), value: row.original.internship_placement?.student?.student_number },
-        { label: t('ui.studentIdentity.class'), value: row.original.internship_placement?.student?.class?.name },
-      ].filter((fact) => !!fact.value).map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
-        h('span', { class: 'text-slate-400' }, fact.label),
-        h('span', { class: 'text-slate-600' }, fact.value ?? ''),
-      ])),
-    ]),
-  } satisfies ColumnDef<Leave>]),
-  {
-    id: 'placement',
-    header: t('studentServices.leaves.index.columns.placement'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.internship_placement?.company?.name || '-'),
-  },
-  {
-    id: 'leave_type',
-    header: t('studentServices.leaves.index.columns.typeAndTime'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h(Badge, { variant: LEAVE_TYPE_BADGE[row.original.leave_type].variant, class: 'self-start gap-1.5 px-2.5 py-1' }, () => [
-        h(LEAVE_TYPE_BADGE[row.original.leave_type].icon, { class: 'w-3.5 h-3.5' }),
-        typeLabel(row.original.leave_type),
-      ]),
-      h('span', { class: 'mt-1 text-xs text-slate-600' }, formatLeavePeriod(row.original)),
-    ]),
-  },
-  {
-    id: 'reason',
-    header: t('studentServices.leaves.index.columns.reason'),
-    cell: ({ row }) => h('div', { class: 'flex items-start gap-1 max-w-xs' }, [
-      h('p', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.reason || '-'),
-      row.original.attachments.length > 0 ? h(Paperclip, { class: 'w-3.5 h-3.5 shrink-0 text-slate-400 mt-0.5' }) : null,
-    ]),
-  },
-  {
-    id: 'school_status',
-    header: t('studentServices.leaves.index.columns.school'),
-    cell: ({ row }) => renderStatusBadge(row.original.school_approval_status),
-  },
-  {
-    id: 'company_status',
-    header: t('studentServices.leaves.index.columns.company'),
-    cell: ({ row }) => needsCompanyApproval(row.original)
-      ? renderStatusBadge(row.original.company_approval_status)
-      : h(Badge, { variant: 'outline', class: 'px-2.5 py-1' }, () => t('studentServices.leaves.notRequired')),
-  },
-  {
-    id: 'actions',
-    header: t('studentServices.leaves.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.view'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canVerify.value && isLeaveAwaitingVerification(row.original, isCompanyReviewer.value) && h(Button, { variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.verify'), onClick: () => openVerify(row.original) },
-        () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
-      canUpdate.value && isLeaveEditable(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: t('studentServices.leaves.index.actions.edit'),
-        onClick: () => router.push({ name: 'student.leaves.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive', size: 'icon', title: t('studentServices.leaves.index.actions.cancel'), disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -279,20 +204,8 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
@@ -339,8 +252,150 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canVerify" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('studentServices.leaves.index.selectAllPending')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('studentServices.leaves.index.columns.number') }}</TableHead>
+              <TableHead v-if="!isStudent">{{ t('studentServices.leaves.index.columns.student') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.placement') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.typeAndTime') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.reason') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.school') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.company') }}</TableHead>
+              <TableHead>{{ t('studentServices.leaves.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="leaves.length">
+              <TableRow v-for="(row, idx) in leaves" :key="row.id">
+                <TableCell v-if="canVerify" class="text-center">
+                  <input
+                    v-if="isSelectableLeave(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="!selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell v-if="!isStudent">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.internship_placement?.student?.full_name || '-' }}</span>
+                    <span v-if="row.internship_placement?.student?.student_number" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.student_number }}</span>
+                    </span>
+                    <span v-if="row.internship_placement?.student?.class?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.class.name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ row.internship_placement?.company?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <Badge :variant="LEAVE_TYPE_BADGE[row.leave_type].variant" class="gap-1.5 self-start px-2.5 py-1">
+                      <component :is="LEAVE_TYPE_BADGE[row.leave_type].icon" class="w-3.5 h-3.5" />
+                      {{ typeLabel(row.leave_type) }}
+                    </Badge>
+                    <span class="mt-1 text-xs text-slate-600">{{ formatLeavePeriod(row) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex max-w-xs items-start gap-1">
+                    <p class="line-clamp-2 text-sm text-slate-600">{{ row.reason || '-' }}</p>
+                    <Paperclip v-if="row.attachments.length > 0" class="mt-0.5 w-3.5 h-3.5 shrink-0 text-slate-400" />
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getLeaveStatusVariant(row.school_approval_status)" class="gap-1.5 px-2.5 py-1">
+                    <component :is="LEAVE_STATUS_ICON[row.school_approval_status]" class="w-3.5 h-3.5" />
+                    {{ statusLabel(row.school_approval_status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="needsCompanyApproval(row)" :variant="getLeaveStatusVariant(row.company_approval_status)" class="gap-1.5 px-2.5 py-1">
+                    <component :is="LEAVE_STATUS_ICON[row.company_approval_status]" class="w-3.5 h-3.5" />
+                    {{ statusLabel(row.company_approval_status) }}
+                  </Badge>
+                  <Badge v-else variant="outline" class="px-2.5 py-1">{{ t('studentServices.leaves.notRequired') }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentServices.leaves.index.actions.view')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canVerify && isLeaveAwaitingVerification(row, isCompanyReviewer)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentServices.leaves.index.actions.verify')"
+                      @click="openVerify(row)"
+                    >
+                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate && isLeaveEditable(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentServices.leaves.index.actions.edit')"
+                      @click="router.push({ name: 'student.leaves.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('studentServices.leaves.index.actions.cancel')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <VerifyLeaveDialog
       v-if="canVerify"
@@ -351,7 +406,8 @@ const columns = computed<ColumnDef<Leave>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      :result="bulkResult"
     />
   </div>
 </template>

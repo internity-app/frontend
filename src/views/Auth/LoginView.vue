@@ -2,22 +2,19 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'vee-validate'
+import { useZodForm } from '@/composables/Common/useZodForm'
 import { useElementSize } from '@vueuse/core'
 import * as z from 'zod'
 import { ArrowLeft, Loader2, ScanQrCode } from '@lucide/vue'
-import QrScannerDialog from '@/components/ui/QrScannerDialog.vue'
+import QrScannerDialog from '@/components/shared/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
-import AuthSplitLayout from '@/components/ui/AuthSplitLayout.vue'
+import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue'
 import { currentLocale } from '@/lib/locale'
 import { useLoginMutation, useGoogleLoginMutation } from '@/hooks/Authentication/auth.mutations'
 import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
-import type { AxiosError } from 'axios'
-import type { ApiErrorResponse } from '@/types/api'
 
 const { t } = useI18n()
 
@@ -27,8 +24,8 @@ const loginSchema = computed(() => z.object({
   remember_me: z.boolean().default(false)
 }))
 
-const form = useForm<LoginPayload>({
-  validationSchema: loginSchema,
+const form = useZodForm<LoginPayload>({
+  schema: loginSchema,
   initialValues: {
     login: '',
     password: '',
@@ -36,7 +33,7 @@ const form = useForm<LoginPayload>({
   }
 })
 
-const { mutateAsync: loginMutation, isPending: isLoading } = useLoginMutation()
+const { mutate: loginMutation, isPending: isLoading } = useLoginMutation()
 const { mutate: googleLoginMutation } = useGoogleLoginMutation()
 
 const router = useRouter()
@@ -47,7 +44,6 @@ const onGuardianScan = (code: string) => {
   router.push({ name: 'pairing.claim', params: { code } })
 }
 
-/** Google hanya menerima lebar tombol 200 sampai 400 piksel, jadi tombol dibuat sepenuh wadah dalam batas itu. */
 const googleBox = ref<HTMLElement | null>(null)
 const { width: boxWidth } = useElementSize(googleBox)
 const googleWidth = computed(() => (boxWidth.value > 0 ? String(Math.min(400, Math.max(200, Math.round(boxWidth.value)))) : ''))
@@ -61,18 +57,8 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
   }
 }
 
-const onSubmit = form.handleSubmit(async (values) => {
-  try {
-    await loginMutation(values)
-  } catch (error: unknown) {
-    const axiosError = error as AxiosError<ApiErrorResponse>
-    if (axiosError.response?.status === 422 && axiosError.response.data?.errors) {
-      const backendErrors = axiosError.response.data.errors
-      for (const field in backendErrors) {
-        form.setFieldError(field as keyof LoginPayload, backendErrors[field][0])
-      }
-    }
-  }
+const onSubmit = form.handleSubmit((values) => {
+  loginMutation(values)
 })
 </script>
 
@@ -84,54 +70,36 @@ const onSubmit = form.handleSubmit(async (values) => {
         <p class="mt-2 text-sm font-medium text-slate-400">{{ t('auth.login.subtitle') }}</p>
       </div>
 
-      <form class="mt-8 space-y-0" @submit="onSubmit">
-        <FormField v-slot="{ componentField }" name="login">
-          <FormItem class="relative pb-5">
-            <FormControl>
-              <Input
-                type="text"
-                autocomplete="username"
-                :placeholder="t('auth.login.loginPlaceholder')"
-                v-bind="componentField"
-                :disabled="isLoading"
-                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
-              />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+      <form class="mt-8 space-y-4" @submit="onSubmit">
+        <Input
+          v-model="form.values.login"
+          type="text"
+          autocomplete="username"
+          :placeholder="t('auth.login.loginPlaceholder')"
+          :disabled="isLoading"
+          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+        />
 
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem class="relative pb-5">
-            <FormControl>
-              <PasswordInput
-                autocomplete="current-password"
-                :placeholder="t('auth.login.passwordPlaceholder')"
-                v-bind="componentField"
-                :disabled="isLoading"
-                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
-              />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <PasswordInput
+          v-model="form.values.password"
+          autocomplete="current-password"
+          :placeholder="t('auth.login.passwordPlaceholder')"
+          :disabled="isLoading"
+          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+        />
 
-        <FormField v-slot="{ value, handleChange }" name="remember_me">
-          <FormItem class="flex flex-row items-center gap-2 pt-2">
-            <FormControl>
-              <input
-                id="remember_me"
-                type="checkbox"
-                :checked="value"
-                class="size-4 cursor-pointer rounded-sm border-slate-300 accent-navy-internity"
-                @change="handleChange(($event.target as HTMLInputElement).checked)"
-              />
-            </FormControl>
-            <label for="remember_me" class="cursor-pointer text-sm font-medium text-slate-500 select-none">
-              {{ t('auth.login.rememberMe') }}
-            </label>
-          </FormItem>
-        </FormField>
+        <div class="flex flex-row items-center gap-2 pt-1">
+          <input
+            id="remember_me"
+            type="checkbox"
+            :checked="form.values.remember_me"
+            class="size-4 cursor-pointer rounded-sm border-slate-300 accent-navy-internity"
+            @change="form.values.remember_me = ($event.target as HTMLInputElement).checked"
+          />
+          <label for="remember_me" class="cursor-pointer text-sm font-medium text-slate-500 select-none">
+            {{ t('auth.login.rememberMe') }}
+          </label>
+        </div>
 
         <Button type="submit" variant="navy" class="mt-4 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
           <Loader2 v-if="isLoading" class="size-5 animate-spin" />

@@ -21,9 +21,6 @@ export interface DashboardBase<Role extends DashboardRole> {
   unread_notifications_count: number;
 }
 
-/**
- * `day` berupa singkatan hari bahasa Inggris (7 hari terakhir).
- */
 export interface AttendanceTrendDay {
   day: string;
   present: number;

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import CertificateTemplateForm from './_components/CertificateTemplateForm.vue';
 import { useCertificateTemplateDetailQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useUpdateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';

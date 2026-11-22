@@ -2,8 +2,8 @@
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { BookOpen, GraduationCap, Layers, Users } from '@lucide/vue';
 import SkillProgramsTab from './_components/SkillProgramsTab.vue';
 import MajorsTab from './_components/MajorsTab.vue';
@@ -19,7 +19,6 @@ const tabs = computed(() => [
   { key: 'classes' as const, label: t('schoolAcademic.classesConfig.index.tabs.classes'), icon: Users },
 ]);
 
-/** Tab baru dipasang saat pertama dibuka, lalu tetap terpasang supaya state tabelnya tidak hilang. */
 const visited = reactive<Record<ClassesConfigTab, boolean>>({ skill_programs: false, majors: false, classes: false });
 watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 </script>

@@ -2,12 +2,12 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { studentOptionDetails } from '@/lib/display';
-import { refinePlacementTarget } from '@/lib/placementRules';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import { refinePlacementTarget } from '@/lib/domain/placementRules';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
@@ -15,7 +15,6 @@ import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import StudentMultiSelect from '@/components/ui/async-select/StudentMultiSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCreateBulkPlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { FileText, Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
@@ -36,7 +35,7 @@ interface BulkFormValues {
   internship_period_id: number;
   start_date: string;
   end_date: string;
-  notes: string | null;
+  notes?: string | null;
   mappings: MappingValues[];
 }
 
@@ -74,8 +73,8 @@ const emptyMapping = (): MappingValues => ({
   students: [],
 });
 
-const { handleSubmit, setFieldValue, values, errors } = useForm<BulkFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<BulkFormValues>({
+  schema,
   initialValues: { internship_period_id: 0, start_date: '', end_date: '', notes: null, mappings: [emptyMapping()] },
 });
 
@@ -93,7 +92,7 @@ const { mutate: createBulk, isPending } = useCreateBulkPlacementMutation();
 watch(formOptions, (options) => {
   if (values.internship_period_id) return;
   const activePeriod = options?.data?.internship_periods.find((o) => o.is_active);
-  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+  if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
 
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
@@ -112,11 +111,15 @@ const workScheduleOptions = computed(() => (formOptions.value?.data?.work_schedu
 })));
 
 const updateMapping = (index: number, patch: Partial<MappingValues>) => {
-  setFieldValue('mappings', values.mappings.map((m, i) => (i === index ? { ...m, ...patch } : m)));
+  values.mappings = values.mappings.map((m, i) => (i === index ? { ...m, ...patch } : m));
 };
 
-const addMapping = () => setFieldValue('mappings', [...values.mappings, emptyMapping()]);
-const removeMapping = (index: number) => setFieldValue('mappings', values.mappings.filter((_, i) => i !== index));
+const addMapping = () => {
+  values.mappings = [...values.mappings, emptyMapping()];
+};
+const removeMapping = (index: number) => {
+  values.mappings = values.mappings.filter((_, i) => i !== index);
+};
 
 const onTypeChange = (index: number, type: PlacementType) => {
   updateMapping(index, type === 'Industry'
@@ -125,9 +128,6 @@ const onTypeChange = (index: number, type: PlacementType) => {
 };
 
 const usedStudentIds = (index: number) => values.mappings.flatMap((m, i) => (i === index ? [] : m.students.map((s) => s.id)));
-
-const fieldError = (index: number, field: string) => (errors.value as Record<string, string | undefined>)[`mappings[${index}].${field}`];
-const mappingsError = computed(() => (errors.value as Record<string, string | undefined>).mappings);
 
 const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
   const payload: PlacementBulkPayload = {
@@ -163,50 +163,30 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
 
     <form v-else class="space-y-6" @submit.prevent="submitForm('Pending')">
       <div class="bg-white rounded-md border shadow-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="internship_period_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></Label>
+          <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => { values.internship_period_id = Number(val); }">
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="start_date">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.startDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.startDate') }}</Label>
+          <DateInput v-model="values.start_date" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="end_date">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.endDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.endDate') }}</Label>
+          <DateInput v-model="values.end_date" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.placements.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.placements.form.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.placements.form.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.placements.form.notesPlaceholder')" />
+        </div>
       </div>
 
       <div
@@ -245,7 +225,6 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
               @update:model-value="(val) => updateMapping(index, { company_id: val === null ? null : Number(val), company_label: companyOptions.find((o) => o.value === val)?.label ?? '' })"
             />
-            <p v-if="fieldError(index, 'company_id')" class="text-sm text-destructive">{{ fieldError(index, 'company_id') }}</p>
           </div>
 
           <div v-else class="space-y-2">
@@ -256,7 +235,6 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
                 <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">{{ opt.label }}</SelectItem>
               </SelectContent>
             </Select>
-            <p v-if="fieldError(index, 'default_work_schedule_id')" class="text-sm text-destructive">{{ fieldError(index, 'default_work_schedule_id') }}</p>
           </div>
 
           <div class="space-y-2 md:col-span-2">
@@ -270,7 +248,6 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
               @update:model-value="(val) => updateMapping(index, { school_supervisor_id: val === null ? null : Number(val), supervisor_label: supervisorOptions.find((o) => o.value === val)?.label ?? '' })"
             />
-            <p v-if="fieldError(index, 'school_supervisor_id')" class="text-sm text-destructive">{{ fieldError(index, 'school_supervisor_id') }}</p>
           </div>
 
           <div class="space-y-2 md:col-span-2">
@@ -284,12 +261,9 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
               @update:model-value="(picked) => updateMapping(index, { students: picked })"
             />
-            <p v-if="fieldError(index, 'students')" class="text-sm text-destructive">{{ fieldError(index, 'students') }}</p>
           </div>
         </div>
       </div>
-
-      <p v-if="mappingsError" class="text-sm text-destructive">{{ mappingsError }}</p>
 
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Button type="button" variant="outline" @click="addMapping">

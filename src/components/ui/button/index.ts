@@ -20,7 +20,6 @@ export const buttonVariants = cva(
         gradientNavy: "relative isolate overflow-hidden bg-linear-to-r from-navy-internity to-indigo-900 text-white shadow-sm duration-300 ease-out before:absolute before:inset-0 before:-z-10 before:bg-linear-to-r before:from-navy-dark-internity before:to-indigo-950 before:opacity-0 before:transition-opacity before:duration-300 hover:shadow-md hover:before:opacity-100 active:scale-98 focus-visible:ring-navy-internity/50",
         ghostInverse: "text-white/60 hover:bg-white/10 hover:text-white",
       },
-      /** Ukuran dasar untuk mobile; `md:` menaikkannya ke ukuran desktop. */
       size: {
         "default": "h-8 px-3 py-1.5 md:h-9 md:px-4 md:py-2 has-[>svg]:px-3",
         "xs": "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",

@@ -266,8 +266,12 @@
     }
   },
   "profile": {
-    "title": "Profil & Geofence Sekolah",
-    "subtitle": "Kelola informasi dasar sekolah dan konfigurasi radius geofence untuk presensi siswa.",
+    "title": "Profil & Pengaturan Sekolah",
+    "subtitle": "Kelola data identitas sekolah, konfigurasi geofence, dan aturan operasional PKL.",
+    "tabs": {
+      "profile": "Profil & Titik Lokasi Sekolah",
+      "settings": "Aturan Operasional PKL"
+    },
     "schoolInfo": "Informasi Sekolah",
     "geoSection": "Geo-Location & Geofence",
     "form": {

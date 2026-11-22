@@ -31,6 +31,8 @@ export const formatDateWithWeekday = (value: string | null | undefined, weekday:
     ? toDate(value).toLocaleDateString(intlLocale(), { weekday, day: '2-digit', month: weekday === 'long' ? 'long' : 'short', year: 'numeric' })
     : EMPTY_LABEL;
 
-// Jam dari kolom TIME ("HH:mm:ss"), bukan datetime, jadi cukup dipotong tanpa konversi zona waktu
 export const formatClock = (value: string | null | undefined, fallback: string = EMPTY_LABEL): string =>
   value ? value.slice(0, 5) : fallback;
+
+export const toLocalDate = (date: Date = new Date()): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

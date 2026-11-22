@@ -2,7 +2,6 @@ import { LAYOUT_TOURS } from './layout';
 import { PAGE_TOURS } from './pages';
 import type { TourDefinition, TourRoleKey } from '@/types/Tour/tour';
 
-/** Urutan prioritas peran utama; nama peran sama dengan `RolePermissionSeeder` di backend. */
 const ROLE_PRIORITY: Array<{ key: TourRoleKey; name: string }> = [
   { key: 'hubin', name: 'Hubin' },
   { key: 'kaprog', name: 'Kaprog/Kaprodi' },

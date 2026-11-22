@@ -1,11 +1,9 @@
-/** Mengikuti enum LetterDocumentType dan CounterResetPeriod di backend. */
 export const LETTER_DOCUMENT_TYPES = ['mou', 'proposal', 'certificate'] as const;
 export const COUNTER_RESET_PERIODS = ['annual', 'monthly', 'academic_year', 'never'] as const;
 
 export type LetterDocumentType = typeof LETTER_DOCUMENT_TYPES[number];
 export type CounterResetPeriod = typeof COUNTER_RESET_PERIODS[number];
 
-/** Token bawaan LetterNumberingService::SYSTEM_VARIABLES; token lain dianggap variabel kustom. `counter:N` = counter dengan N digit. */
 export const LETTER_NUMBERING_TOKENS = [
   { token: 'counter:4', key: 'counterPadded' },
   { token: 'counter', key: 'counter' },
@@ -60,7 +58,6 @@ export interface LetterNumberingPreviewPayload {
   reference_date?: string;
 }
 
-/** Mengikuti GenerateLetterNumberRequest: tiap panggilan menaikkan counter format aktif. */
 export interface GenerateLetterNumberPayload {
   document_type: LetterDocumentType;
   custom_values?: Record<string, string>;

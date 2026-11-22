@@ -2,9 +2,9 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SlidersHorizontal } from '@lucide/vue';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import SettingsPanel from '@/components/ui/SettingsPanel.vue';
-import { useAuthStore } from '@/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import SettingsPanel from '@/components/shared/SettingsPanel.vue';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePlatformSettingsQuery } from '@/hooks/Platform/Settings/platformSetting.queries';
 import { useUpdatePlatformSettingMutation } from '@/hooks/Platform/Settings/platformSetting.mutations';
 import type { SettingKey, UpdateSettingPayload } from '@/types/Common/setting';

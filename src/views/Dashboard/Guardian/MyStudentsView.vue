@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
 import { GraduationCap, Loader2, Mail, Phone, School, Users } from '@lucide/vue';

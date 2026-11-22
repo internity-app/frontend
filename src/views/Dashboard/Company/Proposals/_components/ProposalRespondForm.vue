@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { confirmThen } from '@/lib/confirm';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRespondCompanyProposalMutation } from '@/hooks/Company/Proposals/proposal.mutations';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { DetailCallout, DetailSection } from '@/components/ui/detail';
 import { Check, Info, Loader2, Send, X } from '@lucide/vue';
 import type { ProposalDecision } from '@/types/School/PlacementProposals/placementProposal';
 import type { CompanyProposal, CompanyProposalResponseItem } from '@/types/Company/Proposals/proposal';
 
-/** Mengikuti RespondCompanyProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
@@ -49,17 +47,14 @@ const schema = computed(() => z.object({
   ),
 }));
 
-const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm<RespondFormValues>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<RespondFormValues>({
+  schema,
   initialValues: { responses: [] },
 });
 
 const replyLetter = ref<File | null>(null);
 const replyLetterError = ref<string | null>(null);
 
-/**
- * Dipantau lewat daftar id, bukan array-nya, agar refetch latar belakang tidak menghapus jawaban yang sedang diisi.
- */
 const answerableKey = computed(() => answerableStudents.value.map((student) => student.id).join(','));
 
 watch(answerableKey, () => {
@@ -73,10 +68,9 @@ watch(answerableKey, () => {
 }, { immediate: true });
 
 const selectDecision = (index: number, decision: ProposalDecision) => {
-  const rows = values.responses ?? [];
-  setFieldValue('responses', rows.map((row, rowIndex) => (
-    rowIndex === index ? { ...row, status: row.status === decision ? '' : decision } : row
-  )));
+  const row = values.responses[index];
+  if (!row) return;
+  row.status = row.status === decision ? '' : decision;
 };
 
 const onReplyLetterPicked = (file: File | null) => {
@@ -171,18 +165,15 @@ const onSubmit = handleSubmit((formValues) => {
               </div>
             </div>
 
-            <FormField v-if="values.responses?.[index]?.status" v-slot="{ componentField }" :name="`responses[${index}].notes`">
-              <FormItem>
-                <FormLabel>{{ t('companyPortal.proposals.respond.notes') }}</FormLabel>
-                <FormControl>
-                  <Textarea v-bind="componentField" rows="2" :placeholder="t('companyPortal.proposals.respond.notesPlaceholder')" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div v-if="values.responses[index]?.status" class="space-y-2">
+              <Label>{{ t('companyPortal.proposals.respond.notes') }}</Label>
+              <Textarea
+                v-model="values.responses[index].notes"
+                rows="2"
+                :placeholder="t('companyPortal.proposals.respond.notesPlaceholder')"
+              />
+            </div>
           </div>
-
-          <p v-if="errors.responses" class="text-sm text-destructive">{{ errors.responses }}</p>
         </div>
 
         <div class="space-y-2">

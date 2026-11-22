@@ -2,22 +2,16 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
@@ -43,8 +37,8 @@ const schema = computed(() => z.object({
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
 }));
 
-const { handleSubmit, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     username: '',
     full_name: '',
@@ -105,123 +99,78 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="student_number">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.nis') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.students.form.nisPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.nis') }}</Label>
+          <Input v-model="values.student_number" :placeholder="t('schoolPeople.students.form.nisPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="full_name">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.fullName') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.shared.form.fullNamePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.fullName') }}</Label>
+          <Input v-model="values.full_name" :placeholder="t('schoolPeople.shared.form.fullNamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="username">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.username') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.shared.form.usernamePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.username') }}</Label>
+          <Input v-model="values.username" :placeholder="t('schoolPeople.shared.form.usernamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.email') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('schoolPeople.shared.form.emailPlaceholderSchool')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.email') }}</Label>
+          <Input v-model="values.email" type="email" :placeholder="t('schoolPeople.shared.form.emailPlaceholderSchool')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="phone_number">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.phoneOptional') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.shared.form.phonePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.phoneOptional') }}</Label>
+          <Input v-model="values.phone_number" :placeholder="t('schoolPeople.shared.form.phonePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.password') }}</FormLabel>
-            <FormControl>
-              <PasswordInput :placeholder="t('schoolPeople.shared.form.passwordPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.password') }}</Label>
+          <PasswordInput v-model="values.password" :placeholder="t('schoolPeople.shared.form.passwordPlaceholder')" />
+        </div>
 
-        <FormField v-if="canReadClasses" v-slot="{ componentField }" name="class_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.students.form.class') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="classSearch"
-                :model-value="componentField.modelValue || null"
-                :options="classOptions"
-                :loading="isFetchingClasses"
-                :placeholder="t('schoolPeople.students.form.classPlaceholder')"
-                @update:model-value="(val) => setFieldValue('class_id', val === null ? 0 : Number(val))"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="canReadClasses" class="space-y-2">
+          <Label>{{ t('schoolPeople.students.form.class') }}</Label>
+          <AsyncSelect
+            v-model:search="classSearch"
+            :model-value="values.class_id || null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPeople.students.form.classPlaceholder')"
+            @update:model-value="(val) => { values.class_id = val === null ? 0 : Number(val); }"
+          />
+        </div>
 
-        <FormField v-if="canReadGuardians" v-slot="{ componentField }" name="guardian_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.students.form.guardian') }}</FormLabel>
-            <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="guardianSearch"
-                :model-value="componentField.modelValue ?? null"
-                :options="guardianOptions"
-                :loading="isFetchingGuardians"
-                :placeholder="t('schoolPeople.students.form.guardianPlaceholder')"
-                clearable
-                @update:model-value="(val) => setFieldValue('guardian_id', val === null ? null : Number(val))"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="canReadGuardians" class="space-y-2">
+          <Label>{{ t('schoolPeople.students.form.guardian') }}</Label>
+          <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>
+          <AsyncSelect
+            v-model:search="guardianSearch"
+            :model-value="values.guardian_id ?? null"
+            :options="guardianOptions"
+            :loading="isFetchingGuardians"
+            :placeholder="t('schoolPeople.students.form.guardianPlaceholder')"
+            clearable
+            @update:model-value="(val) => { values.guardian_id = val === null ? null : Number(val); }"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="status">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.students.form.statusOptional') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue || undefined"
-              @update:model-value="(val) => setFieldValue('status', val as StudentStatus)"
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolPeople.students.form.statusPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="Active">{{ t('schoolPeople.students.status.Active') }}</SelectItem>
-                <SelectItem value="Alumni">{{ t('schoolPeople.students.status.Alumni') }}</SelectItem>
-                <SelectItem value="Inactive">{{ t('schoolPeople.students.status.Inactive') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.students.form.statusOptional') }}</Label>
+          <Select
+            :model-value="values.status || undefined"
+            @update:model-value="(val) => { values.status = val as StudentStatus; }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPeople.students.form.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Active">{{ t('schoolPeople.students.status.Active') }}</SelectItem>
+              <SelectItem value="Alumni">{{ t('schoolPeople.students.status.Alumni') }}</SelectItem>
+              <SelectItem value="Inactive">{{ t('schoolPeople.students.status.Inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

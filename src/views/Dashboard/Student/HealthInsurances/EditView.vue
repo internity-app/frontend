@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import HealthInsuranceForm from './_components/HealthInsuranceForm.vue';
 import { useStudentHealthInsuranceDetailQuery } from '@/hooks/Student/HealthInsurances/healthInsurance.queries';
 import { useUpdateStudentHealthInsuranceMutation } from '@/hooks/Student/HealthInsurances/healthInsurance.mutations';
@@ -16,14 +16,12 @@ const insuranceId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useStudentHealthInsuranceDetailQuery(insuranceId);
 const { mutate: updateHealthInsurance, isPending } = useUpdateStudentHealthInsuranceMutation();
-const form = ref<InstanceType<typeof HealthInsuranceForm> | null>(null);
 
 const handleUpdate = (payload: HealthInsurancePayload) => {
   updateHealthInsurance({ id: insuranceId.value, payload }, {
     onSuccess: () => {
       router.push({ name: 'student.health-insurances' });
     },
-    onError: (error) => form.value?.applyBackendErrors(error),
   });
 };
 </script>
@@ -43,7 +41,6 @@ const handleUpdate = (payload: HealthInsurancePayload) => {
 
     <HealthInsuranceForm
       v-else
-      ref="form"
       :key="detailData.data.id"
       :insurance="detailData.data"
       :is-pending="isPending"

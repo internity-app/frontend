@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useGenerateLetterNumberMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';
 import { Hash, Loader2 } from '@lucide/vue';
 
@@ -13,7 +13,6 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-/** Sama dengan GenerateLetterNumberRequest::authorize() di backend. */
 const canGenerate = computed(() => authStore.hasPermission('letter-numbering-formats:read')
   || authStore.hasPermission('letter-numbering-formats:create'));
 

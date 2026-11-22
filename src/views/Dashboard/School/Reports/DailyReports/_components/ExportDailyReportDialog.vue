@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useExportDailyReportsMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { DAILY_REPORT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -34,8 +34,8 @@ const schema = computed(() =>
   })
 );
 
-const form = useForm<ExportFormValues>({
-  validationSchema: schema,
+const form = useZodForm<ExportFormValues>({
+  schema,
   initialValues: { format: 'xlsx' },
 });
 
@@ -64,24 +64,19 @@ const onSubmit = form.handleSubmit((values) => {
       </DialogHeader>
 
       <form id="export-daily-report-form" class="space-y-4 py-4" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="format">
-          <FormItem>
-            <FormLabel>{{ t('schoolReports.dailyReports.export.fileFormat') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in DAILY_REPORT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolReports.dailyReports.export.fileFormat') }}</Label>
+          <Select :model-value="form.values.format" @update:model-value="(val) => { form.values.format = val === 'pdf' ? 'pdf' : 'xlsx'; }">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in DAILY_REPORT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </form>
 
       <DialogFooter class="gap-2">

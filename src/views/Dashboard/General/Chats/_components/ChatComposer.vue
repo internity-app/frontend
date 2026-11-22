@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { FileText, Loader2, Mic, Paperclip, Pencil, Send, Square, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { toast } from '@/lib/toast';
-import { formatDuration, validateChatFiles } from '@/lib/chat';
+import { formatDuration, validateChatFiles } from '@/lib/domain/chat';
 import { formatFileSize } from '@/lib/file';
 import { CHAT_MAX_ATTACHMENTS, CHAT_MAX_MESSAGE_LENGTH } from '@/types/Chat/chat';
 import type { ChatMessage, SendChatMessagePayload } from '@/types/Chat/chat';
@@ -31,8 +30,8 @@ const formSchema = computed(() => z.object({
   message: z.string().max(CHAT_MAX_MESSAGE_LENGTH, t('chats.composer.maxLength', { max: CHAT_MAX_MESSAGE_LENGTH })),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: { message: '' },
 });
 
@@ -221,22 +220,17 @@ onBeforeUnmount(() => {
         </Button>
       </template>
 
-      <FormField name="message">
-        <FormItem class="min-w-0 flex-1 space-y-0">
-          <FormControl>
-            <Textarea
-              :model-value="form.values.message"
-              rows="1"
-              class="max-h-32 min-h-10 resize-none rounded-2xl bg-slate-50 px-4"
-              :disabled="disabled"
-              :placeholder="t('chats.composer.placeholder')"
-              @update:model-value="form.setFieldValue('message', String($event))"
-              @keydown="handleKeydown"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="min-w-0 flex-1">
+        <Textarea
+          :model-value="form.values.message"
+          rows="1"
+          class="max-h-32 min-h-10 resize-none rounded-2xl bg-slate-50 px-4"
+          :disabled="disabled"
+          :placeholder="t('chats.composer.placeholder')"
+          @update:model-value="(v) => { form.values.message = String(v) }"
+          @keydown="handleKeydown"
+        />
+      </div>
 
       <Button v-if="!isEditing && !hasContent && canRecord" type="button" variant="teal" size="icon-lg" class="rounded-full" :title="t('chats.composer.record')" :disabled="disabled" @click="startRecording">
         <Mic />

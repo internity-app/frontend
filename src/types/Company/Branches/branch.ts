@@ -6,9 +6,6 @@ export const HOLIDAY_POLICY_OPTIONS: Array<{ value: HolidayPolicy }> = [
   { value: 'NoHolidays' },
 ];
 
-/**
- * Koordinat dikirim backend sebagai angka atau string desimal.
- */
 export interface Branch {
   id: number;
   company_id: number;

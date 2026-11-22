@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Badge } from '@/components/ui/badge';
 import type { DailyReport, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 import { formatClock, formatDateLong, formatDateTimeShort } from '@/lib/date';
-import { getDailyReportStatusVariant, getDailyReportPlacementLabel } from './dailyReportHelpers';
+import { getDailyReportStatusVariant, getDailyReportPlacementLabel } from '@/lib/display';
 import { BookOpen } from '@lucide/vue';
 
 defineProps<{

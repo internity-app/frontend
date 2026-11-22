@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm, useFieldArray } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import AssessmentComponentRow from './AssessmentComponentRow.vue';
 import ComponentColumnHeader from './ComponentColumnHeader.vue';
 import WeightMeter from './WeightMeter.vue';
 import { useAssessmentTemplateFormOptionsQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
-import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/assessment';
+import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/domain/assessment';
 import { numericInput } from '@/lib/utils';
 import { Loader2, Plus, Save, X } from '@lucide/vue';
 import {
@@ -40,10 +40,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const router = useRouter();
 
-/** Template yang sudah dipakai menilai tidak bisa diubah; hanya status aktifnya. */
 const readonly = computed(() => props.template?.has_assessments === true);
 
-/** Target mengikuti jenis penilai: jurusan hanya untuk 'school'/'all', perusahaan hanya untuk 'company'/'all'. */
 const showMajors = (mode?: AssessorMode) => mode !== 'company';
 const showCompanies = (mode?: AssessorMode) => mode !== 'school';
 
@@ -127,8 +125,8 @@ const toPayloadComponents = (nodes: ComponentValues[], withAssessor: boolean): A
 
 const newComponent = (weight = 0): ComponentValues => ({ name: '', assessor: 'school', weight, children: [] });
 
-const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: {
     name: '',
     description: null,
@@ -144,7 +142,8 @@ const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm({
   },
 });
 
-const { fields, push, remove } = useFieldArray('components');
+const addRootComponent = () => values.components.push(newComponent());
+const removeRootComponent = (index: number) => values.components.splice(index, 1);
 
 watch(() => props.template, (template) => {
   if (!template) return;
@@ -168,29 +167,27 @@ watch(() => props.template, (template) => {
 const { data: formOptions } = useAssessmentTemplateFormOptionsQuery();
 const periodOptions = computed(() => formOptions.value?.data?.internship_periods ?? []);
 const majorOptions = computed(() => formOptions.value?.data?.majors ?? []);
-/** Backend hanya menerima mitra aktif sekolah; perusahaan lama yang sudah tidak aktif dibuang saat simpan. */
 const companyOptions = computed(() => formOptions.value?.data?.companies ?? []);
 
 watch(periodOptions, (options) => {
   if (props.template || values.internship_period_id) return;
   const active = options.find((period) => period.is_active);
-  if (active) setFieldValue('internship_period_id', active.id);
+  if (active) values.internship_period_id = active.id;
 });
 
 const toggleId = (field: 'major_ids' | 'company_ids', id: number, checked: boolean) => {
   const current = values[field] ?? [];
-  setFieldValue(field, checked ? [...current, id] : current.filter((item) => item !== id));
+  values[field] = checked ? [...current, id] : current.filter((item) => item !== id);
 };
 
-/** Mengganti jenis penilai mereset target yang disembunyikan menjadi "semua". */
 watch(() => values.assessor_mode, (mode) => {
   if (!showMajors(mode)) {
-    setFieldValue('is_all_majors', true);
-    setFieldValue('major_ids', []);
+    values.is_all_majors = true;
+    values.major_ids = [];
   }
   if (!showCompanies(mode)) {
-    setFieldValue('is_all_companies', true);
-    setFieldValue('company_ids', []);
+    values.is_all_companies = true;
+    values.company_ids = [];
   }
 });
 
@@ -223,67 +220,49 @@ const onSubmit = handleSubmit((formValues) => {
 
     <fieldset :disabled="readonly" class="min-w-0 space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem>
-            <FormLabel>{{ t('assessment.templates.form.name') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('assessment.templates.form.namePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.templates.form.name') }}</Label>
+          <Input v-model="values.name" :placeholder="t('assessment.templates.form.namePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ value, handleChange }" name="internship_period_id">
-          <FormItem>
-            <FormLabel>{{ t('assessment.templates.form.period') }}</FormLabel>
-            <Select :model-value="value ? String(value) : undefined" @update:model-value="(item) => handleChange(Number(item))">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.templates.form.period') }}</Label>
+          <Select :model-value="values.internship_period_id ? String(values.internship_period_id) : undefined" @update:model-value="(item) => (values.internship_period_id = Number(item))">
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.periodPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="weight">
-          <FormItem>
-            <FormLabel>{{ t('assessment.templates.form.templateWeight') }}</FormLabel>
-            <FormControl>
-              <Input type="number" min="1" max="100" step="1" v-bind="componentField" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.templates.form.templateWeight') }}</Label>
+          <Input
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            :model-value="values.weight"
+            @update:model-value="(val) => (values.weight = val === '' ? (undefined as unknown as number) : Number(val))"
+          />
+          <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ value, handleChange }" name="assessor_mode">
-          <FormItem>
-            <FormLabel>{{ t('assessment.templates.form.mode') }}</FormLabel>
-            <Select :model-value="value" @update:model-value="handleChange">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p class="text-xs text-slate-500">{{ t(`assessment.templates.form.modeHint.${values.assessor_mode}`) }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.templates.form.mode') }}</Label>
+          <Select :model-value="values.assessor_mode" @update:model-value="(val) => (values.assessor_mode = val as AssessorMode)">
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t(`assessment.templates.form.modeHint.${values.assessor_mode}`) }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="description">
-          <FormItem>
-            <FormLabel>{{ t('assessment.templates.form.description') }}</FormLabel>
-            <FormControl>
-              <Textarea rows="2" :placeholder="t('assessment.templates.form.descriptionPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.templates.form.description') }}</Label>
+          <Textarea v-model="values.description" rows="2" :placeholder="t('assessment.templates.form.descriptionPlaceholder')" />
+        </div>
       </div>
 
       <div class="space-y-4 pb-6 border-b border-slate-100">
@@ -292,45 +271,35 @@ const onSubmit = handleSubmit((formValues) => {
           <p class="text-sm text-slate-500">{{ t('assessment.templates.form.targetHint') }}</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div v-if="showMajors(values.assessor_mode)" class="space-y-3">
-          <FormField v-slot="{ value, handleChange }" name="is_all_majors">
-            <FormItem>
-              <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                <input type="checkbox" :checked="value" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="handleChange(($event.target as HTMLInputElement).checked)" />
-                {{ t('assessment.templates.form.allMajors') }}
-              </label>
-            </FormItem>
-          </FormField>
-          <div v-if="!values.is_all_majors" class="space-y-2">
-            <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
-              <label v-for="major in majorOptions" :key="major.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" :checked="values.major_ids?.includes(major.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('major_ids', major.id, ($event.target as HTMLInputElement).checked)" />
-                {{ major.name }}
-              </label>
+          <div v-if="showMajors(values.assessor_mode)" class="space-y-3">
+            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input v-model="values.is_all_majors" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" />
+              {{ t('assessment.templates.form.allMajors') }}
+            </label>
+            <div v-if="!values.is_all_majors" class="space-y-2">
+              <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
+                <label v-for="major in majorOptions" :key="major.id" class="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" :checked="values.major_ids?.includes(major.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('major_ids', major.id, ($event.target as HTMLInputElement).checked)" />
+                  {{ major.name }}
+                </label>
+              </div>
             </div>
-            <p v-if="errors.major_ids" class="text-sm font-medium text-destructive">{{ errors.major_ids }}</p>
           </div>
-        </div>
 
-        <div v-if="showCompanies(values.assessor_mode)" class="space-y-3">
-          <FormField v-slot="{ value, handleChange }" name="is_all_companies">
-            <FormItem>
-              <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                <input type="checkbox" :checked="value" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="handleChange(($event.target as HTMLInputElement).checked)" />
-                {{ t('assessment.templates.form.allCompanies') }}
-              </label>
-            </FormItem>
-          </FormField>
-          <div v-if="!values.is_all_companies" class="space-y-2">
-            <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
-              <label v-for="company in companyOptions" :key="company.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" :checked="values.company_ids?.includes(company.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('company_ids', company.id, ($event.target as HTMLInputElement).checked)" />
-                {{ company.name }}
-              </label>
+          <div v-if="showCompanies(values.assessor_mode)" class="space-y-3">
+            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input v-model="values.is_all_companies" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" />
+              {{ t('assessment.templates.form.allCompanies') }}
+            </label>
+            <div v-if="!values.is_all_companies" class="space-y-2">
+              <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
+                <label v-for="company in companyOptions" :key="company.id" class="flex items-center gap-2 text-sm cursor-pointer">
+                  <input type="checkbox" :checked="values.company_ids?.includes(company.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('company_ids', company.id, ($event.target as HTMLInputElement).checked)" />
+                  {{ company.name }}
+                </label>
+              </div>
             </div>
-            <p v-if="errors.company_ids" class="text-sm font-medium text-destructive">{{ errors.company_ids }}</p>
           </div>
-        </div>
         </div>
       </div>
 
@@ -341,37 +310,34 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <WeightMeter :total="rootTotal" :label="t('assessment.templates.form.totalWeight')" />
-        <p v-if="typeof errors.components === 'string'" class="text-sm font-medium text-destructive">{{ errors.components }}</p>
 
         <ComponentColumnHeader :is-root="true" :show-assessor="values.assessor_mode === 'all'" />
 
         <AssessmentComponentRow
-          v-for="(field, index) in fields"
-          :key="field.key"
-          :path="`components[${index}]`"
+          v-for="(component, index) in values.components"
+          :key="component.id ?? index"
+          :component="component"
           :depth="1"
           :mode="values.assessor_mode ?? 'all'"
-          @remove="remove(index)"
+          @remove="removeRootComponent(index)"
         />
 
-        <Button type="button" variant="outline" size="sm" @click="push(newComponent())">
+        <Button type="button" variant="outline" size="sm" @click="addRootComponent">
           <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addComponent') }}
         </Button>
       </div>
     </fieldset>
 
     <div class="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-slate-100">
-      <FormField v-slot="{ value, handleChange }" name="is_active">
-        <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-          <input
-            type="checkbox"
-            :checked="readonly ? template?.is_active : value"
-            class="h-4 w-4 rounded border-slate-300 accent-navy-internity"
-            @change="(event) => readonly ? emit('toggleActive', (event.target as HTMLInputElement).checked) : handleChange((event.target as HTMLInputElement).checked)"
-          />
-          {{ t('assessment.templates.form.active') }}
-        </label>
-      </FormField>
+      <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+        <input
+          type="checkbox"
+          :checked="readonly ? template?.is_active : values.is_active"
+          class="h-4 w-4 rounded border-slate-300 accent-navy-internity"
+          @change="(event) => readonly ? emit('toggleActive', (event.target as HTMLInputElement).checked) : (values.is_active = (event.target as HTMLInputElement).checked)"
+        />
+        {{ t('assessment.templates.form.active') }}
+      </label>
 
       <div class="flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessment-templates')">

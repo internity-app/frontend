@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
-import { h, computed } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useRoleAccess } from '@/composables/Common/useRoleAccess';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
 import { useRolesQuery } from '@/hooks/System/Roles/role.queries';
 import { useDeleteRoleMutation } from '@/hooks/System/Roles/role.mutations';
 import { Shield, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Role } from '@/types/System/Roles/role';
 
 const router = useRouter();
@@ -27,6 +28,7 @@ const canDelete = computed(() => authStore.hasPermission('rbac:delete'));
 
 const { data, isLoading } = useRolesQuery();
 const { mutate: deleteRole, isPending: isDeleting } = useDeleteRoleMutation();
+const roles = computed<Role[]>(() => data.value?.data ?? []);
 
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('system.roles.index.confirmDelete') }, () => deleteRole(id));
@@ -36,48 +38,6 @@ const roleTypeLabel = (roleType: string | null | undefined): string => {
   const key = `system.roles.type.${roleType?.toLowerCase() ?? ''}`;
   return te(key) ? t(key) : roleType ?? '-';
 };
-
-const columns = computed<ColumnDef<Role>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    accessorKey: 'name',
-    header: t('system.roles.columns.name'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.name),
-  },
-  {
-    accessorKey: 'role_type',
-    header: t('system.roles.columns.type'),
-    cell: ({ row }) => h(Badge, { variant: getRoleTypeVariant(row.original.role_type), class: 'px-2.5 py-1' }, () => roleTypeLabel(row.original.role_type)),
-  },
-  {
-    accessorKey: 'description',
-    header: t('system.roles.columns.description'),
-    cell: ({ row }) => h('span', { class: 'text-slate-500 text-sm' }, row.original.description || '-'),
-  },
-  {
-    id: 'actions',
-    header: t('system.common.action'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && canManageRole(row.original) && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('system.roles.managePermissions'),
-        onClick: () => router.push({ name: 'system.roles.permissions', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && canManageRole(row.original) && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('system.roles.delete'),
-        onClick: () => handleDelete(row.original.id),
-        disabled: isDeleting.value
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -99,10 +59,62 @@ const columns = computed<ColumnDef<Role>[]>(() => [
       {{ t('system.roles.index.info') }}
     </div>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data || []"
-      :is-loading="isLoading"
-    />
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
+              <TableHead>{{ t('system.roles.columns.name') }}</TableHead>
+              <TableHead>{{ t('system.roles.columns.type') }}</TableHead>
+              <TableHead>{{ t('system.roles.columns.description') }}</TableHead>
+              <TableHead>{{ t('system.common.action') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="roles.length">
+              <TableRow v-for="(row, idx) in roles" :key="row.id">
+                <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-bold text-navy-internity">{{ row.name }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getRoleTypeVariant(row.role_type)" class="px-2.5 py-1">
+                    {{ roleTypeLabel(row.role_type) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-500">{{ row.description || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate && canManageRole(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('system.roles.managePermissions')"
+                      @click="router.push({ name: 'system.roles.permissions', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && canManageRole(row)"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('system.roles.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+    </div>
   </div>
 </template>

@@ -2,8 +2,8 @@
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { Calendar, CalendarDays, Clock } from '@lucide/vue';
 import AcademicYearsTab from './_components/AcademicYearsTab.vue';
 import InternshipPeriodsTab from './_components/InternshipPeriodsTab.vue';
@@ -17,7 +17,6 @@ const tabs = computed(() => [
   { key: 'internship_periods' as const, label: t('schoolAcademic.academic.index.tabs.internshipPeriods'), icon: Clock },
 ]);
 
-/** Tab baru dipasang saat pertama dibuka, lalu tetap terpasang supaya state tabelnya tidak hilang. */
 const visited = reactive<Record<AcademicTab, boolean>>({ academic_years: false, internship_periods: false });
 watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 </script>

@@ -2,19 +2,15 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'vee-validate'
+import { useZodForm } from '@/composables/Common/useZodForm'
 import { PinInputInput, PinInputRoot } from 'reka-ui'
 import * as z from 'zod'
 import { Loader2, ArrowLeft } from '@lucide/vue'
-import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
 import { PasswordInput } from '@/components/ui/password-input'
-import AuthSplitLayout from '@/components/ui/AuthSplitLayout.vue'
+import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue'
 import { useForgotPasswordMutation, useResetPasswordMutation, useVerifyOtpMutation } from '@/hooks/Authentication/auth.mutations'
 import type { ResetPasswordPayload, VerifyOtpPayload } from '@/types/Authentication/Auth'
-import type { AxiosError } from 'axios'
-import type { ApiErrorResponse } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,53 +23,29 @@ const CODE_LENGTH = 6
 
 const resetToken = ref<string | null>(null)
 
-const applyBackendErrors = (
-  error: unknown,
-  setFieldError: (field: string, message: string) => void,
-  fieldMap: Record<string, string>,
-) => {
-  const axiosError = error as AxiosError<ApiErrorResponse>
-  const backendErrors = axiosError.response?.status === 422 ? axiosError.response.data?.errors : undefined
-  if (!backendErrors) return
-  for (const field in backendErrors) {
-    const formField = fieldMap[field]
-    if (formField) setFieldError(formField, backendErrors[field][0])
-    else toast.error(backendErrors[field][0])
-  }
-}
-
-/**
- * Pakai defineField (bukan <FormField>) karena FormField meng-inject form
- * yang dibuat terakhir (form kata sandi di bawah).
- */
-const otpForm = useForm({
-  validationSchema: computed(() => z.object({
+const otpForm = useZodForm({
+  schema: computed(() => z.object({
     token: z.string().trim().length(CODE_LENGTH, t('auth.reset.validation.codeLength')),
   })),
   initialValues: { token: '' },
 })
-const [otpToken] = otpForm.defineField('token')
 const otpDigits = ref<string[]>([])
 const setOtpDigits = (digits: string[]) => {
   otpDigits.value = digits.map((digit) => digit.toUpperCase())
-  otpToken.value = otpDigits.value.join('')
+  otpForm.values.token = otpDigits.value.join('')
 }
 
-const { mutateAsync: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation()
+const { mutate: verifyOtp, isPending: isVerifying } = useVerifyOtpMutation()
 const { mutate: resendCode, isPending: isResending } = useForgotPasswordMutation()
 
-const onVerify = otpForm.handleSubmit(async (values) => {
+const onVerify = otpForm.handleSubmit((values) => {
   if (isVerifying.value) return
-  /**
-   * Backend membuat kode dengan huruf kapital dan memeriksanya case-sensitive.
-   */
   const payload: VerifyOtpPayload = { email, token: values.token.toUpperCase() }
-  try {
-    const res = await verifyOtp(payload)
-    resetToken.value = res.data?.reset_token ?? null
-  } catch (error: unknown) {
-    applyBackendErrors(error, (f, m) => otpForm.setFieldError(f as 'token', m), { token: 'token' })
-  }
+  verifyOtp(payload, {
+    onSuccess: (res) => {
+      resetToken.value = res.data?.reset_token ?? null
+    },
+  })
 })
 
 const resetSchema = computed(() => z.object({
@@ -84,13 +56,14 @@ const resetSchema = computed(() => z.object({
   path: ['confirmPassword'],
 }))
 
-const form = useForm({
-  validationSchema: resetSchema,
+const form = useZodForm({
+  schema: resetSchema,
+  initialValues: { password: '', confirmPassword: '' },
 })
 
-const { mutateAsync: resetMutation, isPending: isLoading } = useResetPasswordMutation()
+const { mutate: resetMutation, isPending: isLoading } = useResetPasswordMutation()
 
-const onSubmit = form.handleSubmit(async (values) => {
+const onSubmit = form.handleSubmit((values) => {
   if (!resetToken.value) return
   const payload: ResetPasswordPayload = {
     email,
@@ -99,15 +72,7 @@ const onSubmit = form.handleSubmit(async (values) => {
     password_confirmation: values.confirmPassword
   }
 
-  try {
-    await resetMutation(payload)
-  } catch (error: unknown) {
-    applyBackendErrors(
-      error,
-      (f, m) => form.setFieldError(f as 'password' | 'confirmPassword', m),
-      { password: 'password', password_confirmation: 'confirmPassword' },
-    )
-  }
+  resetMutation(payload)
 })
 </script>
 
@@ -141,9 +106,8 @@ const onSubmit = form.handleSubmit(async (values) => {
             class="h-11 w-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold text-navy-internity uppercase shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-navy-internity focus-visible:ring-3 focus-visible:ring-navy-internity/15 disabled:opacity-50"
           />
         </PinInputRoot>
-        <p class="mt-2 h-5 text-center text-sm font-medium text-destructive">{{ otpForm.errors.value.token }}</p>
 
-        <Button type="submit" variant="navy" class="mt-1 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
+        <Button type="submit" variant="navy" class="mt-6 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isVerifying">
           <Loader2 v-if="isVerifying" class="size-5 animate-spin" />
           <span v-else>{{ t('auth.reset.verify') }}</span>
         </Button>
@@ -161,36 +125,22 @@ const onSubmit = form.handleSubmit(async (values) => {
         </p>
       </form>
 
-      <form v-else class="mt-8 space-y-0" @submit="onSubmit">
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem class="relative pb-5">
-            <FormControl>
-              <PasswordInput
-                autocomplete="new-password"
-                :placeholder="t('auth.reset.newPasswordPlaceholder')"
-                v-bind="componentField"
-                :disabled="isLoading"
-                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
-              />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+      <form v-else class="mt-8 space-y-4" @submit="onSubmit">
+        <PasswordInput
+          v-model="form.values.password"
+          autocomplete="new-password"
+          :placeholder="t('auth.reset.newPasswordPlaceholder')"
+          :disabled="isLoading"
+          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+        />
 
-        <FormField v-slot="{ componentField }" name="confirmPassword">
-          <FormItem class="relative pb-5">
-            <FormControl>
-              <PasswordInput
-                autocomplete="new-password"
-                :placeholder="t('auth.reset.confirmPlaceholder')"
-                v-bind="componentField"
-                :disabled="isLoading"
-                class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
-              />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-5 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <PasswordInput
+          v-model="form.values.confirmPassword"
+          autocomplete="new-password"
+          :placeholder="t('auth.reset.confirmPlaceholder')"
+          :disabled="isLoading"
+          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+        />
 
         <Button type="submit" variant="navy" class="mt-4 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
           <Loader2 v-if="isLoading" class="size-5 animate-spin" />

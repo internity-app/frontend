@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import { getScoreVariant } from '@/lib/display';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import { formatScore, getScoreVariant } from '@/lib/display';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardCheck, Plus, Edit } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { PlacementAssessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
 
 const router = useRouter();
@@ -44,6 +45,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useAssessmentsQuery(queryFilters);
+const items = computed<PlacementAssessment[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
 const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
@@ -53,66 +55,6 @@ const handleResetFilters = () => {
   academicYearId.value = undefined;
   resetPagination();
 };
-
-const formatScore = (score: number | null) => (score === null ? '-' : score.toFixed(2));
-
-const scoreCell = (score: number | null) => h(Badge, { variant: getScoreVariant(score) }, () => formatScore(score));
-
-const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('assessment.common.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'placement',
-    header: t('assessment.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.internship_placement?.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_placement?.student?.student_number || '-')
-    ])
-  },
-  {
-    id: 'template',
-    header: t('assessment.columns.template'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.assessment_template?.name || '-')
-  },
-  {
-    id: 'school_score',
-    header: t('assessment.columns.schoolScore'),
-    cell: ({ row }) => scoreCell(row.original.school_score)
-  },
-  {
-    id: 'company_score',
-    header: t('assessment.columns.companyScore'),
-    cell: ({ row }) => scoreCell(row.original.company_score)
-  },
-  {
-    id: 'total_score',
-    header: t('assessment.columns.totalScore'),
-    cell: ({ row }) => scoreCell(row.original.total_score)
-  },
-  {
-    id: 'updated_at',
-    header: t('assessment.columns.updated'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, formatDate(row.original.updated_at))
-  },
-  {
-    id: 'actions',
-    header: t('assessment.common.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('assessment.school.index.correct'),
-        onClick: () => router.push({ name: 'school.assessments.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -129,20 +71,8 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -157,7 +87,78 @@ const columns = computed<ColumnDef<PlacementAssessment>[]>(() => [
             :placeholder="t('assessment.school.index.searchPlaceholder')"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('assessment.common.number') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.student') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.template') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.schoolScore') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.companyScore') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.totalScore') }}</TableHead>
+              <TableHead>{{ t('assessment.columns.updated') }}</TableHead>
+              <TableHead>{{ t('assessment.common.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.internship_placement?.student?.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.internship_placement?.student?.student_number || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.assessment_template?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getScoreVariant(row.school_score)">{{ formatScore(row.school_score) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getScoreVariant(row.company_score)">{{ formatScore(row.company_score) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getScoreVariant(row.total_score)">{{ formatScore(row.total_score) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ formatDate(row.updated_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('assessment.school.index.correct')"
+                      @click="router.push({ name: 'school.assessments.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

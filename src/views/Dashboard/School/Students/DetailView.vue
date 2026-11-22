@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { h, computed } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { confirmThen } from '@/lib/confirm';
 import { getInitials } from '@/lib/display';
-import BaseTable from '@/components/ui/BaseTable.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import {
   DetailEmptyState,
   DetailField,
@@ -20,13 +19,15 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useStudentGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { Users, UserRound, Edit, Ban, GraduationCap, IdCard, Phone, BookOpen, ShieldCheck } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian } from '@/types/School/Guardians/guardian';
 import type { StudentStatus } from '@/types/School/Students/student';
 
@@ -77,45 +78,6 @@ const handleRevoke = (guardian: Guardian) => {
     variant: 'destructive'
   }, () => revokeGuardian({ studentId: studentId.value, guardianId: guardian.id }));
 };
-
-const columns = computed<ColumnDef<Guardian>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'guardian',
-    header: t('schoolPeople.students.detail.columns.guardian'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
-    ])
-  },
-  {
-    id: 'relationship',
-    header: t('schoolPeople.shared.relationship'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.relationship || '-')
-  },
-  {
-    id: 'phone',
-    header: t('schoolPeople.shared.phone'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.phone_number || '-')
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canRevoke.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('schoolPeople.students.detail.revokeConfirm.title'),
-        disabled: isRevoking.value,
-        onClick: () => handleRevoke(row.original)
-      }, () => h(Ban, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -199,12 +161,53 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
         :icon="Users"
         :padded="false"
       >
-        <BaseTable
-          :columns="columns"
-          :data="guardians"
-          :is-loading="isLoadingGuardians"
-          flush
-        />
+        <div class="relative overflow-hidden bg-white">
+          <Table :loading="isLoadingGuardians">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.students.detail.columns.guardian') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.shared.relationship') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.shared.phone') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="guardians.length">
+                <TableRow v-for="(row, idx) in guardians" :key="row.id">
+                  <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                  <TableCell>
+                    <div class="flex flex-col">
+                      <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                      <span class="text-xs text-slate-500">{{ row.email || '-' }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-sm">{{ row.relationship || '-' }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-sm">{{ row.phone_number || '-' }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-2">
+                      <Button
+                        v-if="canRevoke"
+                        variant="destructive"
+                        size="icon"
+                        :title="t('schoolPeople.students.detail.revokeConfirm.title')"
+                        :disabled="isRevoking"
+                        @click="handleRevoke(row)"
+                      >
+                        <Ban class="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </template>
+              <TableEmpty v-else-if="!isLoadingGuardians" />
+            </TableBody>
+          </Table>
+        </div>
       </DetailSection>
     </template>
 

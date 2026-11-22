@@ -19,10 +19,6 @@ export interface ClaimPairingResult {
   verified_at: string;
 }
 
-/**
- * Daftar dengan email + kata sandi + nama, atau dengan Google (`id_token`).
- * `pairing_code` diambil backend dari URL, tidak perlu dikirim.
- */
 export interface RegisterGuardianPayload {
   email?: string;
   password?: string;

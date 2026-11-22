@@ -20,15 +20,9 @@ import { cn } from '@/lib/utils';
 export interface AsyncSelectOption {
   value: string | number;
   label: string | null;
-  /** Keterangan di bawah label pada daftar pilihan, satu baris per item (misalnya NIS, kelas, jurusan). */
   details?: Array<{ label: string; value: string }>;
 }
 
-/**
- * Select dengan pencarian ke server. Komponen ini tidak memanggil API sendiri: induk memegang query-nya
- * dan mengisi `options` dari hasil pencarian `v-model:search` (sudah di-debounce).
- * `selectedLabel` dipakai untuk menampilkan nilai awal (mode edit) yang belum ada di `options`.
- */
 const props = withDefaults(defineProps<{
   options: AsyncSelectOption[];
   selectedLabel?: string | null;
@@ -55,10 +49,6 @@ const labelCache = ref(props.selectedLabel ?? '');
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
-/**
- * Pencarian hanya mengikuti ketikan pengguna. Teks input yang berubah karena memilih opsi (nama pilihan) tidak boleh
- * menjadi kata kunci, kalau tidak daftar tinggal berisi pilihan itu, termasuk di select lain yang memakai `search` yang sama.
- */
 const onInput = (event: Event) => {
   clearTimeout(searchTimer);
   const value = (event.target as HTMLInputElement).value;

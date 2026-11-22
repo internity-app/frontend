@@ -1,25 +1,27 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
+import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useDeleteStudentMutation, useExportStudentsMutation } from '@/hooks/School/Students/student.mutations';
 import { confirmThen } from '@/lib/confirm';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
 import { Users, Plus, Edit, Upload, Eye, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
 import type { ReportExportFormat } from '@/types/api';
@@ -50,6 +52,7 @@ const queryFilters = computed<StudentFilters>(() => {
 });
 
 const { data, isLoading } = useStudentsQuery(queryFilters);
+const items = computed<Student[]>(() => data.value?.data?.data ?? []);
 const { mutate: exportStudents, isPending: isExporting } = useExportStudentsMutation();
 
 const handleExport = (format: ReportExportFormat) => {
@@ -126,76 +129,6 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
   Alumni: 'secondary',
   Inactive: 'destructive'
 };
-
-const columns = computed<ColumnDef<Student>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'student_number',
-    header: t('schoolPeople.shared.nis'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-slate-700' }, row.original.student_number)
-  },
-  {
-    id: 'full_name',
-    header: t('schoolPeople.students.index.columns.name'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
-    ])
-  },
-  {
-    id: 'class',
-    header: t('schoolPeople.shared.class'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.class?.name || '-')
-  },
-  {
-    id: 'major',
-    header: t('schoolPeople.shared.major'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.class?.major?.name || '-')
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPeople.shared.status'),
-    cell: ({ row }) => {
-      const status = row.original.status;
-      if (!status) return h('span', { class: 'text-sm' }, '-');
-      return h(Badge, { variant: STATUS_BADGE_VARIANTS[status] }, () => statusLabel(status));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.shared.detail'),
-          onClick: () => router.push({ name: 'school.students.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.shared.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPeople.shared.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -218,20 +151,8 @@ const columns = computed<ColumnDef<Student>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="filters.search"
@@ -276,8 +197,94 @@ const columns = computed<ColumnDef<Student>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.nis') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.students.index.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.class') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.major') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.status') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-semibold text-slate-700">{{ row.student_number }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.email || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.class?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.class?.major?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="row.status" :variant="STATUS_BADGE_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                  <span v-else class="text-sm">-</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.shared.detail')"
+                      @click="router.push({ name: 'school.students.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.shared.edit')"
+                      @click="handleEdit(row.id)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPeople.shared.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ImportStudentModal v-model:open="showImportModal" />
   </div>

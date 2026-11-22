@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DASHBOARD_ROLE_OPTIONS } from '@/types/Dashboard/Overview/common';
 import type { DashboardRole } from '@/types/Dashboard/Overview/common';
@@ -23,10 +23,6 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const academicYearId = ref<number | undefined>(undefined);
 
-/**
- * Backend: period_id hanya berpengaruh pada dashboard admin/sekolah/perusahaan;
- * role_type hanya dihormati bila akun memiliki peran itu.
- */
 const showPeriodFilter = computed(() => props.activeRole === 'admin' || props.activeRole === 'school' || props.activeRole === 'company');
 const showRoleFilter = computed(() => (authStore.user?.roles?.length ?? 0) > 1);
 
@@ -50,9 +46,6 @@ const hasActiveFilters = computed(() =>
   requestedRole.value !== undefined || (!hasAcademicYears.value && periodId.value !== undefined && periodId.value !== defaultPeriodId.value)
 );
 
-/**
- * Tanpa tahun ajaran, pilihan periode dipasang langsung di sini (komponen filter tidak dipakai), jadi periode aktif dipilih di sini juga.
- */
 watch([periods, periodId, hasAcademicYears], () => {
   if (hasAcademicYears.value || periodId.value !== undefined || !periods.value.length) return;
   periodId.value = (periods.value.find((p) => p.is_active) ?? periods.value[0]).id;

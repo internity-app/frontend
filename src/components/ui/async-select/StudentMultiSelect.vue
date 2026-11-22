@@ -8,9 +8,7 @@ import type { PickedStudent } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
   options: Array<{ value: number; label: string; majorId?: number | null; details?: Array<{ label: string; value: string }> }>;
-  /** Siswa yang sudah dipakai mapping lain; backend menolak siswa yang sama di dua mapping. */
   excludeIds: number[];
-  /** Bila diisi, hanya siswa dari jurusan ini yang bisa dipilih. */
   majorId?: number | null;
   loading?: boolean;
   placeholder: string;

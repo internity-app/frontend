@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRejectMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { Loader2, X } from '@lucide/vue';
 
@@ -25,8 +25,8 @@ const schema = computed(() => z.object({
   rejection_reason: z.string().trim().min(1, t('schoolMous.validation.rejectionReasonRequired')).max(1000, t('schoolMous.validation.rejectionReasonMax')),
 }));
 
-const { handleSubmit, resetForm } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: { rejection_reason: '' },
 });
 
@@ -36,8 +36,8 @@ watch(() => props.open, (open) => {
 
 const { mutate: rejectMou, isPending } = useRejectMouMutation();
 
-const onSubmit = handleSubmit((values) => {
-  rejectMou({ id: props.mouId, payload: { rejection_reason: values.rejection_reason } }, {
+const onSubmit = handleSubmit((formValues) => {
+  rejectMou({ id: props.mouId, payload: { rejection_reason: formValues.rejection_reason } }, {
     onSuccess: () => emit('update:open', false)
   });
 });
@@ -52,15 +52,10 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form id="reject-mou-form" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="rejection_reason">
-          <FormItem>
-            <FormLabel>{{ t('schoolMous.reject.reason') }}</FormLabel>
-            <FormControl>
-              <Textarea :placeholder="t('schoolMous.reject.reasonPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolMous.reject.reason') }}</Label>
+          <Textarea v-model="values.rejection_reason" :placeholder="t('schoolMous.reject.reasonPlaceholder')" />
+        </div>
       </form>
 
       <DialogFooter>

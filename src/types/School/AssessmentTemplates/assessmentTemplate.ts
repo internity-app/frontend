@@ -11,7 +11,6 @@ export const ASSESSOR_SIDE_VARIANTS: Record<AssessorSide, BadgeVariants['variant
   company: 'teal',
 };
 
-/** Simpul pohon komponen: hanya daun (children kosong) yang dinilai. */
 export interface AssessmentComponent {
   id: number;
   name: string;
@@ -52,7 +51,6 @@ export interface AssessmentTemplateFilters {
   company_id?: number;
 }
 
-/** `assessor` hanya dikirim pada komponen utama saat mode 'all'. */
 export interface AssessmentTemplateComponentPayload {
   id?: number;
   name: string;

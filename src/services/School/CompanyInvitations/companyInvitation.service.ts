@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type {
   BulkCompanyInvitationsPayload,

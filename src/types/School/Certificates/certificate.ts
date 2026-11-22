@@ -53,7 +53,6 @@ export interface Certificate {
   internship_placement?: CertificatePlacement;
   type: string;
   certificate_number: string | null;
-  /** Kode untuk verifikasi publik, berformat XXXX-XXXX-XXXX-XXXX. Nomor sertifikat tidak lagi membuka halaman publik. */
   verification_code: string | null;
   issue_date: string | null;
   final_score: number | null;

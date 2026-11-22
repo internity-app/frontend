@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
 import type { PlacementBulkPayload, PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { i18n } from '@/plugins/i18n';
+import { i18n } from '@/lib/plugins/i18n';
 
 export const useCreatePlacementMutation = () => {
   const queryClient = useQueryClient();

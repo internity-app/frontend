@@ -1,25 +1,26 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { getDurationDays, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { UserCheck, Edit } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Placement } from '@/types/School/Placements/placement';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
@@ -92,76 +93,6 @@ const handleCompanyChange = (value: unknown) => {
   companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
-
-const columns = computed<ColumnDef<Placement>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('companyOps.allocations.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.class?.name || '-')
-    ])
-  },
-  {
-    id: 'placement',
-    header: t('companyOps.allocations.columns.placement'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company_branch?.name || '-'),
-      row.original.company?.name ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name) : null
-    ])
-  },
-  {
-    id: 'period',
-    header: t('companyOps.allocations.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
-  },
-  {
-    id: 'duration',
-    header: t('companyOps.allocations.columns.duration'),
-    cell: ({ row }) => {
-      const days = getDurationDays(row.original.start_date, row.original.end_date);
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, t('companyOps.shared.daysCount', { count: days })) : null
-      ]);
-    }
-  },
-  {
-    id: 'company_supervisor',
-    header: t('companyOps.allocations.columns.companySupervisor'),
-    cell: ({ row }) => row.original.company_supervisor
-      ? h('span', { class: 'text-sm text-slate-700' }, row.original.company_supervisor.full_name || '-')
-      : h(Badge, { variant: 'warning' }, () => t('companyOps.allocations.index.notAllocated'))
-  },
-  {
-    id: 'school_supervisor',
-    header: t('companyOps.allocations.columns.schoolSupervisor'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.school_supervisor?.full_name || '-')
-  },
-  {
-    accessorKey: 'status',
-    header: t('companyOps.shared.status'),
-    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => getPlacementStatusLabel(row.original.status))
-  },
-  {
-    id: 'actions',
-    header: t('companyOps.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: row.original.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate'),
-        onClick: () => router.push({ name: 'company.allocations.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -172,20 +103,8 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       :icon="UserCheck"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="rows"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="lastPage"
-      :total-data="pageData?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < lastPage"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="[]"
@@ -227,7 +146,92 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyOps.shared.no') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.student') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.placement') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.period') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.duration') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.companySupervisor') }}</TableHead>
+              <TableHead>{{ t('companyOps.allocations.columns.schoolSupervisor') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.status') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="rows.length">
+              <TableRow v-for="(row, idx) in rows" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.student?.student_number || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.student?.class?.name || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.company_branch?.name || '-' }}</span>
+                    <span v-if="row.company?.name" class="text-xs text-slate-500">{{ row.company.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ formatDate(row.start_date) }} - {{ formatDate(row.end_date) }}</span>
+                    <span v-if="getDurationDays(row.start_date, row.end_date)" class="text-xs text-slate-500">
+                      {{ t('companyOps.shared.daysCount', { count: getDurationDays(row.start_date, row.end_date) }) }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span v-if="row.company_supervisor" class="text-sm text-slate-700">{{ row.company_supervisor.full_name || '-' }}</span>
+                  <Badge v-else variant="warning">{{ t('companyOps.allocations.index.notAllocated') }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.school_supervisor?.full_name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getPlacementStatusVariant(row.status)">{{ getPlacementStatusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="row.company_supervisor ? t('companyOps.allocations.index.change') : t('companyOps.allocations.index.allocate')"
+                      @click="router.push({ name: 'company.allocations.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="lastPage"
+        :total-data="pageData?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < lastPage"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

@@ -28,7 +28,6 @@ const delegatedProps = reactiveOmit(props, "class", "overlayClass")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
-/** Klik pada portal Select tidak boleh menutup Dialog; hapus bila reka-ui sudah memperbaikinya. */
 const handlePointerDownOutside = (e: Event) => {
   const target = e.target as HTMLElement | null
   if (target?.closest('[data-slot="select-content"], [data-slot="date-input-content"]')) {

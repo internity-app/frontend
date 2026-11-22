@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { MessageSquarePlus, MessagesSquare, WifiOff } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { useChatStore } from '@/stores/chat';
+import { useChatStore } from '@/lib/stores/chat';
 import ChatEmptyState from './_components/ChatEmptyState.vue';
 import ChatFilterDialog from './_components/ChatFilterDialog.vue';
 import ChatRoomInfoDialog from './_components/ChatRoomInfoDialog.vue';

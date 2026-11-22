@@ -4,9 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import RejectMouDialog from './_components/RejectMouDialog.vue';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {

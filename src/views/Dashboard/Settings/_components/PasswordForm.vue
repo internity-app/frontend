@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useChangePasswordMutation } from '@/hooks/Authentication/settings.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Loader2, Save } from '@lucide/vue';
 import type { ChangePasswordPayload } from '@/types/Authentication/Auth';
 
@@ -24,8 +24,8 @@ const formSchema = computed(() => z.object({
   path: ['password_confirmation'],
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     current_password: '',
     password: '',
@@ -43,36 +43,21 @@ const onSubmit = form.handleSubmit((values) => {
 
 <template>
   <form @submit="onSubmit" class="space-y-4">
-    <FormField v-slot="{ componentField }" name="current_password">
-      <FormItem class="space-y-2">
-        <FormLabel>{{ t('settings.password.current') }}</FormLabel>
-        <FormControl>
-          <PasswordInput v-bind="componentField" :placeholder="t('settings.password.currentPlaceholder')" />
-        </FormControl>
-        <FormMessage />
-      </FormItem>
-    </FormField>
+    <div class="space-y-2">
+      <Label>{{ t('settings.password.current') }}</Label>
+      <PasswordInput v-model="form.values.current_password" :placeholder="t('settings.password.currentPlaceholder')" />
+    </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <FormField v-slot="{ componentField }" name="password">
-        <FormItem class="space-y-2">
-          <FormLabel>{{ t('settings.password.new') }}</FormLabel>
-          <FormControl>
-            <PasswordInput v-bind="componentField" :placeholder="t('settings.password.newPlaceholder')" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('settings.password.new') }}</Label>
+        <PasswordInput v-model="form.values.password" :placeholder="t('settings.password.newPlaceholder')" />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="password_confirmation">
-        <FormItem class="space-y-2">
-          <FormLabel>{{ t('settings.password.confirm') }}</FormLabel>
-          <FormControl>
-            <PasswordInput v-bind="componentField" :placeholder="t('settings.password.confirmPlaceholder')" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('settings.password.confirm') }}</Label>
+        <PasswordInput v-model="form.values.password_confirmation" :placeholder="t('settings.password.confirmPlaceholder')" />
+      </div>
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">

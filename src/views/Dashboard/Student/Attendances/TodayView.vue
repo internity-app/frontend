@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -11,7 +11,7 @@ import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { isMobileDevice, requestMotionPermission } from '@/lib/device';
+import { isMobileDevice, requestMotionPermission } from '@/lib/domain/device';
 import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from '@lucide/vue';
 import {
   ATTENDANCE_LOCATION_OPTIONS,
@@ -51,9 +51,6 @@ const currentLocation = computed<AttendanceLocation>(() => attendance.value?.att
 const motionError = ref('');
 const isPreparing = ref(false);
 
-/**
- * Izin sensor gerak iOS harus diminta dari klik pengguna, jadi dilakukan sebelum membuka kamera.
- */
 const startAttendance = async (extraQuery: Record<string, string> = {}) => {
   motionError.value = '';
   isPreparing.value = true;

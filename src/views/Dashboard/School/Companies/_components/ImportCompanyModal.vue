@@ -4,14 +4,14 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import ImportTemplateMenu from '@/components/ui/ImportTemplateMenu.vue';
+import ImportTemplateMenu from '@/components/shared/ImportTemplateMenu.vue';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import ImportFileField from '@/components/ui/ImportFileField.vue';
+import ImportFileField from '@/components/shared/ImportFileField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { Upload, Loader2, FileSpreadsheet, X, Info } from '@lucide/vue';
 import { useImportCompanyMutation, useDownloadCompanyImportTemplateMutation } from '@/hooks/School/Companies/company.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
 

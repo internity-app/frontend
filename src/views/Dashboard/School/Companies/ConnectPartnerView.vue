@@ -2,12 +2,12 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { useForm } from 'vee-validate';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Link, Search, Building2, Loader2, Save, X, Info } from '@lucide/vue';
 
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -59,8 +59,8 @@ const schema = computed(() =>
   )
 );
 
-const { handleSubmit, errors, values, resetForm, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values, resetForm } = useZodForm({
+  schema,
   initialValues: {
     partnership_status: 'Pending' as PartnershipStatus,
     student_quota: null,
@@ -208,7 +208,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-1.5">
                 <Label for="status">{{ t('schoolPlacement.companies.connect.partnershipStatus') }}</Label>
-                <Select :model-value="values.partnership_status ?? undefined" @update:model-value="(val) => setFieldValue('partnership_status', val as PartnershipStatus)">
+                <Select :model-value="values.partnership_status ?? undefined" @update:model-value="(val) => (values.partnership_status = val as PartnershipStatus)">
                   <SelectTrigger>
                     <SelectValue :placeholder="t('schoolPlacement.companies.connect.statusPlaceholder')" />
                   </SelectTrigger>
@@ -219,42 +219,37 @@ const onSubmit = handleSubmit(async (formValues) => {
                     <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
                   </SelectContent>
                 </Select>
-                <p v-if="errors.partnership_status" class="text-xs text-red-500">{{ errors.partnership_status }}</p>
               </div>
 
               <div class="space-y-1.5">
                 <Label for="quota">{{ t('schoolPlacement.companies.connect.quota') }}</Label>
-                <Input id="quota" type="number" min="1" :model-value="values.student_quota" @update:model-value="(val) => setFieldValue('student_quota', val === '' ? null : Number(val))" :placeholder="t('schoolPlacement.companies.connect.quotaPlaceholder')" />
-                <p v-if="errors.student_quota" class="text-xs text-red-500">{{ errors.student_quota }}</p>
+                <Input id="quota" type="number" min="1" :model-value="values.student_quota" @update:model-value="(val) => (values.student_quota = val === '' ? null : Number(val))" :placeholder="t('schoolPlacement.companies.connect.quotaPlaceholder')" />
               </div>
             </div>
 
             <div class="space-y-1.5">
               <Label for="mou">{{ t('schoolPlacement.companies.connect.mouNumber') }}</Label>
-              <Input id="mou" :model-value="values.mou_number ?? ''" @update:model-value="(val) => setFieldValue('mou_number', String(val))" :placeholder="t('schoolPlacement.companies.connect.mouNumberPlaceholder')" />
-              <p v-if="errors.mou_number" class="text-xs text-red-500">{{ errors.mou_number }}</p>
+              <Input id="mou" :model-value="values.mou_number ?? ''" @update:model-value="(val) => (values.mou_number = String(val))" :placeholder="t('schoolPlacement.companies.connect.mouNumberPlaceholder')" />
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-1.5">
                 <Label for="mou_start">{{ t('schoolPlacement.companies.connect.mouStart') }}</Label>
                 <div class="relative w-full items-center">
-                  <DateInput id="mou_start" :model-value="values.mou_starts_at ?? ''" @update:model-value="(val) => setFieldValue('mou_starts_at', val)" />
+                  <DateInput id="mou_start" :model-value="values.mou_starts_at ?? ''" @update:model-value="(val) => (values.mou_starts_at = val)" />
                 </div>
               </div>
               <div class="space-y-1.5">
                 <Label for="mou_end">{{ t('schoolPlacement.companies.connect.mouEnd') }}</Label>
                 <div class="relative w-full items-center">
-                  <DateInput id="mou_end" :model-value="values.mou_ends_at ?? ''" @update:model-value="(val) => setFieldValue('mou_ends_at', val)" />
+                  <DateInput id="mou_end" :model-value="values.mou_ends_at ?? ''" @update:model-value="(val) => (values.mou_ends_at = val)" />
                 </div>
-                <p v-if="errors.mou_ends_at" class="text-xs text-red-500">{{ errors.mou_ends_at }}</p>
               </div>
             </div>
 
             <div class="space-y-1.5">
               <Label for="notes">{{ t('schoolPlacement.companies.connect.notes') }}</Label>
-              <Input id="notes" :model-value="values.notes ?? ''" @update:model-value="(val) => setFieldValue('notes', String(val))" :placeholder="t('schoolPlacement.companies.connect.notesPlaceholder')" />
-              <p v-if="errors.notes" class="text-xs text-red-500">{{ errors.notes }}</p>
+              <Input id="notes" :model-value="values.notes ?? ''" @update:model-value="(val) => (values.notes = String(val))" :placeholder="t('schoolPlacement.companies.connect.notesPlaceholder')" />
             </div>
           </div>
 

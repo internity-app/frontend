@@ -1,5 +1,5 @@
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import type { AppNotification } from '@/types/Notifications/notification';
 
@@ -31,13 +31,11 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 1. Pengumuman / Lowongan
     if (type === 'announcement' || data.announcement_id) {
       router.push({ name: 'announcements.public' });
       return;
     }
 
-    // 2. Chat
     if (type === 'chat') {
       if (data.room_id) {
         router.push({ name: 'general.chats', params: { roomId: String(data.room_id) } });
@@ -47,7 +45,6 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 3. Daily Report
     const reportId = data.report_id ?? data.daily_report_id;
     if (type === 'dailyreport' || type === 'dailyreportreminder' || reportId) {
       if (authStore.hasRoleType('School') && authStore.hasPermission('rekap-daily-reports:read')) {
@@ -62,7 +59,6 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 4. Leave / Izin
     if (type === 'leave' || data.leave_id) {
       if (data.leave_id) {
         router.push({ name: 'student.leaves.detail', params: { id: String(data.leave_id) } });
@@ -72,7 +68,6 @@ export const useNotificationNavigation = () => {
       return;
     }
 
-    // 5. Attendance / Presensi
     if (type === 'attendance' || type === 'attendancereminder' || data.attendance_id) {
       if (authStore.hasRoleType('School') && authStore.hasPermission('rekap-attendances:read')) {
         router.push({ name: 'school.reports.attendances' });

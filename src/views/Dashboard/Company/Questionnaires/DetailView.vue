@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import QuestionDistribution from '@/components/ui/question/QuestionDistribution.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import QuestionDistribution from '@/components/shared/question/QuestionDistribution.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import {
   DetailCallout,
   DetailEmptyState,
@@ -28,7 +30,6 @@ import {
   useQuestionnaireRespondentsQuery,
 } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { Building2, CalendarRange, ChartBar, ClipboardList, Eye, ListChecks, MessageSquareText, Users } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type {
   QuestionnaireRespondent,
   QuestionnaireRespondentFilters,
@@ -63,6 +64,7 @@ const queryFilters = computed<QuestionnaireRespondentFilters>(() => {
 });
 
 const { data: respondentsData, isLoading: isLoadingRespondents } = useQuestionnaireRespondentsQuery(questionnaireId, queryFilters);
+const respondents = computed<QuestionnaireRespondent[]>(() => respondentsData.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || status.value !== 'all');
 
@@ -71,49 +73,6 @@ const handleResetFilters = () => {
   status.value = 'all';
   resetPage();
 };
-
-const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAssessment.questionnaires.index.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('companyAssessment.questionnaires.detail.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student.name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student.student_number || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('companyAssessment.questionnaires.detail.columns.class'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.student.class_name || '-'),
-  },
-  {
-    id: 'status',
-    header: t('companyAssessment.questionnaires.detail.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.status === 'answered' ? 'success' : 'secondary' }, () => t(`companyAssessment.questionnaires.detail.status.${row.original.status}`)),
-  },
-  {
-    id: 'submitted_at',
-    header: t('companyAssessment.questionnaires.detail.columns.submitted'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDateTime(row.original.submitted_at)),
-  },
-  {
-    id: 'actions',
-    header: t('companyAssessment.questionnaires.index.columns.actions'),
-    cell: ({ row }) => row.original.response_id
-      ? h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAssessment.questionnaires.detail.viewAnswers'),
-        onClick: () => router.push({ name: 'company.questionnaires.responses.detail', params: { id: questionnaireId.value, responseId: row.original.response_id } }),
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-      : null,
-  },
-]);
 </script>
 
 <template>
@@ -215,20 +174,69 @@ const columns = computed<ColumnDef<QuestionnaireRespondent>[]>(() => [
           </FilterContainer>
         </div>
 
-        <BaseTable
-          :columns="columns"
-          :data="respondentsData?.data?.data || []"
-          :is-loading="isLoadingRespondents"
-          flush
-          :page-index="pageIndex"
-          :page-count="respondentsData?.data?.meta?.last_page || 1"
-          :total-data="respondentsData?.data?.meta?.total"
-          :per-page="perPage"
-          :can-previous-page="pageIndex > 1"
-          :can-next-page="pageIndex < (respondentsData?.data?.meta?.last_page || 1)"
-          @update:page-index="handlePageChange"
-          @update:per-page="handlePerPageChange"
-        />
+        <div class="relative overflow-hidden bg-white">
+          <Table :loading="isLoadingRespondents">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="text-center">{{ t('companyAssessment.questionnaires.index.columns.number') }}</TableHead>
+                <TableHead>{{ t('companyAssessment.questionnaires.detail.columns.student') }}</TableHead>
+                <TableHead>{{ t('companyAssessment.questionnaires.detail.columns.class') }}</TableHead>
+                <TableHead>{{ t('companyAssessment.questionnaires.detail.columns.status') }}</TableHead>
+                <TableHead>{{ t('companyAssessment.questionnaires.detail.columns.submitted') }}</TableHead>
+                <TableHead>{{ t('companyAssessment.questionnaires.index.columns.actions') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="respondents.length">
+                <TableRow v-for="(row, idx) in respondents" :key="row.internship_placement_id">
+                  <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                  <TableCell>
+                    <div class="flex flex-col">
+                      <span class="font-bold text-navy-internity">{{ row.student.name || '-' }}</span>
+                      <span class="text-xs text-slate-500">{{ row.student.student_number || '-' }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-sm text-slate-700">{{ row.student.class_name || '-' }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="row.status === 'answered' ? 'success' : 'secondary'">
+                      {{ t(`companyAssessment.questionnaires.detail.status.${row.status}`) }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-sm text-slate-600">{{ formatDateTime(row.submitted_at) }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      v-if="row.response_id"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAssessment.questionnaires.detail.viewAnswers')"
+                      @click="router.push({ name: 'company.questionnaires.responses.detail', params: { id: questionnaireId, responseId: row.response_id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              </template>
+              <TableEmpty v-else-if="!isLoadingRespondents" />
+            </TableBody>
+          </Table>
+
+          <TablePagination
+            flush
+            :page-index="pageIndex"
+            :page-count="respondentsData?.data?.meta?.last_page || 1"
+            :total-data="respondentsData?.data?.meta?.total"
+            :per-page="perPage"
+            :is-loading="isLoadingRespondents"
+            :can-previous-page="pageIndex > 1"
+            :can-next-page="pageIndex < (respondentsData?.data?.meta?.last_page || 1)"
+            @update:page-index="handlePageChange"
+            @update:per-page="handlePerPageChange"
+          />
+        </div>
       </DetailSection>
     </template>
   </DetailPage>

@@ -2,22 +2,21 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { studentOptionDetails } from '@/lib/display';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import StudentMultiSelect from '@/components/ui/async-select/StudentMultiSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useCreateBulkPlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
 import type { PickedStudent } from '@/types/School/Placements/placement';
 import type { BulkPlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
@@ -26,13 +25,13 @@ interface MappingValues {
   company_id: number | null;
   company_label: string;
   major_id: number | null;
-  notes: string | null;
+  notes?: string | null;
   students: PickedStudent[];
 }
 
 interface BulkFormValues {
   internship_period_id: number;
-  notes: string | null;
+  notes?: string | null;
   mappings: MappingValues[];
 }
 
@@ -56,8 +55,8 @@ const schema = computed(() => z.object({
 const defaultMajorId = authStore.user?.profile?.major_id ?? null;
 const emptyMapping = (): MappingValues => ({ company_id: null, company_label: '', major_id: defaultMajorId, notes: null, students: [] });
 
-const { handleSubmit, setFieldValue, values, errors } = useForm<BulkFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<BulkFormValues>({
+  schema,
   initialValues: { internship_period_id: 0, notes: null, mappings: [emptyMapping()] },
 });
 
@@ -77,7 +76,7 @@ const { mutate: createBulk, isPending } = useCreateBulkPlacementProposalMutation
 watch(formOptions, (options) => {
   if (values.internship_period_id) return;
   const activePeriod = options?.data?.internship_periods.find((o) => o.is_active);
-  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+  if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
 
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
@@ -89,7 +88,7 @@ const studentOptions = computed(() => (formOptions.value?.data?.available_studen
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
 
 const updateMapping = (index: number, patch: Partial<MappingValues>) => {
-  setFieldValue('mappings', values.mappings.map((m, i) => (i === index ? { ...m, ...patch } : m)));
+  values.mappings = values.mappings.map((m, i) => (i === index ? { ...m, ...patch } : m));
 };
 
 const changeMajor = (index: number, val: unknown) => {
@@ -99,13 +98,14 @@ const changeMajor = (index: number, val: unknown) => {
   updateMapping(index, { major_id: majorId, students });
 };
 
-const addMapping = () => setFieldValue('mappings', [...values.mappings, emptyMapping()]);
-const removeMapping = (index: number) => setFieldValue('mappings', values.mappings.filter((_, i) => i !== index));
+const addMapping = () => {
+  values.mappings = [...values.mappings, emptyMapping()];
+};
+const removeMapping = (index: number) => {
+  values.mappings = values.mappings.filter((_, i) => i !== index);
+};
 
 const usedStudentIds = (index: number) => values.mappings.flatMap((m, i) => (i === index ? [] : m.students.map((s) => s.id)));
-
-const fieldError = (index: number, field: string) => (errors.value as Record<string, string | undefined>)[`mappings[${index}].${field}`];
-const mappingsError = computed(() => (errors.value as Record<string, string | undefined>).mappings);
 
 const onSubmit = handleSubmit((formValues) => {
   const payload: BulkPlacementProposalPayload = {
@@ -137,30 +137,20 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form v-else class="space-y-6" @submit.prevent="onSubmit">
       <div class="bg-white rounded-md border shadow-sm p-6 grid grid-cols-1 gap-6">
-        <FormField name="internship_period_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></Label>
+          <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => { values.internship_period_id = Number(val); }">
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.proposals.form.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.proposals.form.notesPlaceholder')" />
+        </div>
       </div>
 
       <div
@@ -187,7 +177,6 @@ const onSubmit = handleSubmit((formValues) => {
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
               @update:model-value="(val) => updateMapping(index, { company_id: val === null ? null : Number(val), company_label: companyOptions.find((o) => o.value === val)?.label ?? '' })"
             />
-            <p v-if="fieldError(index, 'company_id')" class="text-sm text-destructive">{{ fieldError(index, 'company_id') }}</p>
           </div>
 
           <div v-if="canReadMajors" class="space-y-2">
@@ -213,7 +202,6 @@ const onSubmit = handleSubmit((formValues) => {
               :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
               @update:model-value="(picked) => updateMapping(index, { students: picked })"
             />
-            <p v-if="fieldError(index, 'students')" class="text-sm text-destructive">{{ fieldError(index, 'students') }}</p>
           </div>
 
           <div class="space-y-2 md:col-span-2">
@@ -222,8 +210,6 @@ const onSubmit = handleSubmit((formValues) => {
           </div>
         </div>
       </div>
-
-      <p v-if="mappingsError" class="text-sm text-destructive">{{ mappingsError }}</p>
 
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Button type="button" variant="outline" @click="addMapping">

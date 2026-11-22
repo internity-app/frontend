@@ -2,21 +2,20 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import GenerateMouNumberButton from './GenerateMouNumberButton.vue';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { Mou, MouPayload } from '@/types/School/Mous/mou';
 
-/** Mengikuti StoreMouDraftRequest di backend: mimes:pdf, max:20480 (KB). */
 const MAX_FILE_SIZE = 20480 * 1024;
 
 const props = defineProps<{
@@ -45,8 +44,8 @@ const schema = computed(() => z.object({
   path: ['ends_at'],
 }));
 
-const { handleSubmit, values, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     company_id: props.mou?.company_id,
     mou_number: props.mou?.mou_number ?? '',
@@ -64,7 +63,7 @@ const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPe
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const onFilePicked = (files: File[]) => {
-  setFieldValue('mou_file', files[0]);
+  values.mou_file = files[0];
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -82,81 +81,53 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <FormField name="company_id">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolMous.form.company') }}</FormLabel>
-          <FormControl>
-            <AsyncSelect
-              v-model:search="companySearch"
-              :model-value="values.company_id ?? null"
-              :selected-label="mou?.company?.name"
-              :options="companyOptions"
-              :loading="isFetchingCompanies"
-              :placeholder="t('schoolMous.form.companyPlaceholder')"
-              @update:model-value="(val) => setFieldValue('company_id', Number(val))"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolMous.form.company') }}</Label>
+        <AsyncSelect
+          v-model:search="companySearch"
+          :model-value="values.company_id ?? null"
+          :selected-label="mou?.company?.name"
+          :options="companyOptions"
+          :loading="isFetchingCompanies"
+          :placeholder="t('schoolMous.form.companyPlaceholder')"
+          @update:model-value="(val) => { values.company_id = Number(val); }"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="mou_number">
-        <FormItem>
-          <FormLabel>{{ t('schoolMous.form.mouNumber') }}</FormLabel>
-          <div class="flex gap-2">
-            <FormControl>
-              <Input :placeholder="t('schoolMous.form.mouNumberPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <GenerateMouNumberButton v-if="!mou" @generated="(number) => setFieldValue('mou_number', number)" />
-          </div>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolMous.form.mouNumber') }}</Label>
+        <div class="flex gap-2">
+          <Input v-model="values.mou_number" :placeholder="t('schoolMous.form.mouNumberPlaceholder')" />
+          <GenerateMouNumberButton v-if="!mou" @generated="(number) => { values.mou_number = number; }" />
+        </div>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="title">
-        <FormItem>
-          <FormLabel>{{ t('schoolMous.form.title') }}</FormLabel>
-          <FormControl>
-            <Input :placeholder="t('schoolMous.form.titlePlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolMous.form.title') }}</Label>
+        <Input v-model="values.title" :placeholder="t('schoolMous.form.titlePlaceholder')" />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="starts_at">
-        <FormItem>
-          <FormLabel>{{ t('schoolMous.form.startsAt') }}</FormLabel>
-          <FormControl>
-            <DateInput class="w-full" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolMous.form.startsAt') }}</Label>
+        <DateInput v-model="values.starts_at" class="w-full" />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="ends_at">
-        <FormItem>
-          <FormLabel>{{ t('schoolMous.form.endsAt') }}</FormLabel>
-          <FormControl>
-            <DateInput class="w-full" :min="values.starts_at || undefined" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolMous.form.endsAt') }}</Label>
+        <DateInput v-model="values.ends_at" class="w-full" :min="values.starts_at || undefined" />
+      </div>
 
-      <FormField name="mou_file">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolMous.form.file') }}</FormLabel>
-          <FileAttachmentPicker
-            :model-value="values.mou_file ? [values.mou_file] : []"
-            accept=".pdf"
-            :hint="t('schoolMous.form.fileHint')"
-            :max-files="1"
-            :disabled="isPending"
-            @update:model-value="onFilePicked"
-          />
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolMous.form.file') }}</Label>
+        <FileAttachmentPicker
+          :model-value="values.mou_file ? [values.mou_file] : []"
+          accept=".pdf"
+          :hint="t('schoolMous.form.fileHint')"
+          :max-files="1"
+          :disabled="isPending"
+          @update:model-value="onFilePicked"
+        />
+      </div>
     </div>
 
     <div class="pt-4 flex justify-end gap-3">

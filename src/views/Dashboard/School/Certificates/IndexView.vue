@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -20,16 +22,16 @@ import {
   useExportCertificatesMutation,
   useRevokeCertificateMutation,
 } from '@/hooks/School/Certificates/certificate.mutations';
-import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import RevokeCertificateDialog from '@/components/ui/certificate/RevokeCertificateDialog.vue';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import RevokeCertificateDialog from '@/components/shared/certificate/RevokeCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye, Ban } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import type { BulkResult, ReportExportFormat } from '@/types/api';
 import { CERTIFICATE_STATUS_OPTIONS, CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CertificateFilters, CertificateStatus } from '@/types/School/Certificates/certificate';
@@ -96,6 +98,9 @@ const certificates = computed<Certificate[]>(() => data.value?.data?.data || [])
 const isSelectable = (certificate: Certificate) => certificate.status === 'Draft';
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectableIds = computed(() => certificates.value.filter(isSelectable).map((c) => c.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -157,117 +162,6 @@ const getStatusLabel = (status: CertificateStatus) => {
   const key = `studentServices.certificates.status.${status}`;
   return te(key) ? t(key) : status;
 };
-
-const identityLine = (label: string, value: string | null | undefined) =>
-  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
-
-const columns = computed<ColumnDef<Certificate>[]>(() => [
-  ...(canSign.value ? [bulkSelectColumn<Certificate>({
-    selection,
-    rows: () => certificates.value,
-    title: t('schoolPlacement.certificates.bulk.selectAll'),
-    isSelectable,
-    isDisabled: () => isBulkSigning.value
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.certificates.index.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'student',
-    header: t('schoolPlacement.certificates.index.columns.student'),
-    cell: ({ row }) => {
-      const student = row.original.internship_placement?.student;
-      return h('div', { class: 'flex flex-col gap-0.5' }, [
-        h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-        identityLine(t('ui.studentIdentity.nis'), student?.student_number),
-        identityLine(t('ui.studentIdentity.class'), student?.class?.name),
-        identityLine(t('ui.studentIdentity.major'), student?.class?.major?.name)
-      ]);
-    }
-  },
-  {
-    id: 'company',
-    header: t('schoolPlacement.certificates.index.columns.placement'),
-    cell: ({ row }) => {
-      const placement = row.original.internship_placement;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, placement?.company?.name || '-'),
-        placement?.company_branch?.name ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.certificates.index.branch', { name: placement.company_branch.name })) : null
-      ]);
-    }
-  },
-  {
-    id: 'number',
-    header: t('schoolPlacement.certificates.index.columns.numberDate'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
-      row.original.verification_code ? h('span', { class: 'font-mono text-xs text-slate-600', title: t('ui.certificate.verificationCode') }, row.original.verification_code) : null,
-      h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
-    ])
-  },
-  {
-    id: 'score',
-    header: t('schoolPlacement.certificates.index.columns.scorePredicate'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-bold text-navy-internity' }, row.original.final_score !== null ? row.original.final_score.toFixed(1) : '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.predicate || '-')
-    ])
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPlacement.certificates.index.columns.status'),
-    cell: ({ row }) => h(Badge, {
-      variant: CERTIFICATE_STATUS_VARIANTS[row.original.status] ?? 'secondary'
-    }, () => getStatusLabel(row.original.status))
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.certificates.index.columns.actions'),
-    cell: ({ row }) => {
-      const certificate = row.original;
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.certificates.index.actionDetail'),
-          onClick: () => router.push({ name: 'school.certificates.detail', params: { id: certificate.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        certificate.file?.file_path && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.certificates.index.actionFile'),
-          onClick: () => handleOpenFile(certificate)
-        }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
-        canSign.value && certificate.status === 'Draft' && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.certificates.index.actionSign'),
-          disabled: isSigning.value,
-          onClick: () => handleSign(certificate)
-        }, () => h(PenLine, { class: 'w-4 h-4 text-teal-600' })),
-        canDelete.value && certificate.status === 'Active' && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPlacement.certificates.index.actionRevoke'),
-          disabled: isRevoking.value,
-          onClick: () => openRevoke(certificate)
-        }, () => h(Ban, { class: 'w-4 h-4' })),
-        canDelete.value && certificate.status === 'Draft' && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPlacement.certificates.index.actionDelete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(certificate)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -291,20 +185,8 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -333,12 +215,162 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canSign" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0 || isBulkSigning"
+                  :title="t('schoolPlacement.certificates.bulk.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('schoolPlacement.certificates.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.student') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.placement') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.numberDate') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.scorePredicate') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="certificates.length">
+              <TableRow v-for="(row, idx) in certificates" :key="row.id">
+                <TableCell v-if="canSign" class="text-center">
+                  <input
+                    v-if="isSelectable(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="isBulkSigning || !selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span v-if="row.internship_placement?.student?.student_number" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.student_number }}</span>
+                    </span>
+                    <span v-if="row.internship_placement?.student?.class?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.class.name }}</span>
+                    </span>
+                    <span v-if="row.internship_placement?.student?.class?.major?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.class.major.name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.internship_placement?.company?.name || '-' }}</span>
+                    <span v-if="row.internship_placement?.company_branch?.name" class="text-xs text-slate-500">
+                      {{ t('schoolPlacement.certificates.index.branch', { name: row.internship_placement.company_branch.name }) }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-mono text-sm font-bold text-navy-internity">{{ row.certificate_number || '-' }}</span>
+                    <span v-if="row.verification_code" class="font-mono text-xs text-slate-600" :title="t('ui.certificate.verificationCode')">{{ row.verification_code }}</span>
+                    <span class="text-xs text-slate-500">{{ formatDate(row.issue_date) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-bold text-navy-internity">{{ row.final_score !== null ? row.final_score.toFixed(1) : '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.predicate || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'secondary'">{{ getStatusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.certificates.index.actionDetail')"
+                      @click="router.push({ name: 'school.certificates.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="row.file?.file_path"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.certificates.index.actionFile')"
+                      @click="handleOpenFile(row)"
+                    >
+                      <Download class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canSign && row.status === 'Draft'"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.certificates.index.actionSign')"
+                      :disabled="isSigning"
+                      @click="handleSign(row)"
+                    >
+                      <PenLine class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && row.status === 'Active'"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPlacement.certificates.index.actionRevoke')"
+                      :disabled="isRevoking"
+                      @click="openRevoke(row)"
+                    >
+                      <Ban class="w-4 h-4" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && row.status === 'Draft'"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPlacement.certificates.index.actionDelete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.certificates.bulk.result.signTitle')"      :result="bulkResult"
+      :title="t('schoolPlacement.certificates.bulk.result.signTitle')"
+      :result="bulkResult"
     />
 
     <RevokeCertificateDialog

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Building2, CalendarRange, FileSignature, FileText, School, ShieldCheck } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   DetailCallout,
   DetailEmptyState,

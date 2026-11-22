@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import StringListEditor from '@/components/ui/StringListEditor.vue';
+import StringListEditor from '@/components/shared/StringListEditor.vue';
 import { Loader2, Save, X } from '@lucide/vue';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersion, AppVersionPayload, AppVersionPlatform, UpdateAppVersionPayload } from '@/types/Platform/AppVersions/appVersion';
@@ -72,13 +72,14 @@ interface AppVersionFormValues {
   blacklisted_text: string;
   is_force_update: boolean;
   is_active: boolean;
-  released_at: string;
+  released_at?: string;
 }
 
 const v = props.version;
+const toNumber = (value: number | string | null | undefined) => (value === null || value === undefined || value === '' ? null : Number(value));
 
-const { handleSubmit, setFieldValue, values } = useForm<AppVersionFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<AppVersionFormValues>({
+  schema,
   initialValues: {
     platform: v?.platform,
     version: v?.version ?? '',
@@ -139,166 +140,128 @@ const onSubmit = handleSubmit((formValues) => {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="platform">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.platformLabel') }}</FormLabel>
-            <Select
-              :model-value="values.platform"
-              :disabled="isEdit"
-              @update:model-value="(val) => setFieldValue('platform', String(val) as AppVersionPlatform)"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.form.platformPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.platformLabel') }}</Label>
+          <Select
+            :model-value="values.platform"
+            :disabled="isEdit"
+            @update:model-value="(val) => (values.platform = String(val) as AppVersionPlatform)"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('platform.appVersions.form.platformPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="p in APP_VERSION_PLATFORM_OPTIONS" :key="p" :value="p">{{ APP_VERSION_PLATFORM_LABELS[p] }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="version">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.versionLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.versionPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.versionLabel') }}</Label>
+          <Input v-model="values.version" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.versionPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="build_number">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.buildNumberLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.buildNumberPlaceholder')" />
-            </FormControl>
-            <FormDescription>{{ t('platform.appVersions.form.buildNumberHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.buildNumberLabel') }}</Label>
+          <Input
+            :model-value="values.build_number"
+            type="number"
+            min="1"
+            :disabled="isEdit"
+            class="w-full"
+            :placeholder="t('platform.appVersions.form.buildNumberPlaceholder')"
+            @update:model-value="(val) => (values.build_number = toNumber(val))"
+          />
+          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.buildNumberHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="min_supported_build_number">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.minBuildLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="number" min="1" :disabled="isEdit" class="w-full" :placeholder="t('platform.appVersions.form.minBuildPlaceholder')" />
-            </FormControl>
-            <FormDescription>{{ t('platform.appVersions.form.minBuildHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.minBuildLabel') }}</Label>
+          <Input
+            :model-value="values.min_supported_build_number"
+            type="number"
+            min="1"
+            :disabled="isEdit"
+            class="w-full"
+            :placeholder="t('platform.appVersions.form.minBuildPlaceholder')"
+            @update:model-value="(val) => (values.min_supported_build_number = toNumber(val))"
+          />
+          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.minBuildHint') }}</p>
+        </div>
 
-        <FormField v-if="!isEdit" v-slot="{ componentField }" name="released_at">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('platform.appVersions.form.releasedAtLabel') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" with-time class="w-full" />
-            </FormControl>
-            <FormDescription>{{ t('platform.appVersions.form.releasedAtHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="!isEdit" class="space-y-2 md:col-span-2">
+          <Label>{{ t('platform.appVersions.form.releasedAtLabel') }}</Label>
+          <DateInput v-model="values.released_at" with-time class="w-full" />
+          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.releasedAtHint') }}</p>
+        </div>
       </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.content.title') }}</h3>
 
-      <FormField v-slot="{ componentField }" name="title">
-        <FormItem>
-          <FormLabel>{{ t('platform.appVersions.form.titleLabel') }}</FormLabel>
-          <FormControl>
-            <Input v-bind="componentField" class="w-full" :placeholder="t('platform.appVersions.form.titlePlaceholder')" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('platform.appVersions.form.titleLabel') }}</Label>
+        <Input v-model="values.title" class="w-full" :placeholder="t('platform.appVersions.form.titlePlaceholder')" />
+      </div>
 
-      <FormField name="changelog">
-        <FormItem>
-          <FormLabel>{{ t('platform.appVersions.form.changelogLabel') }}</FormLabel>
-          <StringListEditor
-            :model-value="values.changelog"
-            :max-length="500"
-            @update:model-value="(items) => setFieldValue('changelog', items)"
-            :placeholder="t('platform.appVersions.form.changelogPlaceholder')"
-            :add-label="t('platform.appVersions.form.changelogAdd')"
-          />
-          <FormDescription>{{ t('platform.appVersions.form.changelogHint') }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('platform.appVersions.form.changelogLabel') }}</Label>
+        <StringListEditor
+          :model-value="values.changelog"
+          :max-length="500"
+          :placeholder="t('platform.appVersions.form.changelogPlaceholder')"
+          :add-label="t('platform.appVersions.form.changelogAdd')"
+          @update:model-value="(items) => (values.changelog = items)"
+        />
+        <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.changelogHint') }}</p>
+      </div>
 
-      <FormField name="download_url">
-        <FormItem>
-          <FormLabel>{{ t('platform.appVersions.form.downloadUrlLabel') }}</FormLabel>
-          <FormControl>
-            <Input
-              :model-value="values.download_url"
-              class="w-full"
-              :placeholder="t('platform.appVersions.form.downloadUrlPlaceholder')"
-              @update:model-value="(val) => setFieldValue('download_url', String(val))"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('platform.appVersions.form.downloadUrlLabel') }}</Label>
+        <Input
+          v-model="values.download_url"
+          class="w-full"
+          :placeholder="t('platform.appVersions.form.downloadUrlPlaceholder')"
+        />
+      </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.control.title') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="is_force_update">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.control.forceLabel') }}</FormLabel>
-            <Select
-              :model-value="values.is_force_update ? 'yes' : 'no'"
-              @update:model-value="(val) => setFieldValue('is_force_update', val === 'yes')"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="no">{{ t('platform.appVersions.form.control.forceNo') }}</SelectItem>
-                <SelectItem value="yes">{{ t('platform.appVersions.form.control.forceYes') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.control.forceLabel') }}</Label>
+          <Select
+            :model-value="values.is_force_update ? 'yes' : 'no'"
+            @update:model-value="(val) => (values.is_force_update = val === 'yes')"
+          >
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="no">{{ t('platform.appVersions.form.control.forceNo') }}</SelectItem>
+              <SelectItem value="yes">{{ t('platform.appVersions.form.control.forceYes') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="is_active">
-          <FormItem>
-            <FormLabel>{{ t('platform.appVersions.form.control.statusLabel') }}</FormLabel>
-            <Select
-              :model-value="values.is_active ? 'active' : 'inactive'"
-              @update:model-value="(val) => setFieldValue('is_active', val === 'active')"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="active">{{ t('platform.appVersions.form.control.statusActive') }}</SelectItem>
-                <SelectItem value="inactive">{{ t('platform.appVersions.form.control.statusInactive') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.appVersions.form.control.statusLabel') }}</Label>
+          <Select
+            :model-value="values.is_active ? 'active' : 'inactive'"
+            @update:model-value="(val) => (values.is_active = val === 'active')"
+          >
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">{{ t('platform.appVersions.form.control.statusActive') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('platform.appVersions.form.control.statusInactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="blacklisted_text">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('platform.appVersions.form.control.blacklistLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" class="w-full" :placeholder="t('platform.appVersions.form.control.blacklistPlaceholder')" />
-            </FormControl>
-            <FormDescription>{{ t('platform.appVersions.form.control.blacklistHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('platform.appVersions.form.control.blacklistLabel') }}</Label>
+          <Input v-model="values.blacklisted_text" class="w-full" :placeholder="t('platform.appVersions.form.control.blacklistPlaceholder')" />
+          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.control.blacklistHint') }}</p>
+        </div>
       </div>
     </div>
 

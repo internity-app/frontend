@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import CompanyReportFilters from '../_components/CompanyReportFilters.vue';
 import { useCompanyAttendanceReportsQuery } from '@/hooks/Company/Reports/Attendances/attendanceReport.queries';
 import { CalendarCheck } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type {
   AttendanceReport,
   AttendanceReportSummary,
@@ -42,6 +43,7 @@ const queryFilters = computed<CompanyAttendanceReportFilters>(() => {
 });
 
 const { data, isLoading } = useCompanyAttendanceReportsQuery(queryFilters);
+const items = computed<AttendanceReport[]>(() => data.value?.data?.data ?? []);
 
 const getPlacementLabel = (row: AttendanceReport) => {
   switch (row.placement_type) {
@@ -59,44 +61,6 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
   { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'teal' },
   { key: 'alfa', label: t('companyAdmin.reports.attendances.summary.alfa'), variant: 'destructive' },
 ]);
-
-const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAdmin.reports.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('companyAdmin.reports.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('companyAdmin.reports.columns.class'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.class_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.major_name || '-'),
-    ]),
-  },
-  {
-    id: 'placement',
-    header: t('companyAdmin.reports.columns.placement'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, getPlacementLabel(row.original)),
-  },
-  {
-    id: 'summary',
-    header: t('companyAdmin.reports.columns.summary'),
-    cell: ({ row }) => h(
-      'div',
-      { class: 'flex flex-wrap gap-1' },
-      SUMMARY_BADGES.value.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${b.label}: ${row.original.attendance_summary[b.key]}`))
-    ),
-  },
-]);
 </script>
 
 <template>
@@ -107,20 +71,8 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       :icon="CalendarCheck"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <CompanyReportFilters
           v-model:search="search"
           v-model:academic-year-id="academicYearId"
@@ -130,7 +82,63 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
           :search-placeholder="t('companyAdmin.reports.attendances.searchPlaceholder')"
           @change="resetPage"
         />
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyAdmin.reports.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.student') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.class') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.placement') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.summary') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="`${row.nis ?? ''}-${idx}`">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.nis || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.class_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.major_name || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ getPlacementLabel(row) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-wrap gap-1">
+                    <Badge v-for="b in SUMMARY_BADGES" :key="b.key" :variant="b.variant">
+                      {{ b.label }}: {{ row.attendance_summary[b.key] }}
+                    </Badge>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

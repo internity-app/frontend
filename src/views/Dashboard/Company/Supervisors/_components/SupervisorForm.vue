@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Check } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -58,20 +58,20 @@ const schema = computed(() => z.object({
 }));
 
 interface SupervisorFormValues {
-  company_id: number | null;
+  company_id?: number | null;
   full_name: string;
   username: string;
   email: string;
-  password: string;
-  position: string | null;
+  password?: string;
+  position?: string | null;
   phone: string;
   company_branch_ids: number[];
 }
 
 const s = props.supervisor;
 
-const { handleSubmit, setFieldValue, values } = useForm<SupervisorFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<SupervisorFormValues>({
+  schema,
   initialValues: {
     company_id: s?.company_id ?? null,
     full_name: s?.full_name ?? '',
@@ -91,7 +91,7 @@ const branchOptions = computed(() => branchesData.value?.data?.data ?? []);
 
 const toggleBranch = (id: number) => {
   const current = values.company_branch_ids ?? [];
-  setFieldValue('company_branch_ids', current.includes(id) ? current.filter((b) => b !== id) : [...current, id]);
+  values.company_branch_ids = current.includes(id) ? current.filter((b) => b !== id) : [...current, id];
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -116,110 +116,72 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.supervisors.form.accountInfo') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-if="needsCompanyField" name="company_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('companyAdmin.supervisors.form.company') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="companySearch"
-                :model-value="values.company_id ?? null"
-                :options="companyOptions"
-                :loading="isFetchingCompanies"
-                :placeholder="t('companyAdmin.supervisors.form.companyPlaceholder')"
-                clearable
-                @update:model-value="(val) => { setFieldValue('company_id', val === null ? null : Number(val)); setFieldValue('company_branch_ids', []); }"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="needsCompanyField" class="space-y-2 md:col-span-2">
+          <Label>{{ t('companyAdmin.supervisors.form.company') }}</Label>
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="values.company_id ?? null"
+            :options="companyOptions"
+            :loading="isFetchingCompanies"
+            :placeholder="t('companyAdmin.supervisors.form.companyPlaceholder')"
+            clearable
+            @update:model-value="(val) => { values.company_id = val === null ? null : Number(val); values.company_branch_ids = []; }"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="full_name">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.fullName') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" class="w-full" :placeholder="t('companyAdmin.supervisors.form.fullNamePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.fullName') }}</Label>
+          <Input v-model="values.full_name" class="w-full" :placeholder="t('companyAdmin.supervisors.form.fullNamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="username">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.username') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.usernamePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.username') }}</Label>
+          <Input v-model="values.username" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.usernamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.email') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="email" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.emailPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.email') }}</Label>
+          <Input v-model="values.email" type="email" class="w-full" autocomplete="off" :placeholder="t('companyAdmin.supervisors.form.emailPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.password') }}</FormLabel>
-            <FormControl>
-              <PasswordInput v-bind="componentField" class="w-full" autocomplete="new-password" :placeholder="t('companyAdmin.supervisors.form.passwordPlaceholder')" />
-            </FormControl>
-            <FormDescription v-if="isEdit">{{ t('companyAdmin.supervisors.form.passwordEditHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.password') }}</Label>
+          <PasswordInput v-model="values.password" class="w-full" autocomplete="new-password" :placeholder="t('companyAdmin.supervisors.form.passwordPlaceholder')" />
+          <p v-if="isEdit" class="text-xs text-slate-500">{{ t('companyAdmin.supervisors.form.passwordEditHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="position">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.position') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" class="w-full" :placeholder="t('companyAdmin.supervisors.form.positionPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.position') }}</Label>
+          <Input v-model="values.position" class="w-full" :placeholder="t('companyAdmin.supervisors.form.positionPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="phone">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.supervisors.form.phone') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="tel" class="w-full" :placeholder="t('companyAdmin.supervisors.form.phonePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.supervisors.form.phone') }}</Label>
+          <Input v-model="values.phone" type="tel" class="w-full" :placeholder="t('companyAdmin.supervisors.form.phonePlaceholder')" />
+        </div>
       </div>
     </div>
 
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.supervisors.form.branchesTitle') }}</h3>
-      <FormField name="company_branch_ids">
-        <FormItem>
-          <p v-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.loadingBranches') }}</p>
-          <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.noBranches') }}</p>
-          <div v-else class="flex flex-wrap gap-2">
-            <Button
-              v-for="branch in branchOptions"
-              :key="branch.id"
-              type="button"
-              size="sm"
-              :variant="values.company_branch_ids?.includes(branch.id) ? 'navy' : 'outline'"
-              @click="toggleBranch(branch.id)"
-            >
-              <Check v-if="values.company_branch_ids?.includes(branch.id)" class="w-4 h-4" />
-              {{ branch.name }}
-            </Button>
-          </div>
-          <FormDescription>{{ t('companyAdmin.supervisors.form.branchesHint') }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <p v-if="isLoadingBranches" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.loadingBranches') }}</p>
+        <p v-else-if="branchOptions.length === 0" class="text-sm text-slate-500">{{ t('companyAdmin.supervisors.form.noBranches') }}</p>
+        <div v-else class="flex flex-wrap gap-2">
+          <Button
+            v-for="branch in branchOptions"
+            :key="branch.id"
+            type="button"
+            size="sm"
+            :variant="values.company_branch_ids?.includes(branch.id) ? 'navy' : 'outline'"
+            @click="toggleBranch(branch.id)"
+          >
+            <Check v-if="values.company_branch_ids?.includes(branch.id)" class="w-4 h-4" />
+            {{ branch.name }}
+          </Button>
+        </div>
+        <p class="text-xs text-slate-500">{{ t('companyAdmin.supervisors.form.branchesHint') }}</p>
+      </div>
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

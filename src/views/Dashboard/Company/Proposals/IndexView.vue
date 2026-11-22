@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useCompanyProposalsQuery } from '@/hooks/Company/Proposals/proposal.queries';
 import { PROPOSAL_STATUS_OPTIONS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import { FileText, Eye } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { ProposalStatus, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 import type { CompanyProposal, CompanyProposalFilters } from '@/types/Company/Proposals/proposal';
 
@@ -34,6 +35,7 @@ const queryFilters = computed<CompanyProposalFilters>(() => {
 });
 
 const { data, isLoading } = useCompanyProposalsQuery(queryFilters);
+const items = computed<CompanyProposal[]>(() => data.value?.data?.data ?? []);
 
 const periodOptionFilters = ref<CompanyProposalFilters>({ per_page: 100 });
 const { data: periodSource } = useCompanyProposalsQuery(periodOptionFilters);
@@ -55,59 +57,7 @@ const handleResetFilters = () => {
 
 const statusLabel = (value: ProposalStatus) => t(`companyPortal.proposals.status.${value}`);
 const isAnswered = (student: ProposalStudent) => student.company_response_status !== null || student.disposition_status !== 'Pending';
-
-const columns = computed<ColumnDef<CompanyProposal>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyPortal.proposals.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'proposal',
-    header: t('companyPortal.proposals.columns.proposal'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.proposal_number || t('companyPortal.proposals.noNumber')),
-      h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.sent_to_company_at ?? row.original.created_at)),
-    ]),
-  },
-  {
-    id: 'school',
-    header: t('companyPortal.proposals.columns.school'),
-    cell: ({ row }) => h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.school?.name || '-'),
-  },
-  {
-    id: 'period',
-    header: t('companyPortal.proposals.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-'),
-  },
-  {
-    id: 'students',
-    header: t('companyPortal.proposals.columns.students'),
-    cell: ({ row }) => {
-      const list = row.original.application_students;
-      const unanswered = list.filter((s) => !isAnswered(s)).length;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm text-slate-700' }, t('companyPortal.proposals.studentsTotal', { count: list.length })),
-        h('span', { class: 'text-xs text-slate-500' }, t('companyPortal.proposals.studentsUnanswered', { count: unanswered })),
-      ]);
-    },
-  },
-  {
-    accessorKey: 'status',
-    header: t('companyPortal.proposals.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: PROPOSAL_STATUS_VARIANTS[row.original.status] }, () => statusLabel(row.original.status)),
-  },
-  {
-    id: 'actions',
-    header: t('companyPortal.proposals.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('companyPortal.proposals.index.detail'),
-      onClick: () => router.push({ name: 'company.proposals.detail', params: { id: row.original.id } }),
-    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-  },
-]);
+const countUnanswered = (list: ProposalStudent[]) => list.filter((s) => !isAnswered(s)).length;
 </script>
 
 <template>
@@ -118,20 +68,8 @@ const columns = computed<ColumnDef<CompanyProposal>[]>(() => [
       :icon="FileText"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select
             :model-value="periodId ? String(periodId) : 'all'"
@@ -159,7 +97,74 @@ const columns = computed<ColumnDef<CompanyProposal>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyPortal.proposals.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.proposal') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.school') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.period') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.students') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyPortal.proposals.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.proposal_number || t('companyPortal.proposals.noNumber') }}</span>
+                    <span class="text-xs text-slate-500">{{ formatDate(row.sent_to_company_at ?? row.created_at) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm font-semibold text-navy-internity">{{ row.school?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ t('companyPortal.proposals.studentsTotal', { count: row.application_students.length }) }}</span>
+                    <span class="text-xs text-slate-500">{{ t('companyPortal.proposals.studentsUnanswered', { count: countUnanswered(row.application_students) }) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="PROPOSAL_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    :title="t('companyPortal.proposals.index.detail')"
+                    @click="router.push({ name: 'company.proposals.detail', params: { id: row.id } })"
+                  >
+                    <Eye class="w-4 h-4 text-slate-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

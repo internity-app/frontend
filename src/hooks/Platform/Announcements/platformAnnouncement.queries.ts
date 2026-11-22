@@ -19,7 +19,6 @@ export const usePlatformAnnouncementsQuery = (filters: Ref<PlatformAnnouncementF
   });
 };
 
-// Dipanggil berkala di latar belakang oleh banner, jadi kegagalan tidak memunculkan toast.
 export const useActivePlatformAnnouncementQuery = () => {
   return useQuery({
     queryKey: ['platformAnnouncementActive'],

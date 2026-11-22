@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
   CertificateTemplate,
@@ -8,7 +8,6 @@ import type {
 
 const BASE_URL = 'v1/school/certificate-templates';
 
-/** Backend menerima multipart; `layout_elements` dikirim dengan notasi `layout_elements[i][kunci]`. */
 const toFormData = (payload: CertificateTemplatePayload) => {
   const formData = new FormData();
   formData.append('title', payload.title);
@@ -46,7 +45,6 @@ export const CertificateTemplateService = {
     return response.data;
   },
 
-  /** Memakai POST karena PHP tidak membaca multipart pada PUT; route backend menerima keduanya. */
   updateTemplate: async (id: number, payload: CertificateTemplatePayload) => {
     const response = await api.post<ApiResponse<CertificateTemplate>>(`${BASE_URL}/${id}`, toFormData(payload), MULTIPART);
     return response.data;
@@ -62,7 +60,6 @@ export const CertificateTemplateService = {
     return response.data;
   },
 
-  /** Salinan dibuat tidak aktif dengan judul "(Salinan)". */
   duplicateTemplate: async (id: number) => {
     const response = await api.post<ApiResponse<CertificateTemplate>>(`${BASE_URL}/${id}/duplicate`);
     return response.data;

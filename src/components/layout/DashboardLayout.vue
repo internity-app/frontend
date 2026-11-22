@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { useLayoutStore } from '@/stores/layout'
+import { useAuthStore } from '@/lib/stores/auth'
+import { useLayoutStore } from '@/lib/stores/layout'
 import { useGuidedTour } from '@/composables/Tour/useGuidedTour'
 import { useRequiredSetup } from '@/composables/Tour/useRequiredSetup'
 import RequiredSetupGate from './RequiredSetupGate.vue'
@@ -22,15 +22,10 @@ const { pending, isLocked } = useRequiredSetup()
 
 useChatRealtime()
 
-/**
- * Sebagian endpoint backend mengembalikan semua data bila akun perusahaan tidak punya company_id,
- * jadi halaman perusahaan dikunci di sisi tampilan (backend tetap perlu menolaknya).
- */
 const isCompanyLocked = computed(
   () => route.path.startsWith('/dashboard/company') && authStore.isCompanyUser && !authStore.companyId,
 )
 
-/** Halaman chat mengisi tinggi layar penuh agar jarak atas dan bawah panel sama. */
 const isFullHeightPage = computed(() => route.name === 'general.chats')
 
 let autoStartTimer: number | undefined

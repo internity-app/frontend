@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { resolveTourRole } from '@/constants/tours';
 import { SIGNATURE_ROLES } from '@/constants/tours/layout';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
@@ -9,7 +9,6 @@ import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useWorkSchedulesQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 
-/** Urutan penting: jadwal kerja dan pembimbing butuh cabang untuk dipilih. */
 const COMPANY_SETUP = [
   { id: 'branches', route: 'company.branches', resource: 'company-branches' },
   { id: 'workSchedules', route: 'company.work-schedules', resource: 'work-schedules' },
@@ -44,7 +43,6 @@ export const useRequiredSetup = () => {
   };
   const signature = useMasterSignatureQuery(needsSignature).data;
 
-  /** Kosong hanya bila server sudah menjawab, jadi tidak ada kunci palsu saat data masih dimuat. */
   const steps = computed<{ id: string; route: string; to: RouteLocationRaw; missing: boolean }[]>(() => {
     if (needsSignature.value) {
       return [{ id: 'signature', route: 'settings', to: { name: 'settings', query: { tab: 'signature' } }, missing: signature.value === null }];

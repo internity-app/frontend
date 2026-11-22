@@ -5,10 +5,6 @@ import type { ProvisionCompanyPayload, ProvisionSchoolPayload } from '@/types/Pl
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-/**
- * Satu kunci dipakai bersama oleh pengiriman yang masih berjalan (klik ganda tidak membuat dua data),
- * lalu diganti baru setelah pengiriman selesai agar isian yang diperbaiki tidak bentrok dengan kunci lama.
- */
 export const useProvisionSchoolMutation = () => {
   const queryClient = useQueryClient();
   let idempotencyKey = crypto.randomUUID();

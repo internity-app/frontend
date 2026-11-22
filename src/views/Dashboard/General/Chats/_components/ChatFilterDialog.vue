@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { Check, Loader2, Pencil, Plus, Save, Trash2, X } from '@lucide/vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { confirmThen } from '@/lib/confirm';
-import { flattenChatRooms } from '@/lib/chat';
+import { flattenChatRooms } from '@/lib/domain/chat';
 import { useChatFiltersQuery, useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
 import {
   useCreateChatFilterMutation,
@@ -45,8 +45,8 @@ const formSchema = computed(() => z.object({
   room_ids: z.array(z.number()),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: { name: '', room_ids: [] as number[] },
 });
 
@@ -79,7 +79,7 @@ const closeForm = () => {
 
 const toggleRoom = (roomId: number) => {
   const current = form.values.room_ids ?? [];
-  form.setFieldValue('room_ids', current.includes(roomId) ? current.filter((id) => id !== roomId) : [...current, roomId]);
+  form.values.room_ids = current.includes(roomId) ? current.filter((id) => id !== roomId) : [...current, roomId];
 };
 
 const handleSubmit = form.handleSubmit((values) => {
@@ -125,15 +125,10 @@ const handleDelete = (filter: ChatFilter) => {
       </template>
 
       <form v-else class="space-y-4" @submit="handleSubmit">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem class="space-y-1">
-            <FormLabel>{{ t('chats.filters.nameLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('chats.filters.namePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('chats.filters.nameLabel') }}</Label>
+          <Input v-model="form.values.name" :placeholder="t('chats.filters.namePlaceholder')" />
+        </div>
 
         <div class="space-y-1">
           <p class="text-sm font-medium">{{ t('chats.filters.roomsLabel') }}</p>

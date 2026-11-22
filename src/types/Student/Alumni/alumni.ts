@@ -19,9 +19,6 @@ export interface AlumniProfile {
   latest_tracer: TracerStudy | null;
 }
 
-/**
- * Setiap pengiriman membuat catatan tracer baru (riwayat).
- */
 export interface StoreAlumniTracerConditionPayload {
   career_status: AlumniCareerStatus;
   institution_name?: string | null;

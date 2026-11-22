@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCalendarOverrideDetailQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
 import { useUpdateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';

@@ -1,26 +1,27 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useCompanyCertificatesQuery, useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useDeleteCompanyCertificateMutation, useRevokeCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
-import RevokeCertificateDialog from '@/components/ui/certificate/RevokeCertificateDialog.vue';
+import RevokeCertificateDialog from '@/components/shared/certificate/RevokeCertificateDialog.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award, Upload, Trash2, Download, Eye, Ban } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { CERTIFICATE_STATUS_VARIANTS } from '@/types/School/Certificates/certificate';
 import type { Certificate, CompanyCertificateFilters, CompanyCertificateFilterOptionsParams } from '@/types/Company/Certificates/certificate';
 
@@ -55,6 +56,7 @@ const { data, isLoading } = useCompanyCertificatesQuery(queryFilters);
 const { data: filterOptions } = useCompanyCertificateFilterOptionsQuery(optionParams);
 const { mutate: deleteCertificate, isPending: isDeleting } = useDeleteCompanyCertificateMutation();
 const { mutate: revokeCertificate, isPending: isRevoking } = useRevokeCompanyCertificateMutation();
+const items = computed<Certificate[]>(() => data.value?.data?.data ?? []);
 
 const revokeTarget = ref<Certificate | null>(null);
 const revokeOpen = ref(false);
@@ -100,83 +102,6 @@ const handleDelete = (certificate: Certificate) => {
 const handleOpenFile = (certificate: Certificate) => {
   if (certificate.file?.file_path) window.open(resolveStorageUrl(certificate.file.file_path), '_blank', 'noopener');
 };
-
-const columns = computed<ColumnDef<Certificate>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAdmin.certificates.index.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('companyAdmin.certificates.index.columns.student'),
-    cell: ({ row }) => {
-      const student = row.original.internship_placement?.student;
-      const facts = [
-        { label: t('ui.studentIdentity.nis'), value: student?.student_number },
-        { label: t('ui.studentIdentity.class'), value: student?.class?.name },
-        { label: t('ui.studentIdentity.major'), value: student?.class?.major?.name }
-      ].filter((fact) => !!fact.value);
-      return h('div', { class: 'flex flex-col gap-0.5' }, [
-        h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-        ...facts.map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
-          h('span', { class: 'text-slate-400' }, fact.label),
-          h('span', { class: 'text-slate-600' }, fact.value ?? '')
-        ]))
-      ]);
-    }
-  },
-  {
-    id: 'branch',
-    header: t('companyAdmin.certificates.index.columns.branch'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.internship_placement?.company_branch?.name || '-')
-  },
-  {
-    id: 'number',
-    header: t('companyAdmin.certificates.index.columns.numberDate'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-mono text-sm font-bold text-navy-internity' }, row.original.certificate_number || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.issue_date))
-    ])
-  },
-  {
-    id: 'status',
-    header: t('companyAdmin.certificates.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: CERTIFICATE_STATUS_VARIANTS[row.original.status] ?? 'secondary' }, () => statusLabel(row.original.status))
-  },
-  {
-    id: 'actions',
-    header: t('companyAdmin.certificates.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      authStore.isCompanyUser && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAdmin.certificates.index.actions.detail'),
-        onClick: () => router.push({ name: 'company.certificates.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      row.original.file?.file_path && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAdmin.certificates.index.actions.viewDownload'),
-        onClick: () => handleOpenFile(row.original)
-      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
-      canDelete.value && row.original.status === 'Active' && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('companyAdmin.certificates.index.actions.revoke'),
-        disabled: isRevoking.value,
-        onClick: () => openRevoke(row.original)
-      }, () => h(Ban, { class: 'w-4 h-4' })),
-      canDelete.value && row.original.status === 'Draft' && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('common.actions.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -193,20 +118,8 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             v-if="academicYears.length || periods.length"
@@ -232,8 +145,114 @@ const columns = computed<ColumnDef<Certificate>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyAdmin.certificates.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.certificates.index.columns.student') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.certificates.index.columns.branch') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.certificates.index.columns.numberDate') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.certificates.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.certificates.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span v-if="row.internship_placement?.student?.student_number" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.student_number }}</span>
+                    </span>
+                    <span v-if="row.internship_placement?.student?.class?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.class.name }}</span>
+                    </span>
+                    <span v-if="row.internship_placement?.student?.class?.major?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+                      <span class="text-slate-600">{{ row.internship_placement.student.class.major.name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.internship_placement?.company_branch?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-mono text-sm font-bold text-navy-internity">{{ row.certificate_number || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ formatDate(row.issue_date) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'secondary'">{{ statusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="authStore.isCompanyUser"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAdmin.certificates.index.actions.detail')"
+                      @click="router.push({ name: 'company.certificates.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="row.file?.file_path"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAdmin.certificates.index.actions.viewDownload')"
+                      @click="handleOpenFile(row)"
+                    >
+                      <Download class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && row.status === 'Active'"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('companyAdmin.certificates.index.actions.revoke')"
+                      :disabled="isRevoking"
+                      @click="openRevoke(row)"
+                    >
+                      <Ban class="w-4 h-4" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && row.status === 'Draft'"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('common.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <RevokeCertificateDialog
       v-model:open="revokeOpen"

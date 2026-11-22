@@ -3,21 +3,17 @@ import { useI18n } from 'vue-i18n';
 import { Check, ChevronDown, Globe } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useSyncLocaleMutation } from '@/hooks/Authentication/settings.mutations';
 import { currentLocale, setAppLocale, SUPPORTED_LOCALES } from '@/lib/locale';
 import type { AppLocale } from '@/types/Authentication/Auth';
 
-/**
- * `default` untuk halaman publik (landing, login, dan sejenisnya), `compact` untuk header dashboard.
- */
 withDefaults(defineProps<{
   variant?: 'default' | 'compact';
 }>(), {
   variant: 'default',
 });
 
-/** Dikendalikan induk (v-model:open) supaya header hanya membuka satu dropdown sekaligus. */
 const open = defineModel<boolean>('open', { default: false });
 
 const { t } = useI18n();

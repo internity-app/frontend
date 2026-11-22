@@ -4,7 +4,7 @@ import { getRoleTypeVariant } from '@/lib/display';
 import { resolveStorageUrl } from '@/lib/file';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useUploadSignatureMutation, useDeleteSignatureMutation, useLinkGoogleMutation, useUnlinkGoogleMutation } from '@/hooks/Authentication/settings.mutations';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
@@ -15,11 +15,11 @@ import ProfileForm from './_components/ProfileForm.vue';
 import PasswordForm from './_components/PasswordForm.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
-import SignaturePad from '@/components/ui/SignaturePad.vue';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
+import SignaturePad from '@/components/shared/SignaturePad.vue';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 
 const { t } = useI18n();
@@ -72,7 +72,6 @@ const setSignatureMode = (mode: 'draw' | 'upload') => {
   signatureError.value = '';
 };
 
-/** Hanya satu berkas yang dipakai; pilihan terbaru menggantikan yang lama. */
 const handlePickSignatureFile = (picked: File[]) => {
   const file = picked[picked.length - 1];
   signatureFiles.value = [];

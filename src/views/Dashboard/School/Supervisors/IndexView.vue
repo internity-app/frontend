@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { h, ref, computed, toRef, watch } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,7 +23,6 @@ import ImportSupervisorModal from './_components/ImportSupervisorModal.vue';
 import AssignRolesDialog from './_components/AssignRolesDialog.vue';
 import { UsersRound, Plus, Edit, Trash2, Upload, ShieldCheck } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { BulkResult } from '@/types/api';
 import type { Supervisor, SupervisorFilters } from '@/types/School/Supervisors/supervisor';
 
@@ -58,6 +59,9 @@ const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorM
 const supervisors = computed<Supervisor[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectableIds = computed(() => supervisors.value.map((s) => s.user_id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const showAssignRoles = ref(false);
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -97,70 +101,6 @@ const handleDelete = (id: number) => {
     message: t('schoolPeople.supervisors.index.deleteConfirm.message')
   }, () => deleteSupervisor(id));
 };
-
-const columns = computed<ColumnDef<Supervisor>[]>(() => [
-  ...(canUpdate.value ? [bulkSelectColumn<Supervisor>({
-    selection,
-    rows: () => supervisors.value,
-    title: t('schoolPeople.supervisors.index.selectAll'),
-    getId: (supervisor) => supervisor.user_id
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'employee_number',
-    header: t('schoolPeople.shared.nip'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-slate-700' }, row.original.employee_number)
-  },
-  {
-    id: 'full_name',
-    header: t('schoolPeople.supervisors.index.columns.name'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
-    ])
-  },
-  {
-    id: 'phone',
-    header: t('schoolPeople.shared.phone'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.phone_number || '-')
-  },
-  {
-    accessorKey: 'is_active',
-    header: t('schoolPeople.supervisors.index.columns.accountStatus'),
-    cell: ({ row }) => {
-      const isActive = row.original.is_active;
-      return h(Badge, { variant: isActive ? 'success' : 'destructive' }, () => (isActive ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.shared.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPeople.shared.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -188,20 +128,8 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="filters.search"
@@ -218,14 +146,110 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canUpdate" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('schoolPeople.supervisors.index.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.nip') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.supervisors.index.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.phone') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.supervisors.index.columns.accountStatus') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="supervisors.length">
+              <TableRow v-for="(row, idx) in supervisors" :key="row.id">
+                <TableCell v-if="canUpdate" class="text-center">
+                  <input
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.user_id)"
+                    :disabled="!selection.canSelect(row.user_id)"
+                    @change="selection.toggle(row.user_id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-semibold text-slate-700">{{ row.employee_number }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.email || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.phone_number || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'destructive'">
+                    {{ row.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.shared.edit')"
+                      @click="handleEdit(row.id)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPeople.shared.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ImportSupervisorModal v-if="canCreate" v-model:open="showImportModal" />
     <AssignRolesDialog v-if="canUpdate" v-model:open="showAssignRoles" :user-ids="selectedIds" @assigned="handleAssigned" />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPeople.supervisors.assignRoles.resultTitle')"      :result="bulkResult"
+      :title="t('schoolPeople.supervisors.assignRoles.resultTitle')"
+      :result="bulkResult"
     />
   </div>
 </template>

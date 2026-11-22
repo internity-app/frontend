@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { formatDateTime } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useDeleteCertificateTemplateMutation, useActivateCertificateTemplateMutation, useDuplicateCertificateTemplateMutation } from '@/hooks/School/CertificateTemplates/certificateTemplate.mutations';
 import { Award, CheckCircle2, CopyPlus, Edit, Plus, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { CertificateTemplate, CertificateTemplateFilters } from '@/types/School/CertificateTemplates/certificateTemplate';
 
 const { t } = useI18n();
@@ -46,6 +47,7 @@ const { data, isLoading } = useCertificateTemplatesQuery(queryFilters);
 const { mutate: deleteTemplate } = useDeleteCertificateTemplateMutation();
 const { mutate: activateTemplate } = useActivateCertificateTemplateMutation();
 const { mutate: duplicateTemplate } = useDuplicateCertificateTemplateMutation();
+const items = computed<CertificateTemplate[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStatus.value !== 'all');
 
@@ -62,75 +64,6 @@ const handleDelete = (id: number) => {
 const handleActivate = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolCertificateTemplates.index.activateMessage') }, () => activateTemplate(id));
 };
-
-const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolCertificateTemplates.index.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    accessorKey: 'title',
-    header: t('schoolCertificateTemplates.index.columns.title'),
-    cell: ({ row }) => h('div', [
-      h('div', { class: 'font-medium' }, row.original.title),
-      row.original.description ? h('div', { class: 'text-xs text-muted-foreground' }, row.original.description) : null,
-    ]),
-  },
-  {
-    id: 'canvas',
-    header: t('schoolCertificateTemplates.index.columns.canvas'),
-    cell: ({ row }) => h('div', [
-      h('div', `${row.original.paper_size} · ${t(`schoolCertificateTemplates.form.orientations.${row.original.orientation}`)}`),
-      h('div', { class: 'text-xs text-muted-foreground' }, `${row.original.canvas_width} x ${row.original.canvas_height}`),
-    ]),
-  },
-  {
-    accessorKey: 'is_active',
-    header: t('schoolCertificateTemplates.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => t(`schoolCertificateTemplates.status.${row.original.is_active ? 'active' : 'inactive'}`)),
-  },
-  {
-    id: 'created_by',
-    header: t('schoolCertificateTemplates.index.columns.createdBy'),
-    cell: ({ row }) => h('span', row.original.created_by_user?.full_name ?? '-'),
-  },
-  {
-    accessorKey: 'updated_at',
-    header: t('schoolCertificateTemplates.index.columns.updatedAt'),
-    cell: ({ row }) => h('span', formatDateTime(row.original.updated_at)),
-  },
-  {
-    id: 'actions',
-    header: t('schoolCertificateTemplates.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && !row.original.is_active && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolCertificateTemplates.index.activate'),
-        onClick: () => handleActivate(row.original.id)
-      }, () => h(CheckCircle2, { class: 'w-4 h-4 text-teal-600' })),
-      canCreate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolCertificateTemplates.index.duplicate'),
-        onClick: () => duplicateTemplate(row.original.id)
-      }, () => h(CopyPlus, { class: 'w-4 h-4 text-slate-600' })),
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolCertificateTemplates.index.edit'),
-        onClick: () => router.push({ name: 'school.certificate-templates.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('schoolCertificateTemplates.index.delete'),
-        onClick: () => handleDelete(row.original.id)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ]),
-  }
-]);
 </script>
 
 <template>
@@ -148,20 +81,8 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('schoolCertificateTemplates.index.searchPlaceholder')" />
           <Select v-model="filterStatus">
@@ -175,7 +96,102 @@ const columns = computed<ColumnDef<CertificateTemplate>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolCertificateTemplates.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.canvas') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.createdBy') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.updatedAt') }}</TableHead>
+              <TableHead>{{ t('schoolCertificateTemplates.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div>
+                    <div class="font-medium">{{ row.title }}</div>
+                    <div v-if="row.description" class="text-xs text-muted-foreground">{{ row.description }}</div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div>
+                    <div>{{ row.paper_size }} &middot; {{ t(`schoolCertificateTemplates.form.orientations.${row.orientation}`) }}</div>
+                    <div class="text-xs text-muted-foreground">{{ row.canvas_width }} x {{ row.canvas_height }}</div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ t(`schoolCertificateTemplates.status.${row.is_active ? 'active' : 'inactive'}`) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ row.created_by_user?.full_name ?? '-' }}</TableCell>
+                <TableCell>{{ formatDateTime(row.updated_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate && !row.is_active"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolCertificateTemplates.index.activate')"
+                      @click="handleActivate(row.id)"
+                    >
+                      <CheckCircle2 class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canCreate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolCertificateTemplates.index.duplicate')"
+                      @click="duplicateTemplate(row.id)"
+                    >
+                      <CopyPlus class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolCertificateTemplates.index.edit')"
+                      @click="router.push({ name: 'school.certificate-templates.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolCertificateTemplates.index.delete')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

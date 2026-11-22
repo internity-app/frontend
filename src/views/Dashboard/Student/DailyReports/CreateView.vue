@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import DailyReportForm from './_components/DailyReportForm.vue';
 import { useCreateStudentDailyReportMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
 import { BookPlus } from '@lucide/vue';

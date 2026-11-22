@@ -2,14 +2,14 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import AssessmentSubmitForm from '@/components/assessment/AssessmentSubmitForm.vue';
+import AssessmentSubmitForm from '@/components/shared/assessment/AssessmentSubmitForm.vue';
 import { Label } from '@/components/ui/label';
 import { useSubmitAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { getPlacementLocation } from '@/lib/display';
 import { ClipboardCheck } from '@lucide/vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';

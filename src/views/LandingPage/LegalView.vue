@@ -6,7 +6,7 @@ import { formatDateLong } from '@/lib/date';
 import { usePublicLegalDocumentQuery } from '@/hooks/LegalDocuments/legalDocument.queries';
 import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
 import { computed } from 'vue';
-import { sanitizeHtml } from '@/lib/sanitize';
+import DOMPurify from 'dompurify';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -41,7 +41,7 @@ const pageTitle = computed(() => {
           </p>
         </div>
 
-        <div class="whitespace-pre-wrap text-slate-700 leading-relaxed font-sans" v-html="sanitizeHtml(data.data.content)"></div>
+        <div class="whitespace-pre-wrap text-slate-700 leading-relaxed font-sans" v-html="DOMPurify.sanitize(data.data.content)"></div>
       </div>
 
       <div v-else class="text-center py-24 text-slate-500">

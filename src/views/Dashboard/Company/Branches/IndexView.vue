@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useDeleteBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
 import { Store, Plus, Edit, Trash2, MapPin, ExternalLink } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFilters } from '@/types/Company/Branches/branch';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 
@@ -49,6 +50,7 @@ const queryFilters = computed<BranchFilters>(() => {
 
 const { data, isLoading } = useBranchesQuery(queryFilters);
 const { mutate: deleteBranch, isPending: isDeleting } = useDeleteBranchMutation();
+const items = computed<Branch[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
 
@@ -72,80 +74,12 @@ const handleDelete = (branch: Branch) => {
 
 const mapsUrl = (branch: Branch) => `https://www.google.com/maps?q=${branch.latitude},${branch.longitude}`;
 
-const columns = computed<ColumnDef<Branch>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'name',
-    header: t('companyOps.shared.branch'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col min-w-40 max-w-xs whitespace-normal break-words', title: row.original.name }, [
-      h('span', { class: 'font-bold text-navy-internity line-clamp-2' }, row.original.name),
-      showCompanyFilter.value && row.original.company
-        ? h('span', { class: 'text-xs text-slate-500 line-clamp-1' }, row.original.company.name)
-        : null
-    ])
-  },
-  {
-    id: 'address',
-    header: t('companyOps.branches.columns.address'),
-    cell: ({ row }) => h('span', {
-      class: 'min-w-56 max-w-sm whitespace-normal break-words text-sm text-slate-600 line-clamp-2',
-      title: row.original.address || undefined
-    }, row.original.address || '-')
-  },
-  {
-    id: 'location',
-    header: t('companyOps.branches.columns.location'),
-    cell: ({ row }) => {
-      const branch = row.original;
-      if (branch.latitude === null || branch.longitude === null) {
-        return h('span', { class: 'text-sm text-slate-400' }, t('companyOps.branches.index.notSet'));
-      }
-      return h('a', {
-        href: mapsUrl(branch),
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        class: 'flex items-center gap-1 text-xs text-teal-600 hover:underline'
-      }, [h(MapPin, { class: 'w-3 h-3' }), `${Number(branch.latitude).toFixed(5)}, ${Number(branch.longitude).toFixed(5)}`, h(ExternalLink, { class: 'w-3 h-3' })]);
-    }
-  },
-  {
-    id: 'radius',
-    header: t('companyOps.branches.columns.radius'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.geofence_radius ? `${row.original.geofence_radius} m` : '-')
-  },
-  {
-    id: 'holiday_policy',
-    header: t('companyOps.branches.columns.holidayPolicy'),
-    cell: ({ row }) => {
-      const option = HOLIDAY_POLICY_OPTIONS.find(o => o.value === row.original.holiday_policy);
-      const labelKey = option ? `companyOps.branches.holidayPolicy.${option.value}.label` : '';
-      return option ? h(Badge, { variant: 'outline' }, () => (te(labelKey) ? t(labelKey) : option.value)) : h('span', { class: 'text-sm text-slate-400' }, '-');
-    }
-  },
-  {
-    id: 'actions',
-    header: t('companyOps.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyOps.shared.edit'),
-        onClick: () => router.push({ name: 'company.branches.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('common.actions.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
+const getHolidayPolicyLabel = (policy: string | null | undefined) => {
+  const option = HOLIDAY_POLICY_OPTIONS.find((o) => o.value === policy);
+  if (!option) return null;
+  const labelKey = `companyOps.branches.holidayPolicy.${option.value}.label`;
+  return te(labelKey) ? t(labelKey) : option.value;
+};
 </script>
 
 <template>
@@ -162,20 +96,8 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" @update:model-value="resetPage" />
 
@@ -190,7 +112,105 @@ const columns = computed<ColumnDef<Branch>[]>(() => [
             @update:model-value="handleCompanyChange"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyOps.shared.no') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.branch') }}</TableHead>
+              <TableHead>{{ t('companyOps.branches.columns.address') }}</TableHead>
+              <TableHead>{{ t('companyOps.branches.columns.location') }}</TableHead>
+              <TableHead>{{ t('companyOps.branches.columns.radius') }}</TableHead>
+              <TableHead>{{ t('companyOps.branches.columns.holidayPolicy') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex max-w-xs min-w-40 flex-col break-words whitespace-normal" :title="row.name">
+                    <span class="line-clamp-2 font-bold text-navy-internity">{{ row.name }}</span>
+                    <span v-if="showCompanyFilter && row.company" class="line-clamp-1 text-xs text-slate-500">{{ row.company.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span
+                    class="line-clamp-2 max-w-sm min-w-56 break-words whitespace-normal text-sm text-slate-600"
+                    :title="row.address || undefined"
+                  >
+                    {{ row.address || '-' }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span v-if="row.latitude === null || row.longitude === null" class="text-sm text-slate-400">
+                    {{ t('companyOps.branches.index.notSet') }}
+                  </span>
+                  <a
+                    v-else
+                    :href="mapsUrl(row)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-1 text-xs text-teal-600 hover:underline"
+                  >
+                    <MapPin class="w-3 h-3" />
+                    {{ Number(row.latitude).toFixed(5) }}, {{ Number(row.longitude).toFixed(5) }}
+                    <ExternalLink class="w-3 h-3" />
+                  </a>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.geofence_radius ? `${row.geofence_radius} m` : '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="getHolidayPolicyLabel(row.holiday_policy)" variant="outline">
+                    {{ getHolidayPolicyLabel(row.holiday_policy) }}
+                  </Badge>
+                  <span v-else class="text-sm text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyOps.shared.edit')"
+                      @click="router.push({ name: 'company.branches.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('common.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

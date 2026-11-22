@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import type { AxiosError } from 'axios';
@@ -16,9 +16,7 @@ export const useUpdateProfileMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -86,9 +84,7 @@ export const useChangePasswordMutation = () => {
       router.push({ name: 'login' });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -102,9 +98,7 @@ export const useUploadSignatureMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['signature'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -118,9 +112,7 @@ export const useDeleteSignatureMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['signature'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };

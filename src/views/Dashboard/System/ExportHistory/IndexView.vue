@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Download, FileDown, RefreshCw } from '@lucide/vue';
 import { useExportHistoryQuery } from '@/hooks/System/BackgroundJobs/job.queries';
 import { useDownloadExportMutation } from '@/hooks/System/BackgroundJobs/job.mutations';
 import { EXPORT_STATUSES, EXPORT_STATUS_VARIANTS, EXPORT_TYPES } from '@/types/System/BackgroundJobs/job';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { ExportBatch, ExportBatchFilters, ExportStatus, ExportType } from '@/types/System/BackgroundJobs/job';
 
 const { t, te } = useI18n();
@@ -31,6 +32,7 @@ const queryFilters = computed<ExportBatchFilters>(() => {
 
 const { data, isLoading, isFetching, refetch } = useExportHistoryQuery(queryFilters);
 const { mutate: downloadExport, isPending: isDownloading } = useDownloadExportMutation();
+const items = computed<ExportBatch[]>(() => data.value?.data?.data ?? []);
 
 watch([filterType, filterStatus], resetPage);
 
@@ -55,41 +57,6 @@ const statusLabel = (status: ExportStatus) => {
 const isExpired = (batch: ExportBatch) => !!batch.expires_at && new Date(batch.expires_at).getTime() < Date.now();
 
 const canDownload = (batch: ExportBatch) => batch.status === 'completed' && !isExpired(batch);
-
-const columns = computed<ColumnDef<ExportBatch>[]>(() => [
-  {
-    id: 'type',
-    header: t('system.exportHistory.columns.type'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, typeLabel(row.original.type)),
-  },
-  {
-    id: 'status',
-    header: t('system.exportHistory.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: EXPORT_STATUS_VARIANTS[row.original.status] ?? 'outline' }, () => statusLabel(row.original.status)),
-  },
-  {
-    id: 'created_at',
-    header: t('system.exportHistory.columns.createdAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDateTime(row.original.created_at)),
-  },
-  {
-    id: 'expires_at',
-    header: t('system.exportHistory.columns.expiresAt'),
-    cell: ({ row }) => h('span', { class: isExpired(row.original) ? 'text-sm text-red-600' : 'text-sm text-slate-600' }, formatDateTime(row.original.expires_at) || '-'),
-  },
-  {
-    id: 'actions',
-    header: t('system.exportHistory.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('system.exportHistory.download'),
-      'aria-label': t('system.exportHistory.download'),
-      disabled: !canDownload(row.original) || isDownloading.value,
-      onClick: () => downloadExport(row.original.id),
-    }, () => h(Download, { class: 'w-4 h-4 text-teal-600' })),
-  },
-]);
 </script>
 
 <template>
@@ -107,20 +74,8 @@ const columns = computed<ColumnDef<ExportBatch>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select v-model="filterType">
             <SelectTrigger>
@@ -141,7 +96,68 @@ const columns = computed<ColumnDef<ExportBatch>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{{ t('system.exportHistory.columns.type') }}</TableHead>
+              <TableHead>{{ t('system.exportHistory.columns.status') }}</TableHead>
+              <TableHead>{{ t('system.exportHistory.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('system.exportHistory.columns.expiresAt') }}</TableHead>
+              <TableHead>{{ t('system.exportHistory.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="row in items" :key="row.id">
+                <TableCell>
+                  <span class="font-semibold text-navy-internity">{{ typeLabel(row.type) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="EXPORT_STATUS_VARIANTS[row.status] ?? 'outline'">
+                    {{ statusLabel(row.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDateTime(row.created_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span :class="isExpired(row) ? 'text-sm text-red-600' : 'text-sm text-slate-600'">
+                    {{ formatDateTime(row.expires_at) || '-' }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    :title="t('system.exportHistory.download')"
+                    :aria-label="t('system.exportHistory.download')"
+                    :disabled="!canDownload(row) || isDownloading"
+                    @click="downloadExport(row.id)"
+                  >
+                    <Download class="w-4 h-4 text-teal-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { numericInput } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -11,9 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useLetterNumberingPreviewQuery } from '@/hooks/School/LetterNumbering/letterNumbering.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
 import {
   COUNTER_RESET_PERIODS, LETTER_DOCUMENT_TYPES, LETTER_NUMBERING_TOKENS,
@@ -46,8 +45,8 @@ const schema = computed(() => z.object({
   is_active: z.enum(['active', 'inactive']),
 }));
 
-const { handleSubmit, values } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     document_type: props.format?.document_type as LetterDocumentType | undefined,
     name: props.format?.name ?? '',
@@ -58,7 +57,6 @@ const { handleSubmit, values } = useForm({
   },
 });
 
-/** Sama dengan PreviewLetterNumberingFormatRequest::authorize(): baca, buat, atau ubah template dokumen. */
 const canPreview = authStore.hasPermission('letter-numbering-formats:read')
   || authStore.hasPermission('letter-numbering-formats:create')
   || authStore.hasPermission('letter-numbering-formats:update');
@@ -77,7 +75,6 @@ const previewPayload = computed<LetterNumberingPreviewPayload>(() => ({
 const { data: previewData } = canPreview ? useLetterNumberingPreviewQuery(previewPayload) : { data: ref(undefined) };
 const preview = computed(() => previewData.value?.data);
 
-/** Kurung kurawal penutup tidak boleh ditulis langsung di interpolasi template karena menutupnya lebih awal. */
 const tokenLabel = (token: string) => `{${token}}`;
 
 const onSubmit = handleSubmit((formValues) => {
@@ -95,41 +92,26 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <FormField v-slot="{ componentField }" name="document_type">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.type') }}</FormLabel>
-          <Select v-bind="componentField">
-            <FormControl>
-              <SelectTrigger><SelectValue :placeholder="t('schoolLetterNumbering.form.typePlaceholder')" /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ t(`schoolLetterNumbering.type.${type}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolLetterNumbering.form.type') }}</Label>
+        <Select :model-value="values.document_type" @update:model-value="(val) => { values.document_type = String(val) as LetterDocumentType; }">
+          <SelectTrigger><SelectValue :placeholder="t('schoolLetterNumbering.form.typePlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="type in LETTER_DOCUMENT_TYPES" :key="type" :value="type">{{ t(`schoolLetterNumbering.type.${type}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="name">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.name') }}</FormLabel>
-          <FormControl>
-            <Input :placeholder="t('schoolLetterNumbering.form.namePlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolLetterNumbering.form.name') }}</Label>
+        <Input v-model="values.name" :placeholder="t('schoolLetterNumbering.form.namePlaceholder')" />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="format_pattern">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolLetterNumbering.form.pattern') }}</FormLabel>
-          <FormControl>
-            <Input :placeholder="t('schoolLetterNumbering.form.patternPlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.patternHint') }}</p>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolLetterNumbering.form.pattern') }}</Label>
+        <Input v-model="values.format_pattern" :placeholder="t('schoolLetterNumbering.form.patternPlaceholder')" />
+        <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.patternHint') }}</p>
+      </div>
 
       <div class="md:col-span-2 space-y-2 rounded-md border bg-slate-50 p-4">
         <p class="text-sm font-semibold text-navy-internity">{{ t('schoolLetterNumbering.form.tokensTitle') }}</p>
@@ -142,48 +124,33 @@ const onSubmit = handleSubmit((formValues) => {
         <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.tokensCustom') }}</p>
       </div>
 
-      <FormField v-slot="{ componentField }" name="counter_reset_period">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.resetPeriod') }}</FormLabel>
-          <Select v-bind="componentField">
-            <FormControl>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="period in COUNTER_RESET_PERIODS" :key="period" :value="period">{{ t(`schoolLetterNumbering.resetPeriod.${period}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolLetterNumbering.form.resetPeriod') }}</Label>
+        <Select :model-value="values.counter_reset_period" @update:model-value="(val) => { values.counter_reset_period = String(val) as CounterResetPeriod; }">
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="period in COUNTER_RESET_PERIODS" :key="period" :value="period">{{ t(`schoolLetterNumbering.resetPeriod.${period}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="is_active">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.status') }}</FormLabel>
-          <Select v-bind="componentField">
-            <FormControl>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.statusHint') }}</p>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolLetterNumbering.form.status') }}</Label>
+        <Select :model-value="values.is_active" @update:model-value="(val) => { values.is_active = val === 'inactive' ? 'inactive' : 'active'; }">
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">{{ t('schoolLetterNumbering.status.active') }}</SelectItem>
+            <SelectItem value="inactive">{{ t('schoolLetterNumbering.status.inactive') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.statusHint') }}</p>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="current_counter">
-        <FormItem>
-          <FormLabel>{{ t('schoolLetterNumbering.form.currentCounter') }}</FormLabel>
-          <FormControl>
-            <Input type="number" min="0" v-bind="componentField" @update:model-value="(v) => componentField.onInput(v === '' ? undefined : Number(v))" />
-          </FormControl>
-          <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.counterHint') }}</p>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolLetterNumbering.form.currentCounter') }}</Label>
+        <Input type="number" min="0" :model-value="values.current_counter" @update:model-value="(v) => { values.current_counter = (v === '' ? undefined : Number(v)) as number; }" />
+        <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.counterHint') }}</p>
+      </div>
     </div>
 
     <div v-if="canPreview" class="space-y-4 rounded-md border p-4">

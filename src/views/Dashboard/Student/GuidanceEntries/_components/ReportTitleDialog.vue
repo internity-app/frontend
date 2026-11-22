@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { useUpdateStudentGuidanceReportTitleMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
 import { Loader2, Save, X } from '@lucide/vue';
 import { GUIDANCE_REPORT_TITLE_MAX_LENGTH } from '@/types/Student/GuidanceEntries/guidanceEntry';
@@ -31,8 +31,8 @@ const schema = computed(() => z.object({
     .max(GUIDANCE_REPORT_TITLE_MAX_LENGTH, t('guidanceJournal.reportTitle.validation.max', { max: GUIDANCE_REPORT_TITLE_MAX_LENGTH })),
 }));
 
-const { handleSubmit, resetForm } = useForm<{ report_title: string }>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<{ report_title: string }>({
+  schema,
   initialValues: { report_title: props.currentTitle ?? '' },
 });
 
@@ -42,9 +42,9 @@ watch(() => props.open, (isOpen) => {
   if (isOpen) resetForm({ values: { report_title: props.currentTitle ?? '' } });
 });
 
-const onSubmit = handleSubmit((values) => {
+const onSubmit = handleSubmit((formValues) => {
   updateTitle(
-    { report_title: values.report_title.trim(), internship_placement_id: props.placementId },
+    { report_title: formValues.report_title.trim(), internship_placement_id: props.placementId },
     { onSuccess: () => emit('update:open', false) },
   );
 });
@@ -61,15 +61,10 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form id="guidance-report-title-form" class="space-y-3" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="report_title">
-          <FormItem>
-            <FormLabel>{{ t('guidanceJournal.reportTitle.label') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('guidanceJournal.reportTitle.placeholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('guidanceJournal.reportTitle.label') }}</Label>
+          <Input v-model="values.report_title" :placeholder="t('guidanceJournal.reportTitle.placeholder')" />
+        </div>
       </form>
 
       <DialogFooter>

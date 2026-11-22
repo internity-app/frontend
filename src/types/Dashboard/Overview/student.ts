@@ -8,7 +8,6 @@ export interface StudentPlacement {
   branch_name: string | null;
   start_date: string;
   end_date: string;
-  /** Hanya dikirim untuk `active_placements` pada dashboard orang tua. */
   attendance_summary?: AttendanceSummary | null;
   journal_summary?: JournalSummary | null;
   today_attendance?: TodayAttendance | null;
@@ -45,17 +44,10 @@ export interface TodayAttendance {
   attendance: { attendance_status: string } | null;
 }
 
-/**
- * Data satu siswa. Dipakai langsung oleh peran `student` dan sebagai isi `students` pada peran `guardian`.
- * `latest_placement` dan `active_placements` tidak dikirim bila akun siswa belum punya data siswa.
- */
 export interface StudentSnapshot {
   student_id: number | null;
   student_name: string | null;
   placement: StudentPlacement | null;
-  /**
-   * Penempatan aktif bila ada, jika tidak penempatan terakhir (asal ringkasan presensi dan jurnal).
-   */
   latest_placement?: StudentPlacement | null;
   active_placements?: StudentPlacement[];
   attendance_summary: AttendanceSummary | null;

@@ -50,9 +50,5 @@ export interface AnnouncementPayload {
   published_at?: string | null;
   expires_at?: string | null;
   major_ids?: number[];
-  /**
-   * Maksimal ANNOUNCEMENT_MAX_ATTACHMENTS berkas. Bila dikirim saat ubah, seluruh lampiran lama diganti;
-   * bila tidak dikirim, lampiran lama tetap.
-   */
   attachments?: File[];
 }

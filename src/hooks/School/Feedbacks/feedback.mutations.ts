@@ -8,8 +8,8 @@ import type {
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { i18n } from '@/plugins/i18n';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { i18n } from '@/lib/plugins/i18n';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 
 const onMutationError = (error: AxiosError<ApiErrorResponse>) => {
   toast.error(error.response?.data?.message as string);

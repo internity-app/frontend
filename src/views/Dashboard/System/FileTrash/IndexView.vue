@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useTrashedFilesQuery } from '@/hooks/System/FileTrash/fileTrash.queries';
 import { useRestoreFileMutation, useForceDeleteFileMutation } from '@/hooks/System/FileTrash/fileTrash.mutations';
 import { Trash2, RotateCcw, AlertTriangle } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { TrashedFile, FileTrashFilters } from '@/types/System/FileTrash/fileTrash';
 
 const { t } = useI18n();
@@ -43,6 +44,7 @@ const queryFilters = computed<FileTrashFilters>(() => {
 const { data, isLoading } = useTrashedFilesQuery(queryFilters);
 const { mutate: restoreFile, isPending: isRestoring } = useRestoreFileMutation();
 const { mutate: forceDeleteFile, isPending: isForceDeleting } = useForceDeleteFileMutation();
+const items = computed<TrashedFile[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -73,66 +75,6 @@ function formatBytes(bytes: number, decimals = 2) {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 }
-
-const columns = computed<ColumnDef<TrashedFile>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'file_info',
-    header: t('system.fileTrash.columns.fileInfo'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity truncate max-w-48 md:max-w-xs', title: row.original.file_name }, row.original.file_name),
-      h('span', { class: 'text-xs text-slate-500' }, `${formatBytes(row.original.file_size)} • ${row.original.mime_type}`)
-    ])
-  },
-  {
-    id: 'uploader',
-    header: t('system.fileTrash.columns.uploader'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.uploader ? row.original.uploader.full_name : t('system.fileTrash.unknownUploader'))
-  },
-  {
-    accessorKey: 'deleted_at',
-    header: t('system.fileTrash.columns.deletedAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.deleted_at))
-  },
-  {
-    accessorKey: 'days_remaining',
-    header: t('system.fileTrash.columns.retention'),
-    cell: ({ row }) => {
-      const days = row.original.days_remaining;
-      const isCritical = days < 7;
-      return h(Badge, { variant: isCritical ? 'destructive' : 'secondary' }, () => t('system.fileTrash.daysLeft', { days }));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('system.common.action'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canRestore.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('system.fileTrash.restore'),
-          disabled: isRestoring.value || isForceDeleting.value,
-          onClick: () => handleRestore(row.original.id)
-        }, () => h(RotateCcw, { class: 'w-4 h-4 text-teal-600' })),
-        canForceDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('system.fileTrash.forceDelete'),
-          disabled: isRestoring.value || isForceDeleting.value,
-          onClick: () => handleForceDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -151,20 +93,8 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
       </div>
     </div>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="filters.search"
@@ -189,7 +119,83 @@ const columns = computed<ColumnDef<TrashedFile>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
+              <TableHead>{{ t('system.fileTrash.columns.fileInfo') }}</TableHead>
+              <TableHead>{{ t('system.fileTrash.columns.uploader') }}</TableHead>
+              <TableHead>{{ t('system.fileTrash.columns.deletedAt') }}</TableHead>
+              <TableHead>{{ t('system.fileTrash.columns.retention') }}</TableHead>
+              <TableHead>{{ t('system.common.action') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="max-w-48 truncate font-bold text-navy-internity md:max-w-xs" :title="row.file_name">{{ row.file_name }}</span>
+                    <span class="text-xs text-slate-500">{{ formatBytes(row.file_size) }} &bull; {{ row.mime_type }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.uploader ? row.uploader.full_name : t('system.fileTrash.unknownUploader') }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.deleted_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.days_remaining < 7 ? 'destructive' : 'secondary'">
+                    {{ t('system.fileTrash.daysLeft', { days: row.days_remaining }) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canRestore"
+                      variant="outline"
+                      size="icon"
+                      :title="t('system.fileTrash.restore')"
+                      :disabled="isRestoring || isForceDeleting"
+                      @click="handleRestore(row.id)"
+                    >
+                      <RotateCcw class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canForceDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('system.fileTrash.forceDelete')"
+                      :disabled="isRestoring || isForceDeleting"
+                      @click="handleForceDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

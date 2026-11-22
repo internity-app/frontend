@@ -36,19 +36,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 items-end pointer-events-none px-4 sm:px-0">
-    <ToastItemComponent
-      v-for="t in toasts"
-      :key="t.id"
-      :id="t.id"
-      :is-open="true"
-      :title="t.title"
-      :message="t.message"
-      :type="t.type"
-      :duration="t.duration"
-      :is-standalone="false"
-      @close="removeToast(t.id)"
-    />
-  </div>
+  <Teleport to="body">
+    <div class="fixed top-5 right-5 z-toast flex flex-col gap-2.5 items-end pointer-events-none px-4 sm:px-0">
+      <ToastItemComponent
+        v-for="t in toasts"
+        :key="t.id"
+        :id="t.id"
+        :is-open="true"
+        :title="t.title"
+        :message="t.message"
+        :type="t.type"
+        :duration="t.duration"
+        :is-standalone="false"
+        @close="removeToast(t.id)"
+      />
+    </div>
+  </Teleport>
 </template>
 

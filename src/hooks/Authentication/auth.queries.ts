@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query';
 import { watch } from 'vue';
 import { AuthService } from '@/services/Authentication/auth.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { toast } from '@/lib/toast';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';

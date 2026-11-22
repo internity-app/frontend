@@ -1,30 +1,31 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useFinalizePlacementMutation, useBulkFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { GraduationCap, CheckCheck, CheckCircle } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
-import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
+import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { confirmDialog } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { BulkResult } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import { FINALIZABLE_STATUS_OPTIONS } from '@/types/School/Placements/placement';
@@ -76,10 +77,6 @@ const classQueryFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 
-/**
- * Route Finalize juga terbuka untuk alumni-archive:*, jadi tiap query hanya dijalankan bila izinnya ada
- * (placements:read untuk placement, classes:read untuk jurusan dan kelas).
- */
 const canReadPlacements = authStore.hasPermission('placements:read');
 const canReadClasses = authStore.hasPermission('classes:read');
 const { data, isLoading } = canReadPlacements ? usePlacementsQuery(queryFilters) : { data: ref(undefined), isLoading: ref(false) };
@@ -101,6 +98,9 @@ const isSelectable = (placement: Placement) => placement.status !== 'Completed';
 
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectableIds = computed(() => placements.value.filter(isSelectable).map((placement) => placement.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 
@@ -179,75 +179,8 @@ const handleFinalizeSelected = async () => {
   );
 };
 
-const identityLine = (label: string, value: string | null | undefined) =>
-  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
-
-const columns = computed<ColumnDef<Placement>[]>(() => [
-  bulkSelectColumn<Placement>({
-    selection,
-    rows: () => placements.value,
-    title: t('schoolPlacement.placements.finalize.selectAll'),
-    isSelectable,
-    isDisabled: () => isProcessing.value
-  }),
-  {
-    id: 'student',
-    header: t('schoolPlacement.placements.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col gap-0.5' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      identityLine(t('ui.studentIdentity.nis'), row.original.student?.student_number),
-      identityLine(t('ui.studentIdentity.class'), row.original.student?.class?.name)
-    ])
-  },
-  {
-    id: 'placement',
-    header: t('schoolPlacement.placements.columns.placement'),
-    cell: ({ row }) => {
-      const location = getPlacementLocation(row.original);
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, location.title),
-        h('span', { class: 'text-xs text-slate-500' }, location.subtitle)
-      ]);
-    }
-  },
-  {
-    id: 'period',
-    header: t('schoolPlacement.placements.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
-  },
-  {
-    id: 'duration',
-    header: t('schoolPlacement.placements.columns.duration'),
-    cell: ({ row }) => {
-      const days = getDurationDays(row.original.start_date, row.original.end_date);
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.placements.days', { count: days })) : null
-      ]);
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPlacement.placements.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => getPlacementStatusLabel(row.original.status))
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.placements.columns.actions'),
-    cell: ({ row }) => {
-      if (!canFinalize.value || !isSelectable(row.original)) return null;
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.placements.finalize.finalizeThis'),
-          disabled: isProcessing.value,
-          onClick: () => handleFinalizeOne(row.original)
-        }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' }))
-      ]);
-    }
-  }
-]);
+const locationOf = (row: Placement) => getPlacementLocation(row);
+const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_date);
 </script>
 
 <template>
@@ -272,20 +205,8 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="placements"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -350,12 +271,112 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0 || isProcessing"
+                  :title="t('schoolPlacement.placements.finalize.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.student') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.placement') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.period') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.duration') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="placements.length">
+              <TableRow v-for="row in placements" :key="row.id">
+                <TableCell class="text-center">
+                  <input
+                    v-if="isSelectable(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="isProcessing || !selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                    <span v-if="row.student?.student_number" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.student.student_number }}</span>
+                    </span>
+                    <span v-if="row.student?.class?.name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.student.class.name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ locationOf(row).title }}</span>
+                    <span class="text-xs text-slate-500">{{ locationOf(row).subtitle }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ formatDate(row.start_date) }} - {{ formatDate(row.end_date) }}</span>
+                    <span v-if="durationOf(row)" class="text-xs text-slate-500">{{ t('schoolPlacement.placements.days', { count: durationOf(row) }) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getPlacementStatusVariant(row.status)">{{ getPlacementStatusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div v-if="canFinalize && isSelectable(row)" class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.placements.finalize.finalizeThis')"
+                      :disabled="isProcessing"
+                      @click="handleFinalizeOne(row)"
+                    >
+                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.placements.finalize.result.title')"      :result="bulkResult"
+      :title="t('schoolPlacement.placements.finalize.result.title')"
+      :result="bulkResult"
     />
   </div>
 </template>

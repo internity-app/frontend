@@ -2,13 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from '@lucide/vue';
 import { usePermissionsCatalogQuery, useRolePermissionsQuery, useRolesQuery } from '@/hooks/System/Roles/role.queries';
 import { useRoleAccess } from '@/composables/Common/useRoleAccess';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 
 const route = useRoute();
 const router = useRouter();
@@ -31,10 +31,6 @@ const { mutate: syncPermissions, isPending: isSyncing } = useSyncRolePermissions
 const selectedPermissions = ref<number[]>([]);
 const openModules = ref<Record<number, boolean>>({});
 
-/**
- * Pilihan diisi hanya sekali saat data pertama dimuat, agar refetch (mis. fokus jendela)
- * tidak menimpa centang yang belum disimpan.
- */
 let isPermissionsInitialized = false;
 watch(rolePermData, (newData) => {
   if (newData?.data && !isPermissionsInitialized) {

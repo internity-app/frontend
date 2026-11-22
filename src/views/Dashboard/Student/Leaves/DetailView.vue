@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -19,17 +19,16 @@ import {
   DetailSteps,
   DetailTopBar,
 } from '@/components/ui/detail';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import VerifyLeaveDialog from './_components/VerifyLeaveDialog.vue';
 import { formatDate, formatDateTimeShort } from '@/lib/date';
-import { getInitials } from '@/lib/display';
-import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getLeaveStatusVariant, isLeaveAwaitingVerification, needsCompanyApproval } from './_components/leaveHelpers';
+import { LEAVE_STATUS_ICON, LEAVE_TYPE_BADGE, formatLeavePeriod, getInitials, getLeaveStatusVariant } from '@/lib/display';
 import { isImageFile } from '@/lib/file';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { Building2, CalendarClock, CalendarOff, GraduationCap, Paperclip, ShieldCheck, Stamp } from '@lucide/vue';
-import type { LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
+import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 import type { DetailStep, DetailStepStatus } from '@/types/Common/detail';
 
 const { t, te } = useI18n();
@@ -43,6 +42,13 @@ const typeLabel = (type: LeaveType) => {
   const key = `studentServices.leaves.type.${type}`;
   return te(key) ? t(key) : type;
 };
+
+const needsCompanyApproval = (leave: Leave): boolean => leave.internship_placement?.placement_type === 'Industry';
+
+const isLeaveAwaitingVerification = (leave: Leave, isCompanyReviewer: boolean): boolean =>
+  isCompanyReviewer
+    ? needsCompanyApproval(leave) && leave.company_approval_status === 'Pending'
+    : leave.school_approval_status === 'Pending';
 const STEP_STATUS: Record<LeaveApprovalStatus, DetailStepStatus> = {
   Pending: 'current',
   Approved: 'done',

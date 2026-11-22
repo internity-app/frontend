@@ -5,11 +5,13 @@ import { useI18n } from 'vue-i18n'
 import { PanelLeftClose, PanelLeftOpen, X, ChevronDown, ChevronRight, LogOut, School, Building2, User as UserIcon } from '@lucide/vue'
 import { MENU_CONFIG, type MenuItem, type SubMenuItem } from '@/constants/menuConfig'
 import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/stores/auth'
-import { useLayoutStore } from '@/stores/layout'
+import { useAuthStore } from '@/lib/stores/auth'
+import { useLayoutStore } from '@/lib/stores/layout'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 import { useSchoolProfileQuery } from '@/hooks/School/Profile/schoolProfile.queries'
 import { resolveStorageUrl } from '@/lib/file'
+import sidebarBackground from '@/assets/background-sidebar.svg'
+import internityLogoWhiteBg from '@/assets/InternityLogoWhiteBG.svg'
 
 const props = defineProps<{
   isOpen: boolean
@@ -142,10 +144,6 @@ const handleToggleMenu = (menuName: string) => {
   openMenus.value = isOpen ? { [menuName]: true } : {}
 }
 
-/**
- * Sidebar ciut hanya menampilkan ikon, jadi submenunya tersembunyi. Klik grup di desktop
- * membuka sidebar dan grup itu sekaligus. Di layar kecil sidebar berupa drawer penuh, tidak ikut ciut.
- */
 const handleGroupClick = (menuName: string) => {
   if (isCollapsed.value && window.matchMedia('(min-width: 768px)').matches) {
     toggleCollapse()
@@ -184,11 +182,11 @@ const textSpanClasses = computed(() => {
     ]"
   >
     <div class="absolute inset-0 z-0 pointer-events-none">
-      <img src="/background-sidebar.svg" :alt="t('menu.sidebar.backgroundAlt')" class="w-full h-full object-cover object-bottom" />
+      <img :src="sidebarBackground" :alt="t('menu.sidebar.backgroundAlt')" class="w-full h-full object-cover object-bottom" />
     </div>
 
     <div :class="['relative z-10 flex shrink-0 items-center gap-3 px-5 pt-5 pb-3', isCollapsed ? 'md:flex-col md:px-3' : '']">
-      <img src="/InternityLogoWhiteBG.svg" :alt="t('menu.sidebar.logoAlt')" class="size-8 shrink-0 rounded-md" />
+      <img :src="internityLogoWhiteBg" :alt="t('menu.sidebar.logoAlt')" class="size-8 shrink-0 rounded-md" />
       <span :class="['flex-1 text-lg font-bold tracking-tight text-white', isCollapsed ? 'md:hidden' : '']">Internity</span>
 
       <Button

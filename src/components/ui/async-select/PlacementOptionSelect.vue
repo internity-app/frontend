@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 
-/**
- * Filter perusahaan atau pembimbing sekolah dengan pencarian ke server, untuk daftar yang bisa mencapai ratusan data.
- * Nilai kosong (`undefined`) berarti "semua".
- */
 const props = defineProps<{
   kind: 'company' | 'supervisor';
   placeholder: string;

@@ -6,9 +6,7 @@ import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
 const onError = (error: AxiosError<ApiErrorResponse>) => {
-  if (error.response?.status !== 422) {
-    toast.error(error.response?.data?.message as string);
-  }
+  toast.error(error.response?.data?.message as string);
 };
 
 const onDeleteError = (error: AxiosError<ApiErrorResponse>) => {

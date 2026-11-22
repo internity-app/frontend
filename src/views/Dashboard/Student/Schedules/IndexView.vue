@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import StudentScheduleCalendar from '@/views/Dashboard/Company/StudentSchedules/_components/StudentScheduleCalendar.vue';
 import { useStudentMonthlyScheduleQuery } from '@/hooks/Student/Schedules/schedule.queries';
@@ -27,7 +27,6 @@ const students = computed(() => (isGuardian.value ? studentsData.value?.data ?? 
 const selectedStudentId = ref<number | undefined>(undefined);
 const selectedStudent = computed(() => students.value.find((student) => student.id === selectedStudentId.value) ?? null);
 
-/** Pilih anak pertama secara default, dan pulihkan pilihan bila anak yang dipilih sudah tidak ada di daftar. */
 watch(students, (list) => {
   if (list.length > 0 && !list.some((student) => student.id === selectedStudentId.value)) {
     selectedStudentId.value = list[0].id;
@@ -37,7 +36,6 @@ watch(students, (list) => {
 const { options: allPlacementOptions, isLoading: isLoadingPlacements } = authStore.hasPermission('placements:read')
   ? useOwnActivePlacementsQuery()
   : { options: computed<ActivePlacementOption[]>(() => []), isLoading: ref(false) };
-/** Wali menerima penempatan semua anaknya, jadi daftar disaring ke anak yang sedang dipilih. */
 const placementOptions = computed(() => (isGuardian.value
   ? allPlacementOptions.value.filter((option) => option.studentId === selectedStudentId.value)
   : allPlacementOptions.value));
@@ -52,7 +50,6 @@ const params = computed<StudentMonthlyScheduleParams>(() => ({
   ...(placementId.value ? { internship_placement_id: placementId.value } : {}),
 }));
 
-/** Wali baru boleh meminta jadwal setelah anak dipilih, supaya backend tidak menolak karena student_id kosong. */
 const scheduleEnabled = computed(() => (!isGuardian.value || selectedStudentId.value !== undefined) && !isLoadingPlacements.value);
 const { data, isLoading } = useStudentMonthlyScheduleQuery(params, scheduleEnabled);
 

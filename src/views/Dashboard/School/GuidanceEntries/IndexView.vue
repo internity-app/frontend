@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateLong } from '@/lib/date';
 import { studentOptionDetails } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
@@ -20,9 +22,7 @@ import { useSchoolGuidanceEntriesQuery } from '@/hooks/School/GuidanceEntries/gu
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import BulkSignDialog from './_components/BulkSignDialog.vue';
 import { BookOpenCheck, Eye, PenLine } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { BulkResult } from '@/types/api';
-import type { GuidanceEntry } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type { SchoolGuidanceEntryFilters } from '@/types/School/GuidanceEntries/guidanceEntry';
 import type { StudentFilters } from '@/types/School/Students/student';
 
@@ -76,6 +76,7 @@ const selection = useBulkSelection();
 const { selectedIds } = selection;
 const selectableIds = computed(() => entries.value.filter((entry) => !entry.is_signed).map((entry) => entry.id));
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
 watch(queryFilters, selection.clear);
 
@@ -105,79 +106,6 @@ const handleResetFilters = () => {
 const showBulkDialog = ref(false);
 
 const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
-
-const identityLine = (label: string, value: string | null | undefined) =>
-  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
-
-const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
-  ...(canApprove.value ? [{
-    id: 'select',
-    header: () => h('input', {
-      type: 'checkbox',
-      class: checkboxClass,
-      checked: allSelected.value,
-      disabled: selectableIds.value.length === 0,
-      'aria-label': t('guidanceJournal.school.index.selectAll'),
-      onChange: () => selection.toggleMany(selectableIds.value),
-    }),
-    cell: ({ row }: { row: { original: GuidanceEntry } }) => h('input', {
-      type: 'checkbox',
-      class: checkboxClass,
-      checked: selection.isSelected(row.original.id),
-      disabled: row.original.is_signed || (!selection.isSelected(row.original.id) && selection.limitReached.value),
-      'aria-label': t('guidanceJournal.school.index.selectRow'),
-      onChange: () => selection.toggle(row.original.id),
-    }),
-  } satisfies ColumnDef<GuidanceEntry>] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('guidanceJournal.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('guidanceJournal.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col gap-0.5' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      identityLine(t('ui.studentIdentity.nis'), row.original.student?.student_number),
-      identityLine(t('ui.studentIdentity.class'), row.original.student?.class_name),
-    ]),
-  },
-  {
-    id: 'company',
-    header: t('guidanceJournal.columns.company'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.company_name || '-'),
-  },
-  {
-    id: 'entry_date',
-    header: t('guidanceJournal.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.entry_date)),
-  },
-  {
-    id: 'student_note',
-    header: t('guidanceJournal.columns.studentNote'),
-    cell: ({ row }) => h('p', { class: 'max-w-xs text-sm text-slate-600 line-clamp-2' }, row.original.student_note || '-'),
-  },
-  {
-    id: 'status',
-    header: t('guidanceJournal.columns.status'),
-    cell: ({ row }) => h(
-      Badge,
-      { variant: row.original.is_signed ? 'success' : 'warning', class: 'px-2.5 py-1' },
-      () => (row.original.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')),
-    ),
-  },
-  {
-    id: 'actions',
-    header: t('guidanceJournal.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
-        onClick: () => router.push({ name: 'school.guidance-entries.detail', params: { id: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -198,20 +126,8 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="entries"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AsyncSelect
             v-if="canFilterStudent"
@@ -249,8 +165,104 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canApprove" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  :class="checkboxClass"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :aria-label="t('guidanceJournal.school.index.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('guidanceJournal.columns.number') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.student') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.company') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.date') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.studentNote') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.status') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="entries.length">
+              <TableRow v-for="(row, idx) in entries" :key="row.id">
+                <TableCell v-if="canApprove" class="text-center">
+                  <input
+                    type="checkbox"
+                    :class="checkboxClass"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="row.is_signed || !selection.canSelect(row.id)"
+                    :aria-label="t('guidanceJournal.school.index.selectRow')"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                    <span v-if="row.student?.student_number" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.student.student_number }}</span>
+                    </span>
+                    <span v-if="row.student?.class_name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.student.class_name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.company_name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700 whitespace-nowrap">{{ formatDateLong(row.entry_date) }}</span>
+                </TableCell>
+                <TableCell>
+                  <p class="max-w-xs text-sm text-slate-600 line-clamp-2">{{ row.student_note || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_signed ? 'success' : 'warning'" class="px-2.5 py-1">
+                    {{ row.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('guidanceJournal.actions.view')"
+                      @click="router.push({ name: 'school.guidance-entries.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkSignDialog
       v-if="canApprove"
@@ -261,7 +273,8 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('guidanceJournal.bulkSign.resultTitle')"      :result="bulkResult"
+      :title="t('guidanceJournal.bulkSign.resultTitle')"
+      :result="bulkResult"
     />
   </div>
 </template>

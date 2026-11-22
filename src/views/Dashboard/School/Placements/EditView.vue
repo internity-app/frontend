@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import PlacementForm from './_components/PlacementForm.vue';
 import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';

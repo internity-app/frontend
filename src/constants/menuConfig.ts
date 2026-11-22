@@ -19,9 +19,6 @@ export interface MenuItem {
   show?: (checkRole: (role: string) => boolean, checkPerm: (perm: string) => boolean, checkRoleType?: (roleType: string) => boolean) => boolean;
 }
 
-/**
- * `name` berisi kunci terjemahan (berkas menu.json di src/locales), bukan teks tampilan.
- */
 const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.dashboard",
@@ -240,9 +237,6 @@ const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.internshipSchedule",
         href: "/dashboard/student/schedules",
-        /**
-         * Siswa melihat penempatan aktifnya sendiri; wali memilih anak (student_id) bila memiliki lebih dari satu.
-         */
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('schedules-override:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
       },
       {

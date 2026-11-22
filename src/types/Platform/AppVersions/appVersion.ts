@@ -46,9 +46,6 @@ export interface AppVersionPayload {
   released_at?: string | null;
 }
 
-/**
- * Platform, versi, dan build number tidak dapat diubah setelah dibuat.
- */
 export interface UpdateAppVersionPayload {
   title?: string;
   changelog?: string[];

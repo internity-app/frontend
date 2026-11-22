@@ -5,9 +5,9 @@ import { useI18n } from 'vue-i18n';
 import { Award, Ban } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { DetailEmptyState, DetailLoading, DetailPage, DetailTopBar } from '@/components/ui/detail';
-import CertificateDetailPanel from '@/components/ui/certificate/CertificateDetailPanel.vue';
-import RevokeCertificateDialog from '@/components/ui/certificate/RevokeCertificateDialog.vue';
-import { useAuthStore } from '@/stores/auth';
+import CertificateDetailPanel from '@/components/shared/certificate/CertificateDetailPanel.vue';
+import RevokeCertificateDialog from '@/components/shared/certificate/RevokeCertificateDialog.vue';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useCertificateDetailQuery } from '@/hooks/School/Certificates/certificate.queries';
 import { useRevokeCertificateMutation } from '@/hooks/School/Certificates/certificate.mutations';
 

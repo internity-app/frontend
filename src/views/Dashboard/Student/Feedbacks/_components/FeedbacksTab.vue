@@ -2,14 +2,14 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useStudentFeedbacksQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { ClipboardCheck, Loader2, TriangleAlert } from '@lucide/vue';
 import type { Feedback } from '@/types/Student/Feedbacks/feedback';
-import FeedbackCard from '@/components/ui/FeedbackCard.vue';
+import FeedbackCard from '@/components/shared/FeedbackCard.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -20,10 +20,6 @@ const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthSto
 const selectedPlacementId = ref<number | undefined>(undefined);
 const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
 
-/**
- * Menunggu daftar penempatan dimuat: tanpa itu permintaan pertama menandai
- * status terkirim dari respons mana pun milik user.
- */
 const { data, isLoading } = useStudentFeedbacksQuery(placementId, computed(() => !isLoadingPlacements.value));
 const rows = computed(() => data.value?.data ?? []);
 

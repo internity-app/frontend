@@ -1,25 +1,26 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { formatDate } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useDeleteAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { Megaphone, Plus, Trash2, Edit } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolAnnouncement, AnnouncementStatus } from '@/types/School/Announcements/announcement';
 
 const { t } = useI18n();
@@ -60,6 +61,7 @@ watch([debouncedSearch, filterType, filterStatus], resetPage);
 
 const { data, isLoading } = useSchoolAnnouncementsQuery(queryFilters);
 const { mutate: deleteAnnouncement } = useDeleteAnnouncementMutation();
+const items = computed<SchoolAnnouncement[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || filterType.value !== 'all' || filterStatus.value !== 'all');
 
@@ -73,73 +75,6 @@ const handleResetFilters = () => {
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolFeedback.announcements.index.deleteMessage') }, () => deleteAnnouncement(id));
 };
-
-const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'title',
-    header: t('schoolFeedback.announcements.index.columns.title'),
-  },
-  {
-    accessorKey: 'type',
-    header: t('schoolFeedback.announcements.index.columns.type'),
-    cell: ({ row }) => {
-      const type = row.original.type;
-      return h(Badge, { variant: type === 'vacancy' ? 'teal' : 'navy' }, () => type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement'));
-    }
-  },
-  {
-    accessorKey: 'target_type',
-    header: t('schoolFeedback.announcements.index.columns.target'),
-    cell: ({ row }) => {
-      const target = row.original.target_type;
-      return h('span', target === 'all_school' ? t('schoolFeedback.announcements.target.all') : t('schoolFeedback.announcements.target.specificMajors'));
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolFeedback.announcements.index.columns.status'),
-    cell: ({ row }) => {
-      const status = row.original.status;
-      if (!status) return h('span', '-');
-      return h(Badge, { variant: STATUS_VARIANTS[status] }, () => statusLabel(status));
-    }
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('schoolFeedback.announcements.index.columns.created'),
-    cell: ({ row }) => {
-      return h('span', formatDate(row.original.created_at));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('schoolFeedback.common.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolFeedback.common.edit'),
-          onClick: () => router.push({ name: 'school.announcements.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolFeedback.common.delete'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -157,20 +92,8 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="search"
@@ -196,8 +119,80 @@ const columns = computed<ColumnDef<SchoolAnnouncement>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolFeedback.common.number') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.announcements.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.announcements.index.columns.type') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.announcements.index.columns.target') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.announcements.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.announcements.index.columns.created') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.common.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.title }}</TableCell>
+                <TableCell>
+                  <Badge :variant="row.type === 'vacancy' ? 'teal' : 'navy'">
+                    {{ row.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {{ row.target_type === 'all_school' ? t('schoolFeedback.announcements.target.all') : t('schoolFeedback.announcements.target.specificMajors') }}
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="row.status" :variant="STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                  <span v-else>-</span>
+                </TableCell>
+                <TableCell>{{ formatDate(row.created_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolFeedback.common.edit')"
+                      @click="router.push({ name: 'school.announcements.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolFeedback.common.delete')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>
 

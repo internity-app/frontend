@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Activity } from '@lucide/vue';
 import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { barOption, CHART_COLORS } from '@/lib/chart';
-import { trendDayLabel } from '@/lib/dashboard';
+import { trendDayLabel } from '@/lib/domain/dashboard';
 import type { AttendanceTrendDay } from '@/types/Dashboard/Overview/common';
 import DashboardCardHeader from './DashboardCardHeader.vue';
 

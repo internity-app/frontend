@@ -2,12 +2,12 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAllocationAttendanceLocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import {

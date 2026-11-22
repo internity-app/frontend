@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { h, ref, computed, toRef, watch } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +17,6 @@ import { confirmThen } from '@/lib/confirm';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDeleteGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Guardian, GuardianFilters } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -42,6 +43,7 @@ const queryFilters = computed<GuardianFilters>(() => {
 });
 
 const { data, isLoading } = useGuardiansQuery(queryFilters);
+const items = computed<Guardian[]>(() => data.value?.data?.data ?? []);
 const { mutate: deleteGuardian, isPending: isDeleting } = useDeleteGuardianMutation();
 
 const hasActiveFilters = computed(() => {
@@ -65,70 +67,6 @@ const handleDelete = (guardian: Guardian) => {
     })
   }, () => deleteGuardian(guardian.id));
 };
-
-const columns = computed<ColumnDef<Guardian>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'full_name',
-    header: t('schoolPeople.guardians.index.columns.name'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.email || '-')
-    ])
-  },
-  {
-    accessorKey: 'relationship',
-    header: t('schoolPeople.shared.relationship'),
-    cell: ({ row }) => h(Badge, { variant: 'outline' }, () => row.original.relationship || t('schoolPeople.guardians.index.defaultRelationship'))
-  },
-  {
-    id: 'phone',
-    header: t('schoolPeople.shared.phone'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, row.original.phone_number || '-')
-  },
-  {
-    id: 'students',
-    header: t('schoolPeople.guardians.index.columns.students'),
-    cell: ({ row }) => {
-      const count = row.original.students_count || 0;
-      return h('span', { class: 'text-sm font-semibold text-teal-700' }, t('schoolPeople.guardians.index.studentsCount', { count }));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.shared.detail'),
-          onClick: () => router.push({ name: 'school.guardians.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.shared.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPeople.shared.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -148,27 +86,96 @@ const columns = computed<ColumnDef<Guardian>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="filters.search"
             :placeholder="t('schoolPeople.guardians.index.searchPlaceholder')"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.guardians.index.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.relationship') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.phone') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.guardians.index.columns.students') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.email || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline">{{ row.relationship || t('schoolPeople.guardians.index.defaultRelationship') }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ row.phone_number || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm font-semibold text-teal-700">{{ t('schoolPeople.guardians.index.studentsCount', { count: row.students_count || 0 }) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.shared.detail')"
+                      @click="router.push({ name: 'school.guardians.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.shared.edit')"
+                      @click="handleEdit(row.id)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPeople.shared.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

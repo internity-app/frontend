@@ -3,20 +3,109 @@ import { computed, ref } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Button } from '@/components/ui/button';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
 import { toast } from '@/lib/toast';
-import { computeSnap } from './canvasSnap';
-import type { SnapBox, SnapGap, SnapGuide } from './canvasSnap';
 import {
   CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_IMAGE_EXTENSIONS, CERTIFICATE_IMAGE_MAX_SIZE, CERTIFICATE_LEGACY_FONT_FAMILIES,
   CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
+
+type SnapAxis = 'x' | 'y';
+
+interface SnapBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+interface SnapGuide {
+  axis: SnapAxis;
+  position: number;
+}
+
+interface SnapGap {
+  axis: SnapAxis;
+  from: number;
+  to: number;
+  cross: number;
+}
+
+interface SnapResult {
+  dx: number;
+  dy: number;
+  guides: SnapGuide[];
+  gaps: SnapGap[];
+}
+
+const EPSILON = 0.5;
+const startOf = (box: SnapBox, axis: SnapAxis) => (axis === 'x' ? box.left : box.top);
+const sizeOf = (box: SnapBox, axis: SnapAxis) => (axis === 'x' ? box.width : box.height);
+const endOf = (box: SnapBox, axis: SnapAxis) => startOf(box, axis) + sizeOf(box, axis);
+const crossOf = (axis: SnapAxis): SnapAxis => (axis === 'x' ? 'y' : 'x');
+const linesOf = (box: SnapBox, axis: SnapAxis) => [startOf(box, axis), startOf(box, axis) + sizeOf(box, axis) / 2, endOf(box, axis)];
+const overlaps = (a: SnapBox, b: SnapBox, axis: SnapAxis) => startOf(a, axis) < endOf(b, axis) && startOf(b, axis) < endOf(a, axis);
+
+const neighbours = (moving: SnapBox, others: SnapBox[], axis: SnapAxis) => {
+  const line = others.filter((box) => overlaps(moving, box, crossOf(axis)));
+  const before = line.filter((box) => endOf(box, axis) <= startOf(moving, axis));
+  const after = line.filter((box) => startOf(box, axis) >= endOf(moving, axis));
+  return {
+    prev: before.length > 0 ? before.reduce((a, b) => (endOf(b, axis) > endOf(a, axis) ? b : a)) : null,
+    next: after.length > 0 ? after.reduce((a, b) => (startOf(b, axis) < startOf(a, axis) ? b : a)) : null,
+  };
+};
+
+const targetsOf = (others: SnapBox[], canvasSize: number, axis: SnapAxis) => [0, canvasSize / 2, canvasSize, ...others.flatMap((box) => linesOf(box, axis))];
+
+const snapAxis = (moving: SnapBox, others: SnapBox[], canvasSize: number, axis: SnapAxis, threshold: number) => {
+  const best = { delta: null as number | null };
+  const consider = (delta: number) => {
+    if (Math.abs(delta) <= threshold && (best.delta === null || Math.abs(delta) < Math.abs(best.delta))) best.delta = delta;
+  };
+
+  const targets = targetsOf(others, canvasSize, axis);
+  linesOf(moving, axis).forEach((line) => targets.forEach((target) => consider(target - line)));
+
+  const { prev, next } = neighbours(moving, others, axis);
+  if (prev && next) consider(((startOf(next, axis) - endOf(moving, axis)) - (startOf(moving, axis) - endOf(prev, axis))) / 2);
+
+  return best.delta ?? 0;
+};
+
+const computeSnap = (moving: SnapBox, others: SnapBox[], canvas: { width: number; height: number }, threshold: number): SnapResult => {
+  const dx = snapAxis(moving, others, canvas.width, 'x', threshold);
+  const dy = snapAxis(moving, others, canvas.height, 'y', threshold);
+  const snapped: SnapBox = { ...moving, left: moving.left + dx, top: moving.top + dy };
+
+  const guides: SnapGuide[] = [];
+  const gaps: SnapGap[] = [];
+
+  (['x', 'y'] as const).forEach((axis) => {
+    const targets = targetsOf(others, axis === 'x' ? canvas.width : canvas.height, axis);
+    linesOf(snapped, axis).forEach((line) => {
+      if (targets.some((target) => Math.abs(target - line) < EPSILON) && !guides.some((guide) => guide.axis === axis && Math.abs(guide.position - line) < EPSILON)) {
+        guides.push({ axis, position: line });
+      }
+    });
+
+    const { prev, next } = neighbours(snapped, others, axis);
+    if (!prev || !next) return;
+    const gapBefore = startOf(snapped, axis) - endOf(prev, axis);
+    const gapAfter = startOf(next, axis) - endOf(snapped, axis);
+    if (Math.abs(gapBefore - gapAfter) >= EPSILON) return;
+    const cross = startOf(snapped, crossOf(axis)) + sizeOf(snapped, crossOf(axis)) / 2;
+    gaps.push({ axis, from: endOf(prev, axis), to: startOf(snapped, axis), cross }, { axis, from: endOf(snapped, axis), to: startOf(next, axis), cross });
+  });
+
+  return { dx, dy, guides, gaps };
+};
 
 const props = defineProps<{
   canvasWidth: number;
@@ -35,12 +124,10 @@ const selected = ref(0);
 
 const current = computed(() => elements.value[selected.value]);
 
-/** Template lama tidak menyimpan `type`; jenis elemen diturunkan seperti yang dilakukan backend saat PDF dibuat. */
 const kindOf = (element: LayoutElement) => normalizeElement(element).type ?? 'text';
 const isQr = computed(() => !!current.value && kindOf(current.value) === 'qr_code');
 const isImage = computed(() => !!current.value && kindOf(current.value) === 'image');
 
-/** WeasyPrint mengabaikan `font-weight: semibold` sehingga tampil normal; pilihan itu hanya ditampilkan untuk template lama yang sudah memakainya. */
 const weightOptions = computed(() => CERTIFICATE_FONT_WEIGHTS.filter((weight) => weight !== 'semibold' || current.value?.font_weight === 'semibold'));
 
 const defaultLabel = (key: string) => t('schoolCertificateTemplates.editor.defaultOption', { value: t(key) });
@@ -55,7 +142,6 @@ const update = (index: number, patch: Partial<LayoutElement>) => {
   elements.value = elements.value.map((element, i) => (i === index ? { ...element, ...patch } : element));
 };
 
-/** Elemen baru diletakkan di tengah kanvas supaya tidak tertutup elemen lain di pojok. */
 const addElement = () => {
   const next = [...elements.value, { field: 'student_name' as const, type: 'text' as const, x: Math.round(props.canvasWidth * 0.4), y: Math.round(props.canvasHeight * 0.45) }];
   elements.value = next;
@@ -81,7 +167,6 @@ const toCanvasPoint = (event: PointerEvent) => {
   };
 };
 
-/** Ukuran kotak elemen yang sebenarnya tampil (sudah termasuk geseran rata tengah/kanan dan rotasi), dalam satuan kanvas desain. */
 const measure = (node: Element): SnapBox => {
   const canvasRect = (canvas.value as HTMLElement).getBoundingClientRect();
   const rect = node.getBoundingClientRect();
@@ -96,7 +181,6 @@ const hud = ref<{ left: number; top: number; text: string } | null>(null);
 
 interface DragState {
   origin: { x: number; y: number };
-  /** Selisih titik sentuh dengan pojok elemen, supaya elemen tidak melompat ke bawah jari saat mulai digeser. */
   grab: { x: number; y: number };
   box: SnapBox;
   others: SnapBox[];
@@ -118,7 +202,6 @@ const onPointerDown = (event: PointerEvent, index: number) => {
   target.setPointerCapture(event.pointerId);
 };
 
-/** Tahan Alt untuk menggeser bebas tanpa garis bantu. */
 const onPointerMove = (event: PointerEvent, index: number) => {
   if (!drag || !(event.currentTarget as HTMLElement).hasPointerCapture(event.pointerId) || !canvas.value) return;
   const point = toCanvasPoint(event);
@@ -161,7 +244,6 @@ interface ResizeState {
 }
 let resize: ResizeState | null = null;
 
-/** Pegangan di pojok kanan bawah: teks diubah lewat ukuran huruf, kode QR dan gambar lewat lebar dan tinggi. */
 const onResizeDown = (event: PointerEvent, index: number) => {
   if (!canvas.value) return;
   const target = event.currentTarget as HTMLElement;
@@ -212,7 +294,6 @@ interface RotateState {
 }
 let rotating: RotateState | null = null;
 
-/** Pegangan di atas elemen: elemen berputar mengelilingi titik tengahnya, dan Shift mengunci kelipatan 15 derajat. */
 const onRotateDown = (event: PointerEvent, index: number) => {
   if (!canvas.value) return;
   const target = event.currentTarget as HTMLElement;
@@ -241,7 +322,6 @@ const endRotate = () => {
 const clipboard = ref<LayoutElement | null>(null);
 const COPY_OFFSET = 20;
 
-/** Salinan digeser sedikit supaya tidak menumpuk persis di atas aslinya. */
 const insertCopy = (source: LayoutElement) => {
   const copy = { ...source, x: clamp(source.x + COPY_OFFSET, props.canvasWidth), y: clamp(source.y + COPY_OFFSET, props.canvasHeight) };
   const next = [...elements.value, copy];
@@ -290,7 +370,6 @@ const onKeyDown = (event: KeyboardEvent, index: number) => {
 const fieldLabel = (field: string) => t(`schoolCertificateTemplates.fields.${field}`);
 const sampleText = (field: string) => t(`schoolCertificateTemplates.sample.${field}`);
 
-/** Backend mendahulukan `text` bila ada; elemen tanpa `field` selalu berupa teks bebas. */
 const isTextElement = (element: LayoutElement) => !!element.text || !element.field;
 const TEXT_LABEL_LENGTH = 24;
 const elementLabel = (element: LayoutElement) => {
@@ -308,7 +387,6 @@ const contentKind = (element: LayoutElement) => {
   return isTextElement(element) ? 'text' : 'field';
 };
 
-/** Lebar dan tinggi hanya berarti untuk QR dan gambar; teks memakainya sebagai lebar tetap, jadi dikosongkan saat jenis berganti. */
 const setContentKind = (kind: string) => {
   const previous = kindOf(current.value);
   const resetSize = previous === 'text' ? {} : { width: null, height: null };
@@ -340,15 +418,9 @@ const setField = (field: LayoutElement['field']) => {
   update(selected.value, { field, type, ...(type === kindOf(current.value) ? {} : { width: null, height: null }) });
 };
 
-/**
- * Pratinjau mengikuti PDF di backend (pdf/canvas_certificate): ukuran huruf dan lebar diskalakan terhadap kanvas.
- * Seperti di PDF, titik X untuk rata Tengah adalah titik tengah elemen dan untuk rata Kanan adalah tepi kanannya,
- * rotasi mengelilingi titik tengah, dan teks turun ke baris berikutnya bila melewati lebar yang tersedia.
- */
 const { width: canvasPixelWidth } = useElementSize(canvas);
 const scale = computed(() => (canvasPixelWidth.value > 0 ? canvasPixelWidth.value / props.canvasWidth : 0));
 
-/** Font yang benar-benar terpasang di mesin PDF (Liberation dan DejaVu); nama lain jatuh ke DejaVu Sans. */
 const DEJAVU_SANS = "'DejaVu Sans', Verdana, sans-serif";
 const DEJAVU_SERIF = "'DejaVu Serif', Georgia, serif";
 const LIBERATION_SANS = "'Liberation Sans', Arial, Helvetica, sans-serif";
@@ -364,7 +436,6 @@ const FONT_FAMILY_CSS: Record<string, string> = {
   poppins: DEJAVU_SANS,
 };
 
-/** Pilihan font lama tetap ditampilkan hanya untuk template yang sudah memakainya. */
 const familyOptions = computed(() => CERTIFICATE_FONT_FAMILIES.filter((family) => !CERTIFICATE_LEGACY_FONT_FAMILIES.includes(family) || family === current.value?.font_family));
 
 const ALIGN_SHIFT: Record<string, string> = { center: 'translateX(-50%)', right: 'translateX(-100%)' };

@@ -21,7 +21,7 @@ import {
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
 import { formatDate } from '@/lib/date';
 import { getDurationDays, getInitials, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 
 const { t } = useI18n();
 const route = useRoute();

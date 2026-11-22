@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import FeedbackForm from './_components/FeedbackForm.vue';
 import { useCreateFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { ClipboardList } from '@lucide/vue';

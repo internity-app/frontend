@@ -2,17 +2,17 @@
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useBulkVerifyAttendanceMutation, useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { CheckCheck, Loader2, TriangleAlert, X } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
@@ -66,15 +66,11 @@ interface VerifyFormValues {
   notes: string;
 }
 
-const { handleSubmit, setFieldValue, resetForm, values } = useForm<VerifyFormValues>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<VerifyFormValues>({
+  schema,
   initialValues: { verification_status: undefined, is_overtime: 'no', check_out_time: '', notes: '' },
 });
 
-/**
- * Tanda tangan master dibaca lewat `auth:read`. Tanpa izin itu, persetujuan tetap dikirim
- * dan backend yang menolak bila tanda tangan belum ada.
- */
 const canReadSignature = useAuthStore().hasPermission('auth:read');
 const { data: signatureUrl } = canReadSignature ? useMasterSignatureQuery() : { data: ref(undefined) };
 const missingSignature = computed(() => canReadSignature && values.verification_status === 'Approved' && !signatureUrl.value);
@@ -139,30 +135,27 @@ const onSubmit = handleSubmit((formValues) => {
       </DialogHeader>
 
       <form id="verify-attendance-form" class="space-y-4" @submit.prevent="onSubmit">
-        <FormField name="verification_status">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.verifyDialog.decision') }}</FormLabel>
-            <RadioGroup
-              :model-value="values.verification_status"
-              class="grid grid-cols-1 gap-2"
-              @update:model-value="(val) => setFieldValue('verification_status', val === 'Approved' ? 'Approved' : 'Rejected')"
+        <div class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.verifyDialog.decision') }}</Label>
+          <RadioGroup
+            :model-value="values.verification_status"
+            class="grid grid-cols-1 gap-2"
+            @update:model-value="(val) => { values.verification_status = val === 'Approved' ? 'Approved' : 'Rejected'; }"
+          >
+            <label
+              v-for="option in decisions"
+              :key="option.value"
+              class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
+              :class="values.verification_status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
             >
-              <label
-                v-for="option in decisions"
-                :key="option.value"
-                class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
-                :class="values.verification_status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
-              >
-                <RadioGroupItem :value="option.value" class="mt-1" />
-                <div>
-                  <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
-                  <p class="text-xs text-slate-500">{{ option.description }}</p>
-                </div>
-              </label>
-            </RadioGroup>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+              <RadioGroupItem :value="option.value" class="mt-1" />
+              <div>
+                <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
+                <p class="text-xs text-slate-500">{{ option.description }}</p>
+              </div>
+            </label>
+          </RadioGroup>
+        </div>
 
         <template v-if="values.verification_status === 'Approved'">
           <div v-if="missingSignature" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -173,46 +166,31 @@ const onSubmit = handleSubmit((formValues) => {
             </p>
           </div>
 
-          <FormField v-if="!isBulk && needsCheckout" v-slot="{ componentField }" name="check_out_time">
-            <FormItem>
-              <FormLabel>
-                {{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}
-                <span class="text-red-500">*</span>
-              </FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" type="time" class="w-full" />
-              </FormControl>
-              <FormDescription>{{ t('studentAttendance.attendances.verifyDialog.checkOutTimeHint') }}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div v-if="!isBulk && needsCheckout" class="space-y-2">
+            <Label>
+              {{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}
+              <span class="text-red-500">*</span>
+            </Label>
+            <Input v-model="values.check_out_time" type="time" class="w-full" />
+            <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.verifyDialog.checkOutTimeHint') }}</p>
+          </div>
 
-          <FormField v-if="!isBulk" name="is_overtime">
-            <FormItem>
-              <FormLabel>{{ t('studentAttendance.attendances.verifyDialog.overtime') }}</FormLabel>
-              <Select :model-value="values.is_overtime" @update:model-value="(val) => setFieldValue('is_overtime', val === 'yes' ? 'yes' : 'no')">
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="no">{{ t('studentAttendance.attendances.verifyDialog.noOvertime') }}</SelectItem>
-                  <SelectItem value="yes">{{ t('studentAttendance.attendances.verifyDialog.approveOvertime') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div v-if="!isBulk" class="space-y-2">
+            <Label>{{ t('studentAttendance.attendances.verifyDialog.overtime') }}</Label>
+            <Select :model-value="values.is_overtime" @update:model-value="(val) => { values.is_overtime = val === 'yes' ? 'yes' : 'no'; }">
+              <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="no">{{ t('studentAttendance.attendances.verifyDialog.noOvertime') }}</SelectItem>
+                <SelectItem value="yes">{{ t('studentAttendance.attendances.verifyDialog.approveOvertime') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </template>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.verifyDialog.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentAttendance.attendances.verifyDialog.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.verifyDialog.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('studentAttendance.attendances.verifyDialog.notesPlaceholder')" />
+        </div>
       </form>
 
       <DialogFooter>

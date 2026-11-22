@@ -2,16 +2,16 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm, useFieldArray } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import QuestionTypePicker from '@/components/ui/question/QuestionTypePicker.vue';
-import QuestionOptionsEditor from '@/components/ui/question/QuestionOptionsEditor.vue';
+import { Label } from '@/components/ui/label';
+import QuestionTypePicker from '@/components/shared/question/QuestionTypePicker.vue';
+import QuestionOptionsEditor from '@/components/shared/question/QuestionOptionsEditor.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { toStr } from '@/lib/utils';
 import { Loader2, Save, X, Plus, Trash2 } from '@lucide/vue';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
@@ -27,10 +27,6 @@ const props = defineProps<{
   initial?: Feedback | null;
   isPending: boolean;
   submitLabel: string;
-  /**
-   * Backend menolak perubahan pertanyaan bila survei sudah memiliki respon (FeedbackService::updateFeedback),
-   * sehingga pada mode edit pertanyaan hanya dikirim jika benar-benar berubah.
-   */
   omitUnchangedQuestions?: boolean;
 }>();
 
@@ -92,8 +88,8 @@ const emptyQuestion = (): QuestionFormValue => ({
   is_required: true,
 });
 
-const { handleSubmit, setFieldValue, resetForm, values } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: {
     internship_period_id: 0,
     title: '',
@@ -108,10 +104,8 @@ const periodOptions = computed(() => filterOptions.value?.data?.internship_perio
 watch(periodOptions, (periods) => {
   if (props.initial || values.internship_period_id) return;
   const activePeriod = periods.find((period) => period.is_active);
-  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+  if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
-
-const { fields, push, remove, update } = useFieldArray<QuestionFormValue>('questions');
 
 const toFormQuestions = (feedback: Feedback): QuestionFormValue[] =>
   (feedback.questions ?? []).map((q) => ({
@@ -146,13 +140,13 @@ watch(
   { immediate: true },
 );
 
-const onSubmit = handleSubmit((values) => {
-  const questions = values.questions.map(toQuestionPayload);
+const onSubmit = handleSubmit((formValues) => {
+  const questions = formValues.questions.map(toQuestionPayload);
   const payload: FeedbackPayload = {
-    internship_period_id: values.internship_period_id,
-    title: values.title.trim(),
-    target_role: values.target_role,
-    is_active: values.is_active,
+    internship_period_id: formValues.internship_period_id,
+    title: formValues.title.trim(),
+    target_role: formValues.target_role,
+    is_active: formValues.is_active,
   };
 
   const initialQuestions = props.initial ? toFormQuestions(props.initial).map(toQuestionPayload) : null;
@@ -163,19 +157,6 @@ const onSubmit = handleSubmit((values) => {
 
   emit('submit', payload);
 });
-
-const updateQuestion = (index: number, changes: Partial<QuestionFormValue>) => {
-  const current = fields.value[index]?.value;
-  if (current) update(index, { ...current, ...changes });
-};
-
-const handleTypeChange = (index: number, value: unknown) => {
-  updateQuestion(index, { type: String(value) as FeedbackQuestionType });
-};
-
-const handleRequiredChange = (index: number, value: unknown) => {
-  updateQuestion(index, { is_required: value === 'required' });
-};
 </script>
 
 <template>
@@ -183,88 +164,72 @@ const handleRequiredChange = (index: number, value: unknown) => {
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolFeedback.feedbacks.form.info') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="title">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolFeedback.feedbacks.form.titleLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('schoolFeedback.feedbacks.form.titlePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolFeedback.feedbacks.form.titleLabel') }}</Label>
+          <Input
+            :model-value="values.title"
+            :placeholder="t('schoolFeedback.feedbacks.form.titlePlaceholder')"
+            @update:model-value="(val) => (values.title = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField name="internship_period_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.feedbacks.form.periodLabel') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.internship_period_id)"
-              @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormDescription>{{ t('schoolFeedback.feedbacks.form.periodHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.feedbacks.form.periodLabel') }}</Label>
+          <Select
+            :model-value="toStr(values.internship_period_id)"
+            @update:model-value="(val) => (values.internship_period_id = Number(val))"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.periodPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.form.periodHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="target_role">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.feedbacks.form.targetLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-              @update:model-value="(val) => setFieldValue('target_role', String(val) as FeedbackTargetRole)"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.targetPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
-                  {{ targetRoleLabel(role) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.feedbacks.form.targetLabel') }}</Label>
+          <Select
+            :model-value="values.target_role ? String(values.target_role) : undefined"
+            @update:model-value="(val) => (values.target_role = String(val) as FeedbackTargetRole)"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.targetPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="role in FEEDBACK_TARGET_ROLE_OPTIONS" :key="role" :value="role">
+                {{ targetRoleLabel(role) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="is_active">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.feedbacks.form.statusLabel') }}</FormLabel>
-            <Select
-              :model-value="componentField.modelValue === false ? 'inactive' : 'active'"
-              @update:model-value="(val) => setFieldValue('is_active', val === 'active')"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.statusPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="active">{{ t('schoolFeedback.common.active') }}</SelectItem>
-                <SelectItem value="inactive">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormDescription>{{ t('schoolFeedback.feedbacks.form.statusHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.feedbacks.form.statusLabel') }}</Label>
+          <Select
+            :model-value="values.is_active === false ? 'inactive' : 'active'"
+            @update:model-value="(val) => (values.is_active = val === 'active')"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">{{ t('schoolFeedback.common.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolFeedback.common.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.form.statusHint') }}</p>
+        </div>
       </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="flex items-center justify-between gap-4">
         <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolFeedback.feedbacks.form.questionsTitle') }}</h3>
-        <Button type="button" variant="outline" @click="push(emptyQuestion())">
+        <Button type="button" variant="outline" @click="values.questions.push(emptyQuestion())">
           <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.form.addQuestion') }}
         </Button>
       </div>
 
       <div
-        v-for="(field, index) in fields"
-        :key="field.key"
+        v-for="(question, index) in values.questions"
+        :key="index"
         class="rounded-md border border-slate-200 p-4 space-y-4"
       >
         <div class="flex items-center justify-between gap-4">
@@ -274,68 +239,52 @@ const handleRequiredChange = (index: number, value: unknown) => {
             variant="destructive"
             size="icon"
             :title="t('schoolFeedback.feedbacks.form.removeQuestion')"
-            :disabled="fields.length <= 1"
-            @click="remove(index)"
+            :disabled="values.questions.length <= 1"
+            @click="values.questions.splice(index, 1)"
           >
             <Trash2 class="w-4 h-4" />
           </Button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField v-slot="{ componentField }" :name="`questions[${index}].question_text`">
-            <FormItem class="md:col-span-2">
-              <FormLabel>{{ t('schoolFeedback.feedbacks.form.questionText') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="componentField" :placeholder="t('schoolFeedback.feedbacks.form.questionPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2 md:col-span-2">
+            <Label>{{ t('schoolFeedback.feedbacks.form.questionText') }}</Label>
+            <Input
+              :model-value="question.question_text"
+              :placeholder="t('schoolFeedback.feedbacks.form.questionPlaceholder')"
+              @update:model-value="(val) => (question.question_text = String(val ?? ''))"
+            />
+          </div>
 
-          <FormField :name="`questions[${index}].type`">
-            <FormItem class="md:col-span-2">
-              <FormLabel>{{ t('schoolFeedback.feedbacks.form.answerType') }}</FormLabel>
-              <QuestionTypePicker
-                :model-value="fields[index]?.value.type"
-                @update:model-value="(val) => handleTypeChange(index, val)"
-              />
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2 md:col-span-2">
+            <Label>{{ t('schoolFeedback.feedbacks.form.answerType') }}</Label>
+            <QuestionTypePicker
+              :model-value="question.type"
+              @update:model-value="(val) => (question.type = val as FeedbackQuestionType)"
+            />
+          </div>
 
-          <FormField v-slot="{ componentField }" :name="`questions[${index}].is_required`">
-            <FormItem>
-              <FormLabel>{{ t('schoolFeedback.feedbacks.form.requiredLabel') }}</FormLabel>
-              <Select
-                :model-value="componentField.modelValue === false ? 'optional' : 'required'"
-                @update:model-value="(val) => handleRequiredChange(index, val)"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.requiredPlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="required">{{ t('schoolFeedback.feedbacks.form.requiredOption') }}</SelectItem>
-                  <SelectItem value="optional">{{ t('schoolFeedback.feedbacks.form.optionalOption') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('schoolFeedback.feedbacks.form.requiredLabel') }}</Label>
+            <Select
+              :model-value="question.is_required === false ? 'optional' : 'required'"
+              @update:model-value="(val) => (question.is_required = val === 'required')"
+            >
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.requiredPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="required">{{ t('schoolFeedback.feedbacks.form.requiredOption') }}</SelectItem>
+                <SelectItem value="optional">{{ t('schoolFeedback.feedbacks.form.optionalOption') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField
-            v-if="fields[index]?.value.type === 'Options'"
-            v-slot="{ componentField }"
-            :name="`questions[${index}].options`"
-          >
-            <FormItem class="md:col-span-2">
-              <FormLabel>{{ t('schoolFeedback.feedbacks.form.answerOptions') }}</FormLabel>
-              <QuestionOptionsEditor v-bind="componentField" />
-              <FormDescription>{{ t('schoolFeedback.feedbacks.form.optionsHint') }}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div v-if="question.type === 'Options'" class="space-y-2 md:col-span-2">
+            <Label>{{ t('schoolFeedback.feedbacks.form.answerOptions') }}</Label>
+            <QuestionOptionsEditor v-model="question.options" />
+            <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.form.optionsHint') }}</p>
+          </div>
 
-          <p v-else-if="fields[index]?.value.type === 'Scale'" class="md:col-span-2 text-xs text-slate-500">
+          <p v-else-if="question.type === 'Scale'" class="md:col-span-2 text-xs text-slate-500">
             {{ t('schoolFeedback.feedbacks.form.scaleHint') }}
           </p>
           <p v-else class="md:col-span-2 text-xs text-slate-500">

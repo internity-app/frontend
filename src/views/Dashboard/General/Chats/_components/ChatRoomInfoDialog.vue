@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
@@ -27,13 +27,13 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { confirmThen } from '@/lib/confirm';
-import { formatChatLastSeen } from '@/lib/chat';
+import { formatChatLastSeen } from '@/lib/domain/chat';
 import { resolveStorageUrl } from '@/lib/file';
 import { getRoleTypeLabel } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useChatContactsQuery, useChatMediaQuery, useChatRoomDetailQuery } from '@/hooks/Chat/chat.queries';
 import {
   useAddGroupMembersMutation,
@@ -49,7 +49,7 @@ import {
 } from '@/hooks/Chat/chat.mutations';
 import { CHAT_MEDIA_TYPE_OPTIONS } from '@/types/Chat/chat';
 import type { ChatContact, ChatMediaType, ChatRoomMember } from '@/types/Chat/chat';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import ChatAvatar from './ChatAvatar.vue';
 
@@ -121,8 +121,8 @@ const groupSchema = computed(() => z.object({
   ),
 }));
 
-const groupForm = useForm({
-  validationSchema: groupSchema,
+const groupForm = useZodForm({
+  schema: groupSchema,
   initialValues: { name: '', avatar: null as File | null },
 });
 
@@ -143,7 +143,7 @@ const handleAvatarChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0] ?? null;
   input.value = '';
-  groupForm.setFieldValue('avatar', file);
+  groupForm.values.avatar = file;
   avatarPreview.value = file ? URL.createObjectURL(file) : null;
 };
 
@@ -314,17 +314,11 @@ watch(
               <ImagePlus v-else class="w-5 h-5" />
               <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="handleAvatarChange" />
             </label>
-            <FormField v-slot="{ componentField }" name="name">
-              <FormItem class="flex-1 space-y-1">
-                <FormLabel>{{ t('chats.roomInfo.groupNameLabel') }}</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div class="flex-1 space-y-2">
+              <Label>{{ t('chats.roomInfo.groupNameLabel') }}</Label>
+              <Input v-model="groupForm.values.name" />
+            </div>
           </div>
-          <p v-if="groupForm.errors.value.avatar" class="text-xs text-red-500">{{ groupForm.errors.value.avatar }}</p>
           <div class="flex justify-end">
             <Button type="submit" variant="navy" size="sm" :disabled="isUpdatingGroup">
               <Loader2 v-if="isUpdatingGroup" class="w-4 h-4 animate-spin" />

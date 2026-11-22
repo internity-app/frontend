@@ -2,9 +2,6 @@ export type QuestionnaireQuestionType = 'Essay' | 'Options' | 'Scale';
 
 export const QUESTIONNAIRE_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
-/**
- * Bentuk baca; bentuk tulis memakai question_text/type.
- */
 export interface QuestionnaireQuestion {
   id: number;
   question: string;

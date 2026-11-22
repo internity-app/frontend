@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useAppVersionsQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import CheckVersionDialog from './_components/CheckVersionDialog.vue';
 import { Rocket, Plus, Edit, FlaskConical, Download, Apple, Bot, Globe } from '@lucide/vue';
 import type { Component } from 'vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_VERSION_PLATFORM_OPTIONS, APP_VERSION_PLATFORM_LABELS } from '@/types/Platform/AppVersions/appVersion';
 import type { AppVersion, AppVersionFilters, AppVersionPlatform } from '@/types/Platform/AppVersions/appVersion';
 
@@ -39,6 +40,7 @@ const queryFilters = computed<AppVersionFilters>(() => {
 });
 
 const { data, isLoading } = useAppVersionsQuery(queryFilters);
+const items = computed<AppVersion[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => platform.value !== undefined || status.value !== 'all');
 
@@ -56,74 +58,9 @@ const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['varia
   Web: { variant: 'teal', icon: Globe },
 };
 
-const columns = computed<ColumnDef<AppVersion>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('platform.appVersions.index.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'version',
-    header: t('platform.appVersions.index.columns.version'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.version),
-      h('span', { class: 'text-xs text-slate-500' }, t('platform.appVersions.index.buildInfo', { build: row.original.build_number, min: row.original.min_supported_build_number })),
-    ])
-  },
-  {
-    id: 'platform',
-    header: t('platform.appVersions.index.columns.platform'),
-    cell: ({ row }) => {
-      const badge = PLATFORM_BADGE[row.original.platform];
-      return h(Badge, { variant: badge.variant, class: 'gap-1.5 px-2.5 py-1' }, () => [
-        h(badge.icon, { class: 'w-3.5 h-3.5' }),
-        APP_VERSION_PLATFORM_LABELS[row.original.platform],
-      ]);
-    }
-  },
-  {
-    id: 'title',
-    header: t('platform.appVersions.index.columns.release'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col max-w-sm' }, [
-      h('span', { class: 'text-sm font-semibold text-slate-700' }, row.original.title),
-      h('span', { class: 'text-xs text-slate-500' }, t('platform.appVersions.index.changelogCount', { count: row.original.changelog.length })
-        + (row.original.blacklisted_build_numbers.length ? `, ${t('platform.appVersions.index.blockedCount', { count: row.original.blacklisted_build_numbers.length })}` : '')),
-    ])
-  },
-  {
-    id: 'force',
-    header: t('platform.appVersions.index.columns.update'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_force_update ? 'destructive' : 'secondary' }, () => row.original.is_force_update ? t('platform.appVersions.index.forced') : t('platform.appVersions.index.optional'))
-  },
-  {
-    id: 'is_active',
-    header: t('platform.appVersions.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('platform.appVersions.index.active') : t('platform.appVersions.index.inactive'))
-  },
-  {
-    id: 'released_at',
-    header: t('platform.appVersions.index.columns.releasedAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 whitespace-nowrap' }, formatDate(row.original.released_at))
-  },
-  {
-    id: 'actions',
-    header: t('platform.appVersions.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('platform.appVersions.index.openDownloadUrl'),
-        onClick: () => window.open(row.original.download_url, '_blank', 'noopener')
-      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('common.actions.edit'),
-        onClick: () => router.push({ name: 'platform.app-versions.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' }))
-    ])
-  }
-]);
+const openDownloadUrl = (url: string) => {
+  window.open(url, '_blank', 'noopener');
+};
 </script>
 
 <template>
@@ -145,20 +82,8 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select
             :model-value="platform ?? 'all'"
@@ -182,8 +107,101 @@ const columns = computed<ColumnDef<AppVersion>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('platform.appVersions.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.version') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.platform') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.release') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.update') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.releasedAt') }}</TableHead>
+              <TableHead>{{ t('platform.appVersions.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.version }}</span>
+                    <span class="text-xs text-slate-500">
+                      {{ t('platform.appVersions.index.buildInfo', { build: row.build_number, min: row.min_supported_build_number }) }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="PLATFORM_BADGE[row.platform].variant" class="gap-1.5 px-2.5 py-1">
+                    <component :is="PLATFORM_BADGE[row.platform].icon" class="w-3.5 h-3.5" />
+                    {{ APP_VERSION_PLATFORM_LABELS[row.platform] }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex max-w-sm flex-col">
+                    <span class="text-sm font-semibold text-slate-700">{{ row.title }}</span>
+                    <span class="text-xs text-slate-500">
+                      {{ t('platform.appVersions.index.changelogCount', { count: row.changelog.length }) }}{{ row.blacklisted_build_numbers.length ? `, ${t('platform.appVersions.index.blockedCount', { count: row.blacklisted_build_numbers.length })}` : '' }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_force_update ? 'destructive' : 'secondary'">
+                    {{ row.is_force_update ? t('platform.appVersions.index.forced') : t('platform.appVersions.index.optional') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('platform.appVersions.index.active') : t('platform.appVersions.index.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="whitespace-nowrap text-sm text-slate-600">{{ formatDate(row.released_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.appVersions.index.openDownloadUrl')"
+                      @click="openDownloadUrl(row.download_url)"
+                    >
+                      <Download class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('common.actions.edit')"
+                      @click="router.push({ name: 'platform.app-versions.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <CheckVersionDialog v-model:open="isCheckOpen" />
   </div>

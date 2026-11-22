@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, Check, CheckCheck, Clock, FileText, Mic, Pencil, RotateCcw, Trash2, X } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { formatChatTime, formatDuration } from '@/lib/chat';
+import { formatChatTime, formatDuration } from '@/lib/domain/chat';
 import { formatFileSize, resolveStorageUrl } from '@/lib/file';
 import type { ChatMessage } from '@/types/Chat/chat';
 import ChatAttachmentDialog from './ChatAttachmentDialog.vue';
@@ -12,11 +12,9 @@ import ChatSelectMark from './ChatSelectMark.vue';
 const props = defineProps<{
   message: ChatMessage;
   isOwn: boolean;
-  /** Admin ruang boleh menghapus pesan anggota lain, tetapi tidak mengubahnya. */
   isRoomAdmin?: boolean;
   showSender: boolean;
   showStatus: boolean;
-  /** Pesan lanjutan dari pengirim yang sama: jarak rapat dan tanpa nama pengirim. */
   continuation?: boolean;
   selecting?: boolean;
   selected?: boolean;

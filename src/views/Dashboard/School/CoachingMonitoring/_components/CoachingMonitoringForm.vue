@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,14 +11,14 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
 import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { getPlacementLocation } from '@/lib/display';
+import { formatFileSize } from '@/lib/file';
 import { Loader2, Save, X } from '@lucide/vue';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import {
   COACHING_MONITORING_ATTACHMENT_TYPES,
@@ -47,8 +47,6 @@ const isEdit = computed(() => !!props.record);
 
 const categoryLabel = (value: string, fallback?: string) =>
   te(`schoolFeedback.coachingMonitoring.category.${value}`) ? t(`schoolFeedback.coachingMonitoring.category.${value}`) : (fallback ?? value);
-
-const formatSize = (size: number) => (size >= 1024 * 1024 ? `${(size / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`);
 
 const schema = computed(() => z.object({
   internship_placement_id: z.number().optional(),
@@ -82,8 +80,8 @@ interface CoachingMonitoringFormValues {
   attachments: File[];
 }
 
-const { handleSubmit, setFieldValue, values } = useForm<CoachingMonitoringFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<CoachingMonitoringFormValues>({
+  schema,
   initialValues: {
     category: props.record?.category,
     content: props.record?.content ?? '',
@@ -109,7 +107,6 @@ const placementOptions = computed(() => (placementsData.value?.data?.data ?? [])
 const placementLabel = computed(() => `${props.record?.student_name || '-'} - ${props.record?.company_name || '-'}`);
 
 const onSubmit = handleSubmit((formValues) => {
-  /** Pada edit, foto hanya dikirim bila ada gambar baru karena backend menggantikan seluruh foto lama. */
   const attachments = formValues.attachments.length > 0 ? formValues.attachments : undefined;
 
   if (isEdit.value) {
@@ -134,70 +131,52 @@ const onSubmit = handleSubmit((formValues) => {
         <Input :model-value="placementLabel" disabled />
       </div>
 
-      <FormField v-else v-slot="{ componentField }" name="internship_placement_id">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
-          <FormControl>
-            <AsyncSelect
-              v-model:search="placementSearch"
-              :model-value="componentField.modelValue ?? null"
-              :options="placementOptions"
-              :loading="isFetchingPlacements"
-              :placeholder="t('schoolFeedback.common.placementPlaceholder')"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', val === null ? undefined : Number(val))"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div v-else class="md:col-span-2 space-y-2">
+        <Label>{{ t('schoolFeedback.common.placementLabel') }}</Label>
+        <AsyncSelect
+          v-model:search="placementSearch"
+          :model-value="values.internship_placement_id ?? null"
+          :options="placementOptions"
+          :loading="isFetchingPlacements"
+          :placeholder="t('schoolFeedback.common.placementPlaceholder')"
+          @update:model-value="(val) => (values.internship_placement_id = val === null ? undefined : Number(val))"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="category">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolFeedback.coachingMonitoring.form.category') }}</FormLabel>
-          <Select
-            :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-            @update:model-value="(val) => setFieldValue('category', String(val) as CoachingMonitoringCategory)"
-          >
-            <FormControl>
-              <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.form.categoryPlaceholder')" /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="cat in formOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-                {{ categoryLabel(cat.value, cat.label) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="md:col-span-2 space-y-2">
+        <Label>{{ t('schoolFeedback.coachingMonitoring.form.category') }}</Label>
+        <Select
+          :model-value="values.category ? String(values.category) : undefined"
+          @update:model-value="(val) => (values.category = String(val) as CoachingMonitoringCategory)"
+        >
+          <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.form.categoryPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="cat in formOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
+              {{ categoryLabel(cat.value, cat.label) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="content">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolFeedback.coachingMonitoring.form.content') }}</FormLabel>
-          <FormControl>
-            <Textarea
-              v-bind="componentField"
-              rows="5"
-              :placeholder="t('schoolFeedback.coachingMonitoring.form.contentPlaceholder')"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="md:col-span-2 space-y-2">
+        <Label>{{ t('schoolFeedback.coachingMonitoring.form.content') }}</Label>
+        <Textarea
+          :model-value="values.content"
+          rows="5"
+          :placeholder="t('schoolFeedback.coachingMonitoring.form.contentPlaceholder')"
+          @update:model-value="(val) => (values.content = String(val ?? ''))"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="follow_up">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolFeedback.coachingMonitoring.form.followUp') }}</FormLabel>
-          <FormControl>
-            <Textarea
-              v-bind="componentField"
-              rows="4"
-              :placeholder="t('schoolFeedback.coachingMonitoring.form.followUpPlaceholder')"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="md:col-span-2 space-y-2">
+        <Label>{{ t('schoolFeedback.coachingMonitoring.form.followUp') }}</Label>
+        <Textarea
+          :model-value="values.follow_up"
+          rows="4"
+          :placeholder="t('schoolFeedback.coachingMonitoring.form.followUpPlaceholder')"
+          @update:model-value="(val) => (values.follow_up = String(val ?? ''))"
+        />
+      </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
@@ -208,22 +187,19 @@ const onSubmit = handleSubmit((formValues) => {
         <ul class="space-y-1">
           <li v-for="file in record.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
             <FileAttachmentLink :file="file" :gallery="record.attachments" :label="file.file_name || t('schoolFeedback.coachingMonitoring.form.attachmentFallback')" />
-            <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
+            <span class="text-xs text-slate-400">{{ formatFileSize(file.file_size) }}</span>
           </li>
         </ul>
         <InfoNote variant="warning">{{ t('schoolFeedback.coachingMonitoring.form.replaceNote') }}</InfoNote>
       </div>
 
-      <FormField name="attachments">
-        <FormItem>
-          <ImageAttachmentPicker
-            :model-value="values.attachments"
-            :hint="t('schoolFeedback.coachingMonitoring.form.photoHint', { max: COACHING_MONITORING_MAX_ATTACHMENTS })"
-            @update:model-value="(files) => setFieldValue('attachments', files)"
-          />
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <ImageAttachmentPicker
+          :model-value="values.attachments"
+          :hint="t('schoolFeedback.coachingMonitoring.form.photoHint', { max: COACHING_MONITORING_MAX_ATTACHMENTS })"
+          @update:model-value="(files) => (values.attachments = files)"
+        />
+      </div>
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

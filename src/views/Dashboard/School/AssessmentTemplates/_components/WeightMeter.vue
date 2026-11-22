@@ -2,12 +2,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CheckCircle2 } from '@lucide/vue';
-import { isTotalHundred } from '@/lib/assessment';
+import { isTotalHundred } from '@/lib/domain/assessment';
 
 const props = defineProps<{
   total: number;
   label: string;
-  /** Bilah lebih tipis untuk kelompok sub-komponen. */
   compact?: boolean;
 }>();
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import QuestionnaireForm from './_components/QuestionnaireForm.vue';
 import { useCreateQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
 import { ClipboardList } from '@lucide/vue';

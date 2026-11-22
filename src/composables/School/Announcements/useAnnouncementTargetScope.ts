@@ -1,10 +1,6 @@
 import { computed } from 'vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 
-/**
- * Mengikuti AnnouncementService backend: tanpa `announcements:scope-school` dan memimpin jurusan,
- * pengguna (Kaprog) hanya boleh menargetkan jurusan yang dipimpinnya (`profile.head_of_major_ids`).
- */
 export const useAnnouncementTargetScope = () => {
   const authStore = useAuthStore();
 

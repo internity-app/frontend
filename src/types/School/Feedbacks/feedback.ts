@@ -6,9 +6,6 @@ export type FeedbackQuestionType = 'Options' | 'Essay' | 'Scale';
 export const FEEDBACK_TARGET_ROLE_OPTIONS: FeedbackTargetRole[] = ['Student', 'Parent', 'SchoolSupervisor', 'CompanySupervisor'];
 export const FEEDBACK_QUESTION_TYPE_OPTIONS = ['Essay', 'Options', 'Scale'] as const;
 
-/**
- * Bentuk baca; berbeda dari bentuk tulis question_text/type.
- */
 export interface FeedbackQuestion {
   id: number;
   question: string;

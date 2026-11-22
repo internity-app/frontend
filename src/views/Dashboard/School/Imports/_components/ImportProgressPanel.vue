@@ -4,14 +4,14 @@ import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import ProgressBar from '@/components/ui/ProgressBar.vue';
+import ProgressBar from '@/components/shared/ProgressBar.vue';
 import { useImportBatchDetailQuery, useImportProgressQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useCancelImportBatchMutation } from '@/hooks/School/Imports/importBatch.mutations';
 import { confirmThen } from '@/lib/confirm';
 import { useRefreshImportedData } from '@/hooks/System/BackgroundJobs/job.queries';
-import { useJobTrackerStore } from '@/stores/jobTracker';
-import { useAuthStore } from '@/stores/auth';
-import { isTransientRequestError } from '@/lib/http';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
+import { useAuthStore } from '@/lib/stores/auth';
+import { isTransientRequestError } from '@/lib/utils';
 import type { ImportBatch, ImportBatchStatus } from '@/types/School/Imports/importBatch';
 
 const POLL_INTERVAL_MS = 3000;
@@ -19,7 +19,6 @@ const POLL_INTERVAL_MS = 3000;
 const props = defineProps<{
   batchId: number;
   title: string;
-  /** Lacak lewat endpoint berizin `*:create` (Siswa, Penempatan), bukan endpoint berizin baca. */
   uploaderEndpoint?: boolean;
 }>();
 
@@ -76,7 +75,6 @@ watch(isFinished, (finished) => {
   emit('completed', batch.value);
 });
 
-/** Dialog ditutup saat proses masih berjalan: pelacakan dilanjutkan lewat kartu progres di pojok layar. */
 onBeforeUnmount(() => {
   const hasPermanentError = isError.value && !isTransientRequestError(error.value);
   if (!isFinished.value && !hasPermanentError) jobStore.addJob(props.batchId, 'import', props.title);

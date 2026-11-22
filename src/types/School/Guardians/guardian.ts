@@ -30,9 +30,6 @@ export interface GuardianPayload {
 
 export type UpdateGuardianPayload = Partial<GuardianPayload> & { is_active?: boolean };
 
-/**
- * Harus sama dengan batas wali per siswa di backend (MAX_GUARDIANS_PER_STUDENT).
- */
 export const MAX_GUARDIANS_PER_STUDENT = 5;
 
 export interface GuardianStudent {

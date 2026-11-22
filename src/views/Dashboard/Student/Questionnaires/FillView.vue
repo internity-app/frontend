@@ -2,13 +2,13 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import QuestionAnswerForm, { type AnswerPayload } from '@/components/shared/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useSubmitStudentQuestionnaireMutation, useUpdateStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import { useAuthStore } from '@/stores/auth';
-import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import SubmittedNotice from '@/components/shared/question/SubmittedNotice.vue';
 import { ClipboardList, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();

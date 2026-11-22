@@ -2,10 +2,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { ClipboardCheck, ClipboardList, MessageSquare } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import FeedbacksTab from './_components/FeedbacksTab.vue';
 import QuestionnairesTab from './_components/QuestionnairesTab.vue';
 
@@ -14,7 +14,6 @@ type Tab = 'feedbacks' | 'questionnaires';
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-/** Kuesioner perusahaan hanya untuk siswa; wali hanya melihat survei sekolah, jadi tab tidak ditampilkan. */
 const canSeeQuestionnaires = computed(() => authStore.hasPermission('company-questionnaires:read') && authStore.hasRoleType('Student'));
 
 const activeTab = useTabQuery<Tab>(() => (canSeeQuestionnaires.value ? ['feedbacks', 'questionnaires'] : ['feedbacks']));

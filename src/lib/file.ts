@@ -12,7 +12,6 @@ export const resolveStorageUrl = (path: string | null | undefined): string => {
 
 const IMAGE_FILE_PATTERN = /\.(jpe?g|png|webp|gif)(\?.*)?$/i;
 
-/** Berkas dianggap foto bila mime_type berawalan image/, atau (tanpa mime) ekstensi nama/URL-nya gambar. */
 export const isImageFile = (file: { file_name?: string | null; file_path?: string | null; mime_type?: string | null }): boolean => {
   if (file.mime_type) return file.mime_type.startsWith('image/');
   return IMAGE_FILE_PATTERN.test(file.file_name || file.file_path || '');
@@ -34,10 +33,6 @@ const parseFilename = (response: AxiosResponse<Blob>, fallback: string): string 
   return plain ? plain[1] : fallback;
 };
 
-/**
- * Saat responseType 'blob', body error JSON ikut menjadi Blob sehingga
- * harus diubah kembali agar `message` backend terbaca.
- */
 export const unwrapBlobError = async (error: unknown): Promise<never> => {
   if (axios.isAxiosError(error) && error.response && error.response.data instanceof Blob) {
     try {

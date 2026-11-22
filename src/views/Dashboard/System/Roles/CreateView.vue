@@ -2,21 +2,19 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
-import {
-  FormControl, FormField, FormItem, FormLabel, FormMessage
-} from '@/components/ui/form';
 import { useCreateRoleMutation } from '@/hooks/System/Roles/role.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Shield, Loader2, Save, X } from '@lucide/vue';
 import type { StoreRolePayload, RoleType } from '@/types/System/Roles/role';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -32,8 +30,8 @@ const formSchema = computed(() => z.object({
   description: z.string().optional().nullable(),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     name: '',
     role_type: 'school',
@@ -68,49 +66,34 @@ const onSubmit = form.handleSubmit((values) => {
 
     <div class="bg-white rounded-md border shadow-sm p-6">
       <form @submit="onSubmit" class="space-y-6">
-        <FormField v-slot="{ field }" name="name">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('system.roles.create.name') }} <span class="text-red-500">*</span></FormLabel>
-            <FormControl>
-              <Input v-bind="field" :placeholder="t('system.roles.create.namePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('system.roles.create.name') }} <span class="text-red-500">*</span></Label>
+          <Input v-model="form.values.name" :placeholder="t('system.roles.create.namePlaceholder')" />
+        </div>
 
-        <FormField name="role_type">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('system.roles.create.roleType') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="form.values.role_type" @update:model-value="form.setFieldValue('role_type', $event as RoleType)">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('system.roles.create.roleTypePlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-if="authStore.isSuperAdmin" value="student">{{ t('system.roles.typeOptions.student') }}</SelectItem>
-                <SelectItem value="school">{{ t('system.roles.typeOptions.school') }}</SelectItem>
-                <SelectItem v-if="authStore.isSuperAdmin" value="company">{{ t('system.roles.typeOptions.company') }}</SelectItem>
-                <SelectItem v-if="authStore.isSuperAdmin" value="guardian">{{ t('system.roles.typeOptions.guardian') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('system.roles.create.roleType') }} <span class="text-red-500">*</span></Label>
+          <Select :model-value="form.values.role_type" @update:model-value="(val) => { form.values.role_type = val as RoleType }">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('system.roles.create.roleTypePlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-if="authStore.isSuperAdmin" value="student">{{ t('system.roles.typeOptions.student') }}</SelectItem>
+              <SelectItem value="school">{{ t('system.roles.typeOptions.school') }}</SelectItem>
+              <SelectItem v-if="authStore.isSuperAdmin" value="company">{{ t('system.roles.typeOptions.company') }}</SelectItem>
+              <SelectItem v-if="authStore.isSuperAdmin" value="guardian">{{ t('system.roles.typeOptions.guardian') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ field }" name="description">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('system.roles.create.description') }}</FormLabel>
-            <FormControl>
-              <Textarea 
-                v-bind="field"
-                rows="4"
-                :placeholder="t('system.roles.create.descriptionPlaceholder')"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('system.roles.create.description') }}</Label>
+          <Textarea
+            v-model="form.values.description"
+            rows="4"
+            :placeholder="t('system.roles.create.descriptionPlaceholder')"
+          />
+        </div>
 
         <div class="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-6">
           <Button type="button" variant="outline" @click="router.push('/dashboard/system/roles')">

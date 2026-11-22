@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
+import { ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import SearchInput from '@/components/ui/SearchInput.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -20,6 +19,9 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useSchoolClassesQuery, useSchoolClassDetailQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import {
@@ -32,7 +34,6 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import type { SupervisorFilters } from '@/types/School/Supervisors/supervisor';
 import type { MajorFilters } from '@/types/School/Majors/major';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { SchoolClass } from '@/types/School/Classes/schoolClass';
 
 const { t } = useI18n();
@@ -61,12 +62,10 @@ const handleResetFilters = () => {
 };
 
 const { data, isLoading } = useSchoolClassesQuery(queryFilters);
+const items = computed<SchoolClass[]>(() => data.value?.data?.data ?? []);
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
 const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(undefined, majorFilters);
-/**
- * Store/UpdateClassRequest: wali kelas wajib punya izin classes:read.
- */
 const supervisorSearch = ref('');
 const supervisorFilters = computed<SupervisorFilters>(() => ({
   per_page: 20,
@@ -96,8 +95,8 @@ const schema = computed(() =>
   })
 );
 
-const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit: submitForm, resetForm, values } = useZodForm({
+  schema,
   initialValues: { major_id: '', name: '', level: undefined, homeroom_teacher_id: 'none' },
 });
 
@@ -156,108 +155,117 @@ const handleSubmit = submitForm((formValues) => {
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.classesConfig.classes.confirmDelete') }, () => deleteClass(id));
 };
-
-const columns = computed<ColumnDef<SchoolClass>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.classesConfig.classes.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'name',
-    header: t('schoolAcademic.classesConfig.classes.columns.name'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.name)
-  },
-  {
-    accessorKey: 'level',
-    header: t('schoolAcademic.classesConfig.classes.columns.level'),
-    cell: ({ row }) => h(Badge, { variant: 'outline', class: 'border-slate-300 bg-white font-semibold text-navy-internity' }, () => t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.original.level }))
-  },
-  {
-    id: 'major',
-    header: t('schoolAcademic.classesConfig.classes.columns.major'),
-    cell: ({ row }) => {
-      const major = row.original.major;
-      return h('span', { class: 'text-slate-700' }, major ? (major.code ? `${major.code} — ${major.name}` : major.name) : '—');
-    }
-  },
-  {
-    id: 'homeroom_teacher',
-    header: t('schoolAcademic.classesConfig.classes.columns.homeroomTeacher'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' },
-      row.original.homeroom_teacher?.full_name || '—'
-    )
-  },
-  {
-    id: 'actions',
-    header: t('schoolAcademic.classesConfig.classes.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon-sm',
-          title: t('schoolAcademic.classesConfig.classes.editTitle'),
-          onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon-sm',
-          title: t('schoolAcademic.classesConfig.classes.deleteTitle'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
   <div>
-    <BaseTable
-      :title="t('schoolAcademic.classesConfig.classes.heading')"
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-    >
-      <template #toolbar>
-        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
-          <AsyncSelect
-            v-model="filters.major_id"
-            v-model:search="majorSearch"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
-            clearable
-          />
-          <Select v-model="filters.level">
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
-              <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </FilterContainer>
-      </template>
-      <template v-if="canCreate" #actions>
-        <Button variant="navy" @click="openCreate">
-          <Plus class="w-4 h-4" />
-          {{ t('schoolAcademic.classesConfig.classes.add') }}
-        </Button>
-      </template>
-    </BaseTable>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4 flex flex-col gap-4">
+        <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolAcademic.classesConfig.classes.heading') }}</h3>
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div class="min-w-0 flex-1">
+            <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+              <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.classesConfig.classes.searchPlaceholder')" />
+              <AsyncSelect
+                v-model="filters.major_id"
+                v-model:search="majorSearch"
+                :options="majorOptions"
+                :loading="isFetchingMajors"
+                :placeholder="t('schoolAcademic.classesConfig.classes.filters.major')"
+                clearable
+              />
+              <Select v-model="filters.level">
+                <SelectTrigger class="w-full">
+                  <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.filters.level')" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{{ t('schoolAcademic.classesConfig.classes.filters.allLevels') }}</SelectItem>
+                  <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </FilterContainer>
+          </div>
+          <div v-if="canCreate" class="flex shrink-0 items-center justify-end gap-2">
+            <Button variant="navy" @click="openCreate">
+              <Plus class="w-4 h-4" />
+              {{ t('schoolAcademic.classesConfig.classes.add') }}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolAcademic.classesConfig.classes.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.classesConfig.classes.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.classesConfig.classes.columns.level') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.classesConfig.classes.columns.major') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.classesConfig.classes.columns.homeroomTeacher') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.classesConfig.classes.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-semibold text-navy-internity">{{ row.name }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline" class="border-slate-300 bg-white font-semibold text-navy-internity">
+                    {{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.level }) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">
+                    {{ row.major ? (row.major.code ? `${row.major.code} — ${row.major.name}` : row.major.name) : '—' }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ row.homeroom_teacher?.full_name || '—' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon-sm"
+                      :title="t('schoolAcademic.classesConfig.classes.editTitle')"
+                      @click="openEdit(row)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon-sm"
+                      :title="t('schoolAcademic.classesConfig.classes.deleteTitle')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+      />
+    </div>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
@@ -279,20 +287,18 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
               :selected-label="detailData?.data?.major?.name"
               :loading="isFetchingMajors"
               :placeholder="t('schoolAcademic.classesConfig.classes.form.majorPlaceholder')"
-              @update:model-value="(val) => setFieldValue('major_id', val === null ? '' : String(val))"
+              @update:model-value="(val) => (values.major_id = val === null ? '' : String(val))"
             />
-            <p v-if="errors.major_id" class="text-xs text-red-500">{{ errors.major_id }}</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <Label for="cl-name">{{ t('schoolAcademic.classesConfig.classes.form.name') }} <span class="text-red-500">*</span></Label>
-              <Input id="cl-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.classes.form.namePlaceholder')" />
-              <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
+              <Input id="cl-name" :model-value="values.name" @update:model-value="(val) => (values.name = String(val ?? ''))" :placeholder="t('schoolAcademic.classesConfig.classes.form.namePlaceholder')" />
             </div>
             <div class="space-y-2">
               <Label for="cl-level">{{ t('schoolAcademic.classesConfig.classes.form.level') }} <span class="text-red-500">*</span></Label>
-              <Select :model-value="values.level" @update:model-value="(val) => setFieldValue('level', String(val ?? '') as '10' | '11' | '12' | '13')">
+              <Select :model-value="values.level" @update:model-value="(val) => (values.level = String(val ?? '') as '10' | '11' | '12' | '13')">
                 <SelectTrigger>
                   <SelectValue :placeholder="t('schoolAcademic.classesConfig.classes.form.levelPlaceholder')" />
                 </SelectTrigger>
@@ -300,7 +306,6 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
                   <SelectItem v-for="lvl in LEVEL_OPTIONS" :key="lvl" :value="lvl">{{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: lvl }) }}</SelectItem>
                 </SelectContent>
               </Select>
-              <p v-if="errors.level" class="text-xs text-red-500">{{ errors.level }}</p>
             </div>
           </div>
 
@@ -314,9 +319,8 @@ const columns = computed<ColumnDef<SchoolClass>[]>(() => [
               :loading="isFetchingSupervisors"
               :placeholder="t('schoolAcademic.classesConfig.classes.form.homeroomPlaceholder')"
               clearable
-              @update:model-value="(val) => setFieldValue('homeroom_teacher_id', val === null ? 'none' : String(val))"
+              @update:model-value="(val) => (values.homeroom_teacher_id = val === null ? 'none' : String(val))"
             />
-            <p v-if="errors.homeroom_teacher_id" class="text-xs text-red-500">{{ errors.homeroom_teacher_id }}</p>
           </div>
 
           <DialogFooter>

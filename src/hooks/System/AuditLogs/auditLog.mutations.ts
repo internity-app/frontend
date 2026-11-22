@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/vue-query';
 import { AuditLogService } from '@/services/System/AuditLogs/auditLog.service';
 import { toast } from '@/lib/toast';
-import { i18n } from '@/plugins/i18n';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { i18n } from '@/lib/plugins/i18n';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AuditLogExportParams } from '@/types/System/AuditLogs/auditLog';

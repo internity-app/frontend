@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
-/** Panel dropdown bersama untuk obrolan, pengumuman, dan notifikasi: kepala, isi yang menggulir, lalu kaki. */
 defineProps<{
   open: boolean;
   title: string;

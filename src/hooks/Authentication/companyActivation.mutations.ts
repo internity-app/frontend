@@ -17,9 +17,7 @@ export const useActivateCompanyMutation = () => {
       router.push({ name: 'login' });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };

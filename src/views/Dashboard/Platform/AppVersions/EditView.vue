@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import AppVersionForm from './_components/AppVersionForm.vue';
 import { useAppVersionDetailQuery } from '@/hooks/Platform/AppVersions/appVersion.queries';
 import { useUpdateAppVersionMutation } from '@/hooks/Platform/AppVersions/appVersion.mutations';

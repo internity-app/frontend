@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Award, Loader2, Upload, X } from '@lucide/vue';
 import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
@@ -36,8 +36,11 @@ const schema = computed(() => z.object({
     .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
 }));
 
-const { handleSubmit, values, setFieldValue, setValues } = useForm({
-  validationSchema: schema
+const { handleSubmit, values, setValues } = useZodForm({
+  schema,
+  initialValues: {
+    certificate_number: '',
+  },
 });
 
 const search = ref('');
@@ -58,13 +61,13 @@ const placementOptions = computed(() =>
 );
 
 const onFilePicked = (files: File[]) => {
-  setFieldValue('certificate_file', files[0]);
+  setValues({ certificate_file: files[0] });
 };
 
 const goToList = () => router.push({ name: 'company.certificates' });
 
-const onSubmit = handleSubmit((values) => {
-  uploadCertificate(values, { onSuccess: goToList });
+const onSubmit = handleSubmit((formValues) => {
+  uploadCertificate(formValues, { onSuccess: goToList });
 });
 </script>
 
@@ -79,48 +82,35 @@ const onSubmit = handleSubmit((values) => {
 
     <form class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="internship_placement_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('companyAdmin.certificates.upload.placementLabel') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="search"
-                :model-value="componentField.modelValue ?? null"
-                :options="placementOptions"
-                :loading="isFetchingPlacements"
-                :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
-                @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('companyAdmin.certificates.upload.placementLabel') }}</Label>
+          <AsyncSelect
+            v-model:search="search"
+            :model-value="values.internship_placement_id ?? null"
+            :options="placementOptions"
+            :loading="isFetchingPlacements"
+            :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
+            @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="certificate_number">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.certificates.upload.numberLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('companyAdmin.certificates.upload.numberPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormDescription>{{ t('companyAdmin.certificates.upload.numberHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.certificates.upload.numberLabel') }}</Label>
+          <Input v-model="values.certificate_number" :placeholder="t('companyAdmin.certificates.upload.numberPlaceholder')" />
+          <p class="text-xs text-slate-500">{{ t('companyAdmin.certificates.upload.numberHint') }}</p>
+        </div>
 
-        <FormField name="certificate_file">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.certificates.upload.fileLabel') }}</FormLabel>
-            <FileAttachmentPicker
-              :model-value="values.certificate_file ? [values.certificate_file] : []"
-              accept="application/pdf,.pdf"
-              :hint="t('companyAdmin.certificates.upload.fileHint')"
-              :max-files="1"
-              :disabled="isPending"
-              @update:model-value="onFilePicked"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.certificates.upload.fileLabel') }}</Label>
+          <FileAttachmentPicker
+            :model-value="values.certificate_file ? [values.certificate_file] : []"
+            accept="application/pdf,.pdf"
+            :hint="t('companyAdmin.certificates.upload.fileHint')"
+            :max-files="1"
+            :disabled="isPending"
+            @update:model-value="onFilePicked"
+          />
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

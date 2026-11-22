@@ -2,22 +2,22 @@
 import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Building2, Tag, Save, X, RefreshCw, Info, Search, Loader2 } from '@lucide/vue';
 
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AsyncMultiSelect, { type AsyncMultiSelectOption } from '@/components/ui/async-select/AsyncMultiSelect.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 
 import { useSchoolCategoriesListQuery, useCategoriesByCompanyQuery } from '@/hooks/School/Categories/category.queries';
 import { useBulkMapCompanyCategoriesMutation, useMapCompanyCategoriesMutation } from '@/hooks/School/Categories/category.mutations';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { confirmThen } from '@/lib/confirm';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { BulkResult } from '@/types/api';
 import type { Company, CompanyFilters } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
@@ -63,8 +63,8 @@ const schema = computed(() =>
   })
 );
 
-const { handleSubmit, errors, setFieldValue, values } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     company_ids: [] as number[],
     category_ids: [] as number[],
@@ -72,7 +72,9 @@ const { handleSubmit, errors, setFieldValue, values } = useForm({
 });
 
 const pickedCompanies = ref<AsyncMultiSelectOption[]>([]);
-watch(pickedCompanies, (list) => setFieldValue('company_ids', list.map((company) => company.value)));
+watch(pickedCompanies, (list) => {
+  values.company_ids = list.map((company) => company.value);
+});
 
 const selectedCompanyRef = computed(() => (pickedCompanies.value.length === 1 ? String(pickedCompanies.value[0].value) : null));
 const { data: mappedCategoriesData, isFetching: isFetchingMapped } = canReadCategories
@@ -80,12 +82,9 @@ const { data: mappedCategoriesData, isFetching: isFetchingMapped } = canReadCate
   : { data: ref(undefined), isFetching: ref(false) };
 
 watch(mappedCategoriesData, (newData) => {
-  if (newData?.data?.data) {
-    const mappedIds = newData.data.data.map((cat: Category) => cat.id);
-    setFieldValue('category_ids', mappedIds);
-  } else {
-    setFieldValue('category_ids', []);
-  }
+  values.category_ids = newData?.data?.data
+    ? newData.data.data.map((cat: Category) => cat.id)
+    : [];
 }, { immediate: true });
 
 const inPageSearch = ref('');
@@ -102,19 +101,17 @@ const displayedCategories = computed(() => {
 
 const handleToggleCategory = (catId: number) => {
   const current = values.category_ids || [];
-  const next = current.includes(catId) 
-    ? current.filter(id => id !== catId) 
+  values.category_ids = current.includes(catId)
+    ? current.filter(id => id !== catId)
     : [...current, catId];
-  setFieldValue('category_ids', next);
 };
 
 const handleSelectAll = () => {
-  const allIds = allCategories.value.map((cat: Category) => cat.id);
-  setFieldValue('category_ids', allIds);
+  values.category_ids = allCategories.value.map((cat: Category) => cat.id);
 };
 
 const handleClearAll = () => {
-  setFieldValue('category_ids', []);
+  values.category_ids = [];
 };
 
 const mapCompanyMutation = useMapCompanyCategoriesMutation();
@@ -193,7 +190,6 @@ const onSubmit = handleSubmit(async (formValues) => {
             {{ t('schoolAcademic.categories.mapCompanies.onlyUnmapped') }}
           </label>
           <p v-if="pickedCompanies.length > 1" class="text-xs text-amber-700">{{ t('schoolAcademic.categories.mapCompanies.bulkNote') }}</p>
-          <p v-if="errors.company_ids" class="text-xs text-red-600 font-medium mt-1">{{ errors.company_ids }}</p>
         </div>
 
         <div class="space-y-3 pt-2 border-t border-slate-200">
@@ -276,8 +272,6 @@ const onSubmit = handleSubmit(async (formValues) => {
             </div>
           </div>
         </div>
-
-        <p v-if="errors.category_ids" class="text-xs text-red-500">{{ errors.category_ids }}</p>
 
         <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
           <Button

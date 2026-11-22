@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate } from '@/lib/date';
 import { MessageSquare, Plus, Eye } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';
 
@@ -37,6 +38,7 @@ const queryFilters = computed<AppFeedbackFilters>(() => {
 });
 
 const { data, isLoading } = useUserAppFeedbacksQuery(queryFilters);
+const items = computed<AppFeedback[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -54,51 +56,6 @@ const handleResetFilters = () => {
 
 const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
 const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
-
-const columns = computed<ColumnDef<AppFeedback>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('feedback.index.columns.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'title',
-    header: t('feedback.index.columns.title'),
-  },
-  {
-    accessorKey: 'category',
-    header: t('feedback.index.columns.category'),
-    cell: ({ row }) => h('span', getCategoryLabel(row.original.category)),
-  },
-  {
-    accessorKey: 'status',
-    header: t('feedback.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: APP_FEEDBACK_STATUS_VARIANTS[row.original.status] ?? 'outline' }, () => getStatusLabel(row.original.status)),
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('feedback.index.columns.createdAt'),
-    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
-  },
-  {
-    id: 'actions',
-    header: t('feedback.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('feedback.index.detail'),
-          onClick: () => router.push({ name: 'app-feedbacks.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-      ]);
-    }
-  }
-]);
-
 </script>
 
 <template>
@@ -116,20 +73,8 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input
             v-model="filters.search"
@@ -169,7 +114,62 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('feedback.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('feedback.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('feedback.index.columns.category') }}</TableHead>
+              <TableHead>{{ t('feedback.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('feedback.index.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('feedback.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.title }}</TableCell>
+                <TableCell>{{ getCategoryLabel(row.category) }}</TableCell>
+                <TableCell>
+                  <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[row.status] ?? 'outline'">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ formatDate(row.created_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('feedback.index.detail')"
+                      @click="router.push({ name: 'app-feedbacks.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

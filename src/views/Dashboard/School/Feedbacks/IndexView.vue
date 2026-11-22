@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +20,6 @@ import { useFeedbacksQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useDeleteFeedbackMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardList, Plus, Edit, Eye, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/School/Feedbacks/feedback';
 
@@ -28,10 +29,6 @@ const router = useRouter();
 const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
 const authStore = useAuthStore();
 
-/**
- * Backend memakai permission `feedbacks:create` untuk membuat, mengubah, DAN menghapus survei
- * (tidak ada `feedbacks:update` / `feedbacks:delete`).
- */
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canRead = computed(() => authStore.hasPermission('feedbacks:read'));
 
@@ -55,6 +52,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = useFeedbacksQuery(queryFilters);
+const items = computed<Feedback[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: deleteFeedback, isPending: isDeleting } = useDeleteFeedbackMutation();
 
@@ -78,74 +76,6 @@ const handleDelete = (feedback: Feedback) => {
     message: t('schoolFeedback.feedbacks.index.deleteMessage', { title: feedback.title }),
   }, () => deleteFeedback(feedback.id));
 };
-
-const columns = computed<ColumnDef<Feedback>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'title',
-    header: t('schoolFeedback.feedbacks.index.columns.title'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
-  },
-  {
-    id: 'period',
-    header: t('schoolFeedback.feedbacks.index.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-'),
-  },
-  {
-    accessorKey: 'target_role',
-    header: t('schoolFeedback.feedbacks.index.columns.target'),
-    cell: ({ row }) => h(Badge, { variant: 'tealSoft' }, () => targetRoleLabel(row.original.target_role)),
-  },
-  {
-    id: 'questions',
-    header: t('schoolFeedback.feedbacks.index.columns.questions'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, t('schoolFeedback.feedbacks.index.questionsCount', { count: row.original.questions?.length ?? 0 })),
-  },
-  {
-    accessorKey: 'is_active',
-    header: t('schoolFeedback.feedbacks.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => (row.original.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive'))),
-  },
-  {
-    id: 'created_at',
-    header: t('schoolFeedback.feedbacks.index.columns.created'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDate(row.original.created_at)),
-  },
-  {
-    id: 'actions',
-    header: t('schoolFeedback.common.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canRead.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolFeedback.feedbacks.index.detailResponse'),
-          onClick: () => router.push({ name: 'school.feedbacks.detail', params: { id: row.original.id } }),
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canManage.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolFeedback.common.edit'),
-          onClick: () => router.push({ name: 'school.feedbacks.edit', params: { id: row.original.id } }),
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canManage.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolFeedback.common.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original),
-        }, () => h(Trash2, { class: 'w-4 h-4' })),
-      ]);
-    },
-  },
-]);
 </script>
 
 <template>
@@ -164,20 +94,8 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -222,7 +140,96 @@ const columns = computed<ColumnDef<Feedback>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolFeedback.common.number') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.period') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.target') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.questions') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.feedbacks.index.columns.created') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.common.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-bold text-navy-internity">{{ row.title }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="tealSoft">{{ targetRoleLabel(row.target_role) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ t('schoolFeedback.feedbacks.index.questionsCount', { count: row.questions?.length ?? 0 }) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ formatDate(row.created_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canRead"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolFeedback.feedbacks.index.detailResponse')"
+                      @click="router.push({ name: 'school.feedbacks.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canManage"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolFeedback.common.edit')"
+                      @click="router.push({ name: 'school.feedbacks.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canManage"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolFeedback.common.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

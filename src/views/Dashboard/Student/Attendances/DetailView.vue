@@ -2,8 +2,8 @@
 import { ref, computed, type Component } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import MapPicker from '@/components/ui/MapPicker.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import MapPicker from '@/components/shared/MapPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -20,15 +20,14 @@ import {
   DetailSteps,
   DetailTopBar,
 } from '@/components/ui/detail';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 import type { DetailStep } from '@/types/Common/detail';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { formatDateTimeShort, formatDateWithWeekday, formatTime } from '@/lib/date';
-import { getInitials } from '@/lib/display';
-import { LOCATION_BADGE, mapsUrl } from './_components/attendanceHelpers';
+import { LOCATION_BADGE, getInitials } from '@/lib/display';
 import {
   CalendarCheck,
   CircleAlert,
@@ -69,6 +68,10 @@ interface AttendanceSession {
 }
 
 const { t, te } = useI18n();
+const mapsUrl = (latitude: string | number | null, longitude: string | number | null): string | null =>
+  latitude !== null && longitude !== null && latitude !== '' && longitude !== ''
+    ? `https://www.google.com/maps?q=${latitude},${longitude}`
+    : null;
 const route = useRoute();
 
 const labelOf = (section: string, value: string): string => {
@@ -98,7 +101,6 @@ const openPhoto = (index: number) => {
   showPreview(photos, index);
 };
 
-/** Pengecekan radius hanya tersedia bila backend mencatat jarak (presensi kantor). */
 const hasLocationCheck = computed(() => attendance.value?.distance_meter !== null && attendance.value?.distance_meter !== undefined);
 
 const attendancePoints = computed<MapPoint[]>(() => {

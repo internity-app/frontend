@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBulkSuspendUsersMutation, useSuspendUserMutation } from '@/hooks/System/Users/user.mutations';
 import { Loader2, Ban, X } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
@@ -34,8 +34,8 @@ const formSchema = computed(() => z.object({
     .max(500, t('system.users.suspend.reasonMax')),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: { reason: '' },
 });
 
@@ -76,15 +76,10 @@ const onSubmit = form.handleSubmit((values) => {
       </DialogHeader>
 
       <form id="suspend-user-form" class="space-y-4" @submit="onSubmit">
-        <FormField v-slot="{ componentField }" name="reason">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('system.users.suspend.reason') }}</FormLabel>
-            <FormControl>
-              <Textarea rows="4" :placeholder="t('system.users.suspend.reasonPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('system.users.suspend.reason') }}</Label>
+          <Textarea v-model="form.values.reason" rows="4" :placeholder="t('system.users.suspend.reasonPlaceholder')" />
+        </div>
       </form>
 
       <DialogFooter>

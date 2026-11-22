@@ -2,24 +2,18 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { useForm } from 'vee-validate';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { getPlacementStatusLabel, studentOptionDetails } from '@/lib/display';
-import { refinePlacementTarget } from '@/lib/placementRules';
+import { refinePlacementTarget } from '@/lib/domain/placementRules';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { usePlacementFormOptionsQuery, useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
@@ -46,17 +40,8 @@ const router = useRouter();
 const { t } = useI18n();
 const isEdit = computed(() => !!props.placement);
 
-/**
- * Penempatan baru dan penempatan berstatus Draft memakai dua tombol (Save As Draft dan Submit Penempatan),
- * bukan dropdown status. Penempatan lain tetap memilih status lewat dropdown.
- */
 const isDraftMode = computed(() => !isEdit.value || props.placement?.status === 'Draft');
 
-/**
- * Draft hanya lewat tombol. Status Completed hanya lewat Finalisasi: backend tidak menjalankan cek sertifikat,
- * tanggal selesai aktual, dan pengarsipan alumni bila status diubah lewat edit. Tetap tampil jika penempatan
- * memang sudah Completed. Pilihan dibatasi ke status saat ini dan transisi yang diizinkan backend.
- */
 const statusOptions = computed(() => {
   const current = props.placement?.status;
   const reachable = current ? [current, ...PLACEMENT_STATUS_TRANSITIONS[current]] : PLACEMENT_STATUS_OPTIONS;
@@ -90,17 +75,17 @@ interface PlacementFormValues {
   school_supervisor_id: number;
   start_date: string;
   end_date: string;
-  company_id: number | null;
-  company_branch_id: number | null;
-  company_supervisor_id: number | null;
-  default_work_schedule_id: number | null;
+  company_id?: number | null;
+  company_branch_id?: number | null;
+  company_supervisor_id?: number | null;
+  default_work_schedule_id?: number | null;
   status?: PlacementStatus;
-  notes: string | null;
+  notes?: string | null;
 }
 
 const p = props.placement;
-const { handleSubmit, setFieldValue, values, errors } = useForm<PlacementFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<PlacementFormValues>({
+  schema,
   initialValues: {
     placement_type: p?.placement_type ?? 'Industry',
     internship_period_id: p?.internship_period?.id ?? 0,
@@ -139,7 +124,7 @@ const { data: companyDetail, isFetching: isLoadingCompany } = useAuthStore().has
 watch(formOptions, (options) => {
   if (values.internship_period_id) return;
   const activePeriod = options?.data?.internship_periods.find(o => o.is_active);
-  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+  if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
 
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map(o => ({
@@ -155,16 +140,15 @@ const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?
 })));
 const supervisorLabel = ref([props.placement?.school_supervisor?.employee_number, props.placement?.school_supervisor?.full_name].filter(Boolean).join(' - '));
 
-/** Jurusan siswa disimpan saat dipilih karena siswa terpilih bisa hilang dari hasil pencarian berikutnya. */
 const pickedMajorId = ref<number | null>(null);
 const onStudentPick = (val: string | number | null) => {
   const id = val === null ? 0 : Number(val);
-  setFieldValue('student_id', id);
+  values.student_id = id;
   studentLabel.value = studentOptions.value.find(o => o.value === val)?.label ?? '';
   pickedMajorId.value = (formOptions.value?.data?.available_students ?? []).find(o => o.id === id)?.major_id ?? null;
 };
 const onSupervisorPick = (val: string | number | null) => {
-  setFieldValue('school_supervisor_id', val === null ? 0 : Number(val));
+  values.school_supervisor_id = val === null ? 0 : Number(val);
   supervisorLabel.value = supervisorOptions.value.find(o => o.value === val)?.label ?? '';
 };
 
@@ -179,10 +163,9 @@ const workScheduleOptions = computed(() =>
   }))
 );
 
-// Satu-satunya jadwal langsung dipilih agar siswa tidak perlu memilih manual.
 watch([workScheduleOptions, isIndustry], ([options, industry]) => {
   if (!industry && !values.default_work_schedule_id && options.length === 1) {
-    setFieldValue('default_work_schedule_id', options[0].id);
+    values.default_work_schedule_id = options[0].id;
   }
 }, { immediate: true });
 
@@ -198,7 +181,6 @@ const companyPlaceholder = computed(() => {
     : t('schoolPlacement.placements.form.companyPlaceholder');
 });
 
-// Mitra diambil dari rekomendasi sesuai jurusan siswa yang dipilih.
 const companyOptions = computed(() => {
   const list = (recommendedData.value?.data ?? []).map(o => ({ id: o.id, name: o.name }));
   const current = props.placement?.company;
@@ -227,28 +209,27 @@ const companySupervisorOptions = computed(() => {
 });
 
 const onTypeChange = (val: unknown) => {
-  setFieldValue('placement_type', String(val) as PlacementType);
+  values.placement_type = String(val) as PlacementType;
   if (val !== 'Industry') {
-    setFieldValue('company_id', null);
-    setFieldValue('company_branch_id', null);
-    setFieldValue('company_supervisor_id', null);
+    values.company_id = null;
+    values.company_branch_id = null;
+    values.company_supervisor_id = null;
   }
 };
 
 const onCompanyChange = (val: unknown) => {
-  setFieldValue('company_id', Number(val));
-  setFieldValue('company_branch_id', null);
-  setFieldValue('company_supervisor_id', null);
+  values.company_id = Number(val);
+  values.company_branch_id = null;
+  values.company_supervisor_id = null;
 };
 
 watch(() => values.company_id, (id) => {
   if (!id) {
-    setFieldValue('company_branch_id', null);
-    setFieldValue('company_supervisor_id', null);
+    values.company_branch_id = null;
+    values.company_supervisor_id = null;
   }
 });
 
-/** `status` dari tombol (Draft atau Pending) menggantikan dropdown; tanpa argumen dipakai status dari dropdown. */
 const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
   const industry = formValues.placement_type === 'Industry';
   const payload: PlacementPayload = {
@@ -279,200 +260,147 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.basic') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="placement_type">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.placements.form.placementType') }}</FormLabel>
-            <Select :model-value="values.placement_type" @update:model-value="onTypeChange">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.placementTypePlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in PLACEMENT_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ t(`schoolPlacement.placements.type.${opt.value}.label`) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="selectedType" class="text-xs text-slate-500">{{ t(`schoolPlacement.placements.type.${selectedType.value}.description`) }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.placements.form.placementType') }}</Label>
+          <Select :model-value="values.placement_type" @update:model-value="onTypeChange">
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.placementTypePlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in PLACEMENT_TYPE_OPTIONS" :key="opt.value" :value="opt.value">
+                {{ t(`schoolPlacement.placements.type.${opt.value}.label`) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p v-if="selectedType" class="text-xs text-slate-500">{{ t(`schoolPlacement.placements.type.${selectedType.value}.description`) }}</p>
+        </div>
 
-        <p v-if="errors.internship_period_id" class="text-sm text-destructive md:col-span-2">{{ errors.internship_period_id }}</p>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.student') }}</Label>
+          <AsyncSelect
+            v-model:search="studentSearch"
+            :model-value="values.student_id || null"
+            :options="studentOptions"
+            :selected-label="studentLabel"
+            :loading="isFetchingOptions"
+            :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')"
+            @update:model-value="onStudentPick"
+          />
+        </div>
 
-        <FormField name="student_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.student') }}</FormLabel>
-            <AsyncSelect
-              v-model:search="studentSearch"
-              :model-value="values.student_id || null"
-              :options="studentOptions"
-              :selected-label="studentLabel"
-              :loading="isFetchingOptions"
-              :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')"
-              @update:model-value="onStudentPick"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.supervisor') }}</Label>
+          <AsyncSelect
+            v-model:search="supervisorSearch"
+            :model-value="values.school_supervisor_id || null"
+            :options="supervisorOptions"
+            :selected-label="supervisorLabel"
+            :loading="isFetchingOptions"
+            :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
+            @update:model-value="onSupervisorPick"
+          />
+        </div>
 
-        <FormField name="school_supervisor_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.supervisor') }}</FormLabel>
-            <AsyncSelect
-              v-model:search="supervisorSearch"
-              :model-value="values.school_supervisor_id || null"
-              :options="supervisorOptions"
-              :selected-label="supervisorLabel"
-              :loading="isFetchingOptions"
-              :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
-              @update:model-value="onSupervisorPick"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="!isIndustry" class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.workSchedule') }}</Label>
+          <Select
+            :model-value="toStr(values.default_work_schedule_id)"
+            @update:model-value="(val) => { values.default_work_schedule_id = Number(val); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.workSchedulePlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">
+                {{ opt.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.workScheduleHint') }}</p>
+        </div>
 
-        <FormField v-if="!isIndustry" name="default_work_schedule_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.workSchedule') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.default_work_schedule_id)"
-              @update:model-value="(val) => setFieldValue('default_work_schedule_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.workSchedulePlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in workScheduleOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.workScheduleHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <FormField v-if="!isDraftMode" name="status">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.status') }}</FormLabel>
-            <Select
-              :model-value="values.status"
-              @update:model-value="(val) => setFieldValue('status', String(val) as PlacementStatus)"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.statusPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="!isDraftMode" class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.status') }}</Label>
+          <Select
+            :model-value="values.status"
+            @update:model-value="(val) => { values.status = String(val) as PlacementStatus; }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.form.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
+        </div>
       </div>
     </div>
 
     <div v-if="isIndustry" class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.partner') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="company_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.placements.form.company') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.company_id)"
-              :disabled="!studentMajorId && !values.company_id"
-              @update:model-value="onCompanyChange"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="companyPlaceholder" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.placements.form.company') }}</Label>
+          <Select
+            :model-value="toStr(values.company_id)"
+            :disabled="!studentMajorId && !values.company_id"
+            @update:model-value="onCompanyChange"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="companyPlaceholder" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
+                {{ opt.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="company_branch_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.branch') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.company_branch_id)"
-              :disabled="!values.company_id || isLoadingCompany"
-              @update:model-value="(val) => setFieldValue('company_branch_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.branchPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.branch') }}</Label>
+          <Select
+            :model-value="toStr(values.company_branch_id)"
+            :disabled="!values.company_id || isLoadingCompany"
+            @update:model-value="(val) => { values.company_branch_id = Number(val); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.branchPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">
+                {{ opt.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="company_supervisor_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.companySupervisor') }}</FormLabel>
-            <Select
-              :model-value="toStr(values.company_supervisor_id)"
-              :disabled="!values.company_id || isLoadingCompany"
-              @update:model-value="(val) => setFieldValue('company_supervisor_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.companySupervisorPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in companySupervisorOptions" :key="opt.id" :value="String(opt.id)">
-                  {{ opt.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.companySupervisor') }}</Label>
+          <Select
+            :model-value="toStr(values.company_supervisor_id)"
+            :disabled="!values.company_id || isLoadingCompany"
+            @update:model-value="(val) => { values.company_supervisor_id = Number(val); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.companySupervisorPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in companySupervisorOptions" :key="opt.id" :value="String(opt.id)">
+                {{ opt.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
     </div>
 
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.schedule') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="start_date">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.startDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.startDate') }}</Label>
+          <DateInput v-model="values.start_date" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="end_date">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.placements.form.endDate') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.placements.form.endDate') }}</Label>
+          <DateInput v-model="values.end_date" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.placements.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.placements.form.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.placements.form.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.placements.form.notesPlaceholder')" />
+        </div>
       </div>
     </div>
 

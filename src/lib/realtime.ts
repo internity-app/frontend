@@ -2,9 +2,9 @@ import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 import { initializeApp } from '@firebase/app';
 import { getMessaging, getToken, onMessage } from '@firebase/messaging';
-import { authClient } from '@/plugins/authClient';
+import { authClient } from '@/lib/plugins/authClient';
 import { REFRESH_MARGIN_MS, refreshAccessToken } from '@/services/Authentication/session.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 
 type ChatEcho = Echo<'reverb'>;
 
@@ -117,10 +117,6 @@ export const rememberFcmToken = (token: string | null) => {
   cachedFcmToken = token;
 };
 
-/**
- * Dipakai saat logout agar backend menghapus device ini. Bila belum tersimpan (mis. setelah refresh),
- * token diambil lagi hanya jika izin notifikasi sudah diberikan sehingga tidak memunculkan prompt.
- */
 export const resolveFcmToken = async (): Promise<string | null> => {
   if (cachedFcmToken) return cachedFcmToken;
   if (!messaging || typeof Notification === 'undefined' || Notification.permission !== 'granted') return null;

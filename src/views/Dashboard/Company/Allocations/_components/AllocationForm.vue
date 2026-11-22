@@ -2,14 +2,14 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from '@lucide/vue';
 import { getPlacementStatusLabel } from '@/lib/display';
@@ -46,8 +46,8 @@ interface AllocationFormValues {
   status_reason: string;
 }
 
-const { handleSubmit, setFieldValue, values } = useForm<AllocationFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<AllocationFormValues>({
+  schema,
   initialValues: {
     company_branch_id: a.company_branch?.id ?? null,
     company_supervisor_id: a.company_supervisor?.id ?? null,
@@ -68,9 +68,9 @@ const schedules = computed(() => optionsData.value?.data?.work_schedules ?? []);
 const statusChanged = computed(() => values.status !== a.status);
 
 const handleBranchChange = (val: unknown) => {
-  setFieldValue('company_branch_id', Number(val));
-  setFieldValue('company_supervisor_id', null);
-  setFieldValue('default_work_schedule_id', null);
+  values.company_branch_id = Number(val);
+  values.company_supervisor_id = null;
+  values.default_work_schedule_id = null;
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -133,94 +133,69 @@ const onSubmit = handleSubmit((formValues) => {
           <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
         </div>
         <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FormField name="company_branch_id">
-            <FormItem>
-              <FormLabel>{{ t('companyOps.allocations.form.branch') }}</FormLabel>
-              <Select :model-value="toStr(values.company_branch_id)" @update:model-value="handleBranchChange">
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.branchPlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="branch in branches" :key="branch.id" :value="String(branch.id)">
-                    {{ branch.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyOps.allocations.form.branch') }}</Label>
+            <Select :model-value="toStr(values.company_branch_id)" @update:model-value="handleBranchChange">
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.branchPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="branch in branches" :key="branch.id" :value="String(branch.id)">
+                  {{ branch.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField name="company_supervisor_id">
-            <FormItem>
-              <FormLabel>{{ t('companyOps.allocations.form.companySupervisor') }}</FormLabel>
-              <Select
-                :model-value="toStr(values.company_supervisor_id)"
-                @update:model-value="(val) => setFieldValue('company_supervisor_id', Number(val))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.supervisorPlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">
-                    {{ sv.name || '-' }}{{ sv.position ? ` (${sv.position})` : '' }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyOps.allocations.form.companySupervisor') }}</Label>
+            <Select
+              :model-value="toStr(values.company_supervisor_id)"
+              @update:model-value="(val) => (values.company_supervisor_id = Number(val))"
+            >
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.supervisorPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="sv in supervisors" :key="sv.id" :value="String(sv.id)">
+                  {{ sv.name || '-' }}{{ sv.position ? ` (${sv.position})` : '' }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField name="default_work_schedule_id">
-            <FormItem>
-              <FormLabel>{{ t('companyOps.allocations.form.workSchedule') }}</FormLabel>
-              <Select
-                :model-value="toStr(values.default_work_schedule_id)"
-                @update:model-value="(val) => setFieldValue('default_work_schedule_id', Number(val))"
-              >
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.schedulePlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="sc in schedules" :key="sc.id" :value="String(sc.id)">
-                    {{ sc.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyOps.allocations.form.workSchedule') }}</Label>
+            <Select
+              :model-value="toStr(values.default_work_schedule_id)"
+              @update:model-value="(val) => (values.default_work_schedule_id = Number(val))"
+            >
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.schedulePlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="sc in schedules" :key="sc.id" :value="String(sc.id)">
+                  {{ sc.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
       <div class="space-y-4">
         <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.placementStatus') }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField name="status">
-            <FormItem>
-              <FormLabel>{{ t('companyOps.allocations.form.status') }}</FormLabel>
-              <Select :model-value="values.status" @update:model-value="(val) => setFieldValue('status', val as PlacementStatus)">
-                <FormControl>
-                  <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem v-for="st in ALLOCATION_STATUS_OPTIONS" :key="st" :value="st">
-                    {{ getPlacementStatusLabel(st) }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyOps.allocations.form.status') }}</Label>
+            <Select :model-value="values.status" @update:model-value="(val) => (values.status = val as PlacementStatus)">
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="st in ALLOCATION_STATUS_OPTIONS" :key="st" :value="st">
+                  {{ getPlacementStatusLabel(st) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField v-slot="{ componentField }" name="status_reason">
-            <FormItem>
-              <FormLabel>{{ statusChanged ? t('companyOps.allocations.form.reason') : t('companyOps.allocations.form.reasonOptional') }}</FormLabel>
-              <FormControl>
-                <Textarea :placeholder="t('companyOps.allocations.form.reasonPlaceholder')" class="w-full" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ statusChanged ? t('companyOps.allocations.form.reason') : t('companyOps.allocations.form.reasonOptional') }}</Label>
+            <Textarea v-model="values.status_reason" :placeholder="t('companyOps.allocations.form.reasonPlaceholder')" class="w-full" />
+          </div>
         </div>
       </div>
 

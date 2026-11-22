@@ -47,9 +47,6 @@ export interface ActivePlatformAnnouncement {
   is_read: boolean;
 }
 
-/**
- * Berbentuk resource (`{ data }`) saat ada pengumuman, atau amplop standar dengan `data: null` saat kosong.
- */
 export interface ActivePlatformAnnouncementResponse {
   data: ActivePlatformAnnouncement | null;
   message?: string;

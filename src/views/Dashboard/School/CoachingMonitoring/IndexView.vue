@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +20,7 @@ import { useDeleteCoachingMonitoringMutation } from '@/hooks/School/CoachingMoni
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { MessageSquareText, Plus, Edit, Eye, Trash2, Images } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
-import { COACHING_MONITORING_CATEGORY_BADGE } from './_components/coachingMonitoringHelpers';import type { ColumnDef } from '@tanstack/vue-table';
+import { COACHING_MONITORING_CATEGORY_BADGE } from '@/lib/display';
 import type { CoachingMonitoring, CoachingMonitoringFilters } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 
 const { t, te } = useI18n();
@@ -32,13 +34,8 @@ const canCreate = computed(() => authStore.hasPermission('coaching-monitoring:cr
 const canUpdate = computed(() => authStore.hasPermission('coaching-monitoring:update'));
 const canDelete = computed(() => authStore.hasPermission('coaching-monitoring:delete'));
 
-/**
- * CoachingMonitoringController::index membuang meta paginator, jadi tabel tanpa pagination
- * dan meminta 100 data sekaligus.
- */
 const COACHING_MONITORING_LIMIT = 100;
 
-/** Sel tabel bawaan whitespace-nowrap, jadi teks panjang harus dibungkus dan dipotong tiga baris agar baris tabel tidak melebar. */
 const NOTE_CELL_CLASS = 'min-w-48 max-w-xs md:max-w-sm text-sm whitespace-normal wrap-break-word line-clamp-3';
 
 const filters = ref<CoachingMonitoringFilters>({
@@ -99,83 +96,6 @@ const openPhotos = (record: CoachingMonitoring) => {
     title: attachment.file_name || t('schoolFeedback.coachingMonitoring.index.photoAlt'),
   })));
 };
-
-const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'placement',
-    header: t('schoolFeedback.coachingMonitoring.index.columns.placement'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.company_name || '-')
-    ])
-  },
-  {
-    accessorKey: 'category',
-    header: t('schoolFeedback.coachingMonitoring.index.columns.category'),
-    cell: ({ row }) => {
-      const badge = COACHING_MONITORING_CATEGORY_BADGE[row.original.category];
-      return h(Badge, { variant: badge?.variant ?? 'outline', class: 'gap-1.5 px-2.5 py-1' }, () => [
-        badge ? h(badge.icon, { class: 'w-3.5 h-3.5' }) : null,
-        categoryLabel(row.original.category),
-      ]);
-    }
-  },
-  {
-    accessorKey: 'content',
-    header: t('schoolFeedback.coachingMonitoring.index.columns.content'),
-    cell: ({ row }) => h('p', { class: NOTE_CELL_CLASS, title: row.original.content }, row.original.content)
-  },
-  {
-    accessorKey: 'follow_up',
-    header: t('schoolFeedback.coachingMonitoring.index.columns.followUp'),
-    cell: ({ row }) => row.original.follow_up
-      ? h('p', { class: NOTE_CELL_CLASS, title: row.original.follow_up }, row.original.follow_up)
-      : h('span', { class: 'text-slate-400' }, '-')
-  },
-  {
-    id: 'photos',
-    header: t('schoolFeedback.coachingMonitoring.index.columns.photos'),
-    cell: ({ row }) => row.original.attachments.length
-      ? h(Button, {
-        variant: 'outline',
-        size: 'sm',
-        onClick: () => openPhotos(row.original)
-      }, () => [h(Images, { class: 'w-4 h-4' }), t('schoolFeedback.coachingMonitoring.index.photoCount', { count: row.original.attachments.length })])
-      : h('span', { class: 'text-slate-400' }, '-')
-  },
-  {
-    id: 'actions',
-    header: t('schoolFeedback.common.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolFeedback.coachingMonitoring.index.view'),
-          onClick: () => openDetail(row.original.id)
-        }, () => h(Eye, { class: 'w-4 h-4' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolFeedback.common.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolFeedback.common.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -192,12 +112,8 @@ const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="rows"
-      :is-loading="isLoading"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -224,8 +140,98 @@ const columns = computed<ColumnDef<CoachingMonitoring>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolFeedback.common.number') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.coachingMonitoring.index.columns.placement') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.coachingMonitoring.index.columns.category') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.coachingMonitoring.index.columns.content') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.coachingMonitoring.index.columns.followUp') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.coachingMonitoring.index.columns.photos') }}</TableHead>
+              <TableHead>{{ t('schoolFeedback.common.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="rows.length">
+              <TableRow v-for="(row, idx) in rows" :key="row.id">
+                <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.company_name || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="COACHING_MONITORING_CATEGORY_BADGE[row.category]?.variant ?? 'outline'" class="gap-1.5 px-2.5 py-1">
+                    <component
+                      :is="COACHING_MONITORING_CATEGORY_BADGE[row.category].icon"
+                      v-if="COACHING_MONITORING_CATEGORY_BADGE[row.category]"
+                      class="w-3.5 h-3.5"
+                    />
+                    {{ categoryLabel(row.category) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <p :class="NOTE_CELL_CLASS" :title="row.content">{{ row.content }}</p>
+                </TableCell>
+                <TableCell>
+                  <p v-if="row.follow_up" :class="NOTE_CELL_CLASS" :title="row.follow_up">{{ row.follow_up }}</p>
+                  <span v-else class="text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    v-if="row.attachments.length"
+                    variant="outline"
+                    size="sm"
+                    @click="openPhotos(row)"
+                  >
+                    <Images class="w-4 h-4" />
+                    {{ t('schoolFeedback.coachingMonitoring.index.photoCount', { count: row.attachments.length }) }}
+                  </Button>
+                  <span v-else class="text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolFeedback.coachingMonitoring.index.view')"
+                      @click="openDetail(row.id)"
+                    >
+                      <Eye class="w-4 h-4" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolFeedback.common.edit')"
+                      @click="handleEdit(row.id)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolFeedback.common.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+    </div>
 
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>

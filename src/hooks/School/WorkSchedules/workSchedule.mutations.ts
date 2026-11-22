@@ -5,7 +5,6 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
-// Form penempatan membaca jadwal dari form-options, jadi cache-nya ikut dibuang.
 const useInvalidate = () => {
   const queryClient = useQueryClient();
   return () => {

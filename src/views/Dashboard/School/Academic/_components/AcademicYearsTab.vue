@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { h, ref, computed, toRef, watch, watchEffect } from 'vue';
+import { ref, computed, toRef, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import SearchInput from '@/components/ui/SearchInput.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -17,6 +16,9 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
 import { useAcademicYearsQuery, useAcademicYearDetailQuery } from '@/hooks/School/Academic/academic.queries';
 import {
@@ -24,7 +26,6 @@ import {
   useUpdateAcademicYearMutation,
   useDeleteAcademicYearMutation
 } from '@/hooks/School/Academic/academic.mutations';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { AcademicYear, CreateAcademicYearPayload } from '@/types/School/Academic/academic';
 
 const { t } = useI18n();
@@ -50,6 +51,7 @@ const handleResetFilters = () => {
 };
 
 const { data, isLoading } = useAcademicYearsQuery(queryFilters);
+const items = computed<AcademicYear[]>(() => data.value?.data?.data ?? []);
 const { mutate: createYear, isPending: isCreating } = useCreateAcademicYearMutation();
 const { mutate: updateYear, isPending: isUpdating } = useUpdateAcademicYearMutation();
 const { mutate: deleteYear } = useDeleteAcademicYearMutation();
@@ -64,8 +66,8 @@ const schema = computed(() =>
   })
 );
 
-const { handleSubmit: submitForm, errors, resetForm, values, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit: submitForm, resetForm, values } = useZodForm({
+  schema,
   initialValues: { name: '', is_active: false },
 });
 
@@ -110,79 +112,90 @@ const handleSubmit = submitForm((formValues) => {
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.academic.years.confirmDelete') }, () => deleteYear(id));
 };
-
-const columns = computed<ColumnDef<AcademicYear>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.academic.years.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'name',
-    header: t('schoolAcademic.academic.years.columns.name'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.name)
-  },
-  {
-    accessorKey: 'is_active',
-    header: t('schoolAcademic.academic.years.columns.status'),
-    cell: ({ row }) => h(Badge, {
-      variant: row.original.is_active ? 'successSoft' : 'neutralSoft',
-      class: 'font-semibold',
-    }, () => row.original.is_active ? t('schoolAcademic.academic.years.status.active') : t('schoolAcademic.academic.years.status.inactive'))
-  },
-  {
-    id: 'actions',
-    header: t('schoolAcademic.academic.years.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon-sm',
-          title: t('schoolAcademic.academic.years.editTitle'),
-          onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon-sm',
-          title: t('schoolAcademic.academic.years.deleteTitle'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
   <div>
-    <BaseTable
-      :title="t('schoolAcademic.academic.years.heading')"
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-    >
-      <template #toolbar>
-        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.academic.years.searchPlaceholder')" />
-        </FilterContainer>
-      </template>
-      <template v-if="canCreate" #actions>
-        <Button variant="navy" @click="openCreate">
-          <Plus class="w-4 h-4" />
-          {{ t('schoolAcademic.academic.years.add') }}
-        </Button>
-      </template>
-    </BaseTable>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4 flex flex-col gap-4">
+        <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolAcademic.academic.years.heading') }}</h3>
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div class="min-w-0 flex-1">
+            <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+              <SearchInput v-model="filters.search" :placeholder="t('schoolAcademic.academic.years.searchPlaceholder')" />
+            </FilterContainer>
+          </div>
+          <div v-if="canCreate" class="flex shrink-0 items-center justify-end gap-2">
+            <Button variant="navy" @click="openCreate">
+              <Plus class="w-4 h-4" />
+              {{ t('schoolAcademic.academic.years.add') }}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolAcademic.academic.years.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.academic.years.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.academic.years.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.academic.years.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-semibold text-navy-internity">{{ row.name }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'successSoft' : 'neutralSoft'" class="font-semibold">
+                    {{ row.is_active ? t('schoolAcademic.academic.years.status.active') : t('schoolAcademic.academic.years.status.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon-sm"
+                      :title="t('schoolAcademic.academic.years.editTitle')"
+                      @click="openEdit(row)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon-sm"
+                      :title="t('schoolAcademic.academic.years.deleteTitle')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+      />
+    </div>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-md">
@@ -197,8 +210,7 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="ay-name">{{ t('schoolAcademic.academic.years.form.name') }} <span class="text-red-500">*</span></Label>
-            <Input id="ay-name" :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.academic.years.form.namePlaceholder')" />
-            <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
+            <Input id="ay-name" :model-value="values.name" @update:model-value="(val) => (values.name = String(val ?? ''))" :placeholder="t('schoolAcademic.academic.years.form.namePlaceholder')" />
           </div>
 
           <div class="flex items-center gap-2">
@@ -206,7 +218,7 @@ const columns = computed<ColumnDef<AcademicYear>[]>(() => [
               id="ay-active"
               type="checkbox"
               :checked="values.is_active"
-              @change="(e) => setFieldValue('is_active', (e.target as HTMLInputElement).checked)"
+              @change="(e) => (values.is_active = (e.target as HTMLInputElement).checked)"
               class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
             />
             <Label for="ay-active" class="cursor-pointer">{{ t('schoolAcademic.academic.years.form.activeLabel') }}</Label>

@@ -1,10 +1,8 @@
-// Scripts for firebase and firebase messaging
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
 const NOTIFICATIONS_PATH = '/dashboard/system/notifications';
 
-/** Push chat dari backend hanya membawa room_id, jadi tujuan klik dibentuk di sini. */
 const resolveTargetUrl = (data) => {
   if (data?.click_action || data?.url) return data.click_action || data.url;
   const type = String(data?.type ?? '').toLowerCase();
@@ -29,10 +27,6 @@ const resolveTargetUrl = (data) => {
   return NOTIFICATIONS_PATH;
 };
 
-/**
- * Harus didaftarkan sebelum firebase.messaging() agar berjalan lebih dulu dari handler klik bawaan SDK,
- * yang tidak membuka tab bila payload tidak membawa link.
- */
 self.addEventListener('notificationclick', (event) => {
   const notificationData = event.notification.data ?? {};
   const payloadData = notificationData.FCM_MSG?.data ?? notificationData;
@@ -55,7 +49,6 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Initialize the Firebase app in the service worker
 const firebaseConfig = {
   apiKey: "REDACTED_FIREBASE_API_KEY",
   authDomain: "internity-e93f7.firebaseapp.com",
@@ -78,13 +71,12 @@ self.addEventListener('activate', (event) => {
 });
 
 messaging.onBackgroundMessage((payload) => {
-    // Payload dengan blok `notification` sudah ditampilkan SDK; menampilkannya lagi membuat notifikasi ganda.
     if (payload.notification) return undefined;
 
     const notificationOptions = {
       body: payload.data?.body || '',
-      icon: '/InternityLogoTransparant.svg',
-      badge: '/InternityLogoTransparant.svg',
+      icon: '/notification-icon.svg',
+      badge: '/notification-icon.svg',
       data: {
         ...payload.data,
         url: resolveTargetUrl(payload.data)

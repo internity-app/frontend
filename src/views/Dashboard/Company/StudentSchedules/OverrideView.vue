@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   useMonthlyScheduleQuery,
   usePlacementDetailQuery,
   useWorkScheduleOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useOverrideScheduleMutation } from '@/hooks/Company/StudentSchedules/studentSchedule.mutations';
 import { CalendarClock, Clock, Loader2, Save, UserRound, X } from '@lucide/vue';
 import type {
@@ -66,11 +66,11 @@ const schema = computed(() => z.object({
 interface OverrideFormValues {
   schedule_date: string;
   work_schedule_id: number;
-  notes: string | null;
+  notes?: string | null;
 }
 
-const { handleSubmit, setFieldValue, values, meta } = useForm<OverrideFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values, meta } = useZodForm<OverrideFormValues>({
+  schema,
   initialValues: {
     schedule_date: initialDate,
     work_schedule_id: 0,
@@ -95,8 +95,8 @@ const currentDay = computed<StudentScheduleDay | null>(() =>
 watch(currentDay, (day) => {
   if (!day || meta.value.dirty) return;
   if (day.override_source === 'student' && day.work_schedule) {
-    setFieldValue('work_schedule_id', day.work_schedule.id);
-    setFieldValue('notes', day.notes);
+    values.work_schedule_id = day.work_schedule.id;
+    values.notes = day.notes;
   }
 }, { immediate: true });
 
@@ -197,44 +197,29 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="space-y-4">
         <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyAdmin.studentSchedules.override.detailTitle') }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ componentField }" name="schedule_date">
-            <FormItem>
-              <FormLabel>{{ t('companyAdmin.studentSchedules.override.date') }}</FormLabel>
-              <FormControl>
-                <DateInput class="w-full" v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyAdmin.studentSchedules.override.date') }}</Label>
+            <DateInput v-model="values.schedule_date" class="w-full" />
+          </div>
 
-          <FormField name="work_schedule_id">
-            <FormItem>
-              <FormLabel>{{ t('companyAdmin.studentSchedules.override.workSchedule') }}</FormLabel>
-              <FormControl>
-                <AsyncSelect
-                  v-model:search="scheduleSearch"
-                  :model-value="values.work_schedule_id || null"
-                  :options="scheduleOptions"
-                  :selected-label="selectedScheduleLabel"
-                  :loading="isFetchingSchedules"
-                  :placeholder="t('companyAdmin.studentSchedules.override.selectSchedule')"
-                  @update:model-value="(val) => setFieldValue('work_schedule_id', val === null ? 0 : Number(val))"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('companyAdmin.studentSchedules.override.workSchedule') }}</Label>
+            <AsyncSelect
+              v-model:search="scheduleSearch"
+              :model-value="values.work_schedule_id || null"
+              :options="scheduleOptions"
+              :selected-label="selectedScheduleLabel"
+              :loading="isFetchingSchedules"
+              :placeholder="t('companyAdmin.studentSchedules.override.selectSchedule')"
+              @update:model-value="(val) => (values.work_schedule_id = val === null ? 0 : Number(val))"
+            />
+          </div>
         </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem>
-            <FormLabel>{{ t('companyAdmin.studentSchedules.override.notesOptional') }}</FormLabel>
-            <FormControl>
-              <Textarea rows="3" :placeholder="t('companyAdmin.studentSchedules.override.notesPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.studentSchedules.override.notesOptional') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('companyAdmin.studentSchedules.override.notesPlaceholder')" class="w-full" />
+        </div>
       </div>
 
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { useForm } from 'vee-validate';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
 import { Archive, Loader2, X } from '@lucide/vue';
@@ -39,8 +39,8 @@ const schema = computed(() => z.object({
   class_id: z.number().optional(),
 }));
 
-const { handleSubmit, setFieldValue, values, resetForm } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values, resetForm } = useZodForm({
+  schema,
   initialValues: {
     academic_year_id: undefined,
     internship_period_id: undefined,
@@ -64,12 +64,12 @@ const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c
 const toModel = (id: number | undefined) => (id ? String(id) : 'all');
 
 const onMajorChange = (val: unknown) => {
-  setFieldValue('major_id', val === 'all' ? undefined : Number(val));
-  setFieldValue('class_id', undefined);
+  values.major_id = val === 'all' ? undefined : Number(val);
+  values.class_id = undefined;
 };
 
 const onClassChange = (val: string | number | null) => {
-  setFieldValue('class_id', val === null ? undefined : Number(val));
+  values.class_id = val === null ? undefined : Number(val);
 };
 
 const { mutate: exportArchive, isPending } = useExportAlumniArchiveMutation();
@@ -110,8 +110,8 @@ watch(() => props.open, (isOpen) => {
           :periods="filterOptions?.internship_periods || []"
           :academic-year-id="values.academic_year_id"
           :period-id="values.internship_period_id"
-          @update:academic-year-id="(v) => setFieldValue('academic_year_id', v)"
-          @update:period-id="(v) => setFieldValue('internship_period_id', v)"
+          @update:academic-year-id="(v) => { values.academic_year_id = v; }"
+          @update:period-id="(v) => { values.internship_period_id = v; }"
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

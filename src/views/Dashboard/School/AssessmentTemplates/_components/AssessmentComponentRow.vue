@@ -1,21 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useFieldArray, useFieldValue } from 'vee-validate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { MAX_COMPONENT_DEPTH, sumWeights } from '@/lib/assessment';
+import { MAX_COMPONENT_DEPTH, sumWeights } from '@/lib/domain/assessment';
 import { Plus, Trash2 } from '@lucide/vue';
-import { ASSESSOR_SIDES, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';
+import { ASSESSOR_SIDES, type AssessorMode, type AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 import ComponentColumnHeader from './ComponentColumnHeader.vue';
 import WeightMeter from './WeightMeter.vue';
 
+export interface AssessmentComponentDraft {
+  id?: number;
+  name: string;
+  assessor?: AssessorSide;
+  weight: number;
+  children: AssessmentComponentDraft[];
+}
+
 const props = defineProps<{
-  /** Lokasi simpul pada form, misalnya `components[0]` atau `components[0].children[1]`. */
-  path: string;
-  /** Tingkat simpul; komponen utama = 1. */
+  component: AssessmentComponentDraft;
   depth: number;
   mode: AssessorMode;
 }>();
@@ -24,64 +29,49 @@ const emit = defineEmits<{ (e: 'remove'): void }>();
 
 const { t } = useI18n();
 
-const childrenPath = () => `${props.path}.children`;
-const { fields, push, remove } = useFieldArray(childrenPath);
-const children = useFieldValue<Array<{ weight?: number }>>(childrenPath);
-
 const isRoot = computed(() => props.depth === 1);
 const showAssessor = computed(() => isRoot.value && props.mode === 'all');
-const childTotal = computed(() => sumWeights(children.value ?? []));
-const hasChildren = computed(() => fields.value.length > 0);
+const childTotal = computed(() => sumWeights(props.component.children));
+const hasChildren = computed(() => props.component.children.length > 0);
 const canAddChild = computed(() => props.depth < MAX_COMPONENT_DEPTH);
 
-const addChild = () => push({ name: '', weight: 0, children: [] });
+const addChild = () => props.component.children.push({ name: '', weight: 0, children: [] });
+const removeChild = (index: number) => props.component.children.splice(index, 1);
 </script>
 
 <template>
   <div class="space-y-3" :class="isRoot ? 'rounded-lg border border-slate-200 bg-slate-50 p-3' : ''">
     <div class="grid grid-cols-12 gap-2 items-start">
-      <div class="col-span-12" :class="showAssessor ? 'md:col-span-5' : 'md:col-span-7'">
-        <FormField v-slot="{ componentField }" :name="`${path}.name`">
-          <FormItem>
-            <FormLabel class="md:sr-only">{{ t(isRoot ? 'assessment.templates.form.componentName' : 'assessment.templates.form.subComponentName') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t(isRoot ? 'assessment.templates.form.componentPlaceholder' : 'assessment.templates.form.subComponentPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+      <div class="col-span-12 space-y-2" :class="showAssessor ? 'md:col-span-5' : 'md:col-span-7'">
+        <Label class="md:sr-only">{{ t(isRoot ? 'assessment.templates.form.componentName' : 'assessment.templates.form.subComponentName') }}</Label>
+        <Input v-model="component.name" :placeholder="t(isRoot ? 'assessment.templates.form.componentPlaceholder' : 'assessment.templates.form.subComponentPlaceholder')" />
       </div>
 
-      <div class="col-span-6" :class="showAssessor ? 'md:col-span-2' : 'md:col-span-3'">
-        <FormField v-slot="{ componentField }" :name="`${path}.weight`">
-          <FormItem>
-            <FormLabel class="md:sr-only">{{ t('assessment.templates.form.weight') }}</FormLabel>
-            <FormControl>
-              <div class="relative">
-                <Input type="number" min="0" max="100" step="0.01" class="pr-8" :placeholder="t('assessment.templates.form.weight')" v-bind="componentField" />
-                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">%</span>
-              </div>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+      <div class="col-span-6 space-y-2" :class="showAssessor ? 'md:col-span-2' : 'md:col-span-3'">
+        <Label class="md:sr-only">{{ t('assessment.templates.form.weight') }}</Label>
+        <div class="relative">
+          <Input
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            class="pr-8"
+            :placeholder="t('assessment.templates.form.weight')"
+            :model-value="component.weight"
+            @update:model-value="(val) => (component.weight = val === '' ? (undefined as unknown as number) : Number(val))"
+          />
+          <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">%</span>
+        </div>
       </div>
 
-      <div v-if="showAssessor" class="col-span-6 md:col-span-3">
-        <FormField v-slot="{ value, handleChange }" :name="`${path}.assessor`">
-          <FormItem>
-            <FormLabel class="md:sr-only">{{ t('assessment.templates.form.assessor') }}</FormLabel>
-            <Select :model-value="value" @update:model-value="handleChange">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.assessorPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="side in ASSESSOR_SIDES" :key="side" :value="side">{{ t(`assessment.assessor.${side}`) }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+      <div v-if="showAssessor" class="col-span-6 md:col-span-3 space-y-2">
+        <Label class="md:sr-only">{{ t('assessment.templates.form.assessor') }}</Label>
+        <Select :model-value="component.assessor" @update:model-value="(val) => (component.assessor = val as AssessorSide)">
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.assessorPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="side in ASSESSOR_SIDES" :key="side" :value="side">{{ t(`assessment.assessor.${side}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div class="col-span-12 flex justify-end md:col-span-2 md:mt-0.5">
@@ -96,12 +86,12 @@ const addChild = () => push({ name: '', weight: 0, children: [] });
       <ComponentColumnHeader :is-root="false" :show-assessor="false" />
 
       <AssessmentComponentRow
-        v-for="(field, childIndex) in fields"
-        :key="field.key"
-        :path="`${path}.children[${childIndex}]`"
+        v-for="(child, childIndex) in component.children"
+        :key="child.id ?? childIndex"
+        :component="child"
         :depth="depth + 1"
         :mode="mode"
-        @remove="remove(childIndex)"
+        @remove="removeChild(childIndex)"
       />
     </div>
 

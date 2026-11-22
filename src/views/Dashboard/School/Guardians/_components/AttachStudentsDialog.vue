@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useAttachGuardianStudentsMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { Loader2, Link2, X } from '@lucide/vue';
 import { MAX_GUARDIANS_PER_STUDENT } from '@/types/School/Guardians/guardian';

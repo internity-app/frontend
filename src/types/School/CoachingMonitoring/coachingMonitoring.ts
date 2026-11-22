@@ -46,9 +46,6 @@ export interface CoachingMonitoringPayload {
   attachments?: File[];
 }
 
-/**
- * `attachments` yang dikirim menggantikan seluruh foto lama; bila tidak dikirim, foto lama tetap.
- */
 export interface CoachingMonitoringUpdatePayload {
   category?: CoachingMonitoringCategory;
   content?: string;

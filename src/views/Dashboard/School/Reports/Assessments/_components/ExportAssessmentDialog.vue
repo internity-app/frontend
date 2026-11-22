@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useExportAssessmentReportMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import { ASSESSMENT_EXPORT_FORMAT_OPTIONS } from '@/types/School/Reports/Assessments/assessmentReport';
 import type { ReportExportFormat } from '@/types/api';
@@ -33,16 +33,16 @@ const schema = computed(() =>
   }),
 );
 
-const { handleSubmit, resetForm } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: { format: 'xlsx' as ReportExportFormat },
 });
 
 const { mutate: exportReport, isPending } = useExportAssessmentReportMutation();
 
-const onSubmit = handleSubmit((values) => {
+const onSubmit = handleSubmit((formValues) => {
   exportReport(
-    { ...props.filters, format: values.format },
+    { ...props.filters, format: formValues.format },
     {
       onSuccess: () => {
         resetForm();
@@ -67,24 +67,19 @@ const onSubmit = handleSubmit((values) => {
       </DialogHeader>
 
       <form class="space-y-4 py-4" @submit.prevent="onSubmit">
-        <FormField v-slot="{ componentField }" name="format">
-          <FormItem>
-            <FormLabel>{{ t('schoolReports.reports.assessments.export.fileFormat') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in ASSESSMENT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolReports.reports.assessments.export.fileFormat') }}</Label>
+          <Select :model-value="values.format" @update:model-value="(val) => { values.format = val === 'pdf' ? 'pdf' : 'xlsx'; }">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolReports.shared.chooseFormat')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in ASSESSMENT_EXPORT_FORMAT_OPTIONS" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <DialogClose as-child>

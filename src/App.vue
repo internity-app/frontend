@@ -3,14 +3,14 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import { watch, onMounted } from 'vue'
 import GlobalToastManager from '@/components/ui/Toast/GlobalToastManager.vue'
 import GlobalConfirmDialog from '@/components/ui/dialog/GlobalConfirmDialog.vue'
-import LoadingScreen from '@/components/ui/LoadingScreen.vue'
-import { useAuthStore } from '@/stores/auth'
+import LoadingScreen from '@/components/shared/LoadingScreen.vue'
+import { useAuthStore } from '@/lib/stores/auth'
 import { isAppLocale, setAppLocale } from '@/lib/locale'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
 import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/realtime'
 import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
-import { stripNotificationLinks } from '@/lib/notification'
+import { stripNotificationLinks } from '@/lib/domain/notification'
 import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys'
 
 const authStore = useAuthStore()
@@ -49,7 +49,6 @@ onMounted(() => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
       queryClient.invalidateQueries({ queryKey: ['unreadCount'] })
 
-      // Ruang baru belum dilanggani channel realtime-nya, jadi push chat dipakai untuk memuat ulang daftar ruang.
       if (payload.data?.type === 'chat') {
         queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.rooms })
         const roomId = Number(payload.data.room_id)

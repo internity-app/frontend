@@ -5,11 +5,11 @@ import { formatClock, formatDate } from '@/lib/date';
 import type { GuardianDashboardData } from '@/types/Dashboard/Overview/guardian';
 import type { StudentPlacement, StudentSnapshot } from '@/types/Dashboard/Overview/student';
 import { Users, Building2, MapPin, CalendarClock, AlertCircle, Calendar, ClipboardList, BookOpen, UserCheck, Clock, FileText, AlarmClock } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { Badge } from '@/components/ui/badge';
-import { attendanceStatusVariant, placementDisplay } from '@/lib/dashboard';
+import { attendanceStatusVariant, placementDisplay } from '@/lib/domain/dashboard';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
 import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 
@@ -42,7 +42,6 @@ interface Child {
   cards: PlacementCard[];
 }
 
-/** Satu bagian per penempatan aktif anak; anak tanpa penempatan aktif tetap satu bagian dengan penempatan terakhirnya. */
 const cardsOf = (student: StudentSnapshot): PlacementCard[] => {
   const active = student.active_placements ?? [];
   if (active.length === 0) {
@@ -82,7 +81,6 @@ const activeKey = computed({
 });
 const activeChild = computed(() => children.value.find((child) => child.key === activeKey.value) ?? null);
 const childTabs = computed(() => children.value.map((child) => ({ key: child.key, label: child.name ?? '-' })));
-/** Anak dengan satu penempatan menampilkan status hari ini di header; yang punya beberapa menampilkannya per penempatan. */
 const headerCard = computed(() => (activeChild.value?.cards.length === 1 ? activeChild.value.cards[0] : null));
 
 const displayOf = (placement: StudentPlacement | null) => (placement ? placementDisplay(placement, t, te) : null);

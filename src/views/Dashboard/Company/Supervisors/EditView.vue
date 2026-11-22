@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import SupervisorForm from './_components/SupervisorForm.vue';
 import type { SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 import { useSupervisorDetailQuery } from '@/hooks/Company/Supervisors/supervisor.queries';

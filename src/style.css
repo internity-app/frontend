@@ -1,16 +1,11 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Default Font */
   --font-sans: "Lexend", sans-serif;
 
-  /* Navy Internity Colors */
   --color-navy-internity: #06182B;
   --color-navy-hover-internity: #051627;
   --color-navy-active-internity: #051322;
@@ -23,7 +18,6 @@
   --color-navy-soft-internity: #B3CEEF;
   --color-navy-soft-hover-internity: #9CBFEA;
 
-  /* Teal Internity Colors */
   --color-teal-internity: #0F8389;
   --color-teal-hover-internity: #0E767B;
   --color-teal-active-internity: #0C696E;
@@ -37,22 +31,22 @@
   --color-teal-soft-internity: #BFE6E8;
   --color-teal-soft-hover-internity: #A9DBDE;
 
-  /* Lexend lebar dan terlihat ~1-2px lebih besar dari font lain. Skala ini menormalkan ukurannya */
-  --text-xs: 0.625rem;     /* 10px - Badge, Metadata, Table Headers */
-  --text-sm: 0.75rem;      /* 12px - Standar UI Dashboard (Menu, Input, Table Body) */
-  --text-base: 0.8125rem;  /* 13px - Paragraf standar / Bacaan teks */
-  --text-lg: 0.875rem;     /* 14px - Sub Judul Section */
-  --text-xl: 1rem;         /* 16px - Judul Card / Modal */
-  --text-2xl: 1.125rem;    /* 18px - Page Header Utama di Dashboard */
-  --text-3xl: 1.25rem;     /* 20px - Landing page heading kecil */
-  --text-4xl: 1.5rem;      /* 24px - Landing page heading utama dan Page Header desktop */
-  --text-5xl: 1.875rem;    /* 30px - Hero text besar */
-  --text-6xl: 2rem;    /* 34px - Hero text besar */
-  --text-7xl: 2.150rem;    /* 38px - Hero text besar */
+  --text-xs: 0.625rem;
+  --text-sm: 0.75rem;
+  --text-base: 0.8125rem;
+  --text-lg: 0.875rem;
+  --text-xl: 1rem;
+  --text-2xl: 1.125rem;
+  --text-3xl: 1.25rem;
+  --text-4xl: 1.5rem;
+  --text-5xl: 1.875rem;
+  --text-6xl: 2rem;
+  --text-7xl: 2.150rem;
 
   --shadow-card: 0 4px 20px 0 rgb(219 208 208 / 0.32);
 
-  /* Animasi dekoratif Landing dan Auth; selalu dipasangkan dengan motion-reduce:animate-none */
+  --z-index-toast: 100;
+
   --animate-float: float 7s ease-in-out infinite;
   --animate-drift: drift 18s ease-in-out infinite;
   --animate-marquee: marquee 40s linear infinite;
@@ -186,7 +180,6 @@
     @apply border-border outline-ring/50;
   }
 
-  /* Semua area tetap bisa digulir, tetapi batang gulirnya tidak tampil di seluruh aplikasi. */
   * {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -200,11 +193,6 @@
   }
 }
 
-/*
-  Susunan filter di FilterContainer. Enam kolom dasar supaya satu baris bisa dibagi dua atau tiga:
-  mobile satu per baris, tablet dua, desktop tiga. Sisa filter di baris terakhir melebar mengisi baris,
-  jadi tidak ada ruang kosong. Halaman cukup menaruh tiap filter sebagai anak langsung FilterContainer.
-*/
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -244,7 +232,6 @@
   }
 }
 
-/* Pola titik dekoratif untuk latar gelap (Landing dan Auth) dan latar terang, memakai token tema */
 .bg-grid-dots {
   background-image: radial-gradient(color-mix(in oklab, var(--color-teal-internity) 45%, transparent) 1px, transparent 1px);
   background-size: 1.5rem 1.5rem;
@@ -255,14 +242,12 @@
   background-size: 1.5rem 1.5rem;
 }
 
-/* Lingkaran radius geofence pada peta (Leaflet menggambar SVG, jadi warna diatur lewat CSS dengan token tema) */
 .map-radius-circle {
   stroke: var(--color-teal-internity);
   fill: var(--color-teal-internity);
   fill-opacity: 0.15;
 }
 
-/* Kartu panduan (driver.js): selector berlapis agar menang atas `all: unset` bawaan library */
 .driver-popover.tour-popover {
   @apply min-w-0 rounded-2xl bg-white p-5 shadow-2xl md:p-7;
   width: min(22rem, calc(100vw - 2rem));

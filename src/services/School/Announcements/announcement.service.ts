@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type { SchoolAnnouncement, AnnouncementPayload } from '@/types/School/Announcements/announcement';
 
@@ -53,15 +53,9 @@ export const SchoolAnnouncementService = {
     formData.append('type', payload.type);
     formData.append('target_type', payload.target_type);
     
-    /**
-     * published_at kosong tidak dikirim: backend activeOnly() menyembunyikan pengumuman ber-published_at null.
-     */
     if (payload.published_at) {
       formData.append('published_at', payload.published_at);
     }
-    /**
-     * Selalu kirim expires_at; '' diubah menjadi null oleh ConvertEmptyStringsToNull sehingga bisa dikosongkan.
-     */
     formData.append('expires_at', payload.expires_at ?? '');
     if (payload.major_ids && payload.major_ids.length > 0) {
       payload.major_ids.forEach((majorId) => {

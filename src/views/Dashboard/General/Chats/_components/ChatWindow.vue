@@ -3,12 +3,12 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import { ArrowDown, Loader2, MessageSquareDashed } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
-import { useChatStore } from '@/stores/chat';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useChatStore } from '@/lib/stores/chat';
 import { confirmThen } from '@/lib/confirm';
-import { flattenChatMessages, formatChatDayLabel, resetChatRoomUnread } from '@/lib/chat';
+import { flattenChatMessages, formatChatDayLabel, resetChatRoomUnread } from '@/lib/domain/chat';
 import { Button } from '@/components/ui/button';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import { useChatMessagesInfiniteQuery, useChatRoomDetailQuery } from '@/hooks/Chat/chat.queries';
 import {
   useDeleteChatMessagesMutation,
@@ -113,7 +113,6 @@ const messageGroups = computed(() => {
   return groups;
 });
 
-/** Pesan beruntun dari pengirim yang sama dirapatkan dan tidak mengulang nama pengirim. */
 const isContinuation = (items: ChatMessage[], index: number): boolean => {
   const previous = items[index - 1];
   const current = items[index];

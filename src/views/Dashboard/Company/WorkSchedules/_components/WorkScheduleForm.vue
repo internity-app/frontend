@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -80,8 +80,8 @@ interface WorkScheduleFormValues {
 
 const s = props.schedule;
 
-const { handleSubmit, setFieldValue, values } = useForm<WorkScheduleFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<WorkScheduleFormValues>({
+  schema,
   initialValues: {
     company_branch_id: s?.company_branch_id ?? null,
     name: s?.name ?? '',
@@ -102,7 +102,7 @@ const { handleSubmit, setFieldValue, values } = useForm<WorkScheduleFormValues>(
 const hasWorkingDay = computed(() => WORK_SCHEDULE_DAYS.some((day) => values[day.key]));
 
 const toggleDay = (key: WorkScheduleDayKey, event: Event) => {
-  setFieldValue(key, (event.target as HTMLInputElement).checked);
+  values[key] = (event.target as HTMLInputElement).checked;
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -131,69 +131,44 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.workSchedules.form.info') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="company_branch_id">
-          <FormItem>
-            <FormLabel>{{ t('companyOps.shared.branch') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="branchSearch"
-                :model-value="values.company_branch_id ?? null"
-                :options="branchOptions"
-                :selected-label="props.schedule?.company_branch?.name"
-                :loading="isFetchingBranches"
-                :placeholder="t('companyOps.shared.selectBranch')"
-                @update:model-value="(val) => setFieldValue('company_branch_id', val === null ? null : Number(val))"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.shared.branch') }}</Label>
+          <AsyncSelect
+            v-model:search="branchSearch"
+            :model-value="values.company_branch_id ?? null"
+            :options="branchOptions"
+            :selected-label="props.schedule?.company_branch?.name"
+            :loading="isFetchingBranches"
+            :placeholder="t('companyOps.shared.selectBranch')"
+            @update:model-value="(val) => (values.company_branch_id = val === null ? null : Number(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem>
-            <FormLabel>{{ t('companyOps.workSchedules.form.name') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('companyOps.workSchedules.form.namePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.workSchedules.form.name') }}</Label>
+          <Input v-model="values.name" :placeholder="t('companyOps.workSchedules.form.namePlaceholder')" class="w-full" />
+        </div>
       </div>
     </div>
 
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.workSchedules.form.workHours') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <FormField v-slot="{ componentField }" name="work_start_time">
-          <FormItem>
-            <FormLabel>{{ t('companyOps.workSchedules.form.startTime') }}</FormLabel>
-            <FormControl>
-              <Input type="time" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.workSchedules.form.startTime') }}</Label>
+          <Input v-model="values.work_start_time" type="time" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="work_end_time">
-          <FormItem>
-            <FormLabel>{{ t('companyOps.workSchedules.form.endTime') }}</FormLabel>
-            <FormControl>
-              <Input type="time" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.workSchedules.form.endTime') }}</Label>
+          <Input v-model="values.work_end_time" type="time" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="late_after">
-          <FormItem>
-            <FormLabel>{{ t('companyOps.workSchedules.form.lateAfter') }}</FormLabel>
-            <FormControl>
-              <Input type="time" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('companyOps.workSchedules.form.lateAfterHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.workSchedules.form.lateAfter') }}</Label>
+          <Input v-model="values.late_after" type="time" class="w-full" />
+          <p class="text-xs text-slate-500">{{ t('companyOps.workSchedules.form.lateAfterHint') }}</p>
+        </div>
       </div>
     </div>
 
@@ -222,7 +197,7 @@ const onSubmit = handleSubmit((formValues) => {
           type="checkbox"
           :checked="values.is_active"
           class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-          @change="(e) => setFieldValue('is_active', (e.target as HTMLInputElement).checked)"
+          @change="(e) => (values.is_active = (e.target as HTMLInputElement).checked)"
         />
         <label for="schedule-active" class="text-sm font-medium cursor-pointer">{{ t('companyOps.workSchedules.form.activeLabel') }}</label>
       </div>

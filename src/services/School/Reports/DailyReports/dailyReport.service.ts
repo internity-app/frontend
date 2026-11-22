@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
@@ -26,7 +26,6 @@ export const DailyReportService = {
     return response.data;
   },
 
-  /** Unduhan langsung berupa aliran ZIP; kesalahan JSON dari backend dibaca ulang dari Blob. */
   exportDailyReportsZip: async (params: DailyReportZipParams): Promise<DownloadedFile> => {
     try {
       const response = await api.get<Blob>('v1/school/reports/daily-reports/export-zip', { params, responseType: 'blob' });

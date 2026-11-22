@@ -1,7 +1,6 @@
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { Role } from '@/types/System/Roles/role';
 
-/** Pengguna sekolah hanya boleh mengubah dan menghapus peran bertipe school. */
 export const useRoleAccess = () => {
   const authStore = useAuthStore();
 

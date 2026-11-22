@@ -1,9 +1,6 @@
 import { ref } from 'vue';
 import type { PreviewImage } from '@/types/Common/imagePreview';
 
-/**
- * State untuk ImagePreviewDialog. Panggil `show` dengan daftar foto dan indeks yang pertama ditampilkan.
- */
 export const useImagePreview = () => {
   const open = ref(false);
   const images = ref<PreviewImage[]>([]);

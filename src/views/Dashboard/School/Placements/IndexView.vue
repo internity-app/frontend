@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +22,7 @@ import { MapPin, Plus, Eye, Edit, Trash2, Download, Layers } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useAuthStore } from '@/lib/stores/auth';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { Placement, PlacementFilters } from '@/types/School/Placements/placement';
 
@@ -61,6 +62,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = usePlacementsQuery(queryFilters);
+const items = computed<Placement[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = usePlacementFilterOptionsQuery();
 const { mutate: deletePlacement, isPending: isDeleting } = useDeletePlacementMutation();
 
@@ -94,83 +96,8 @@ const handleDelete = (id: number) => {
   }, () => deletePlacement(id));
 };
 
-const columns = computed<ColumnDef<Placement>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.placements.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'student',
-    header: t('schoolPlacement.placements.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-')
-    ])
-  },
-  {
-    id: 'placement',
-    header: t('schoolPlacement.placements.columns.placement'),
-    cell: ({ row }) => {
-      const location = getPlacementLocation(row.original);
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, location.title),
-        h('span', { class: 'text-xs text-slate-500' }, location.subtitle)
-      ]);
-    }
-  },
-  {
-    id: 'period',
-    header: t('schoolPlacement.placements.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-')
-  },
-  {
-    id: 'duration',
-    header: t('schoolPlacement.placements.columns.duration'),
-    cell: ({ row }) => {
-      const days = getDurationDays(row.original.start_date, row.original.end_date);
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm text-slate-700' }, `${formatDate(row.original.start_date)} - ${formatDate(row.original.end_date)}`),
-        days ? h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.placements.days', { count: days })) : null
-      ]);
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPlacement.placements.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: getPlacementStatusVariant(row.original.status) }, () => getPlacementStatusLabel(row.original.status))
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.placements.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.placements.index.detail'),
-          onClick: () => handleDetail(row.original.id)
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.placements.index.edit'),
-          onClick: () => handleEdit(row.original.id)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPlacement.placements.index.delete'),
-          disabled: isDeleting.value,
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
+const locationOf = (row: Placement) => getPlacementLocation(row);
+const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_date);
 </script>
 
 <template>
@@ -195,20 +122,8 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -252,8 +167,99 @@ const columns = computed<ColumnDef<Placement>[]>(() => [
             @update:model-value="resetPage"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolPlacement.placements.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.student') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.placement') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.period') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.duration') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.placements.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.student?.student_number || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ locationOf(row).title }}</span>
+                    <span class="text-xs text-slate-500">{{ locationOf(row).subtitle }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ formatDate(row.start_date) }} - {{ formatDate(row.end_date) }}</span>
+                    <span v-if="durationOf(row)" class="text-xs text-slate-500">{{ t('schoolPlacement.placements.days', { count: durationOf(row) }) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getPlacementStatusVariant(row.status)">{{ getPlacementStatusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.placements.index.detail')"
+                      @click="handleDetail(row.id)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.placements.index.edit')"
+                      @click="handleEdit(row.id)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPlacement.placements.index.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ExportPlacementDialog
       v-if="canExport"

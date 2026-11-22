@@ -4,8 +4,8 @@ import type { BulkVerifyLeavePayload, LeaveExportParams, LeavePayload, UpdateLea
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
-import { i18n } from '@/plugins/i18n';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { i18n } from '@/lib/plugins/i18n';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 
 export const useExportLeavesMutation = () => {
   const jobStore = useJobTrackerStore();

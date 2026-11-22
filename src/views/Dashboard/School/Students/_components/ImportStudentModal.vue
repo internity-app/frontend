@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import ImportTemplateMenu from '@/components/ui/ImportTemplateMenu.vue';
-import { useAuthStore } from '@/stores/auth';
+import ImportTemplateMenu from '@/components/shared/ImportTemplateMenu.vue';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Label } from '@/components/ui/label';
-import ImportFileField from '@/components/ui/ImportFileField.vue';
-import ImportPasswordField from '@/components/ui/ImportPasswordField.vue';
+import ImportFileField from '@/components/shared/ImportFileField.vue';
+import ImportPasswordField from '@/components/shared/ImportPasswordField.vue';
 import ImportProgressPanel from '@/views/Dashboard/School/Imports/_components/ImportProgressPanel.vue';
 import { useImportStudentMutation, useDownloadStudentImportTemplateMutation } from '@/hooks/School/Students/student.mutations';
 import { Upload, Loader2, FileSpreadsheet, X } from '@lucide/vue';
@@ -40,8 +40,8 @@ const schema = computed(() => z.object({
     .max(72, t('ui.importPassword.validation.max')),
 }));
 
-const { handleSubmit, resetForm } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: { initial_password: '' },
 });
 
@@ -56,10 +56,10 @@ watch(() => props.open, (isOpen) => {
   if (isOpen) handleReset();
 });
 
-const submitImport = handleSubmit((values) => {
+const submitImport = handleSubmit((formValues) => {
   if (!selectedFile.value) return;
 
-  importStudents({ file: selectedFile.value, initial_password: values.initial_password }, {
+  importStudents({ file: selectedFile.value, initial_password: formValues.initial_password }, {
     onSuccess: (res) => {
       if (res.data?.id) batchId.value = res.data.id;
       else emit('update:open', false);
@@ -113,7 +113,7 @@ const handleUpload = () => {
           <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
         </div>
 
-        <ImportPasswordField :disabled="isPending" />
+        <ImportPasswordField v-model="values.initial_password" :disabled="isPending" />
       </div>
 
       <DialogFooter v-if="!batchId">

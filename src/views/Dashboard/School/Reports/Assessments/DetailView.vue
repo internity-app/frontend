@@ -2,9 +2,8 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { intlLocale } from '@/lib/locale';
-import { getInitials } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
+import { formatScore, getInitials } from '@/lib/display';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useAssessmentReportDetailQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +18,7 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
-import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
+import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScoreEditor.vue';
 import { Award, BookOpen, Building2, ClipboardList, Download, GraduationCap, IdCard, Loader2, School, Users } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
@@ -33,9 +32,6 @@ const placementId = computed(() => Number(route.params.id));
 const { data, isLoading } = useAssessmentReportDetailQuery(placementId);
 const item = computed(() => data.value?.data ?? null);
 const { mutate: exportStudentSummary, isPending: isExporting } = useExportStudentSummaryMutation();
-
-const formatScore = (value: number | null | undefined) =>
-  value === null || value === undefined ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
 
 const storedScores = (scores: PlacementAssessment['scores']) =>
   Object.fromEntries(scores.map((score) => [score.component_id, score.score]));

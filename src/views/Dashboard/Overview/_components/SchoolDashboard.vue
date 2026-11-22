@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { SchoolDashboardData } from '@/types/Dashboard/Overview/school';
 import { Activity, BookOpenCheck, ClipboardList, Clock, UserCheck, UserX } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import AttendanceTrendChart from './shared/AttendanceTrendChart.vue';
 import DashboardActivities from './shared/DashboardActivities.vue';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
@@ -64,7 +64,6 @@ const kpis = computed<KpiItem[]>(() => [
 
     <DashboardKpiStrip :items="kpis" />
 
-    <!-- Kartu samping di layar lebar mengikuti tinggi kartu di sebelahnya; isinya menggulir sendiri. -->
     <div class="grid gap-6 lg:grid-cols-3">
       <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.school.trend')" :trend="data.attendance_trend" />
 

@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import CompanyReportFilters from '../_components/CompanyReportFilters.vue';
 import DailyReportDetailDialog from '@/views/Dashboard/School/Reports/DailyReports/_components/DailyReportDetailDialog.vue';
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
-} from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+} from '@/lib/display';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
 import { BookOpen, Eye } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '@/types/Company/Reports/DailyReports/dailyReport';
 
 const { t, te } = useI18n();
@@ -49,6 +50,7 @@ const queryFilters = computed<CompanyDailyReportFilters>(() => {
 });
 
 const { data, isLoading } = useCompanyDailyReportsQuery(queryFilters);
+const items = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
 
 const openDetail = (report: DailyReport) => {
   selectedReport.value = report;
@@ -57,63 +59,6 @@ const openDetail = (report: DailyReport) => {
 
 const statusLabel = (value: string) =>
   te(`companyAdmin.reports.dailyReports.status.${value}`) ? t(`companyAdmin.reports.dailyReports.status.${value}`) : value;
-
-const columns = computed<ColumnDef<DailyReport>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAdmin.reports.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'report_date',
-    header: t('companyAdmin.reports.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.report_date)),
-  },
-  {
-    id: 'student',
-    header: t('companyAdmin.reports.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
-    ]),
-  },
-  {
-    id: 'placement',
-    header: t('companyAdmin.reports.columns.placement'),
-    cell: ({ row }) => h('span', { class: 'text-sm font-semibold text-navy-internity' }, getDailyReportPlacementLabel(row.original)),
-  },
-  {
-    id: 'time',
-    header: t('companyAdmin.reports.columns.time'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`),
-  },
-  {
-    id: 'work_description',
-    header: t('companyAdmin.reports.columns.description'),
-    cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-xs' }, row.original.work_description || '-'),
-  },
-  {
-    id: 'report_status',
-    header: t('companyAdmin.reports.columns.status'),
-    cell: ({ row }) => h(
-      Badge,
-      { variant: getDailyReportStatusVariant(row.original.report_status) },
-      () => (row.original.report_status ? statusLabel(row.original.report_status) : '-')
-    ),
-  },
-  {
-    id: 'actions',
-    header: t('companyAdmin.reports.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAdmin.reports.dailyReports.viewDetail'),
-        onClick: () => openDetail(row.original)
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -124,20 +69,8 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       :icon="BookOpen"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <CompanyReportFilters
           v-model:search="search"
           v-model:academic-year-id="academicYearId"
@@ -149,8 +82,80 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
           show-status
           @change="resetPage"
         />
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyAdmin.reports.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.date') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.student') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.placement') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.time') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.description') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.reports.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="whitespace-nowrap text-sm text-slate-700">{{ formatDateLong(row.report_date) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.nis || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm font-semibold text-navy-internity">{{ getDailyReportPlacementLabel(row) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="whitespace-nowrap text-sm text-slate-700">{{ formatClock(row.start_time) }} - {{ formatClock(row.end_time) }}</span>
+                </TableCell>
+                <TableCell>
+                  <p class="line-clamp-2 max-w-xs text-sm text-slate-600">{{ row.work_description || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getDailyReportStatusVariant(row.report_status)">
+                    {{ row.report_status ? statusLabel(row.report_status) : '-' }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAdmin.reports.dailyReports.viewDetail')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <DailyReportDetailDialog v-model:open="showDetailDialog" :report="selectedReport" />
   </div>

@@ -2,11 +2,11 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { studentOptionDetails } from '@/lib/display';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,17 +14,15 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
 
-/** Mengikuti StorePlacementProposalRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const router = useRouter();
@@ -47,20 +45,17 @@ interface ProposalFormValues {
   company_branch_id: number | null;
   major_id: number | null;
   student_ids: number[];
-  proposal_number: string | null;
-  notes: string | null;
+  proposal_number?: string | null;
+  notes?: string | null;
 }
 
-const { handleSubmit, setFieldValue, values } = useForm<ProposalFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<ProposalFormValues>({
+  schema,
   initialValues: { internship_period_id: 0, company_id: 0, company_branch_id: null, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
 });
 
 const NONE = 'none';
 
-/**
- * Jurusan dari daftar jurusan (classes:read); terisi otomatis dari profil pengguna yang sedang login.
- */
 const { data: majorsData } = authStore.hasPermission('classes:read') ? useSchoolMajorsListQuery() : { data: ref(undefined) };
 const majorOptions = computed(() => majorsData.value?.data?.data ?? []);
 
@@ -76,7 +71,7 @@ const { mutate: createProposal, isPending } = useCreatePlacementProposalMutation
 watch(formOptions, (options) => {
   if (values.internship_period_id) return;
   const activePeriod = options?.data?.internship_periods.find((o) => o.is_active);
-  if (activePeriod) setFieldValue('internship_period_id', activePeriod.id);
+  if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
 
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
@@ -90,8 +85,8 @@ const branchOptions = computed(() => (hasCompany.value ? branchesData.value?.dat
 
 const changeCompany = (val: string | number | null) => {
   companyLabel.value = companyOptions.value.find((o) => o.value === val)?.label ?? '';
-  setFieldValue('company_id', Number(val ?? 0));
-  setFieldValue('company_branch_id', null);
+  values.company_id = Number(val ?? 0);
+  values.company_branch_id = null;
 };
 
 interface PickedStudent {
@@ -115,20 +110,20 @@ const addStudent = (val: string | number | null) => {
   const picked = studentOptions.value.find((o) => o.value === val);
   if (!picked) return;
   pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '', majorId: picked.majorId }];
-  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+  values.student_ids = pickedStudents.value.map((s) => s.id);
 };
 
 const changeMajor = (val: unknown) => {
   const majorId = val === NONE ? null : Number(val);
-  setFieldValue('major_id', majorId);
+  values.major_id = majorId;
   if (majorId === null) return;
   pickedStudents.value = pickedStudents.value.filter((s) => s.majorId === majorId);
-  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+  values.student_ids = pickedStudents.value.map((s) => s.id);
 };
 
 const removeStudent = (id: number) => {
   pickedStudents.value = pickedStudents.value.filter((s) => s.id !== id);
-  setFieldValue('student_ids', pickedStudents.value.map((s) => s.id));
+  values.student_ids = pickedStudents.value.map((s) => s.id);
 };
 
 const letterFile = ref<File | null>(null);
@@ -184,110 +179,84 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField name="internship_period_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></FormLabel>
-            <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => setFieldValue('internship_period_id', Number(val))">
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></Label>
+          <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => { values.internship_period_id = Number(val); }">
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="company_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.company') }} <span class="text-red-500">*</span></FormLabel>
-            <AsyncSelect
-              v-model:search="companySearch"
-              :model-value="values.company_id || null"
-              :options="companyOptions"
-              :selected-label="companyLabel"
-              :loading="isFetchingOptions"
-              :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
-              @update:model-value="changeCompany"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.company') }} <span class="text-red-500">*</span></Label>
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="values.company_id || null"
+            :options="companyOptions"
+            :selected-label="companyLabel"
+            :loading="isFetchingOptions"
+            :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
+            @update:model-value="changeCompany"
+          />
+        </div>
 
-        <FormField v-if="canReadBranches" name="company_branch_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.branch') }}</FormLabel>
-            <Select
-              :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
-              :disabled="branchOptions.length === 0"
-              @update:model-value="(val) => setFieldValue('company_branch_id', val === NONE ? null : Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
-                <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="canReadBranches" class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.branch') }}</Label>
+          <Select
+            :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
+            :disabled="branchOptions.length === 0"
+            @update:model-value="(val) => { values.company_branch_id = val === NONE ? null : Number(val); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
+              <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-if="authStore.hasPermission('classes:read')" name="major_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.form.major') }}</FormLabel>
-            <Select
-              :model-value="values.major_id ? toStr(values.major_id) : NONE"
-              @update:model-value="changeMajor"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.majorNone') }}</SelectItem>
-                <SelectItem v-for="opt in majorOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="authStore.hasPermission('classes:read')" class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.major') }}</Label>
+          <Select
+            :model-value="values.major_id ? toStr(values.major_id) : NONE"
+            @update:model-value="changeMajor"
+          >
+            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.majorNone') }}</SelectItem>
+              <SelectItem v-for="opt in majorOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="student_ids">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.proposals.form.students') }} <span class="text-red-500">*</span></FormLabel>
-            <AsyncSelect
-              v-model:search="studentSearch"
-              :model-value="null"
-              :options="studentOptions"
-              :loading="isFetchingOptions"
-              :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
-              @update:model-value="addStudent"
-            />
-            <div v-if="pickedStudents.length > 0" class="flex flex-wrap gap-2">
-              <Badge v-for="student in pickedStudents" :key="student.id" variant="tealOutline" class="gap-2 py-1">
-                {{ student.label }}
-                <button type="button" :aria-label="t('common.actions.delete')" @click="removeStudent(student.id)">
-                  <X class="w-3 h-3" />
-                </button>
-              </Badge>
-            </div>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.studentsSelected', { count: values.student_ids.length }) }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.proposals.form.students') }} <span class="text-red-500">*</span></Label>
+          <AsyncSelect
+            v-model:search="studentSearch"
+            :model-value="null"
+            :options="studentOptions"
+            :loading="isFetchingOptions"
+            :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
+            @update:model-value="addStudent"
+          />
+          <div v-if="pickedStudents.length > 0" class="flex flex-wrap gap-2">
+            <Badge v-for="student in pickedStudents" :key="student.id" variant="tealOutline" class="gap-2 py-1">
+              {{ student.label }}
+              <button type="button" :aria-label="t('common.actions.delete')" @click="removeStudent(student.id)">
+                <X class="w-3 h-3" />
+              </button>
+            </Badge>
+          </div>
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.studentsSelected', { count: values.student_ids.length }) }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="proposal_number">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.proposals.form.number') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.proposals.form.number') }}</Label>
+          <Input v-model="values.proposal_number" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
+        </div>
 
         <div class="md:col-span-2 space-y-2">
           <Label>{{ t('schoolPlacement.proposals.form.letter') }}</Label>
@@ -301,15 +270,10 @@ const onSubmit = handleSubmit((formValues) => {
           <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
         </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.proposals.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.proposals.form.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.proposals.form.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.proposals.form.notesPlaceholder')" />
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3 border-t border-slate-100">

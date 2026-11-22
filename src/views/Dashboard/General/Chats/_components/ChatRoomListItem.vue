@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { BellOff, Check, CheckCheck, Pin } from '@lucide/vue';
-import { formatChatListTime, getMessagePreview } from '@/lib/chat';
+import { formatChatListTime, getMessagePreview } from '@/lib/domain/chat';
 import type { ChatRoom } from '@/types/Chat/chat';
 import ChatAvatar from './ChatAvatar.vue';
 

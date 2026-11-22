@@ -2,18 +2,17 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { nullableNumericInput as optionalNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
-import MapPicker from '@/components/ui/MapPicker.vue';
+import MapPicker from '@/components/shared/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { ProvisionCompanyPayload } from '@/types/Platform/TenantProvisioning/tenantProvisioning';
-import type { ApiErrorResponse } from '@/types/api';
 import type { MapCoordinate } from '@/types/map';
 
 defineProps<{
@@ -21,7 +20,7 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'submit', payload: ProvisionCompanyPayload, onInvalid: (errors: ApiErrorResponse['errors']) => void): void;
+  (e: 'submit', payload: ProvisionCompanyPayload): void;
 }>();
 
 const router = useRouter();
@@ -50,12 +49,12 @@ const schema = computed(() => z.object({
 
 interface CompanyProvisionValues {
   name: string;
-  email: string | null;
-  website: string | null;
-  description: string | null;
+  email?: string | null;
+  website?: string | null;
+  description?: string | null;
   headquarter: {
     name: string;
-    address: string | null;
+    address?: string | null;
     latitude: number | null;
     longitude: number | null;
     geofence_radius: number | null;
@@ -65,12 +64,14 @@ interface CompanyProvisionValues {
     full_name: string;
     email: string;
     password: string;
-    position: string | null;
+    position?: string | null;
   };
 }
 
-const { handleSubmit, setFieldValue, setFieldError, values } = useForm<CompanyProvisionValues>({
-  validationSchema: schema,
+const toNumber = (value: number | string | null | undefined) => (value === null || value === undefined || value === '' ? null : Number(value));
+
+const { handleSubmit, values } = useZodForm<CompanyProvisionValues>({
+  schema,
   initialValues: {
     name: '',
     email: null,
@@ -82,21 +83,8 @@ const { handleSubmit, setFieldValue, setFieldError, values } = useForm<CompanyPr
 });
 
 const onMapSelect = ({ latitude, longitude }: MapCoordinate) => {
-  setFieldValue('headquarter.latitude', latitude);
-  setFieldValue('headquarter.longitude', longitude);
-};
-
-const applyBackendErrors = (errors: ApiErrorResponse['errors']) => {
-  if (!errors) return;
-  const paths = [
-    'name', 'email', 'website', 'description',
-    'headquarter.name', 'headquarter.address', 'headquarter.latitude', 'headquarter.longitude', 'headquarter.geofence_radius',
-    'admin.username', 'admin.full_name', 'admin.email', 'admin.password', 'admin.position',
-  ] as const;
-  for (const path of paths) {
-    const message = errors[path]?.[0];
-    if (message) setFieldError(path, message);
-  }
+  values.headquarter.latitude = latitude;
+  values.headquarter.longitude = longitude;
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -121,7 +109,7 @@ const onSubmit = handleSubmit((formValues) => {
     },
   };
 
-  emit('submit', payload, applyBackendErrors);
+  emit('submit', payload);
 });
 </script>
 
@@ -130,45 +118,25 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.company.sectionCompany') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('platform.tenantProvisioning.company.nameLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.namePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('platform.tenantProvisioning.company.nameLabel') }}</Label>
+          <Input v-model="values.name" :placeholder="t('platform.tenantProvisioning.company.namePlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.company.emailLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('platform.tenantProvisioning.company.emailPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.company.emailLabel') }}</Label>
+          <Input v-model="values.email" type="email" :placeholder="t('platform.tenantProvisioning.company.emailPlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="website">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.company.websiteLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.websitePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.company.websiteLabel') }}</Label>
+          <Input v-model="values.website" :placeholder="t('platform.tenantProvisioning.company.websitePlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="description">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('platform.tenantProvisioning.company.descriptionLabel') }}</FormLabel>
-            <FormControl>
-              <Textarea rows="3" :placeholder="t('platform.tenantProvisioning.company.descriptionPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('platform.tenantProvisioning.company.descriptionLabel') }}</Label>
+          <Textarea v-model="values.description" rows="3" :placeholder="t('platform.tenantProvisioning.company.descriptionPlaceholder')" />
+        </div>
       </div>
     </div>
 
@@ -176,25 +144,15 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.company.sectionHeadquarter') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="headquarter.name">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.company.hqNameLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.hqNamePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.company.hqNameLabel') }}</Label>
+          <Input v-model="values.headquarter.name" :placeholder="t('platform.tenantProvisioning.company.hqNamePlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="headquarter.address">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.addressLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.hqAddressPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.addressLabel') }}</Label>
+          <Input v-model="values.headquarter.address" :placeholder="t('platform.tenantProvisioning.company.hqAddressPlaceholder')" class="w-full" />
+        </div>
       </div>
 
       <MapPicker
@@ -205,90 +163,73 @@ const onSubmit = handleSubmit((formValues) => {
       />
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <FormField v-slot="{ componentField }" name="headquarter.latitude">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.latitudeLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="number" step="any" placeholder="-6.2088" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.latitudeLabel') }}</Label>
+          <Input
+            :model-value="values.headquarter.latitude"
+            type="number"
+            step="any"
+            placeholder="-6.2088"
+            class="w-full"
+            @update:model-value="(val) => (values.headquarter.latitude = toNumber(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="headquarter.longitude">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.longitudeLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="number" step="any" placeholder="106.8456" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.longitudeLabel') }}</Label>
+          <Input
+            :model-value="values.headquarter.longitude"
+            type="number"
+            step="any"
+            placeholder="106.8456"
+            class="w-full"
+            @update:model-value="(val) => (values.headquarter.longitude = toNumber(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="headquarter.geofence_radius">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.radiusLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="number" min="10" max="1000" step="1" placeholder="100" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.radiusLabel') }}</Label>
+          <Input
+            :model-value="values.headquarter.geofence_radius"
+            type="number"
+            min="10"
+            max="1000"
+            step="1"
+            placeholder="100"
+            class="w-full"
+            @update:model-value="(val) => (values.headquarter.geofence_radius = toNumber(val))"
+          />
+        </div>
       </div>
     </div>
 
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('platform.tenantProvisioning.company.sectionAdmin') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="admin.full_name">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.fullNameLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.adminNamePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.fullNameLabel') }}</Label>
+          <Input v-model="values.admin.full_name" :placeholder="t('platform.tenantProvisioning.company.adminNamePlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="admin.username">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.usernameLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.common.usernamePlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.usernameLabel') }}</Label>
+          <Input v-model="values.admin.username" :placeholder="t('platform.tenantProvisioning.common.usernamePlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="admin.email">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.common.emailLabel') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('platform.tenantProvisioning.company.adminEmailPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.common.emailLabel') }}</Label>
+          <Input v-model="values.admin.email" type="email" :placeholder="t('platform.tenantProvisioning.company.adminEmailPlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="admin.position">
-          <FormItem>
-            <FormLabel>{{ t('platform.tenantProvisioning.company.positionLabel') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('platform.tenantProvisioning.company.positionPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.tenantProvisioning.company.positionLabel') }}</Label>
+          <Input v-model="values.admin.position" :placeholder="t('platform.tenantProvisioning.company.positionPlaceholder')" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="admin.password">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('platform.tenantProvisioning.common.passwordLabel') }}</FormLabel>
-            <FormControl>
-              <PasswordInput :placeholder="t('platform.tenantProvisioning.common.passwordPlaceholder')" class="w-full" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('platform.tenantProvisioning.common.passwordLabel') }}</Label>
+          <PasswordInput v-model="values.admin.password" :placeholder="t('platform.tenantProvisioning.common.passwordPlaceholder')" class="w-full" />
+        </div>
       </div>
     </div>
 

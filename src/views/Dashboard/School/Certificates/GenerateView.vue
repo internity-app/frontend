@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -15,12 +17,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAssessmentReportQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useGenerateCertificateMutation, useBulkGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { BULK_MAX_ITEMS, bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
+import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { getScoreVariant } from '@/lib/display';
 import { Award, FilePlus2, Loader2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { BulkResult } from '@/types/api';
 import type { AssessmentReportFilters, AssessmentReportItem } from '@/types/School/Reports/Assessments/assessmentReport';
 
@@ -52,7 +53,6 @@ const { data: templatesData } = canReadTemplates
   : { data: ref(undefined) };
 const templates = computed(() => templatesData.value?.data?.data ?? []);
 
-/** Backend menolak penerbitan tanpa template aktif sekolah (422), jadi tombol ditahan sampai ada. */
 const lacksActiveTemplate = computed(() => templatesData.value !== undefined
   && templateChoice.value === USE_ACTIVE_TEMPLATE
   && !templates.value.some((tpl) => tpl.is_active));
@@ -63,9 +63,14 @@ const isPending = computed(() => isGenerating.value || isBulkGenerating.value);
 
 const rows = computed<AssessmentReportItem[]>(() => data.value?.data?.data ?? []);
 
-/** Backend melewati penempatan Cancelled/Dropped dan yang penilaiannya belum lengkap, jadi baris itu tidak bisa dipilih. */
 const isSelectable = (item: AssessmentReportItem) =>
   item.id !== null && item.is_complete && item.status !== 'Cancelled' && item.status !== 'Dropped';
+
+const selectableIds = computed<number[]>(() =>
+  rows.value.filter(isSelectable).map((item) => item.id).filter((id): id is number => id !== null)
+);
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
 const hasActiveFilters = computed(() => search.value.trim() !== '');
 
@@ -101,55 +106,6 @@ const onSubmit = () => {
     }
   });
 };
-
-const identityLine = (label: string, value: string | null | undefined) =>
-  value ? h('span', { class: 'flex gap-1.5 text-xs' }, [h('span', { class: 'text-slate-400' }, label), h('span', { class: 'text-slate-600' }, value)]) : null;
-
-const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
-  bulkSelectColumn<AssessmentReportItem>({
-    selection,
-    rows: () => rows.value,
-    title: t('schoolPlacement.certificates.generate.selectAll'),
-    isSelectable,
-    isDisabled: () => isPending.value
-  }),
-  {
-    id: 'student',
-    header: t('schoolPlacement.certificates.generate.columns.student'),
-    cell: ({ row }) => {
-      const student = row.original.student;
-      return h('div', { class: 'flex flex-col gap-0.5' }, [
-        h('span', { class: 'font-bold text-navy-internity' }, student?.name || '-'),
-        identityLine(t('ui.studentIdentity.nis'), student?.nis),
-        identityLine(t('ui.studentIdentity.class'), student?.class),
-        identityLine(t('ui.studentIdentity.major'), student?.major)
-      ]);
-    }
-  },
-  {
-    id: 'placement',
-    header: t('schoolPlacement.certificates.generate.columns.placement'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company?.name || '-'),
-      row.original.company_branch?.name ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.name) : null
-    ])
-  },
-  {
-    id: 'score',
-    header: t('schoolPlacement.certificates.generate.columns.scorePredicate'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-bold text-navy-internity' }, row.original.final_score !== null ? row.original.final_score.toFixed(1) : '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.predicate || '-')
-    ])
-  },
-  {
-    id: 'assessment',
-    header: t('schoolPlacement.certificates.generate.columns.assessment'),
-    cell: ({ row }) => h(Badge, {
-      variant: row.original.is_complete ? getScoreVariant(row.original.final_score) : 'secondary'
-    }, () => t(row.original.is_complete ? 'schoolPlacement.certificates.generate.assessmentComplete' : 'schoolPlacement.certificates.generate.assessmentIncomplete'))
-  }
-]);
 </script>
 
 <template>
@@ -198,29 +154,105 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       </div>
     </section>
 
-    <BaseTable
-      :columns="columns"
-      :data="rows"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0 || isPending"
+                  :title="t('schoolPlacement.certificates.generate.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.generate.columns.student') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.generate.columns.placement') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.generate.columns.scorePredicate') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.certificates.generate.columns.assessment') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="rows.length">
+              <TableRow v-for="(row, idx) in rows" :key="row.id ?? row.student?.id ?? idx">
+                <TableCell class="text-center">
+                  <input
+                    v-if="row.id !== null && isSelectable(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="isPending || !selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student?.name || '-' }}</span>
+                    <span v-if="row.student?.nis" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.student.nis }}</span>
+                    </span>
+                    <span v-if="row.student?.class" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.student.class }}</span>
+                    </span>
+                    <span v-if="row.student?.major" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.major') }}</span>
+                      <span class="text-slate-600">{{ row.student.major }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.company?.name || '-' }}</span>
+                    <span v-if="row.company_branch?.name" class="text-xs text-slate-500">{{ row.company_branch.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-bold text-navy-internity">{{ row.final_score !== null ? row.final_score.toFixed(1) : '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.predicate || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_complete ? getScoreVariant(row.final_score) : 'secondary'">
+                    {{ t(row.is_complete ? 'schoolPlacement.certificates.generate.assessmentComplete' : 'schoolPlacement.certificates.generate.assessmentIncomplete') }}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPlacement.certificates.bulk.result.generateTitle')"      :result="bulkResult"
+      :title="t('schoolPlacement.certificates.bulk.result.generateTitle')"
+      :result="bulkResult"
       @update:open="(open) => { if (!open) goToList(); }"
     />
   </div>

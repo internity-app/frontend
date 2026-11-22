@@ -17,9 +17,6 @@ export const WORK_SCHEDULE_DAYS: Array<{ key: WorkScheduleDayKey }> = [
   { key: 'is_sunday' },
 ];
 
-/**
- * Jam berformat "HH:mm" (disimpan backend sebagai string).
- */
 export interface WorkSchedule {
   id: number;
   company_branch_id: number;

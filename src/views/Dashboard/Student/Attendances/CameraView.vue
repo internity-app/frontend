@@ -2,24 +2,57 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import SmartCamera, { type SmartCameraCapture } from '@/components/ui/SmartCamera.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import SmartCamera, { type SmartCameraCapture } from '@/components/shared/SmartCamera.vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
 import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { isMobileDevice } from '@/lib/device';
+import { isMobileDevice } from '@/lib/domain/device';
 import { formatClock } from '@/lib/date';
 import { useIntervalFn, useNow } from '@vueuse/core';
-import { findNearestArea } from './_components/geo';
 import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from '@lucide/vue';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
+
+const EARTH_RADIUS_METER = 6371000;
+
+const toRadians = (degree: number) => (degree * Math.PI) / 180;
+
+const distanceInMeters = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+  const dLat = toRadians(lat2 - lat1);
+  const dLng = toRadians(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_METER * Math.asin(Math.sqrt(a));
+};
+
+interface CircleArea {
+  name: string;
+  latitude: number;
+  longitude: number;
+  radius_meter: number;
+}
+
+interface NearestAreaResult<T extends CircleArea> {
+  area: T;
+  distance: number;
+  isInside: boolean;
+}
+
+const findNearestArea = <T extends CircleArea>(latitude: number, longitude: number, areas: T[]): NearestAreaResult<T> | null => {
+  let nearest: NearestAreaResult<T> | null = null;
+  for (const area of areas) {
+    const distance = distanceInMeters(latitude, longitude, area.latitude, area.longitude);
+    if (!nearest || distance < nearest.distance) {
+      nearest = { area, distance, isInside: distance <= area.radius_meter };
+    }
+  }
+  return nearest;
+};
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -41,10 +74,6 @@ const requestedPlacementId = computed<number | undefined>(() => {
   return value ? Number(value) : undefined;
 });
 
-/**
- * Sesi lembur berdiri sendiri: endpoint "today" hanya mengembalikan satu presensi,
- * jadi langkah masuk/pulang ditentukan dari query halaman ini, bukan dari data hari ini.
- */
 const isOvertimeSession = computed(() => route.query.session_type === 'Overtime');
 const isOvertimeCheckOut = computed(() => route.query.step === 'out');
 
@@ -94,7 +123,6 @@ const nearest = computed(() => {
 
 const OVERTIME_GRACE_MS = 30 * 60 * 1000;
 
-/** Jam HP dipakai untuk petunjuk saja; backend menghitung ulang dengan zona waktu cabang dan tetap menjadi penentu. */
 const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) });
 
 const parseLocal = (date: string, time: string) => {
@@ -103,7 +131,6 @@ const parseLocal = (date: string, time: string) => {
   return new Date(year, month - 1, day, hour, minute);
 };
 
-/** Sama seperti backend: shift yang berakhir lewat tengah malam berakhir di hari setelah check-in. */
 const shiftEnd = computed<Date | null>(() => {
   const schedule = today.value?.work_schedule;
   if (!schedule || !today.value) return null;
@@ -139,8 +166,8 @@ const schema = computed(() => z.object({
   }
 }));
 
-const { handleSubmit, setFieldValue, values } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: { notes: '', is_overtime_declared: false, overtime_notes: '' },
 });
 
@@ -211,23 +238,18 @@ const onSubmit = handleSubmit((formValues) => {
         </span>
       </div>
 
-      <FormField v-slot="{ componentField }" name="notes">
-        <FormItem>
-          <FormLabel>
-            {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
-            <span v-if="notesRequired" class="text-red-500">*</span>
-          </FormLabel>
-          <p v-if="notesRequiredHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-            {{ notesRequiredHint }}
-          </p>
-          <FormControl>
-            <Textarea v-bind="componentField" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
-          </FormControl>
-          <FormDescription>{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>
+          {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
+          <span v-if="notesRequired" class="text-red-500">*</span>
+        </Label>
+        <p v-if="notesRequiredHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
+          {{ notesRequiredHint }}
+        </p>
+        <Textarea v-model="values.notes" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
+        <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</p>
+      </div>
 
       <div v-if="canDeclareOvertime" class="space-y-3 rounded-xl border border-slate-200 p-3">
         <div class="flex items-start gap-2">
@@ -237,7 +259,7 @@ const onSubmit = handleSubmit((formValues) => {
             class="mt-1 size-4 accent-teal-600"
             :checked="values.is_overtime_declared"
             :disabled="isSubmitting"
-            @change="setFieldValue('is_overtime_declared', ($event.target as HTMLInputElement).checked)"
+            @change="values.is_overtime_declared = ($event.target as HTMLInputElement).checked"
           />
           <div class="space-y-1">
             <Label for="is_overtime_declared">{{ t('studentAttendance.attendances.camera.overtimeDeclare') }}</Label>
@@ -245,15 +267,10 @@ const onSubmit = handleSubmit((formValues) => {
           </div>
         </div>
 
-        <FormField v-if="values.is_overtime_declared" v-slot="{ componentField }" name="overtime_notes">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.camera.overtimeNotesLabel') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.overtimeNotesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="values.is_overtime_declared" class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.camera.overtimeNotesLabel') }}</Label>
+          <Textarea v-model="values.overtime_notes" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.overtimeNotesPlaceholder')" />
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">

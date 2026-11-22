@@ -1,4 +1,3 @@
-/** Zona waktu Indonesia yang ditawarkan; `key` menunjuk label di `ui.timezone`. */
 export const SCHOOL_TIMEZONES = [
   { value: 'Asia/Jakarta', key: 'wib' },
   { value: 'Asia/Makassar', key: 'wita' },

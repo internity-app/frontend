@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Plus, Edit, Eye, Trash2, ClipboardList } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { useQuestionnairesQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { useDeleteQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
@@ -54,6 +55,7 @@ const queryFilters = computed<QuestionnaireFilters>(() => {
 
 const { data, isLoading } = useQuestionnairesQuery(queryFilters);
 const { mutate: deleteQuestionnaire, isPending: isDeleting } = useDeleteQuestionnaireMutation();
+const items = computed<Questionnaire[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined || status.value !== 'all');
 
@@ -70,69 +72,6 @@ const handleDelete = (questionnaire: Questionnaire) => {
     message: t('companyAssessment.questionnaires.index.deleteMessage', { title: questionnaire.title })
   }, () => deleteQuestionnaire(questionnaire.id));
 };
-
-const columns = computed<ColumnDef<Questionnaire>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAssessment.questionnaires.index.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'title',
-    header: t('companyAssessment.questionnaires.index.columns.title'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.title),
-      showCompanyFilter.value && row.original.company
-        ? h('span', { class: 'text-xs text-slate-500' }, row.original.company.name)
-        : null
-    ])
-  },
-  {
-    id: 'questions',
-    header: t('companyAssessment.questionnaires.index.columns.questions'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('companyAssessment.questionnaires.index.questionsCount', { count: row.original.questions?.length || 0 }))
-  },
-  {
-    id: 'respondents',
-    header: t('companyAssessment.questionnaires.index.columns.respondents'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, t('companyAssessment.questionnaires.index.respondentsCount', { answered: row.original.responses_count ?? 0, eligible: row.original.eligible_count ?? 0 }))
-  },
-  {
-    id: 'is_active',
-    header: t('companyAssessment.questionnaires.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive'))
-  },
-  {
-    id: 'created_at',
-    header: t('companyAssessment.questionnaires.index.columns.created'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.created_at))
-  },
-  {
-    id: 'actions',
-    header: t('companyAssessment.questionnaires.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      authStore.isCompanyUser && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAssessment.questionnaires.index.detail'),
-        onClick: () => router.push({ name: 'company.questionnaires.detail', params: { id: row.original.id } })
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAssessment.questionnaires.index.edit'),
-        onClick: () => router.push({ name: 'company.questionnaires.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('companyAssessment.questionnaires.index.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -149,20 +88,8 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" @update:model-value="resetPage" />
 
@@ -189,7 +116,99 @@ const columns = computed<ColumnDef<Questionnaire>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyAssessment.questionnaires.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.questions') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.respondents') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.created') }}</TableHead>
+              <TableHead>{{ t('companyAssessment.questionnaires.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.title }}</span>
+                    <span v-if="showCompanyFilter && row.company" class="text-xs text-slate-500">{{ row.company.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">
+                    {{ t('companyAssessment.questionnaires.index.questionsCount', { count: row.questions?.length || 0 }) }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">
+                    {{ t('companyAssessment.questionnaires.index.respondentsCount', { answered: row.responses_count ?? 0, eligible: row.eligible_count ?? 0 }) }}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.created_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="authStore.isCompanyUser"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAssessment.questionnaires.index.detail')"
+                      @click="router.push({ name: 'company.questionnaires.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAssessment.questionnaires.index.edit')"
+                      @click="router.push({ name: 'company.questionnaires.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('companyAssessment.questionnaires.index.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import type { AxiosError } from 'axios';
 import { ChatService } from '@/services/Chat/chat.service';
 import { CHAT_QUERY_KEYS } from './chat.keys';
-import { useAuthStore } from '@/stores/auth';
-import { useChatStore } from '@/stores/chat';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useChatStore } from '@/lib/stores/chat';
 import { toast } from '@/lib/toast';
 import {
   applyIncomingMessageToRooms,
@@ -15,7 +15,7 @@ import {
   resetChatRoomUnread,
   resolveChatMessageType,
   upsertChatMessage,
-} from '@/lib/chat';
+} from '@/lib/domain/chat';
 import type { ApiErrorResponse } from '@/types/api';
 import type {
   ChatFilterPayload,

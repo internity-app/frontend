@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useUpdateProfileMutation } from '@/hooks/Authentication/settings.mutations';
 import { resolveStorageUrl } from '@/lib/file';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { ImagePlus, Loader2, Save } from '@lucide/vue';
 import type { AppLocale } from '@/types/Authentication/Auth';
 
@@ -42,8 +42,8 @@ const formSchema = computed(() => z.object({
   ),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     phone_number: authStore.user?.phone_number || '',
     locale: (authStore.user?.locale ?? 'id') as AppLocale,
@@ -66,7 +66,7 @@ const handleAvatarChange = (event: Event) => {
   const file = input.files?.[0] ?? null;
   input.value = '';
   releasePreview();
-  form.setFieldValue('avatar', file);
+  form.values.avatar = file;
   if (file) avatarPreview.value = URL.createObjectURL(file);
 };
 
@@ -80,7 +80,7 @@ const onSubmit = form.handleSubmit((values) => {
     {
       onSuccess: () => {
         releasePreview();
-        form.setFieldValue('avatar', null);
+        form.values.avatar = null;
       },
     }
   );
@@ -101,7 +101,6 @@ const onSubmit = form.handleSubmit((values) => {
       <div class="space-y-1">
         <p class="text-sm font-medium leading-none">{{ t('settings.profile.photo') }}</p>
         <p class="text-xs text-slate-500">{{ t('settings.profile.photoHint') }}</p>
-        <p v-if="form.errors.value.avatar" class="text-xs text-red-500">{{ form.errors.value.avatar }}</p>
       </div>
     </div>
 
@@ -121,37 +120,27 @@ const onSubmit = form.handleSubmit((values) => {
         <Input :model-value="identityNumber.value" disabled class="font-mono" />
       </div>
 
-      <FormField v-slot="{ componentField }" name="phone_number">
-        <FormItem class="space-y-2">
-          <FormLabel>{{ t('settings.profile.phone') }}</FormLabel>
-          <FormControl>
-            <Input v-bind="componentField" type="tel" :disabled="!canUpdate" :placeholder="t('settings.profile.phonePlaceholder')" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('settings.profile.phone') }}</Label>
+        <Input v-model="form.values.phone_number" type="tel" :disabled="!canUpdate" :placeholder="t('settings.profile.phonePlaceholder')" />
+      </div>
 
       <div class="space-y-2">
         <label class="text-sm font-medium leading-none">{{ t('settings.profile.email') }}</label>
         <Input :model-value="email" disabled class="font-mono" />
       </div>
 
-      <FormField name="locale">
-        <FormItem class="space-y-2">
-          <FormLabel>{{ t('settings.profile.language') }}</FormLabel>
-          <Select :model-value="form.values.locale" :disabled="!canUpdate" @update:model-value="(value) => form.setFieldValue('locale', value as AppLocale)">
-            <FormControl>
-              <SelectTrigger class="w-full">
-                <SelectValue :placeholder="t('settings.profile.languagePlaceholder')" />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="option in LOCALE_OPTIONS" :key="option" :value="option">{{ t(`common.language.${option}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('settings.profile.language') }}</Label>
+        <Select :model-value="form.values.locale" :disabled="!canUpdate" @update:model-value="(value) => { form.values.locale = value as AppLocale }">
+          <SelectTrigger class="w-full">
+            <SelectValue :placeholder="t('settings.profile.languagePlaceholder')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in LOCALE_OPTIONS" :key="option" :value="option">{{ t(`common.language.${option}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
     </div>
 
     <div class="flex justify-end pt-3 border-t border-slate-200">

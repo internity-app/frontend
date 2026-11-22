@@ -7,9 +7,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, ArrowUpRight, Book, Building2, Check, GraduationCap, MapPin, Users } from '@lucide/vue'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import { intlLocale } from '@/lib/locale'
+import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg'
+import internityLogoWhiteBg from '@/assets/InternityLogoWhiteBG.svg'
 
 gsap.registerPlugin(ScrollTrigger)
-// Animasi mengikuti waktu nyata sehingga tetap tuntas di perangkat dengan frame rate rendah
 gsap.ticker.lagSmoothing(0)
 
 const { t } = useI18n()
@@ -129,7 +130,7 @@ onBeforeUnmount(() => {
         :class="isScrolled ? 'h-16' : 'h-24'"
       >
         <div class="flex items-center">
-          <img src="/InternityLogoTransparant.svg" :alt="t('landing.logoAlt')" class="w-11 h-11 object-contain" />
+          <img :src="internityLogoTransparent" :alt="t('landing.logoAlt')" class="w-11 h-11 object-contain" />
           <span class="text-xl font-extrabold tracking-tight">{{ t('landing.brand') }}</span>
         </div>
 
@@ -376,7 +377,7 @@ onBeforeUnmount(() => {
           <div>
             <div class="flex items-center gap-3 mb-4">
               <div class="h-10 w-10 overflow-hidden rounded-xl bg-navy-internity flex items-center justify-center p-2">
-                <img src="/InternityLogoWhiteBG.svg" :alt="t('landing.logoAlt')" class="object-contain" />
+                <img :src="internityLogoWhiteBg" :alt="t('landing.logoAlt')" class="object-contain" />
               </div>
               <span class="text-2xl font-extrabold tracking-tight">{{ t('landing.brand') }}</span>
             </div>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,12 +17,11 @@ import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placem
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import ArchiveDownloadDialog from './_components/ArchiveDownloadDialog.vue';
 import TracerSummaryPanel from './_components/TracerSummaryPanel.vue';
 import { GraduationCap, Download, Archive, Loader2, List, ChartPie } from '@lucide/vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
-import type { ColumnDef } from '@tanstack/vue-table';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { ALUMNI_CAREER_STATUS_VARIANTS, CAREER_STATUS_OPTIONS } from '@/types/School/TracerStudy/tracerStudy';
 import type {
   AlumniCareerStatus,
@@ -82,6 +83,7 @@ const summaryFilters = computed<TracerStudySummaryFilters>(() => {
 });
 
 const { data, isLoading } = useTracerStudiesQuery(queryFilters);
+const items = computed<TracerStudy[]>(() => data.value?.data?.data ?? []);
 const { data: summaryData, isLoading: isSummaryLoading } = useTracerStudySummaryQuery(summaryFilters);
 const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
@@ -114,85 +116,7 @@ const handleExport = () => {
   exportTracer(exportFilters.value);
 };
 
-
-const columns = computed<ColumnDef<TracerStudy>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'student',
-    header: t('schoolPeople.tracerStudy.index.columns.alumni'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-')
-    ])
-  },
-  {
-    id: 'class',
-    header: t('schoolPeople.tracerStudy.index.columns.classMajor'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm text-slate-700' }, row.original.student?.class_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.major_name || '-')
-    ])
-  },
-  {
-    id: 'academic_year',
-    header: t('schoolPeople.tracerStudy.index.columns.academicYear'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.academic_year_name || '-')
-  },
-  {
-    accessorKey: 'tracer_year',
-    header: t('schoolPeople.tracerStudy.index.columns.tracerYear'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.tracer_year)
-  },
-  {
-    id: 'career_status',
-    header: t('schoolPeople.tracerStudy.index.columns.careerStatus'),
-    cell: ({ row }) => row.original.conditions.length === 0
-      ? h('span', { class: 'text-sm text-slate-500' }, '-')
-      : h('div', { class: 'flex flex-wrap gap-1' }, row.original.conditions.map((condition) =>
-        h(Badge, { key: condition.id, variant: ALUMNI_CAREER_STATUS_VARIANTS[condition.career_status] }, () => careerLabel(condition.career_status))
-      ))
-  },
-  {
-    id: 'institution',
-    header: t('schoolPeople.tracerStudy.index.columns.institution'),
-    cell: ({ row }) => row.original.conditions.length === 0
-      ? h('span', { class: 'text-sm text-slate-500' }, '-')
-      : h('div', { class: 'flex flex-col gap-1' }, row.original.conditions.map((condition) =>
-        h('div', { key: condition.id, class: 'flex flex-col' }, [
-          h('span', { class: 'text-sm text-slate-700' }, condition.institution_name || '-'),
-          h('span', { class: 'text-xs text-slate-500' }, condition.position_or_major || '-')
-        ])
-      ))
-  },
-  {
-    id: 'is_major_aligned',
-    header: t('schoolPeople.tracerStudy.index.columns.alignment'),
-    cell: ({ row }) => {
-      const aligned = row.original.conditions.some((condition) => condition.is_major_aligned);
-      return h(Badge, {
-        variant: aligned ? 'success' : 'outline'
-      }, () => aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge'));
-    }
-  },
-  {
-    id: 'waiting',
-    header: t('schoolPeople.tracerStudy.index.columns.waiting'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' },
-      row.original.waiting_period_months !== null ? t('schoolPeople.tracerStudy.months', { count: row.original.waiting_period_months }) : '-')
-  },
-  {
-    id: 'submitted_at',
-    header: t('schoolPeople.tracerStudy.index.columns.submittedAt'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDate(row.original.submitted_at))
-  },
-]);
+const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => condition.is_major_aligned);
 </script>
 
 <template>
@@ -280,19 +204,98 @@ const columns = computed<ColumnDef<TracerStudy>[]>(() => [
     </FilterContainer>
 
     <div v-if="activeTab === 'data'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <BaseTable
-        :columns="columns"
-        :data="data?.data?.data || []"
-        :is-loading="isLoading"
-        :page-index="pageIndex"
-        :page-count="data?.data?.meta?.last_page || 1"
-        :total-data="data?.data?.meta?.total"
-        :per-page="perPage"
-        :can-previous-page="pageIndex > 1"
-        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-        @update:page-index="handlePageChange"
-        @update:per-page="handlePerPageChange"
-      />
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+        <div class="overflow-hidden rounded-xl border border-slate-200">
+          <Table :loading="isLoading">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.alumni') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.classMajor') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.academicYear') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.tracerYear') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.careerStatus') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.institution') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.alignment') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.waiting') }}</TableHead>
+                <TableHead>{{ t('schoolPeople.tracerStudy.index.columns.submittedAt') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="items.length">
+                <TableRow v-for="(row, idx) in items" :key="row.id">
+                  <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                  <TableCell>
+                    <div class="flex flex-col">
+                      <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                      <span class="text-xs text-slate-500">{{ row.student?.student_number || '-' }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex flex-col">
+                      <span class="text-sm text-slate-700">{{ row.student?.class_name || '-' }}</span>
+                      <span class="text-xs text-slate-500">{{ row.student?.major_name || '-' }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-xs text-slate-600">{{ row.academic_year_name || '-' }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-xs text-slate-600">{{ row.tracer_year }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span v-if="row.conditions.length === 0" class="text-sm text-slate-500">-</span>
+                    <div v-else class="flex flex-wrap gap-1">
+                      <Badge
+                        v-for="condition in row.conditions"
+                        :key="condition.id"
+                        :variant="ALUMNI_CAREER_STATUS_VARIANTS[condition.career_status]"
+                      >
+                        {{ careerLabel(condition.career_status) }}
+                      </Badge>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span v-if="row.conditions.length === 0" class="text-sm text-slate-500">-</span>
+                    <div v-else class="flex flex-col gap-1">
+                      <div v-for="condition in row.conditions" :key="condition.id" class="flex flex-col">
+                        <span class="text-sm text-slate-700">{{ condition.institution_name || '-' }}</span>
+                        <span class="text-xs text-slate-500">{{ condition.position_or_major || '-' }}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge :variant="isMajorAligned(row) ? 'success' : 'outline'">
+                      {{ isMajorAligned(row) ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge') }}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-sm text-slate-700">
+                      {{ row.waiting_period_months !== null ? t('schoolPeople.tracerStudy.months', { count: row.waiting_period_months }) : '-' }}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-xs text-slate-600">{{ formatDate(row.submitted_at) }}</span>
+                  </TableCell>
+                </TableRow>
+              </template>
+              <TableEmpty v-else-if="!isLoading" />
+            </TableBody>
+          </Table>
+        </div>
+
+        <TablePagination
+          :page-index="pageIndex"
+          :page-count="data?.data?.meta?.last_page || 1"
+          :total-data="data?.data?.meta?.total"
+          :per-page="perPage"
+          :is-loading="isLoading"
+          :can-previous-page="pageIndex > 1"
+          :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+          @update:page-index="handlePageChange"
+          @update:per-page="handlePerPageChange"
+        />
+      </div>
     </div>
 
     <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">

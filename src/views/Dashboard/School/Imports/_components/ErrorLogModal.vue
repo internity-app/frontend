@@ -6,10 +6,19 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AlertCircle, ChevronDown, Download, Loader2, X } from '@lucide/vue';
 import { useImportBatchDetailQuery } from '@/hooks/School/Imports/importBatch.queries';
 import { useDownloadImportReportMutation } from '@/hooks/School/Imports/importBatch.mutations';
-import { summarizeImportRow } from '@/lib/importReport';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { DownloadImportReportParams } from '@/types/School/Imports/importBatch';
+import type { DownloadImportReportParams, ImportRowData } from '@/types/School/Imports/importBatch';
+
+const textOf = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value).trim());
+
+const summarizeImportRow = (data?: ImportRowData) => {
+  if (!data) return { name: '', identity: '' };
+  return {
+    name: textOf(data.full_name) || textOf(data.name),
+    identity: textOf(data.email) || textOf(data.nisn) || textOf(data.employee_number),
+  };
+};
 
 const { t } = useI18n();
 const props = defineProps<{

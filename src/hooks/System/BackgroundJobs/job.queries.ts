@@ -2,9 +2,9 @@ import { useIntervalFn } from '@vueuse/core';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { toast } from '@/lib/toast';
 import { unref, type Ref } from 'vue';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 import { JobTrackingService } from '@/services/System/BackgroundJobs/job.service';
-import { isTransientRequestError } from '@/lib/http';
+import { isTransientRequestError } from '@/lib/utils';
 import type { ExportBatchFilters, ImportBatch, TrackedJob } from '@/types/System/BackgroundJobs/job';
 import type { ApiErrorResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
@@ -29,7 +29,6 @@ const IMPORT_QUERY_KEYS: Record<string, string[]> = {
   companies: ['school-companies', 'school-companies-directory'],
 };
 
-/** Impor berjalan di latar belakang, jadi tabel baru perlu dimuat ulang setelah batch selesai. */
 export const useRefreshImportedData = () => {
   const queryClient = useQueryClient();
 
@@ -59,7 +58,6 @@ export const useJobStatusPolling = () => {
         details: data
       });
     } catch (error) {
-      /** Pekerjaannya tetap berjalan di backend, jadi 429 atau gangguan jaringan cukup dilewati dan dicoba lagi di putaran berikutnya. */
       if (isTransientRequestError(error)) return;
       jobStore.updateJobProgress(job.id, job.type, {
         status: 'failed',

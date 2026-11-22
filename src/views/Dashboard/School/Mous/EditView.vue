@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import MouForm from './_components/MouForm.vue';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
 import { useUpdateMouMutation } from '@/hooks/School/Mous/mou.mutations';

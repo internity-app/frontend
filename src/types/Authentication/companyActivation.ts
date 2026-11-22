@@ -15,9 +15,6 @@ export interface ActivateCompanyPayload {
   phone?: string | null;
 }
 
-/**
- * Backend menerbitkan sesi lengkap, tetapi sesi web tetap dimulai lewat login.
- */
 export interface ActivateCompanyResult {
   user: { id: number; username: string; full_name: string; email: string };
   company: { id: number; name: string; status: string | null };

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import GuidanceEntryForm from './_components/GuidanceEntryForm.vue';
 import { useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import { useUpdateStudentGuidanceEntryMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
@@ -16,7 +16,6 @@ const entryId = computed(() => Number(route.params.id) || null);
 
 const { data: detailData, isLoading } = useStudentGuidanceEntryDetailQuery(entryId);
 const { mutate: updateEntry, isPending } = useUpdateStudentGuidanceEntryMutation();
-const entryForm = ref<InstanceType<typeof GuidanceEntryForm> | null>(null);
 const entry = computed(() => detailData.value?.data ?? null);
 
 const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
@@ -25,7 +24,6 @@ const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
     onSuccess: () => {
       router.push({ name: 'student.guidance-entries' });
     },
-    onError: (error) => entryForm.value?.applyBackendErrors(error),
   });
 };
 </script>
@@ -50,7 +48,6 @@ const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
 
     <GuidanceEntryForm
       v-else
-      ref="entryForm"
       :key="entry.id"
       :entry="entry"
       :is-pending="isPending"

@@ -1,10 +1,33 @@
+import {
+  AlarmClock,
+  Building2,
+  CircleCheck,
+  CircleX,
+  ClipboardList,
+  Clock,
+  Eye,
+  HeartPulse,
+  House,
+  LogIn,
+  LogOut,
+  MapPin,
+  Repeat,
+  SunMedium,
+  Users,
+} from '@lucide/vue';
+import type { Component } from 'vue';
 import type { BadgeVariants } from '@/components/ui/badge';
-import { i18n } from '@/plugins/i18n';
+import { formatClock, formatDate } from '@/lib/date';
+import { intlLocale } from '@/lib/locale';
+import { i18n } from '@/lib/plugins/i18n';
+import type { CoachingMonitoringCategory } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
+import type { DailyReport, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
+import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
 
 const MS_PER_DAY = 86400000;
 
-/** Keterangan siswa untuk opsi AsyncSelect: NIS, kelas, dan jurusan masing-masing satu baris, yang kosong dilewati. */
 export const studentOptionDetails = (student: { nis?: string | null; className?: string | null; majorName?: string | null }) => [
   { label: i18n.global.t('ui.studentIdentity.nis'), value: student.nis ?? '' },
   { label: i18n.global.t('ui.studentIdentity.class'), value: student.className ?? '' },
@@ -18,6 +41,9 @@ export const getScoreVariant = (score: number | null): BadgeVariants['variant'] 
   if (score >= 55) return 'warning';
   return 'destructive';
 };
+
+export const formatScore = (value: number | null | undefined): string =>
+  value === null || value === undefined ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
 
 const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
   admin: 'navy',
@@ -47,7 +73,6 @@ export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariant
   }
 };
 
-/** Satu-satunya sumber nama status PKL di UI; nilai dari backend (Active, Pending, ...) tidak ditampilkan langsung. */
 export const getPlacementStatusLabel = (status: PlacementStatus | string): string => {
   const key = `common.placementStatus.${status}`;
   return i18n.global.te(key) ? i18n.global.t(key) : status;
@@ -74,7 +99,6 @@ export const getPlacementLocation = (placement: Placement): { title: string; sub
   }
 };
 
-/** Dua huruf awal untuk avatar placeholder, mis. "Budi Santoso" menjadi "BS". */
 export const getInitials = (name: string | null | undefined): string => {
   const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '';
@@ -85,4 +109,71 @@ export const getDurationDays = (start: string | null, end: string | null): numbe
   if (!start || !end) return null;
   const diff = Math.round((new Date(end).getTime() - new Date(start).getTime()) / MS_PER_DAY) + 1;
   return diff > 0 ? diff : null;
+};
+
+export const LEAVE_TYPE_BADGE: Record<LeaveType, { variant: BadgeVariants['variant']; icon: Component }> = {
+  Sick: { variant: 'destructive', icon: HeartPulse },
+  Permission: { variant: 'navy', icon: ClipboardList },
+  HalfDay: { variant: 'teal', icon: SunMedium },
+  LateArrival: { variant: 'tealOutline', icon: AlarmClock },
+  EarlyLeave: { variant: 'navyOutline', icon: LogOut },
+  Compensation: { variant: 'success', icon: Repeat },
+};
+
+export const LEAVE_STATUS_ICON: Record<LeaveApprovalStatus, Component> = {
+  Pending: Clock,
+  Approved: CircleCheck,
+  Rejected: CircleX,
+};
+
+export const getLeaveStatusVariant = (status: LeaveApprovalStatus | null): BadgeVariants['variant'] => {
+  switch (status) {
+    case 'Approved': return 'success';
+    case 'Rejected': return 'destructive';
+    case 'Pending':
+    default: return 'warning';
+  }
+};
+
+export const formatLeavePeriod = (leave: Leave): string => {
+  const sameDay = leave.start_date === leave.end_date;
+  const dates = sameDay ? formatDate(leave.start_date) : `${formatDate(leave.start_date)} - ${formatDate(leave.end_date)}`;
+  const times = leave.start_time && leave.end_time
+    ? ` (${formatClock(leave.start_time)} - ${formatClock(leave.end_time)})`
+    : leave.start_time || leave.end_time
+      ? ` (${formatClock(leave.start_time || leave.end_time)})`
+      : '';
+  return `${dates}${times}`;
+};
+
+export const LOCATION_BADGE: Record<AttendanceLocation, { variant: BadgeVariants['variant']; icon: Component }> = {
+  Office: { variant: 'navy', icon: Building2 },
+  Field: { variant: 'teal', icon: MapPin },
+  Remote: { variant: 'tealOutline', icon: House },
+};
+
+export const COACHING_MONITORING_CATEGORY_BADGE: Record<CoachingMonitoringCategory, { variant: BadgeVariants['variant']; icon: Component }> = {
+  Pengantaran: { variant: 'success', icon: LogIn },
+  Monitoring: { variant: 'teal', icon: Eye },
+  Pembinaan: { variant: 'navy', icon: Users },
+  Penjemputan: { variant: 'success', icon: LogOut },
+};
+
+export const getDailyReportStatusVariant = (status: DailyReportStatus | null): BadgeVariants['variant'] => {
+  switch (status) {
+    case 'Approved': return 'success';
+    case 'Submitted': return 'warning';
+    case 'Revision': return 'warning';
+    case 'Rejected': return 'destructive';
+    case 'Draft':
+    default: return 'secondary';
+  }
+};
+
+export const getDailyReportPlacementLabel = (report: DailyReport): string => {
+  switch (report.placement_type) {
+    case 'School': return i18n.global.t('schoolReports.dailyReports.placement.school');
+    case 'Industry':
+    default: return report.company_name || '-';
+  }
 };

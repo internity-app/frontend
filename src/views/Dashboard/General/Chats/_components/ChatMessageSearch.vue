@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { Loader2, Search, X } from '@lucide/vue';
-import { formatChatDayLabel, getMessagePreview } from '@/lib/chat';
+import { formatChatDayLabel, getMessagePreview } from '@/lib/domain/chat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useChatMessageSearchQuery } from '@/hooks/Chat/chat.queries';

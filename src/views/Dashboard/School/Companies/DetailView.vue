@@ -5,13 +5,13 @@ import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { Building2, CalendarRange, FileText, Gauge, Globe, Handshake, MapPin, UserCog, UserX } from '@lucide/vue';
 
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useSeverCompanyAdminMutation } from '@/hooks/School/Companies/company.mutations';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   DetailCallout,
   DetailEmptyState,

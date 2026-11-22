@@ -5,8 +5,8 @@ import { saveDownloadedFile } from '@/lib/file';
 import type { CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import type { AxiosError } from 'axios';
-import { i18n } from '@/plugins/i18n';
-import { useJobTrackerStore } from '@/stores/jobTracker';
+import { i18n } from '@/lib/plugins/i18n';
+import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 
 export const useExportCompaniesMutation = () => {
   const jobStore = useJobTrackerStore();

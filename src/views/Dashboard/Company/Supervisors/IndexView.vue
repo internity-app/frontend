@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
 import { UserCog, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 
@@ -51,6 +52,7 @@ const queryFilters = computed<SupervisorFilters>(() => {
 
 const { data, isLoading } = useSupervisorsQuery(queryFilters);
 const { mutate: deleteSupervisor, isPending: isDeleting } = useDeleteSupervisorMutation();
+const items = computed<Supervisor[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.value !== undefined);
 
@@ -71,74 +73,6 @@ const handleDelete = (supervisor: Supervisor) => {
     message: t('companyAdmin.supervisors.index.deleteMessage', { name: supervisor.full_name ?? t('companyAdmin.supervisors.index.fallbackName') })
   }, () => deleteSupervisor(supervisor.id));
 };
-
-const columns = computed<ColumnDef<Supervisor>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyAdmin.supervisors.index.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'name',
-    header: t('companyAdmin.supervisors.index.columns.staff'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.position || '-'),
-      showCompanyFilter.value && row.original.company
-        ? h('span', { class: 'text-xs text-slate-400 line-clamp-1' }, row.original.company.name)
-        : null,
-    ])
-  },
-  {
-    id: 'contact',
-    header: t('companyAdmin.supervisors.index.columns.contact'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm text-slate-700' }, row.original.email || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.phone_number || '-'),
-      h('span', { class: 'text-xs text-slate-400' }, row.original.username ? `@${row.original.username}` : ''),
-    ])
-  },
-  {
-    id: 'branches',
-    header: t('companyAdmin.supervisors.index.columns.branches'),
-    cell: ({ row }) => h('div', { class: 'flex flex-wrap gap-1' },
-      row.original.company_branches.length
-        ? row.original.company_branches.map((b) => h(Badge, { key: b.id, variant: 'secondary' }, () => b.name))
-        : [h('span', { class: 'text-sm text-slate-500' }, '-')]
-    )
-  },
-  {
-    id: 'role',
-    header: t('companyAdmin.supervisors.index.columns.role'),
-    cell: ({ row }) => row.original.role
-      ? h(Badge, { variant: getRoleTypeVariant('company'), class: 'px-2.5 py-1' }, () => row.original.role?.name)
-      : h('span', { class: 'text-sm text-slate-400' }, '-')
-  },
-  {
-    id: 'is_active',
-    header: t('companyAdmin.supervisors.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('companyAdmin.supervisors.index.active') : t('companyAdmin.supervisors.index.inactive'))
-  },
-  {
-    id: 'actions',
-    header: t('companyAdmin.supervisors.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyAdmin.supervisors.index.edit'),
-        onClick: () => router.push({ name: 'company.supervisors.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('common.actions.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -155,20 +89,8 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" @update:model-value="resetPage" />
 
@@ -183,7 +105,95 @@ const columns = computed<ColumnDef<Supervisor>[]>(() => [
             @update:model-value="handleCompanyChange"
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyAdmin.supervisors.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.staff') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.contact') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.branches') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.role') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyAdmin.supervisors.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.position || '-' }}</span>
+                    <span v-if="showCompanyFilter && row.company" class="line-clamp-1 text-xs text-slate-400">{{ row.company.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ row.email || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.phone_number || '-' }}</span>
+                    <span v-if="row.username" class="text-xs text-slate-400">@{{ row.username }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div v-if="row.company_branches.length" class="flex flex-wrap gap-1">
+                    <Badge v-for="b in row.company_branches" :key="b.id" variant="secondary">{{ b.name }}</Badge>
+                  </div>
+                  <span v-else class="text-sm text-slate-500">-</span>
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="row.role" :variant="getRoleTypeVariant('company')" class="px-2.5 py-1">{{ row.role.name }}</Badge>
+                  <span v-else class="text-sm text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('companyAdmin.supervisors.index.active') : t('companyAdmin.supervisors.index.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyAdmin.supervisors.index.edit')"
+                      @click="router.push({ name: 'company.supervisors.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('common.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

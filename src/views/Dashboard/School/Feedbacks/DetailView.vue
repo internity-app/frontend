@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import {
   DetailCallout,
   DetailHero,
@@ -14,10 +14,12 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
-import QuestionDistributionChart from '@/components/ui/question/QuestionDistributionChart.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
+import QuestionDistributionChart from '@/components/shared/question/QuestionDistributionChart.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -33,7 +35,6 @@ import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.querie
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { CalendarRange, ChartColumn, ClipboardList, Edit, Eye, Download, ListChecks, MessageSquareText, Users } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { ReportExportFormat } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type {
@@ -51,9 +52,6 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const feedbackId = computed(() => Number(route.params.id));
-/**
- * Backend memakai `feedbacks:create` untuk mengubah survei (UpdateFeedbackRequest::authorize).
- */
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canExport = computed(() => authStore.hasPermission('feedbacks:export'));
 
@@ -85,11 +83,9 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
 }));
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
+const responses = computed<FeedbackResponse[]>(() => responsesData.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
-/**
- * Semua respons milik satu periode (periode survei), jadi tahun ajaran dan periode hanya ditampilkan, tidak bisa dipilih.
- */
 const periodOptions = computed(() => {
   const periods = filterOptions.value?.data?.internship_periods ?? [];
   const current = feedback.value?.internship_period;
@@ -128,50 +124,6 @@ const handleExport = (format: ReportExportFormat) => {
 };
 
 const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || '-';
-
-const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolFeedback.common.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'responder',
-    header: t('schoolFeedback.feedbacks.detail.columns.responder'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.responder?.full_name || '-'),
-  },
-  {
-    id: 'student',
-    header: t('schoolFeedback.feedbacks.detail.columns.student'),
-    cell: ({ row }) => {
-      const student = row.original.placement?.student;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm' }, student?.full_name || '-'),
-        h('span', { class: 'text-xs text-slate-500' }, student?.class?.name || ''),
-      ]);
-    },
-  },
-  {
-    id: 'submitted_at',
-    header: t('schoolFeedback.feedbacks.detail.columns.submitted'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, formatDateTime(row.original.submitted_at)),
-  },
-  {
-    id: 'actions',
-    header: t('schoolFeedback.common.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolFeedback.feedbacks.detail.responseDetail'),
-        onClick: () => router.push({ name: 'school.feedbacks.responses.detail', params: { id: feedbackId.value, responseId: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -335,20 +287,64 @@ const columns = computed<ColumnDef<FeedbackResponse>[]>(() => [
         </FilterContainer>
         </div>
 
-        <BaseTable
-          :columns="columns"
-          :data="responsesData?.data?.data || []"
-          :is-loading="isLoadingResponses"
-          flush
-          :page-index="pageIndex"
-          :page-count="responsesData?.data?.meta?.last_page || 1"
-          :total-data="responsesData?.data?.meta?.total"
-          :per-page="perPage"
-          :can-previous-page="pageIndex > 1"
-          :can-next-page="pageIndex < (responsesData?.data?.meta?.last_page || 1)"
-          @update:page-index="handlePageChange"
-          @update:per-page="handlePerPageChange"
-        />
+        <div class="relative overflow-hidden bg-white">
+          <Table :loading="isLoadingResponses">
+            <TableHeader>
+              <TableRow>
+                <TableHead class="text-center">{{ t('schoolFeedback.common.number') }}</TableHead>
+                <TableHead>{{ t('schoolFeedback.feedbacks.detail.columns.responder') }}</TableHead>
+                <TableHead>{{ t('schoolFeedback.feedbacks.detail.columns.student') }}</TableHead>
+                <TableHead>{{ t('schoolFeedback.feedbacks.detail.columns.submitted') }}</TableHead>
+                <TableHead>{{ t('schoolFeedback.common.actions') }}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <template v-if="responses.length">
+                <TableRow v-for="(row, idx) in responses" :key="row.id">
+                  <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                  <TableCell>
+                    <span class="font-bold text-navy-internity">{{ row.responder?.full_name || '-' }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex flex-col">
+                      <span class="text-sm">{{ row.placement?.student?.full_name || '-' }}</span>
+                      <span class="text-xs text-slate-500">{{ row.placement?.student?.class?.name || '' }}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <span class="text-xs text-slate-600">{{ formatDateTime(row.submitted_at) }}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div class="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        :title="t('schoolFeedback.feedbacks.detail.responseDetail')"
+                        @click="router.push({ name: 'school.feedbacks.responses.detail', params: { id: feedbackId, responseId: row.id } })"
+                      >
+                        <Eye class="w-4 h-4 text-slate-600" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              </template>
+              <TableEmpty v-else-if="!isLoadingResponses" />
+            </TableBody>
+          </Table>
+
+          <TablePagination
+            flush
+            :page-index="pageIndex"
+            :page-count="responsesData?.data?.meta?.last_page || 1"
+            :total-data="responsesData?.data?.meta?.total"
+            :per-page="perPage"
+            :is-loading="isLoadingResponses"
+            :can-previous-page="pageIndex > 1"
+            :can-next-page="pageIndex < (responsesData?.data?.meta?.last_page || 1)"
+            @update:page-index="handlePageChange"
+            @update:per-page="handlePerPageChange"
+          />
+        </div>
       </div>
     </DetailSection>
   </DetailPage>

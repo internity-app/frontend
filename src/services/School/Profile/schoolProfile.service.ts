@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse } from '@/types/api';
 import type { SchoolProfile, UpdateSchoolProfilePayload } from '@/types/School/Profile/schoolProfile';
 

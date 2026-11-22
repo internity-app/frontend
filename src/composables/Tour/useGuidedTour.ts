@@ -2,8 +2,8 @@ import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQueryClient } from '@tanstack/vue-query';
-import { useAuthStore } from '@/stores/auth';
-import { useLayoutStore } from '@/stores/layout';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useLayoutStore } from '@/lib/stores/layout';
 import { masterSignatureQuery } from '@/hooks/Authentication/settings.queries';
 import { MENU_CONFIG } from '@/constants/menuConfig';
 import { findLayoutTour, findPageTour, resolveTourRole } from '@/constants/tours';
@@ -18,12 +18,7 @@ const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 const STAGE_PADDING = 6;
 const STAGE_RADIUS = 12;
-/** Mengikuti sudut sidebar melayang di desktop (rounded-3xl); di HP sidebar berupa drawer tanpa sudut. */
 const SIDEBAR_STAGE_RADIUS = 24;
-/**
- * Tunggu drawer sidebar HP selesai bergeser (300 ms) dan transisi langkah driver.js selesai (400 ms).
- * Refresh lebih awal masih memakai elemen langkah sebelumnya, sehingga kartu tergambar di tengah layar.
- */
 const DRAWER_SETTLE_MS = 450;
 const isVisible = (element: Element) => element.getClientRects().length > 0;
 
@@ -85,7 +80,6 @@ export const useGuidedTour = () => {
 
   const findMenuGroup = (name: string) => MENU_CONFIG.find((group) => group.subItems?.some((sub) => sub.name === name))?.name;
 
-  /** Langkah dibuat dari tautan menu yang benar-benar dirender sidebar, jadi otomatis mengikuti izin pengguna. */
   const menuLinkSteps = (): TourStepDefinition[] =>
     [...document.querySelectorAll<HTMLElement>('[data-tour^="menu-menu."]')].flatMap((element) => {
       const target = element.dataset.tour as string;
@@ -120,7 +114,6 @@ export const useGuidedTour = () => {
       let openedGroup: string | null = null;
       const shownSteps: TourStepDefinition[] = [];
 
-      /** Grup menu dibuka sebelum pindah ke langkahnya, supaya sorotan dan kartu langsung menghadap posisi akhir tautan. */
       const prepare = async (step: TourStepDefinition | undefined) => {
         if (!step?.menuGroup || step.menuGroup === openedGroup) return;
         openedGroup = step.menuGroup;
@@ -149,10 +142,6 @@ export const useGuidedTour = () => {
 
       const resolveDescription = (key: string | string[]) => t(Array.isArray(key) ? (key.find((item) => te(item)) ?? key[0]) : key);
 
-      /**
-       * Sorotan seluruh sidebar dibuat rapat dan mengikuti sudutnya; dengan jarak dan sudut bawaan,
-       * latar halaman yang terang terlihat seperti bingkai putih di sekeliling sidebar.
-       */
       const applyStage = (step: TourStepDefinition) => {
         if (!driverObj) return;
         const wholeSidebar = step.targets?.includes('sidebar') ?? false;
@@ -163,7 +152,6 @@ export const useGuidedTour = () => {
         driverObj.setConfig({ ...config, stagePadding, stageRadius });
       };
 
-      /** Di HP sisi kanan sidebar hanya tersisa sedikit ruang, jadi kartu di kanan akan menutupi menu. */
       const resolveSide = (step: TourStepDefinition) => (step.sidebar && isMobile() ? 'bottom' : step.side);
       const resolveAlign = (step: TourStepDefinition) => (step.sidebar && isMobile() ? 'center' : step.align);
 

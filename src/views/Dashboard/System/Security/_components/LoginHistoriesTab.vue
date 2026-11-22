@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime, formatDateTimeNumeric } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import BaseTable from '@/components/ui/BaseTable.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import SearchInput from '@/components/ui/SearchInput.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Eye, Key } from '@lucide/vue';
 import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/System/LoginHistories/loginHistory.queries';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';
 
 const search = defineModel<string>('search', { required: true });
@@ -28,6 +29,7 @@ const queryFilters = computed<LoginHistoryFilters>(() => {
 });
 
 const { data, isLoading } = useLoginHistoriesQuery(queryFilters);
+const items = computed<LoginHistory[]>(() => data.value?.data?.data ?? []);
 
 watch(search, resetPage);
 
@@ -40,80 +42,84 @@ const openDetail = (id: number) => {
   selectedHistoryId.value = id;
   isModalOpen.value = true;
 };
-
-const columns = computed<ColumnDef<LoginHistory>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'user',
-    header: t('system.security.login.columns.user'),
-    cell: ({ row }) => {
-      const u = row.original.user;
-      if (!u) return h('span', { class: 'italic text-slate-400' }, t('system.security.login.userNotFound'));
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'font-semibold text-slate-800' }, u.full_name),
-        h('span', { class: 'text-xs text-slate-500' }, u.email)
-      ]);
-    }
-  },
-  {
-    accessorKey: 'ip_address',
-    header: t('system.common.ipAddress'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.ip_address)
-  },
-  {
-    accessorKey: 'login_at',
-    header: t('system.security.login.columns.loginTime'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' }, formatDateTimeNumeric(row.original.login_at))
-  },
-  {
-    accessorKey: 'logout_at',
-    header: t('system.security.login.columns.sessionStatus'),
-    cell: ({ row }) => row.original.logout_at
-      ? h(Badge, { variant: 'neutralSoft', class: 'font-semibold text-slate-600' }, () => t('system.security.login.finished'))
-      : h(Badge, { variant: 'successSoft', class: 'font-semibold text-green-700' }, () => t('system.security.login.active'))
-  },
-  {
-    id: 'actions',
-    header: t('system.common.action'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon-sm',
-      title: t('system.common.detail'),
-      'aria-label': t('system.common.detail'),
-      onClick: () => openDetail(row.original.id)
-    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-  }
-]);
 </script>
 
 <template>
   <div>
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="search.trim() !== ''" @reset="search = ''">
           <SearchInput v-model="search" :placeholder="t('system.security.login.searchPlaceholder')" />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
+              <TableHead>{{ t('system.security.login.columns.user') }}</TableHead>
+              <TableHead>{{ t('system.common.ipAddress') }}</TableHead>
+              <TableHead>{{ t('system.security.login.columns.loginTime') }}</TableHead>
+              <TableHead>{{ t('system.security.login.columns.sessionStatus') }}</TableHead>
+              <TableHead>{{ t('system.common.action') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span v-if="!row.user" class="italic text-slate-400">{{ t('system.security.login.userNotFound') }}</span>
+                  <div v-else class="flex flex-col">
+                    <span class="font-semibold text-slate-800">{{ row.user.full_name }}</span>
+                    <span class="text-xs text-slate-500">{{ row.user.email }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ row.ip_address }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ formatDateTimeNumeric(row.login_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge v-if="row.logout_at" variant="neutralSoft" class="font-semibold text-slate-600">
+                    {{ t('system.security.login.finished') }}
+                  </Badge>
+                  <Badge v-else variant="successSoft" class="font-semibold text-green-700">
+                    {{ t('system.security.login.active') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    :title="t('system.common.detail')"
+                    :aria-label="t('system.common.detail')"
+                    @click="openDetail(row.id)"
+                  >
+                    <Eye class="w-4 h-4 text-slate-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-xl">

@@ -266,8 +266,12 @@
     }
   },
   "profile": {
-    "title": "School Profile & Geofence",
-    "subtitle": "Manage basic school information and the geofence radius configuration for student attendance.",
+    "title": "School Profile & Settings",
+    "subtitle": "Manage basic school information, geofence radius configuration, and PKL operational rules.",
+    "tabs": {
+      "profile": "School Profile & Location",
+      "settings": "PKL Operational Rules"
+    },
     "schoolInfo": "School Information",
     "geoSection": "Geo-Location & Geofence",
     "form": {

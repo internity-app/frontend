@@ -5,9 +5,6 @@ export interface PlacementByMajor {
   placement_count: number;
 }
 
-/**
- * Peran `admin` memakai perhitungan yang sama dengan `school`.
- */
 export interface SchoolDashboardData extends DashboardBase<'school' | 'admin'> {
   placements_by_major: PlacementByMajor[];
   overall_attendance_rate: number;

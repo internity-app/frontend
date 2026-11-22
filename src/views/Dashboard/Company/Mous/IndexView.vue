@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useCompanyMousQuery } from '@/hooks/Company/Mous/mou.queries';
 import { usePartnershipsQuery } from '@/hooks/Company/Partnerships/partnership.queries';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 import { FileSignature, Eye } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { CompanyMou, CompanyMouFilters } from '@/types/Company/Mous/mou';
 import type { PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 
@@ -35,6 +36,7 @@ const queryFilters = computed<CompanyMouFilters>(() => {
 });
 
 const { data, isLoading } = useCompanyMousQuery(queryFilters);
+const items = computed<CompanyMou[]>(() => data.value?.data?.data ?? []);
 
 const canReadPartnerships = computed(() => authStore.hasPermission('partnerships:read'));
 const schoolOptionFilters = ref<PartnershipFilters>({ per_page: 100 });
@@ -50,47 +52,6 @@ const handleResetFilters = () => {
   schoolId.value = null;
   resetPage();
 };
-
-const columns = computed<ColumnDef<CompanyMou>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyPortal.mous.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'mou',
-    header: t('companyPortal.mous.columns.mou'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.mou_number),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.title),
-    ]),
-  },
-  {
-    id: 'school',
-    header: t('companyPortal.mous.columns.school'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, schoolName(row.original)),
-  },
-  {
-    accessorKey: 'status',
-    header: t('companyPortal.mous.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: MOU_STATUS_VARIANTS[row.original.status] }, () => statusLabel(row.original.status)),
-  },
-  {
-    id: 'period',
-    header: t('companyPortal.mous.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, `${formatDate(row.original.starts_at)} - ${formatDate(row.original.ends_at)}`),
-  },
-  {
-    id: 'actions',
-    header: t('companyPortal.mous.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('companyPortal.mous.index.view'),
-      onClick: () => router.push({ name: 'company.mous.detail', params: { id: row.original.id } }),
-    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-  },
-]);
 </script>
 
 <template>
@@ -101,20 +62,8 @@ const columns = computed<ColumnDef<CompanyMou>[]>(() => [
       :icon="FileSignature"
     />
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template v-if="canReadPartnerships" #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div v-if="canReadPartnerships" class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select
             :model-value="schoolId ? String(schoolId) : 'all'"
@@ -129,7 +78,67 @@ const columns = computed<ColumnDef<CompanyMou>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyPortal.mous.columns.no') }}</TableHead>
+              <TableHead>{{ t('companyPortal.mous.columns.mou') }}</TableHead>
+              <TableHead>{{ t('companyPortal.mous.columns.school') }}</TableHead>
+              <TableHead>{{ t('companyPortal.mous.columns.status') }}</TableHead>
+              <TableHead>{{ t('companyPortal.mous.columns.period') }}</TableHead>
+              <TableHead>{{ t('companyPortal.mous.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.mou_number }}</span>
+                    <span class="text-xs text-slate-500">{{ row.title }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ schoolName(row) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="MOU_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.starts_at) }} - {{ formatDate(row.ends_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    :title="t('companyPortal.mous.index.view')"
+                    @click="router.push({ name: 'company.mous.detail', params: { id: row.id } })"
+                  >
+                    <Eye class="w-4 h-4 text-slate-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

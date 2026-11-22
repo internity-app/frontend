@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CategoryService } from '@/services/School/Categories/category.service';
 import { toast } from '@/lib/toast';
-import type { BulkMapCompanyCategoriesPayload, BulkMapMajorCategoriesPayload, CreateCategoryPayload, UpdateCategoryPayload, MapCategoriesPayload } from '@/types/School/Categories/category';
-import type { Category } from '@/types/School/Categories/category';
+import type { BulkMapCompanyCategoriesPayload, BulkMapMajorCategoriesPayload, Category, CreateCategoryPayload, UpdateCategoryPayload, MapCategoriesPayload } from '@/types/School/Categories/category';
 import type { ApiErrorResponse, ApiResponse } from '@/types/api';
 import type { AxiosError } from 'axios';
 

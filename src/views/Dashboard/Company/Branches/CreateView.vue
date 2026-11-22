@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import BranchForm from './_components/BranchForm.vue';
 import type { BranchFormPayload } from '@/types/Company/Branches/branch';
 import { useCreateBranchMutation } from '@/hooks/Company/Branches/branch.mutations';

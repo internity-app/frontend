@@ -3,10 +3,6 @@ import type { DateValue } from '@internationalized/date';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
-/**
- * Mengubah teks ISO (`yyyy-mm-dd` atau `yyyy-MM-ddTHH:mm`) menjadi DateValue untuk komponen tanggal.
- * Teks kosong atau tidak valid menghasilkan undefined, tanpa melempar error.
- */
 export const parseDateInput = (value: string | null | undefined, withTime: boolean): DateValue | undefined => {
   const text = (value ?? '').trim();
   if (!text) return undefined;
@@ -22,9 +18,6 @@ export const parseDateInput = (value: string | null | undefined, withTime: boole
   }
 };
 
-/**
- * Mengubah DateValue kembali menjadi teks ISO yang dikirim ke backend. Kosong menjadi string kosong.
- */
 export const formatDateInput = (value: DateValue | null | undefined, withTime: boolean): string => {
   if (!value) return '';
 
@@ -36,9 +29,6 @@ export const formatDateInput = (value: DateValue | null | undefined, withTime: b
   return `${date}T${pad(hour)}:${pad(minute)}`;
 };
 
-/**
- * Menggabungkan tanggal yang dipilih di kalender dengan jam yang sudah ada.
- */
 export const mergeDateWithTime = (picked: DateValue, current: DateValue | undefined): DateValue => {
   const hour = current && 'hour' in current ? current.hour : 0;
   const minute = current && 'minute' in current ? current.minute : 0;

@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { intlLocale } from '@/lib/locale';
+import { formatScore } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -25,8 +27,7 @@ import {
 import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
 import { ClipboardCheck, Download, Eye } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import {
   ASSESSMENT_EVALUATION_VARIANTS,
@@ -120,6 +121,7 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
 });
 
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
+const items = computed<AssessmentReportItem[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const classSearch = ref('');
 const classQueryParams = computed<Record<string, string | number>>(() => {
@@ -174,9 +176,6 @@ const openDetail = (row: AssessmentReportItem) => {
   router.push({ name: 'school.reports.assessments.detail', params: { id: row.id } });
 };
 
-const formatScore = (value: number | null) =>
-  value === null ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
-
 const labelOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw);
 
 const evaluationStatusLabel = (status: AssessmentEvaluationStatus): string =>
@@ -184,102 +183,6 @@ const evaluationStatusLabel = (status: AssessmentEvaluationStatus): string =>
 
 const sortLabel = (sort: AssessmentReportSortBy): string =>
   labelOrRaw(`schoolReports.reports.assessments.sortLabels.${sort}`, sort);
-
-
-const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'student',
-    header: t('schoolReports.shared.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.nis || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('schoolReports.shared.classMajor'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.student?.class || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.major || '-'),
-    ]),
-  },
-  {
-    id: 'placement',
-    header: t('schoolReports.shared.placement'),
-    cell: ({ row }) => {
-      const company = row.original.company;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-semibold text-navy-internity' }, company?.name || t('schoolReports.reports.assessments.schoolPlacement')),
-        h(
-          'span',
-          { class: 'text-xs text-slate-500' },
-          company
-            ? (row.original.company_branch?.name
-              ? t('schoolReports.reports.assessments.branch', { name: row.original.company_branch.name })
-              : t('schoolReports.reports.assessments.industry'))
-            : t('schoolReports.reports.assessments.noPartner'),
-        ),
-      ]);
-    },
-  },
-  {
-    id: 'school_score',
-    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.schoolScore')),
-    cell: ({ row }) => h('div', { class: 'text-right' }, formatScore(row.original.school_score)),
-  },
-  {
-    id: 'company_score',
-    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.companyScore')),
-    cell: ({ row }) => h('div', { class: 'text-right' }, formatScore(row.original.company_score)),
-  },
-  {
-    id: 'final_score',
-    header: () => h('div', { class: 'text-right' }, t('schoolReports.reports.assessments.finalScore')),
-    cell: ({ row }) => h('div', { class: 'text-right font-bold text-navy-internity' }, formatScore(row.original.final_score)),
-  },
-  {
-    id: 'predicate',
-    header: t('schoolReports.reports.assessments.predicate'),
-    cell: ({ row }) => row.original.predicate
-      ? h(Badge, { variant: 'teal' }, () => row.original.predicate)
-      : h('span', { class: 'text-slate-400' }, '-'),
-  },
-  {
-    id: 'evaluation_status',
-    header: t('schoolReports.reports.assessments.evaluationStatus'),
-    cell: ({ row }) => row.original.evaluation_status
-      ? h(Badge, { variant: ASSESSMENT_EVALUATION_VARIANTS[row.original.evaluation_status ?? 'ungraded'] ?? 'secondary' }, () =>
-          evaluationStatusLabel(row.original.evaluation_status as AssessmentEvaluationStatus))
-      : h('span', { class: 'text-slate-400' }, '-'),
-  },
-  {
-    id: 'actions',
-    header: t('schoolReports.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canRead.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolReports.reports.assessments.detailTitle'),
-        onClick: () => openDetail(row.original),
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canRead.value && row.original.student && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('schoolReports.reports.assessments.downloadSummary'),
-        disabled: isExportingSummary.value,
-        onClick: () => exportStudentSummary(row.original.student?.id as number),
-      }, () => h(Download, { class: 'w-4 h-4 text-slate-600' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -296,20 +199,8 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -427,8 +318,110 @@ const columns = computed<ColumnDef<AssessmentReportItem>[]>(() => [
             <p v-if="scoreError" class="text-sm text-red-600">{{ scoreError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolReports.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.student') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.classMajor') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.placement') }}</TableHead>
+              <TableHead class="text-right">{{ t('schoolReports.reports.assessments.schoolScore') }}</TableHead>
+              <TableHead class="text-right">{{ t('schoolReports.reports.assessments.companyScore') }}</TableHead>
+              <TableHead class="text-right">{{ t('schoolReports.reports.assessments.finalScore') }}</TableHead>
+              <TableHead>{{ t('schoolReports.reports.assessments.predicate') }}</TableHead>
+              <TableHead>{{ t('schoolReports.reports.assessments.evaluationStatus') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id ?? row.student?.id ?? idx">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student?.name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.student?.nis || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.student?.class || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.student?.major || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.company?.name || t('schoolReports.reports.assessments.schoolPlacement') }}</span>
+                    <span class="text-xs text-slate-500">
+                      {{ row.company
+                        ? (row.company_branch?.name
+                          ? t('schoolReports.reports.assessments.branch', { name: row.company_branch.name })
+                          : t('schoolReports.reports.assessments.industry'))
+                        : t('schoolReports.reports.assessments.noPartner') }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell class="text-right">{{ formatScore(row.school_score) }}</TableCell>
+                <TableCell class="text-right">{{ formatScore(row.company_score) }}</TableCell>
+                <TableCell class="text-right font-bold text-navy-internity">{{ formatScore(row.final_score) }}</TableCell>
+                <TableCell>
+                  <Badge v-if="row.predicate" variant="teal">{{ row.predicate }}</Badge>
+                  <span v-else class="text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    v-if="row.evaluation_status"
+                    :variant="ASSESSMENT_EVALUATION_VARIANTS[row.evaluation_status ?? 'ungraded'] ?? 'secondary'"
+                  >
+                    {{ evaluationStatusLabel(row.evaluation_status) }}
+                  </Badge>
+                  <span v-else class="text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canRead"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolReports.reports.assessments.detailTitle')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canRead && row.student"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolReports.reports.assessments.downloadSummary')"
+                      :disabled="isExportingSummary"
+                      @click="exportStudentSummary(row.student.id)"
+                    >
+                      <Download class="w-4 h-4 text-slate-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ExportAssessmentDialog v-model:open="showExportDialog" :filters="activeFilters" />
   </div>

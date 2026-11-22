@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { h, ref, computed, watch, watchEffect } from 'vue';
+import { ref, computed, watch, watchEffect } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { useForm } from 'vee-validate';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
 
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +17,9 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from '@lucide/vue';
 import { useSchoolCategoriesQuery, useCategoryDetailQuery } from '@/hooks/School/Categories/category.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
@@ -27,7 +29,6 @@ import {
   useUpdateCategoryMutation,
   useDeleteCategoryMutation
 } from '@/hooks/School/Categories/category.mutations';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { Category } from '@/types/School/Categories/category';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import type { CompanyFilters } from '@/types/School/Companies/company';
@@ -68,6 +69,7 @@ const resetFilters = () => {
 };
 
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
+const items = computed<Category[]>(() => data.value?.data?.data ?? []);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
@@ -89,14 +91,13 @@ const schema = computed(() =>
   })
 );
 
-const { handleSubmit, errors, resetForm, values, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: {
     name: '',
     description: '',
   }
 });
-
 
 const openCreate = () => {
   editingId.value = null;
@@ -144,49 +145,6 @@ const onModalSubmit = handleSubmit(async (formValues) => {
   } catch (error) {
   }
 });
-
-const columns = computed<ColumnDef<Category>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolAcademic.categories.index.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'name',
-    header: t('schoolAcademic.categories.index.columns.name'),
-  },
-  {
-    accessorKey: 'description',
-    header: t('schoolAcademic.categories.index.columns.description'),
-    cell: ({ row }) => {
-      const val = row.original.description;
-      return val ? h('span', { class: 'text-slate-600 line-clamp-2' }, val) : h('span', { class: 'text-slate-400 italic' }, t('schoolAcademic.categories.index.noDescription'));
-    }
-  },
-  {
-    id: 'actions',
-    header: t('schoolAcademic.categories.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolAcademic.categories.index.editTitle'),
-          onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolAcademic.categories.index.deleteTitle'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -208,19 +166,8 @@ const columns = computed<ColumnDef<Category>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
           <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" />
           <AsyncSelect
@@ -242,8 +189,67 @@ const columns = computed<ColumnDef<Category>[]>(() => [
             clearable
           />
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolAcademic.categories.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.categories.index.columns.name') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.categories.index.columns.description') }}</TableHead>
+              <TableHead>{{ t('schoolAcademic.categories.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.name }}</TableCell>
+                <TableCell>
+                  <span v-if="row.description" class="line-clamp-2 text-slate-600">{{ row.description }}</span>
+                  <span v-else class="italic text-slate-400">{{ t('schoolAcademic.categories.index.noDescription') }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolAcademic.categories.index.editTitle')"
+                      @click="openEdit(row)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolAcademic.categories.index.deleteTitle')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+      />
+    </div>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-lg">
@@ -258,14 +264,12 @@ const columns = computed<ColumnDef<Category>[]>(() => [
         <form v-else @submit.prevent="onModalSubmit" class="space-y-4">
           <div class="space-y-1.5">
             <label class="text-sm font-medium">{{ t('schoolAcademic.categories.index.form.name') }} <span class="text-red-500">*</span></label>
-            <Input :model-value="values.name" @update:model-value="(val) => setFieldValue('name', String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.namePlaceholder')" />
-            <p v-if="errors.name" class="text-xs text-red-500">{{ errors.name }}</p>
+            <Input :model-value="values.name" @update:model-value="(val) => (values.name = String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.namePlaceholder')" />
           </div>
 
           <div class="space-y-1.5">
             <label class="text-sm font-medium">{{ t('schoolAcademic.categories.index.form.description') }}</label>
-            <Textarea :model-value="values.description ?? ''" @update:model-value="(val) => setFieldValue('description', String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.descriptionPlaceholder')" />
-            <p v-if="errors.description" class="text-xs text-red-500">{{ errors.description }}</p>
+            <Textarea :model-value="values.description ?? ''" @update:model-value="(val) => (values.description = String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.descriptionPlaceholder')" />
           </div>
 
           <DialogFooter class="pt-4">

@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiPaginationResponse, ApiResponse } from '@/types/api';
 import type {
   CoachingMonitoring,
@@ -25,10 +25,6 @@ const toFormData = (payload: CoachingMonitoringUpdatePayload | CoachingMonitorin
 };
 
 export const CoachingMonitoringService = {
-  /**
-   * CoachingMonitoringController::index membungkus paginator dengan successResponse(Resource::collection(...)),
-   * jadi `data` hanya array item tanpa meta/links.
-   */
   getCoachingMonitoring: async (params?: CoachingMonitoringFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<CoachingMonitoring>>>('v1/school/coaching-monitoring', { params });
     return response.data;
@@ -44,9 +40,6 @@ export const CoachingMonitoringService = {
     return response.data;
   },
 
-  /**
-   * PHP tidak membaca multipart pada PUT, jadi pembaruan dikirim sebagai POST dengan _method=PUT.
-   */
   updateCoachingMonitoring: async (id: number, payload: CoachingMonitoringUpdatePayload) => {
     const formData = toFormData(payload);
     formData.append('_method', 'PUT');

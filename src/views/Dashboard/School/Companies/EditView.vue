@@ -2,26 +2,20 @@
 import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { useUpdateCompanyMutation } from '@/hooks/School/Companies/company.mutations';
 import { Building2, Save, Loader2, X } from '@lucide/vue';
-import type { UpdateCompanyPayload } from '@/types/School/Companies/company';
+import type { PartnershipStatus, UpdateCompanyPayload } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -51,8 +45,8 @@ const schema = computed(() =>
   )
 );
 
-const { handleSubmit, resetForm } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
 });
 
 const { data: detailData, isLoading } = useCompanyDetailQuery(companyId);
@@ -110,106 +104,83 @@ const onSubmit = handleSubmit((values) => {
 
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.name') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" v-bind="componentField" disabled />
-            </FormControl>
-            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.globalFieldsHint') }}</p>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.name') }}</Label>
+          <Input :model-value="values.name ?? ''" :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" disabled />
+          <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.globalFieldsHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.email') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" v-bind="componentField" disabled />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.email') }}</Label>
+          <Input type="email" :model-value="values.email ?? ''" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" disabled />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="website">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.website') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" v-bind="componentField" disabled />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.website') }}</Label>
+          <Input :model-value="values.website ?? ''" :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" disabled />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="partnership_status">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.partnershipStatus') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolPlacement.companies.form.statusPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="Active">{{ t('schoolPlacement.companies.partnershipStatus.Active') }}</SelectItem>
-                <SelectItem value="Pending">{{ t('schoolPlacement.companies.partnershipStatus.Pending') }}</SelectItem>
-                <SelectItem value="Expired">{{ t('schoolPlacement.companies.partnershipStatus.Expired') }}</SelectItem>
-                <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.partnershipStatus') }}</Label>
+          <Select
+            :model-value="values.partnership_status ?? undefined"
+            @update:model-value="(val) => (values.partnership_status = val as PartnershipStatus)"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.companies.form.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Active">{{ t('schoolPlacement.companies.partnershipStatus.Active') }}</SelectItem>
+              <SelectItem value="Pending">{{ t('schoolPlacement.companies.partnershipStatus.Pending') }}</SelectItem>
+              <SelectItem value="Expired">{{ t('schoolPlacement.companies.partnershipStatus.Expired') }}</SelectItem>
+              <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="student_quota">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.quota') }}</FormLabel>
-            <FormControl>
-              <Input type="number" :placeholder="t('schoolPlacement.companies.form.quotaPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.quota') }}</Label>
+          <Input
+            type="number"
+            :model-value="values.student_quota ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.quotaPlaceholder')"
+            @update:model-value="(val) => (values.student_quota = val === '' ? null : Number(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_number">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouNumber') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.mouNumberPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouNumber') }}</Label>
+          <Input
+            :model-value="values.mou_number ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.mouNumberPlaceholder')"
+            @update:model-value="(val) => (values.mou_number = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_starts_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouStart') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouStart') }}</Label>
+          <DateInput
+            :model-value="values.mou_starts_at ?? ''"
+            @update:model-value="(val) => (values.mou_starts_at = val)"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_ends_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouEnd') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-        
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea :placeholder="t('schoolPlacement.companies.form.notesPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouEnd') }}</Label>
+          <DateInput
+            :model-value="values.mou_ends_at ?? ''"
+            @update:model-value="(val) => (values.mou_ends_at = val)"
+          />
+        </div>
+
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.notes') }}</Label>
+          <Textarea
+            :model-value="values.notes ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.notesPlaceholder')"
+            @update:model-value="(val) => (values.notes = String(val ?? ''))"
+          />
+        </div>
       </div>
 
       <div class="flex justify-end gap-3 pt-4 border-t">

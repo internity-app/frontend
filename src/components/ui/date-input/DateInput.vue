@@ -29,11 +29,6 @@ import { cn } from '@/lib/utils';
 import { intlLocale } from '@/lib/locale';
 import { formatDateInput, mergeDateWithTime, parseDateInput, toCalendarDate } from './dateInput';
 
-/**
- * Input tanggal (dan jam) yang urutannya mengikuti bahasa aplikasi, bukan locale browser.
- * Nilai selalu berupa teks ISO: `yyyy-mm-dd`, atau `yyyy-MM-ddTHH:mm` bila `withTime`.
- * Atribut dari vee-validate (onInput/onChange) sengaja tidak diteruskan ke elemen akar.
- */
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<{

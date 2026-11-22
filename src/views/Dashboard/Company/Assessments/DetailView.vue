@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Award, Building2, CalendarRange, ClipboardCheck, ListChecks, NotebookPen } from '@lucide/vue';
-import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
+import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScoreEditor.vue';
 import { Badge } from '@/components/ui/badge';
 import {
   DetailCallout,

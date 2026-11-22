@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatDateTimeShort } from '@/lib/date';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { DetailCallout, DetailSection } from '@/components/ui/detail';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   useExportSchoolGuidancePdfMutation,
   useSignSchoolGuidanceJournalMutation,
@@ -48,8 +48,8 @@ const schema = computed(() => z.object({
     .max(GUIDANCE_REPORT_TITLE_MAX_LENGTH, t('guidanceJournal.reportTitle.validation.max', { max: GUIDANCE_REPORT_TITLE_MAX_LENGTH })),
 }));
 
-const { handleSubmit, resetForm } = useForm<{ report_title: string }>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<{ report_title: string }>({
+  schema,
   initialValues: { report_title: props.reportTitle ?? '' },
 });
 
@@ -57,13 +57,13 @@ const { mutate: updateTitle, isPending: isSavingTitle } = useUpdateSchoolGuidanc
 const { mutate: signJournal, isPending: isSigning } = useSignSchoolGuidanceJournalMutation();
 const { mutate: exportPdf, isPending: isExporting } = useExportSchoolGuidancePdfMutation();
 
-const onSaveTitle = handleSubmit((values) => {
+const onSaveTitle = handleSubmit((formValues) => {
   updateTitle(
-    { placementId: props.placementId, payload: { report_title: values.report_title.trim() } },
+    { placementId: props.placementId, payload: { report_title: formValues.report_title.trim() } },
     {
       onSuccess: (res) => {
         journal.value = res.data;
-        resetForm({ values: { report_title: res.data.report_title ?? values.report_title.trim() } });
+        resetForm({ values: { report_title: res.data.report_title ?? formValues.report_title.trim() } });
       },
     },
   );
@@ -82,15 +82,10 @@ const handleSignJournal = () => {
   <DetailSection :title="t('guidanceJournal.journal.title')" :description="t('guidanceJournal.journal.subtitle')" :icon="BookCheck">
     <div class="space-y-5">
       <form v-if="canEditTitle && !isSigned" class="flex flex-col gap-3 md:flex-row md:items-start" @submit.prevent="onSaveTitle">
-        <FormField v-slot="{ componentField }" name="report_title">
-          <FormItem class="flex-1">
-            <FormLabel>{{ t('guidanceJournal.reportTitle.label') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('guidanceJournal.reportTitle.placeholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="flex-1 space-y-2">
+          <Label>{{ t('guidanceJournal.reportTitle.label') }}</Label>
+          <Input v-model="values.report_title" :placeholder="t('guidanceJournal.reportTitle.placeholder')" />
+        </div>
         <Button type="submit" variant="navy" class="md:mt-6" :disabled="isSavingTitle">
           <Loader2 v-if="isSavingTitle" class="w-4 h-4 animate-spin" />
           <Save v-else class="w-4 h-4" />

@@ -2,7 +2,7 @@
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Badge } from '@/components/ui/badge';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import {
   DetailCallout,
   DetailEmptyState,

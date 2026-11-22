@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed, toRef, watch } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useCompanyInvitationsQuery } from '@/hooks/School/CompanyInvitations/companyInvitation.queries';
 import {
   useBulkCancelCompanyInvitationsMutation,
@@ -26,7 +28,6 @@ import {
   useResendCompanyInvitationMutation,
 } from '@/hooks/School/CompanyInvitations/companyInvitation.mutations';
 import { MailPlus, Send, ArrowLeft, Ban } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { BulkResult } from '@/types/api';
 import {
   COMPANY_INVITATION_STATUS_OPTIONS,
@@ -70,9 +71,15 @@ const { mutate: cancelInvitation, isPending: isCancelling } = useCancelCompanyIn
 const { mutate: bulkResend, isPending: isBulkResending } = useBulkResendCompanyInvitationsMutation();
 const { mutate: bulkCancel, isPending: isBulkCancelling } = useBulkCancelCompanyInvitationsMutation();
 
+const canResendRow = (invitation: CompanyInvitation) =>
+  invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
+
 const invitations = computed<CompanyInvitation[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectableIds = computed(() => invitations.value.filter(canResendRow).map((inv) => inv.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 
@@ -136,7 +143,6 @@ const statusLabel = (status: CompanyInvitationStatus) => {
   return te(key) ? t(key) : status;
 };
 
-/** Undangan yang belum diterima dan tautannya lewat masa berlaku ditampilkan sebagai kedaluwarsa, walau status di server masih Pending atau Sent. */
 const effectiveStatus = (invitation: CompanyInvitation): CompanyInvitationStatus =>
   invitation.is_expired && (invitation.status === 'Pending' || invitation.status === 'Sent') ? 'Expired' : invitation.status;
 
@@ -150,79 +156,6 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
     default: return 'outline';
   }
 };
-
-const canResendRow = (invitation: CompanyInvitation) =>
-  invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
-
-const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
-  ...(canResend.value ? [bulkSelectColumn<CompanyInvitation>({
-    selection,
-    rows: () => invitations.value,
-    title: t('schoolPeople.companyInvitations.selectAll'),
-    isSelectable: canResendRow
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    id: 'company',
-    header: t('schoolPeople.companyInvitations.columns.company'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.company_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.email)
-    ])
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPeople.shared.status'),
-    cell: ({ row }) => {
-      const status = effectiveStatus(row.original);
-      return h(Badge, { variant: statusVariant(status) }, () => statusLabel(status));
-    }
-  },
-  {
-    accessorKey: 'sent_at',
-    header: t('schoolPeople.companyInvitations.columns.sentAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.sent_at))
-  },
-  {
-    accessorKey: 'expires_at',
-    header: t('schoolPeople.companyInvitations.columns.expiresAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.expires_at))
-  },
-  {
-    accessorKey: 'accepted_at',
-    header: t('schoolPeople.companyInvitations.columns.acceptedAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.accepted_at))
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canResend.value && canResendRow(row.original) && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPeople.companyInvitations.actions.resend'),
-          disabled: isResending.value,
-          onClick: () => handleResend(row.original)
-        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' })),
-        canResend.value && canResendRow(row.original) && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPeople.companyInvitations.actions.cancel'),
-          disabled: isCancelling.value,
-          onClick: () => handleCancel(row.original)
-        }, () => h(Ban, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -253,20 +186,8 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="filters.search" :placeholder="t('schoolPeople.companyInvitations.searchPlaceholder')" />
           <Select v-model="filters.status">
@@ -281,12 +202,112 @@ const columns = computed<ColumnDef<CompanyInvitation>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canResend" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('schoolPeople.companyInvitations.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.companyInvitations.columns.company') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.status') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.companyInvitations.columns.sentAt') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.companyInvitations.columns.expiresAt') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.companyInvitations.columns.acceptedAt') }}</TableHead>
+              <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="invitations.length">
+              <TableRow v-for="(row, idx) in invitations" :key="row.id">
+                <TableCell v-if="canResend" class="text-center">
+                  <input
+                    v-if="canResendRow(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="!selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.company_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.email }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="statusVariant(effectiveStatus(row))">{{ statusLabel(effectiveStatus(row)) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.sent_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.expires_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.accepted_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canResend && canResendRow(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPeople.companyInvitations.actions.resend')"
+                      :disabled="isResending"
+                      @click="handleResend(row)"
+                    >
+                      <Send class="w-4 h-4 text-blue-600" />
+                    </Button>
+                    <Button
+                      v-if="canResend && canResendRow(row)"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPeople.companyInvitations.actions.cancel')"
+                      :disabled="isCancelling"
+                      @click="handleCancel(row)"
+                    >
+                      <Ban class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('schoolPeople.companyInvitations.bulkResultTitle')"      :result="bulkResult"
+      :title="t('schoolPeople.companyInvitations.bulkResultTitle')"
+      :result="bulkResult"
     />
   </div>
 </template>

@@ -3,20 +3,19 @@ import { formatDateLong as formatDate } from '@/lib/date'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useForm } from 'vee-validate'
+import { useZodForm } from '@/composables/Common/useZodForm'
 import * as z from 'zod'
 import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
-import AuthSplitLayout from '@/components/ui/AuthSplitLayout.vue'
+import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue'
 import { useVerifyCompanyInvitationQuery } from '@/hooks/Authentication/companyActivation.queries'
 import { useActivateCompanyMutation } from '@/hooks/Authentication/companyActivation.mutations'
 import type { ActivateCompanyPayload } from '@/types/Authentication/companyActivation'
 import type { AxiosError } from 'axios'
 import type { ApiErrorResponse } from '@/types/api'
-import { toast } from '@/lib/toast'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -42,16 +41,12 @@ const schema = computed(() => z.object({
   path: ['password_confirmation'],
 }))
 
-const form = useForm({
-  validationSchema: schema,
+const form = useZodForm({
+  schema,
   initialValues: { admin_name: '', position: '', phone: '', password: '', password_confirmation: '' },
 })
 
 const { mutate: activate, isPending } = useActivateCompanyMutation()
-
-const FORM_FIELDS = ['admin_name', 'position', 'phone', 'password', 'password_confirmation'] as const
-type ActivationFieldName = (typeof FORM_FIELDS)[number]
-const isFormField = (field: string): field is ActivationFieldName => (FORM_FIELDS as readonly string[]).includes(field)
 
 const onSubmit = form.handleSubmit((values) => {
   const payload: ActivateCompanyPayload = {
@@ -62,19 +57,7 @@ const onSubmit = form.handleSubmit((values) => {
     phone: values.phone.trim(),
   }
 
-  activate({ token: token.value, payload }, {
-    onError: (err: AxiosError<ApiErrorResponse>) => {
-      if (err.response?.status !== 422) return
-      const backendErrors = err.response.data?.errors
-      if (!backendErrors) {
-        toast.error(err.response.data?.message as string)
-        return
-      }
-      for (const field in backendErrors) {
-        if (isFormField(field)) form.setFieldError(field, backendErrors[field][0])
-      }
-    },
-  })
+  activate({ token: token.value, payload })
 })
 </script>
 
@@ -121,56 +104,31 @@ const onSubmit = form.handleSubmit((values) => {
         </li>
       </ul>
 
-      <form class="mt-6 grid gap-x-6 gap-y-0 md:grid-cols-2" @submit="onSubmit">
-        <FormField v-slot="{ componentField }" name="admin_name">
-          <FormItem class="relative pb-5 md:col-span-2">
-            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.adminName') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" autocomplete="name" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+      <form class="mt-6 grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
+        <div class="space-y-2 md:col-span-2">
+          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.adminName') }}</Label>
+          <Input v-model="form.values.admin_name" autocomplete="name" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="position">
-          <FormItem class="relative pb-5">
-            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.position') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.position') }}</Label>
+          <Input v-model="form.values.position" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="phone">
-          <FormItem class="relative pb-5">
-            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.phone') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.phone') }}</Label>
+          <Input v-model="form.values.phone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem class="relative pb-5">
-            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.password') }}</FormLabel>
-            <FormControl>
-              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.password') }}</Label>
+          <PasswordInput v-model="form.values.password" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="password_confirmation">
-          <FormItem class="relative pb-5">
-            <FormLabel class="text-sm font-medium text-slate-900">{{ t('auth.activate.confirm') }}</FormLabel>
-            <FormControl>
-              <PasswordInput v-bind="componentField" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
-            </FormControl>
-            <FormMessage class="absolute bottom-0 left-0 text-xs leading-4" />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.confirm') }}</Label>
+          <PasswordInput v-model="form.values.password_confirmation" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        </div>
 
         <Button type="submit" variant="navy" class="mt-2 h-11 w-full rounded-md text-sm font-semibold md:col-span-2" :disabled="isPending">
           <Loader2 v-if="isPending" class="size-5 animate-spin" />

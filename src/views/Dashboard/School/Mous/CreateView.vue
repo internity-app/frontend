@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import MouForm from './_components/MouForm.vue';
 import { useCreateMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { FileSignature } from '@lucide/vue';

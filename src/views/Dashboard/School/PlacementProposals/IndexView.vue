@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -16,10 +18,9 @@ import { usePlacementProposalsQuery } from '@/hooks/School/PlacementProposals/pl
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDate } from '@/lib/date';
 import { FileText, Plus, Eye, Layers } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_STATUS_OPTIONS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { PlacementProposal, PlacementProposalFilters, ProposalStatus } from '@/types/School/PlacementProposals/placementProposal';
 
@@ -53,6 +54,7 @@ const queryFilters = computed(() => {
 });
 
 const { data, isLoading } = usePlacementProposalsQuery(queryFilters);
+const items = computed<PlacementProposal[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 const { data: majorsData } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined) };
@@ -71,66 +73,8 @@ const handleResetFilters = () => {
 };
 
 const statusLabel = (status: ProposalStatus) => t(`schoolPlacement.proposals.status.${status}`);
-
-const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.proposals.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'proposal',
-    header: t('schoolPlacement.proposals.columns.proposal'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.proposal_number || t('schoolPlacement.proposals.noNumber')),
-      h('span', { class: 'text-xs text-slate-500' }, formatDate(row.original.created_at)),
-    ]),
-  },
-  {
-    id: 'company',
-    header: t('schoolPlacement.proposals.columns.company'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.company?.name || '-'),
-      row.original.company_branch ? h('span', { class: 'text-xs text-slate-500' }, row.original.company_branch.name) : null,
-    ]),
-  },
-  {
-    id: 'period',
-    header: t('schoolPlacement.proposals.columns.period'),
-    cell: ({ row }) => h('span', { class: 'text-xs text-slate-600' }, row.original.internship_period?.name || '-'),
-  },
-  {
-    id: 'students',
-    header: t('schoolPlacement.proposals.columns.students'),
-    cell: ({ row }) => {
-      const list = row.original.application_students;
-      const count = (status: string) => list.filter((s) => s.disposition_status === status).length;
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm text-slate-700' }, t('schoolPlacement.proposals.studentsTotal', { count: list.length })),
-        h('span', { class: 'text-xs text-slate-500' }, t('schoolPlacement.proposals.studentsSummary', {
-          pending: count('Pending'),
-          accepted: count('Accepted'),
-          rejected: count('Rejected'),
-        })),
-      ]);
-    },
-  },
-  {
-    accessorKey: 'status',
-    header: t('schoolPlacement.proposals.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: PROPOSAL_STATUS_VARIANTS[row.original.status] }, () => statusLabel(row.original.status)),
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.proposals.columns.actions'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon',
-      title: t('schoolPlacement.proposals.index.detail'),
-      onClick: () => router.push({ name: 'school.placement-proposals.detail', params: { id: row.original.id } }),
-    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-  },
-]);
+const dispositionCount = (row: PlacementProposal, status: string) =>
+  row.application_students.filter((s) => s.disposition_status === status).length;
 </script>
 
 <template>
@@ -152,20 +96,8 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -211,7 +143,83 @@ const columns = computed<ColumnDef<PlacementProposal>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolPlacement.proposals.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.proposal') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.company') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.period') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.students') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.status') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.proposals.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.proposal_number || t('schoolPlacement.proposals.noNumber') }}</span>
+                    <span class="text-xs text-slate-500">{{ formatDate(row.created_at) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.company?.name || '-' }}</span>
+                    <span v-if="row.company_branch" class="text-xs text-slate-500">{{ row.company_branch.name }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ t('schoolPlacement.proposals.studentsTotal', { count: row.application_students.length }) }}</span>
+                    <span class="text-xs text-slate-500">
+                      {{ t('schoolPlacement.proposals.studentsSummary', {
+                        pending: dispositionCount(row, 'Pending'),
+                        accepted: dispositionCount(row, 'Accepted'),
+                        rejected: dispositionCount(row, 'Rejected'),
+                      }) }}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="PROPOSAL_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    :title="t('schoolPlacement.proposals.index.detail')"
+                    @click="router.push({ name: 'school.placement-proposals.detail', params: { id: row.id } })"
+                  >
+                    <Eye class="w-4 h-4 text-slate-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

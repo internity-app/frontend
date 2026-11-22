@@ -2,21 +2,19 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
-import { 
-  FormControl, FormField, FormItem, FormLabel, FormMessage 
-} from '@/components/ui/form';
 import { useLegalDocumentDetailQuery } from '@/hooks/Platform/LegalDocuments/legalDocument.queries';
 import { useUpdateLegalDocumentMutation } from '@/hooks/Platform/LegalDocuments/legalDocument.mutations';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { UpdateLegalDocumentPayload, LegalDocumentType } from '@/types/Platform/LegalDocuments/legalDocument';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const route = useRoute();
@@ -35,8 +33,8 @@ const formSchema = computed(() => z.object({
   content: z.string({ required_error: t('platform.legalDocuments.edit.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.edit.validation.contentRequired')),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     title: '',
     version: '',
@@ -89,62 +87,40 @@ const onSubmit = form.handleSubmit((values) => {
     </div>
 
     <div v-else class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <form @submit="onSubmit" class="space-y-6">
+      <form @submit.prevent="onSubmit" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ field }" name="title">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.legalDocuments.edit.titleLabel') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="field" :placeholder="t('platform.legalDocuments.edit.titlePlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.legalDocuments.edit.titleLabel') }}</Label>
+            <Input v-model="form.values.title" :placeholder="t('platform.legalDocuments.edit.titlePlaceholder')" />
+          </div>
 
-          <FormField v-slot="{ field }" name="version">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.legalDocuments.edit.versionLabel') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="field" :placeholder="t('platform.legalDocuments.edit.versionPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.legalDocuments.edit.versionLabel') }}</Label>
+            <Input v-model="form.values.version" :placeholder="t('platform.legalDocuments.edit.versionPlaceholder')" />
+          </div>
         </div>
 
         <div class="space-y-2 md:w-1/2">
-          <FormField v-slot="{ componentField }" name="type">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.legalDocuments.edit.typeLabel') }}</FormLabel>
-              <Select v-bind="componentField">
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue :placeholder="t('platform.legalDocuments.edit.typePlaceholder')" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
-                  <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <Label>{{ t('platform.legalDocuments.edit.typeLabel') }}</Label>
+          <Select :model-value="form.values.type" @update:model-value="(val) => (form.values.type = val as LegalDocumentType)">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('platform.legalDocuments.edit.typePlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="terms_and_conditions">{{ t('platform.legalDocuments.type.terms_and_conditions') }}</SelectItem>
+              <SelectItem value="privacy_policy">{{ t('platform.legalDocuments.type.privacy_policy') }}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <FormField v-slot="{ componentField }" name="content">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('platform.legalDocuments.edit.contentLabel') }}</FormLabel>
-            <FormControl>
-              <Textarea
-                v-bind="componentField"
-                rows="15"
-                :placeholder="t('platform.legalDocuments.edit.contentPlaceholder')"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.legalDocuments.edit.contentLabel') }}</Label>
+          <Textarea
+            v-model="form.values.content"
+            rows="15"
+            :placeholder="t('platform.legalDocuments.edit.contentPlaceholder')"
+          />
+        </div>
 
         <div class="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" @click="router.push('/dashboard/platform/legal-documents')">

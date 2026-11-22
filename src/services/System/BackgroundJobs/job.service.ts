@@ -1,5 +1,5 @@
 import axios from 'axios';
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types/api';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ExportBatch, ExportBatchFilters, ImportBatch } from '@/types/System/BackgroundJobs/job';

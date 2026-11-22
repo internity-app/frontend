@@ -1,24 +1,25 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useDeleteAssessmentTemplateMutation, useUpdateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { ClipboardList, Plus, Edit, Trash2, Power } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { ASSESSOR_MODES, type AssessmentTemplate, type AssessmentTemplateFilters, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 type StatusFilter = 'all' | 'active' | 'inactive';
@@ -60,6 +61,7 @@ const { data, isLoading } = useAssessmentTemplatesQuery(queryFilters);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: deleteTemplate, isPending: isDeleting } = useDeleteAssessmentTemplateMutation();
 const { mutate: updateTemplate, isPending: isUpdating } = useUpdateAssessmentTemplateMutation();
+const items = computed<AssessmentTemplate[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' || modeFilter.value !== 'all' || statusFilter.value !== 'all'
@@ -81,78 +83,8 @@ const handleDelete = (id: number) => {
   }, () => deleteTemplate(id));
 };
 
-const targetLabel = (isAll: boolean, items: Array<{ name: string }> | undefined, allKey: string) =>
-  isAll ? t(allKey) : (items ?? []).map((item) => item.name).join(', ') || '-';
-
-const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('assessment.common.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'name',
-    header: t('assessment.templates.index.columns.name'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.name),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.internship_period?.name || '-')
-    ])
-  },
-  {
-    id: 'mode',
-    header: t('assessment.templates.index.columns.mode'),
-    cell: ({ row }) => h(Badge, { variant: MODE_VARIANTS[row.original.assessor_mode] }, () => t(`assessment.mode.${row.original.assessor_mode}`))
-  },
-  {
-    id: 'majors',
-    header: t('assessment.templates.index.columns.majors'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, targetLabel(row.original.is_all_majors, row.original.majors, 'assessment.templates.index.allMajors'))
-  },
-  {
-    id: 'companies',
-    header: t('assessment.templates.index.columns.companies'),
-    cell: ({ row }) => h('span', { class: 'text-sm' }, targetLabel(row.original.is_all_companies, row.original.companies, 'assessment.templates.index.allCompanies'))
-  },
-  {
-    id: 'components',
-    header: t('assessment.templates.index.columns.components'),
-    cell: ({ row }) => h(Badge, { variant: 'secondary' }, () => t('assessment.templates.index.componentsCount', { count: row.original.components?.length ?? 0 }))
-  },
-  {
-    id: 'status',
-    header: t('assessment.templates.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => t(`assessment.templates.status.${row.original.is_active ? 'active' : 'inactive'}`))
-  },
-  {
-    id: 'actions',
-    header: t('assessment.common.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t(row.original.is_active ? 'assessment.templates.index.deactivate' : 'assessment.templates.index.activate'),
-        disabled: isUpdating.value,
-        onClick: () => updateTemplate({ id: row.original.id, payload: { is_active: !row.original.is_active } })
-      }, () => h(Power, { class: row.original.is_active ? 'w-4 h-4 text-teal-600' : 'w-4 h-4 text-slate-500' })),
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('assessment.common.edit'),
-        onClick: () => router.push({ name: 'school.assessment-templates.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && !row.original.has_assessments && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('assessment.common.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original.id)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
+const targetLabel = (isAll: boolean, targetItems: Array<{ name: string }> | undefined, allKey: string) =>
+  isAll ? t(allKey) : (targetItems ?? []).map((item) => item.name).join(', ') || '-';
 </script>
 
 <template>
@@ -169,20 +101,8 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="filterOptions?.data?.academic_years || []"
@@ -209,7 +129,100 @@ const columns = computed<ColumnDef<AssessmentTemplate>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('assessment.common.number') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.name') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.mode') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.majors') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.companies') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.components') }}</TableHead>
+              <TableHead>{{ t('assessment.templates.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('assessment.common.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.name }}</span>
+                    <span class="text-xs text-slate-500">{{ row.internship_period?.name || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="MODE_VARIANTS[row.assessor_mode]">{{ t(`assessment.mode.${row.assessor_mode}`) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ targetLabel(row.is_all_majors, row.majors, 'assessment.templates.index.allMajors') }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm">{{ targetLabel(row.is_all_companies, row.companies, 'assessment.templates.index.allCompanies') }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary">{{ t('assessment.templates.index.componentsCount', { count: row.components?.length ?? 0 }) }}</Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ t(`assessment.templates.status.${row.is_active ? 'active' : 'inactive'}`) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t(row.is_active ? 'assessment.templates.index.deactivate' : 'assessment.templates.index.activate')"
+                      :disabled="isUpdating"
+                      @click="updateTemplate({ id: row.id, payload: { is_active: !row.is_active } })"
+                    >
+                      <Power :class="row.is_active ? 'w-4 h-4 text-teal-600' : 'w-4 h-4 text-slate-500'" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('assessment.common.edit')"
+                      @click="router.push({ name: 'school.assessment-templates.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && !row.has_assessments"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('assessment.common.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

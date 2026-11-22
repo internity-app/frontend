@@ -1,23 +1,24 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { intlLocale } from '@/lib/locale';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useCalendarOverridesQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
 import { useDeleteCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
 import { CalendarOff, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import {
@@ -71,6 +72,7 @@ const queryFilters = computed<CalendarOverrideFilters>(() => {
 
 const { data, isLoading } = useCalendarOverridesQuery(queryFilters);
 const { mutate: deleteOverride, isPending: isDeleting } = useDeleteCalendarOverrideMutation();
+const items = computed<CalendarOverride[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(
   () => companyId.value !== undefined || branchId.value !== undefined || overrideType.value !== undefined
@@ -123,59 +125,6 @@ function formatRange(item: CalendarOverride) {
     ? formatDate(item.start_date)
     : `${formatDate(item.start_date)} - ${formatDate(item.end_date)}`;
 }
-
-const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyOps.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'branch',
-    header: t('companyOps.shared.branch'),
-    cell: ({ row }) => h('span', { class: 'font-bold text-navy-internity' }, row.original.branch_name || '-')
-  },
-  {
-    id: 'range',
-    header: t('companyOps.calendarOverrides.columns.dateRange'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm text-slate-700' }, formatRange(row.original)),
-      h('span', { class: 'text-xs text-slate-500' }, t('companyOps.shared.daysCount', { count: dayCount(row.original) }))
-    ])
-  },
-  {
-    id: 'type',
-    header: t('companyOps.calendarOverrides.columns.type'),
-    cell: ({ row }) => {
-      const isHoliday = row.original.override_type === 'Holiday';
-      return h(Badge, { variant: isHoliday ? 'destructive' : 'success' }, () => typeLabel(row.original.override_type));
-    }
-  },
-  {
-    id: 'notes',
-    header: t('companyOps.calendarOverrides.columns.notes'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600 line-clamp-2' }, row.original.notes || '-')
-  },
-  {
-    id: 'actions',
-    header: t('companyOps.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'outline',
-        size: 'icon',
-        title: t('companyOps.shared.edit'),
-        onClick: () => router.push({ name: 'company.calendar-overrides.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('common.actions.delete'),
-        disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -192,20 +141,8 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AsyncSelect
             v-if="showCompanyFilter"
@@ -239,7 +176,82 @@ const columns = computed<ColumnDef<CalendarOverride>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('companyOps.shared.no') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.branch') }}</TableHead>
+              <TableHead>{{ t('companyOps.calendarOverrides.columns.dateRange') }}</TableHead>
+              <TableHead>{{ t('companyOps.calendarOverrides.columns.type') }}</TableHead>
+              <TableHead>{{ t('companyOps.calendarOverrides.columns.notes') }}</TableHead>
+              <TableHead>{{ t('companyOps.shared.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-bold text-navy-internity">{{ row.branch_name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm text-slate-700">{{ formatRange(row) }}</span>
+                    <span class="text-xs text-slate-500">{{ t('companyOps.shared.daysCount', { count: dayCount(row) }) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.override_type === 'Holiday' ? 'destructive' : 'success'">
+                    {{ typeLabel(row.override_type) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="line-clamp-2 text-sm text-slate-600">{{ row.notes || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('companyOps.shared.edit')"
+                      @click="router.push({ name: 'company.calendar-overrides.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('common.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
   </div>
 </template>

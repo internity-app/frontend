@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
+import { toLocalDate } from '@/lib/date';
 import { getPlacementLocation, studentOptionDetails } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
@@ -51,10 +52,7 @@ const studentChoices = computed(() => {
   );
 });
 const isLoadingChoices = computed(() => isFetchingAllocations.value || isFetchingPlacements.value);
-
-const toLocalDate = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const todayString = toLocalDate(new Date());
+const todayString = toLocalDate();
 
 const schema = computed(() => z.object({
   student_id: z.number({
@@ -71,8 +69,8 @@ interface ManualFormValues {
   notes: string;
 }
 
-const { handleSubmit, setFieldValue, resetForm, values } = useForm<ManualFormValues>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<ManualFormValues>({
+  schema,
   initialValues: { student_id: undefined, date: todayString, notes: '' },
 });
 
@@ -102,43 +100,28 @@ const onSubmit = handleSubmit((formValues) => {
       </DialogHeader>
 
       <form id="manual-attendance-form" class="space-y-4" @submit.prevent="onSubmit">
-        <FormField name="student_id">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.student') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="studentSearch"
-                :model-value="values.student_id ?? null"
-                :options="studentChoices"
-                :loading="isLoadingChoices"
-                :placeholder="t('studentAttendance.attendances.manualDialog.selectStudent')"
-                @update:model-value="(val) => setFieldValue('student_id', val === null ? undefined : Number(val))"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.manualDialog.student') }}</Label>
+          <AsyncSelect
+            v-model:search="studentSearch"
+            :model-value="values.student_id ?? null"
+            :options="studentChoices"
+            :loading="isLoadingChoices"
+            :placeholder="t('studentAttendance.attendances.manualDialog.selectStudent')"
+            @update:model-value="(val) => { values.student_id = val === null ? undefined : Number(val); }"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="date">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.date') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" :max="todayString" class="w-full" />
-            </FormControl>
-            <FormDescription>{{ t('studentAttendance.attendances.manualDialog.dateHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.manualDialog.date') }}</Label>
+          <DateInput v-model="values.date" :max="todayString" class="w-full" />
+          <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.manualDialog.dateHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem>
-            <FormLabel>{{ t('studentAttendance.attendances.manualDialog.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentAttendance.attendances.manualDialog.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentAttendance.attendances.manualDialog.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('studentAttendance.attendances.manualDialog.notesPlaceholder')" />
+        </div>
       </form>
 
       <DialogFooter>

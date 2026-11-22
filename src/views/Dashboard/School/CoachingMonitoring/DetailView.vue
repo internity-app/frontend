@@ -3,16 +3,16 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { AlertCircle, Edit, FileText, ImageOff, Loader2, MessageSquareText } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateTimeShort } from '@/lib/date';
 import { formatFileSize } from '@/lib/file';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCoachingMonitoringDetailQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
-import { COACHING_MONITORING_CATEGORY_BADGE } from './_components/coachingMonitoringHelpers';
+import { COACHING_MONITORING_CATEGORY_BADGE } from '@/lib/display';
 import type { CoachingMonitoringAttachment } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 
 const { t, te } = useI18n();
@@ -47,7 +47,6 @@ const facts = computed(() => {
   ];
 });
 
-/** Foto bersifat opsional pada form tambah, dan berkas non-gambar tetap ditampilkan sebagai tautan unduhan. */
 const attachments = computed(() => record.value?.attachments ?? []);
 const imageAttachments = computed(() => attachments.value.filter((item) => isImage(item)));
 

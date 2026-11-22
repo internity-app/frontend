@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { h, ref, computed, watch, watchEffect } from 'vue';
+import { ref, computed, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
@@ -19,15 +19,14 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
 import {
-  FormControl, FormField, FormItem, FormLabel, FormMessage
-} from '@/components/ui/form';
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useAppFeedbacksQuery, useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
 import { useUpdateAppFeedbackStatusMutation } from '@/hooks/Platform/AppFeedbacks/appFeedback.mutations';
 import { MessageSquare, Eye, Send, Save, Loader2 } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackStatus } from '@/types/Platform/AppFeedbacks/appFeedback';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -55,6 +54,7 @@ const queryFilters = computed(() => {
 
 const { data, isLoading } = useAppFeedbacksQuery(queryFilters);
 const { mutate: updateStatus, isPending } = useUpdateAppFeedbackStatusMutation();
+const items = computed<AppFeedback[]>(() => data.value?.data?.data ?? []);
 
 const hasActiveFilters = computed(() => {
   return (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
@@ -82,8 +82,8 @@ const formSchema = computed(() => z.object({
   admin_notes: z.string().optional(),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     status: undefined,
     admin_notes: '',
@@ -123,57 +123,6 @@ const onModalSubmit = form.handleSubmit((values) => {
     }
   });
 });
-
-const columns = computed<ColumnDef<AppFeedback>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('platform.appFeedbacks.index.columns.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'user.full_name',
-    header: t('platform.appFeedbacks.index.columns.user'),
-    cell: ({ row }) => h('span', row.original.user?.full_name || t('platform.appFeedbacks.anonymous')),
-  },
-  {
-    accessorKey: 'category',
-    header: t('platform.appFeedbacks.index.columns.category'),
-    cell: ({ row }) => h('span', getCategoryLabel(row.original.category)),
-  },
-  {
-    accessorKey: 'status',
-    header: t('platform.appFeedbacks.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: APP_FEEDBACK_STATUS_VARIANTS[row.original.status] ?? 'outline' }, () => getStatusLabel(row.original.status)),
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('platform.appFeedbacks.index.columns.createdAt'),
-    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
-  },
-  {
-    id: 'actions',
-    header: t('platform.appFeedbacks.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.appFeedbacks.index.viewDetail'),
-          onClick: () => router.push({ name: 'platform.app-feedbacks.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.appFeedbacks.index.respond'),
-          onClick: () => openResponseModal(row.original)
-        }, () => h(Send, { class: 'w-4 h-4 text-blue-600' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -181,11 +130,8 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
     <PageHeader :title="t('platform.appFeedbacks.index.title')" :subtitle="t('platform.appFeedbacks.index.subtitle')"
       :icon="MessageSquare" />
 
-    <BaseTable :columns="columns" :data="data?.data?.data || []" :is-loading="isLoading" :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1" :total-data="data?.data?.meta?.total" :per-page="perPage"
-      :can-previous-page="pageIndex > 1" :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange" @update:per-page="handlePerPageChange">
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="filters.search" :placeholder="t('platform.appFeedbacks.index.searchPlaceholder')" />
           <Select v-model="filters.category">
@@ -222,8 +168,72 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('platform.appFeedbacks.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('platform.appFeedbacks.index.columns.user') }}</TableHead>
+              <TableHead>{{ t('platform.appFeedbacks.index.columns.category') }}</TableHead>
+              <TableHead>{{ t('platform.appFeedbacks.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('platform.appFeedbacks.index.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('platform.appFeedbacks.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.user?.full_name || t('platform.appFeedbacks.anonymous') }}</TableCell>
+                <TableCell>{{ getCategoryLabel(row.category) }}</TableCell>
+                <TableCell>
+                  <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[row.status] ?? 'outline'">
+                    {{ getStatusLabel(row.status) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ formatDate(row.created_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.appFeedbacks.index.viewDetail')"
+                      @click="router.push({ name: 'platform.app-feedbacks.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.appFeedbacks.index.respond')"
+                      @click="openResponseModal(row)"
+                    >
+                      <Send class="w-4 h-4 text-blue-600" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <Dialog :open="isResponseModalOpen" @update:open="isResponseModalOpen = $event">
       <DialogContent class="overflow-x-hidden wrap-break-words">
@@ -236,41 +246,32 @@ const columns = computed<ColumnDef<AppFeedback>[]>(() => [
 
         <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
         <form v-else @submit.prevent="onModalSubmit" class="space-y-4 py-4">
-          <FormField name="status">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.appFeedbacks.index.dialog.statusLabel') }}</FormLabel>
-              <Select :model-value="form.values.status"
-                @update:model-value="form.setFieldValue('status', $event as AppFeedbackStatus)">
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue :placeholder="t('platform.appFeedbacks.index.dialog.statusPlaceholder')" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
-                  <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
-                  <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
-                  <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.appFeedbacks.index.dialog.statusLabel') }}</Label>
+            <Select
+              :model-value="form.values.status"
+              @update:model-value="(val) => (form.values.status = val as AppFeedbackStatus)"
+            >
+              <SelectTrigger>
+                <SelectValue :placeholder="t('platform.appFeedbacks.index.dialog.statusPlaceholder')" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">{{ t('feedback.status.pending') }}</SelectItem>
+                <SelectItem value="in_investigation">{{ t('feedback.status.in_investigation') }}</SelectItem>
+                <SelectItem value="resolved">{{ t('feedback.status.resolved') }}</SelectItem>
+                <SelectItem value="rejected">{{ t('feedback.status.rejected') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField name="admin_notes">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.appFeedbacks.adminNotes') }}</FormLabel>
-              <FormControl>
-                <Textarea
-                  :model-value="form.values.admin_notes"
-                  @update:model-value="form.setFieldValue('admin_notes', $event as string)"
-                  :placeholder="t('platform.appFeedbacks.index.dialog.notesPlaceholder')"
-                  rows="4"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.appFeedbacks.adminNotes') }}</Label>
+            <Textarea
+              v-model="form.values.admin_notes"
+              :placeholder="t('platform.appFeedbacks.index.dialog.notesPlaceholder')"
+              rows="4"
+            />
+          </div>
 
           <div class="flex justify-end pt-4">
             <Button type="submit" variant="navy" :disabled="isPending">

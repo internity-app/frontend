@@ -2,13 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import QuestionAnswerForm, { type AnswerPayload } from '@/components/ui/question/QuestionAnswerForm.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import QuestionAnswerForm, { type AnswerPayload } from '@/components/shared/question/QuestionAnswerForm.vue';
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useSubmitStudentFeedbackMutation, useUpdateStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import { useAuthStore } from '@/stores/auth';
-import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import SubmittedNotice from '@/components/shared/question/SubmittedNotice.vue';
 import { ClipboardCheck, Loader2 } from '@lucide/vue';
 
 const { t } = useI18n();
@@ -23,9 +23,6 @@ const queryPlacement = computed(() => {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 });
 
-/**
- * Backend menolak penempatan yang periodenya berbeda dari periode survei, jadi penempatan dipilih yang sama periodenya.
- */
 const surveyPeriodId = ref<number | undefined>(undefined);
 const placementId = computed(() =>
   queryPlacement.value

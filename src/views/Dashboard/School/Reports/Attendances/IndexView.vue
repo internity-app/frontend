@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import * as z from 'zod';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -17,8 +19,7 @@ import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from
 import ExportDialog from './_components/ExportDialog.vue';
 import { CalendarCheck, Download } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
-import { useAuthStore } from '@/stores/auth';
-import type { ColumnDef } from '@tanstack/vue-table';
+import { useAuthStore } from '@/lib/stores/auth';
 import type {
   AttendanceReport,
   AttendanceReportFilters,
@@ -30,15 +31,9 @@ import type {
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-/**
- * Sama dengan ExportAttendanceReportRequest di backend: izin ekspor atau salah satu izin baca.
- */
 const canExport = computed(() => authStore.hasPermission('rekap-attendances:export')
   || authStore.hasPermission('attendances:read')
   || authStore.hasPermission('rekap-attendances:read'));
-/**
- * Endpoint filter-options butuh `attendances:read` (berbeda dari `rekap-attendances:read`).
- */
 const canReadFilterOptions = computed(() => authStore.hasPermission('attendances:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -97,6 +92,7 @@ const optionParams = computed<AttendanceReportFilterOptionsParams>(() => {
 });
 
 const { data, isLoading } = useAttendanceReportsQuery(queryFilters);
+const items = computed<AttendanceReport[]>(() => data.value?.data?.data ?? []);
 const { data: reportOptions } = canReadFilterOptions.value ? useAttendanceReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
 
 const academicYears = computed(() => reportOptions.value?.data?.academic_years ?? []);
@@ -149,49 +145,6 @@ const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: Badge
   { key: 'permission', variant: 'teal' },
   { key: 'alfa', variant: 'destructive' },
 ];
-
-const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolReports.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('schoolReports.shared.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.nis || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('schoolReports.shared.classMajor'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity' }, row.original.class_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.major_name || '-'),
-    ]),
-  },
-  {
-    id: 'placement',
-    header: t('schoolReports.shared.placement'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, getPlacementLabel(row.original)),
-  },
-  {
-    id: 'supervisor',
-    header: t('schoolReports.shared.supervisor'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700' }, row.original.school_supervisor_name || '-'),
-  },
-  {
-    id: 'summary',
-    header: t('schoolReports.reports.attendances.summary'),
-    cell: ({ row }) => h(
-      'div',
-      { class: 'flex flex-wrap gap-1' },
-      SUMMARY_BADGES.map((b) => h(Badge, { key: b.key, variant: b.variant }, () => `${t(`schoolReports.reports.attendances.summaryLabels.${b.key}`)}: ${row.original.attendance_summary[b.key]}`))
-    ),
-  },
-]);
 </script>
 
 <template>
@@ -208,20 +161,8 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             :academic-years="academicYears"
@@ -285,8 +226,68 @@ const columns = computed<ColumnDef<AttendanceReport>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolReports.shared.no') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.student') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.classMajor') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.placement') }}</TableHead>
+              <TableHead>{{ t('schoolReports.shared.supervisor') }}</TableHead>
+              <TableHead>{{ t('schoolReports.reports.attendances.summary') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.student_id ?? idx">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.nis || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-semibold text-navy-internity">{{ row.class_name || '-' }}</span>
+                    <span class="text-xs text-slate-500">{{ row.major_name || '-' }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ getPlacementLabel(row) }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-700">{{ row.school_supervisor_name || '-' }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex flex-wrap gap-1">
+                    <Badge v-for="b in SUMMARY_BADGES" :key="b.key" :variant="b.variant">
+                      {{ t(`schoolReports.reports.attendances.summaryLabels.${b.key}`) }}: {{ row.attendance_summary[b.key] }}
+                    </Badge>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ExportDialog v-model:open="showExportDialog" :filters="baseFilters" />
   </div>

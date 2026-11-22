@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import WorkScheduleForm from './_components/WorkScheduleForm.vue';
 import { useWorkScheduleDetailQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useUpdateWorkScheduleMutation } from '@/hooks/Company/WorkSchedules/workSchedule.mutations';

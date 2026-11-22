@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, h, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import {
   DetailCallout,
   DetailEmptyState,
@@ -16,9 +15,12 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { Badge } from '@/components/ui/badge';
 import ProposalDispositionDialog from './_components/ProposalDispositionDialog.vue';
 import ProposalReviewDialog from './_components/ProposalReviewDialog.vue';
@@ -28,14 +30,12 @@ import {
   useUploadProposalLetterMutation,
   useUploadProposalReplyLetterMutation,
 } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { Building2, CalendarRange, Check, ClipboardCheck, FileText, Loader2, Mail, Paperclip, UploadCloud, UserRound, Users, X } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 
-/** Mengikuti UploadProposalLetterRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const route = useRoute();
@@ -122,74 +122,6 @@ const openDisposition = (entry: ProposalStudent, decision: ProposalDecision) => 
   dialogDecision.value = decision;
   dialogOpen.value = true;
 };
-
-const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.proposals.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('schoolPlacement.proposals.detail.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('schoolPlacement.proposals.detail.columns.class'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.student?.class?.name || '-'),
-  },
-  {
-    id: 'disposition',
-    header: t('schoolPlacement.proposals.detail.columns.disposition'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col items-start gap-1' }, [
-      h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[row.original.disposition_status] }, () => t(`schoolPlacement.proposals.disposition.status.${row.original.disposition_status}`)),
-      row.original.disposition_notes ? h('span', { class: 'text-xs text-slate-500' }, row.original.disposition_notes) : null,
-    ]),
-  },
-  {
-    id: 'companyAnswer',
-    header: t('schoolPlacement.proposals.detail.columns.companyAnswer'),
-    cell: ({ row }) => {
-      const entry = row.original;
-      if (!entry.company_response_status) {
-        return h('span', { class: 'text-xs text-slate-500' }, entry.answer_source === 'school'
-          ? t('schoolPlacement.proposals.detail.answerSource.school')
-          : t('schoolPlacement.proposals.detail.companyAnswerNone'));
-      }
-      return h('div', { class: 'flex flex-col items-start gap-1' }, [
-        h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[entry.company_response_status] }, () => t(`schoolPlacement.proposals.disposition.status.${entry.company_response_status}`)),
-        entry.company_response_notes ? h('span', { class: 'text-xs text-slate-500' }, entry.company_response_notes) : null,
-        entry.company_responded_at ? h('span', { class: 'text-xs text-slate-400' }, formatDateTime(entry.company_responded_at)) : null,
-      ]);
-    },
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.proposals.columns.actions'),
-    cell: ({ row }) => {
-      const entry = row.original;
-      if (entry.disposition_status === 'Pending') {
-        if (!canUpdate.value) return null;
-        return h('div', { class: 'flex gap-2' }, [
-          h(Button, { variant: 'teal', size: 'sm', onClick: () => openDisposition(entry, 'Accepted') }, () => [h(Check, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.accept')]),
-          h(Button, { variant: 'destructive', size: 'sm', onClick: () => openDisposition(entry, 'Rejected') }, () => [h(X, { class: 'w-4 h-4' }), t('schoolPlacement.proposals.detail.reject')]),
-        ]);
-      }
-      if (entry.internship_placement_id) {
-        return h(Button, {
-          variant: 'outline',
-          size: 'sm',
-          onClick: () => router.push({ name: 'school.placements.detail', params: { id: entry.internship_placement_id as number } }),
-        }, () => t('schoolPlacement.proposals.detail.viewPlacement'));
-      }
-      return null;
-    },
-  },
-]);
 </script>
 
 <template>
@@ -370,7 +302,79 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           :icon="Users"
           :padded="false"
         >
-          <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" flush />
+          <div class="relative overflow-hidden bg-white">
+            <Table :loading="false">
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="text-center">{{ t('schoolPlacement.proposals.columns.no') }}</TableHead>
+                  <TableHead>{{ t('schoolPlacement.proposals.detail.columns.student') }}</TableHead>
+                  <TableHead>{{ t('schoolPlacement.proposals.detail.columns.class') }}</TableHead>
+                  <TableHead>{{ t('schoolPlacement.proposals.detail.columns.disposition') }}</TableHead>
+                  <TableHead>{{ t('schoolPlacement.proposals.detail.columns.companyAnswer') }}</TableHead>
+                  <TableHead>{{ t('schoolPlacement.proposals.columns.actions') }}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <template v-if="proposal.application_students.length">
+                  <TableRow v-for="(row, idx) in proposal.application_students" :key="row.id">
+                    <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                    <TableCell>
+                      <div class="flex flex-col">
+                        <span class="font-bold text-navy-internity">{{ row.student?.full_name || '-' }}</span>
+                        <span class="text-xs text-slate-500">{{ row.student?.student_number || '-' }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span class="text-sm text-slate-600">{{ row.student?.class?.name || '-' }}</span>
+                    </TableCell>
+                    <TableCell>
+                      <div class="flex flex-col items-start gap-1">
+                        <Badge :variant="PROPOSAL_DISPOSITION_VARIANTS[row.disposition_status]">
+                          {{ t(`schoolPlacement.proposals.disposition.status.${row.disposition_status}`) }}
+                        </Badge>
+                        <span v-if="row.disposition_notes" class="text-xs text-slate-500">{{ row.disposition_notes }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span v-if="!row.company_response_status" class="text-xs text-slate-500">
+                        {{ row.answer_source === 'school'
+                          ? t('schoolPlacement.proposals.detail.answerSource.school')
+                          : t('schoolPlacement.proposals.detail.companyAnswerNone') }}
+                      </span>
+                      <div v-else class="flex flex-col items-start gap-1">
+                        <Badge :variant="PROPOSAL_DISPOSITION_VARIANTS[row.company_response_status]">
+                          {{ t(`schoolPlacement.proposals.disposition.status.${row.company_response_status}`) }}
+                        </Badge>
+                        <span v-if="row.company_response_notes" class="text-xs text-slate-500">{{ row.company_response_notes }}</span>
+                        <span v-if="row.company_responded_at" class="text-xs text-slate-400">{{ formatDateTime(row.company_responded_at) }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div v-if="row.disposition_status === 'Pending' && canUpdate" class="flex gap-2">
+                        <Button variant="teal" size="sm" @click="openDisposition(row, 'Accepted')">
+                          <Check class="w-4 h-4" />
+                          {{ t('schoolPlacement.proposals.detail.accept') }}
+                        </Button>
+                        <Button variant="destructive" size="sm" @click="openDisposition(row, 'Rejected')">
+                          <X class="w-4 h-4" />
+                          {{ t('schoolPlacement.proposals.detail.reject') }}
+                        </Button>
+                      </div>
+                      <Button
+                        v-else-if="row.disposition_status !== 'Pending' && row.internship_placement_id"
+                        variant="outline"
+                        size="sm"
+                        @click="router.push({ name: 'school.placements.detail', params: { id: Number(row.internship_placement_id) } })"
+                      >
+                        {{ t('schoolPlacement.proposals.detail.viewPlacement') }}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                </template>
+                <TableEmpty v-else />
+              </TableBody>
+            </Table>
+          </div>
         </DetailSection>
       </DetailLayout>
     </template>

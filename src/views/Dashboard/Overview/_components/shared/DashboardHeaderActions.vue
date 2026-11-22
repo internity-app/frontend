@@ -13,7 +13,6 @@ const props = defineProps<{
   actions: DashboardAction[];
 }>();
 
-/** Hanya tombol pertama yang lolos izin menjadi tombol utama, sisanya pendamping. */
 const shown = computed(() => props.actions.filter((action) => action.visible));
 </script>
 

@@ -2,18 +2,18 @@
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { optionalNumericInput } from '@/lib/utils';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import AssessmentScoreEditor from '@/components/assessment/AssessmentScoreEditor.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScoreEditor.vue';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAssessmentDetailQuery, useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { useCorrectAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
-import { editableLeafIds, type ScoreMap } from '@/lib/assessment';
-import { useAuthStore } from '@/stores/auth';
+import { editableLeafIds, type ScoreMap } from '@/lib/domain/assessment';
+import { useAuthStore } from '@/lib/stores/auth';
 import { ClipboardCheck, Loader2, Save, X } from '@lucide/vue';
 import type { AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
@@ -34,7 +34,6 @@ const components = computed(() => detail.value?.assessment_template?.components 
 const sides: AssessorSide[] = ['school', 'company'];
 const leafIds = computed(() => editableLeafIds(components.value, sides));
 
-/** Nilai jurusan (dan semua nilai pada penempatan bertipe sekolah) wajib terisi; nilai perusahaan hanya boleh dikoreksi. */
 const requiredIds = computed(() => {
   const isSchoolPlacement = detail.value?.internship_placement?.placement_type === 'School';
   return new Set(editableLeafIds(components.value, isSchoolPlacement ? sides : ['school']));
@@ -62,8 +61,8 @@ const schema = computed(() => z.object({
   });
 }));
 
-const { handleSubmit, resetForm, values } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
   initialValues: { school_notes: null, scores: [] },
 });
 
@@ -76,6 +75,11 @@ watch(detail, (item) => {
     },
   });
 }, { immediate: true });
+
+const updateScore = (componentId: number, score: number | undefined) => {
+  const entry = (values.scores ?? []).find((item) => item.component_id === componentId);
+  if (entry) entry.score = score;
+};
 
 const entered = computed<ScoreMap>(() => Object.fromEntries((values.scores ?? []).map((item) => [item.component_id, item.score])));
 const stored = computed<ScoreMap>(() => Object.fromEntries(
@@ -134,17 +138,13 @@ const hasChanges = computed(() =>
         :entered="entered"
         :stored="stored"
         show-original
+        @update-score="updateScore"
       />
 
-      <FormField v-if="!isLocked" v-slot="{ componentField }" name="school_notes">
-        <FormItem>
-          <FormLabel>{{ t('assessment.form.notes') }}</FormLabel>
-          <FormControl>
-            <Textarea v-bind="componentField" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div v-if="!isLocked" class="space-y-2">
+        <Label>{{ t('assessment.form.notes') }}</Label>
+        <Textarea v-model="values.school_notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
+      </div>
 
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessments')">

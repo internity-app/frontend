@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/vue-query';
 import { StudentScheduleService } from '@/services/Company/StudentSchedules/studentSchedule.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import type {
   MonthlyScheduleParams,
   PlacementOptionFilters,

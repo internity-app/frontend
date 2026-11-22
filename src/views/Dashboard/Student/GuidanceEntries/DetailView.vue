@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatDateLong, formatDateTimeShort } from '@/lib/date';
 import { Button } from '@/components/ui/button';
@@ -20,7 +20,7 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import { useDeleteStudentGuidanceEntryMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';

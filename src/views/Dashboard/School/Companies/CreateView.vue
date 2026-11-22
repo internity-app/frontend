@@ -2,32 +2,24 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateCompanyMutation } from '@/hooks/School/Companies/company.mutations';
 import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Building2, Loader2, Save, X } from '@lucide/vue';
-import type { CreateCompanyPayload } from '@/types/School/Companies/company';
+import type { CreateCompanyPayload, PartnershipStatus } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
 
-/** Mengikuti StoreCompanyRequest di backend: mimes:pdf, max:20480 (KB). */
 const MAX_MOU_FILE_SIZE = 20480 * 1024;
 
 const router = useRouter();
@@ -75,8 +67,8 @@ const schema = computed(() =>
   )
 );
 
-const { handleSubmit, values, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     partnership_status: 'Pending',
     send_invitation: false,
@@ -92,11 +84,11 @@ const allCategories = computed<Category[]>(() => {
 
 const toggleCategory = (id: number) => {
   const current = values.category_ids ?? [];
-  setFieldValue('category_ids', current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  values.category_ids = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
 };
 
 const onMouFilePicked = (files: File[]) => {
-  setFieldValue('mou_file', files[0]);
+  values.mou_file = files[0];
 };
 
 const { mutate: createCompany, isPending } = useCreateCompanyMutation();
@@ -136,110 +128,98 @@ const onSubmit = handleSubmit((values) => {
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="name">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.name') }} <span class="text-red-500">*</span></FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-        
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.email') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-        
-        <FormField v-slot="{ componentField }" name="website">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.website') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.name') }} <span class="text-red-500">*</span></Label>
+          <Input
+            :model-value="values.name ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.namePlaceholder')"
+            @update:model-value="(val) => (values.name = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="partnership_status">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.partnershipStatus') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolPlacement.companies.form.statusPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="Active">{{ t('schoolPlacement.companies.partnershipStatus.Active') }}</SelectItem>
-                <SelectItem value="Pending">{{ t('schoolPlacement.companies.partnershipStatus.Pending') }}</SelectItem>
-                <SelectItem value="Expired">{{ t('schoolPlacement.companies.partnershipStatus.Expired') }}</SelectItem>
-                <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.email') }}</Label>
+          <Input
+            type="email"
+            :model-value="values.email ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')"
+            @update:model-value="(val) => (values.email = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="student_quota">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.quota') }}</FormLabel>
-            <FormControl>
-              <Input type="number" :placeholder="t('schoolPlacement.companies.form.quotaPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.website') }}</Label>
+          <Input
+            :model-value="values.website ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')"
+            @update:model-value="(val) => (values.website = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_number">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouNumber') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPlacement.companies.form.mouNumberPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.partnershipStatus') }}</Label>
+          <Select
+            :model-value="values.partnership_status ?? undefined"
+            @update:model-value="(val) => (values.partnership_status = val as PartnershipStatus)"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.companies.form.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Active">{{ t('schoolPlacement.companies.partnershipStatus.Active') }}</SelectItem>
+              <SelectItem value="Pending">{{ t('schoolPlacement.companies.partnershipStatus.Pending') }}</SelectItem>
+              <SelectItem value="Expired">{{ t('schoolPlacement.companies.partnershipStatus.Expired') }}</SelectItem>
+              <SelectItem value="Suspended">{{ t('schoolPlacement.companies.partnershipStatus.Suspended') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_starts_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouStart') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.quota') }}</Label>
+          <Input
+            type="number"
+            :model-value="values.student_quota ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.quotaPlaceholder')"
+            @update:model-value="(val) => (values.student_quota = val === '' ? null : Number(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="mou_ends_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouEnd') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-        
-        <FormField v-if="canUploadMou" name="mou_file">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.mouFile') }}</FormLabel>
-            <FileAttachmentPicker
-              :model-value="values.mou_file ? [values.mou_file] : []"
-              accept=".pdf"
-              :hint="t('schoolPlacement.companies.form.mouFileHint')"
-              :max-files="1"
-              :disabled="isPending"
-              @update:model-value="onMouFilePicked"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouNumber') }}</Label>
+          <Input
+            :model-value="values.mou_number ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.mouNumberPlaceholder')"
+            @update:model-value="(val) => (values.mou_number = String(val ?? ''))"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouStart') }}</Label>
+          <DateInput
+            :model-value="values.mou_starts_at ?? ''"
+            @update:model-value="(val) => (values.mou_starts_at = val)"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouEnd') }}</Label>
+          <DateInput
+            :model-value="values.mou_ends_at ?? ''"
+            @update:model-value="(val) => (values.mou_ends_at = val)"
+          />
+        </div>
+
+        <div v-if="canUploadMou" class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.mouFile') }}</Label>
+          <FileAttachmentPicker
+            :model-value="values.mou_file ? [values.mou_file] : []"
+            accept=".pdf"
+            :hint="t('schoolPlacement.companies.form.mouFileHint')"
+            :max-files="1"
+            :disabled="isPending"
+            @update:model-value="onMouFilePicked"
+          />
+        </div>
 
         <div v-if="canMapCategories" class="md:col-span-2 space-y-2">
           <Label>{{ t('schoolPlacement.companies.form.categories') }}</Label>
@@ -259,15 +239,14 @@ const onSubmit = handleSubmit((values) => {
           </div>
         </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolPlacement.companies.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea :placeholder="t('schoolPlacement.companies.form.notesPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolPlacement.companies.form.notes') }}</Label>
+          <Textarea
+            :model-value="values.notes ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.notesPlaceholder')"
+            @update:model-value="(val) => (values.notes = String(val ?? ''))"
+          />
+        </div>
 
         <div class="md:col-span-2 flex items-start gap-2">
           <input
@@ -276,7 +255,7 @@ const onSubmit = handleSubmit((values) => {
             class="mt-1 size-4 accent-teal-600"
             :checked="values.send_invitation"
             :disabled="isPending"
-            @change="setFieldValue('send_invitation', ($event.target as HTMLInputElement).checked)"
+            @change="values.send_invitation = ($event.target as HTMLInputElement).checked"
           />
           <div class="space-y-1">
             <Label for="send_invitation">{{ t('schoolPlacement.companies.form.sendInvitation') }}</Label>

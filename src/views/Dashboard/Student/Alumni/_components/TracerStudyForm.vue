@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm, useFieldArray } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Briefcase, GraduationCap, Store, Sparkles, Loader2, Send, Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   CAREER_STATUS_OPTIONS,
   CAREER_STATUSES_REQUIRING_INSTITUTION,
@@ -130,16 +130,14 @@ const initialConditions: ConditionFormValue[] = tracer?.conditions.length
   }))
   : [toFormCondition('Employed')];
 
-const { handleSubmit, values, errors } = useForm<TracerFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<TracerFormValues>({
+  schema,
   initialValues: {
     conditions: initialConditions,
     waiting_period_months: tracer?.waiting_period_months ?? null,
     notes: tracer?.notes ?? '',
   },
 });
-
-const { fields, push, remove, update } = useFieldArray<ConditionFormValue>('conditions');
 
 const currentConditions = computed(() => values.conditions ?? []);
 const hasOther = computed(() => currentConditions.value.some((condition) => condition?.career_status === 'Other'));
@@ -171,12 +169,16 @@ const addHint = computed(() => {
 
 const handleAdd = () => {
   const status = nextAvailableStatus.value;
-  if (status) push(toFormCondition(status));
+  if (status) values.conditions.push(toFormCondition(status));
+};
+
+const handleRemove = (index: number) => {
+  values.conditions.splice(index, 1);
 };
 
 const updateCondition = (index: number, changes: Partial<ConditionFormValue>) => {
-  const current = fields.value[index]?.value;
-  if (current) update(index, { ...current, ...changes });
+  const current = values.conditions[index];
+  if (current) Object.assign(current, changes);
 };
 
 const handleStatusChange = (index: number, value: unknown) => {
@@ -215,11 +217,10 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <p v-if="addHint && !disabled" class="text-xs text-slate-500">{{ addHint }}</p>
-        <p v-if="typeof errors.conditions === 'string'" class="text-sm text-destructive">{{ errors.conditions }}</p>
 
         <div
-          v-for="(field, index) in fields"
-          :key="field.key"
+          v-for="(condition, index) in values.conditions"
+          :key="index"
           class="space-y-4 rounded-xl border border-slate-200 p-4"
         >
           <div class="flex items-center justify-between gap-4">
@@ -229,124 +230,99 @@ const onSubmit = handleSubmit((formValues) => {
               variant="destructive"
               size="icon"
               :title="t('studentServices.alumni.form.removeCondition')"
-              :disabled="disabled || fields.length <= 1"
-              @click="remove(index)"
+              :disabled="disabled || values.conditions.length <= 1"
+              @click="handleRemove(index)"
             >
               <Trash2 class="w-4 h-4" />
             </Button>
           </div>
 
-          <FormField :name="`conditions[${index}].career_status`">
-            <FormItem>
-              <FormLabel>{{ t('studentServices.alumni.form.conditionStatus') }}</FormLabel>
-              <RadioGroup
-                :model-value="values.conditions?.[index]?.career_status"
-                :disabled="disabled"
-                class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-                @update:model-value="(val) => handleStatusChange(index, val)"
+          <div class="space-y-2">
+            <Label>{{ t('studentServices.alumni.form.conditionStatus') }}</Label>
+            <RadioGroup
+              :model-value="condition.career_status"
+              :disabled="disabled"
+              class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              @update:model-value="(val) => handleStatusChange(index, val)"
+            >
+              <label
+                v-for="option in statusOptionsFor(index)"
+                :key="option"
+                class="flex items-center gap-3 rounded-xl border p-4 transition-colors"
+                :class="[
+                  condition.career_status === option ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white',
+                  disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-slate-50',
+                ]"
               >
-                <label
-                  v-for="option in statusOptionsFor(index)"
-                  :key="option"
-                  class="flex items-center gap-3 rounded-xl border p-4 transition-colors"
-                  :class="[
-                    values.conditions?.[index]?.career_status === option ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white',
-                    disabled ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-slate-50',
-                  ]"
-                >
-                  <RadioGroupItem :value="option" />
-                  <component :is="CAREER_ICONS[option]" class="w-5 h-5 text-teal-internity" />
-                  <span class="text-sm font-bold text-navy-internity">{{ t(`studentServices.alumni.careerStatus.${option}`) }}</span>
-                </label>
-              </RadioGroup>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+                <RadioGroupItem :value="option" />
+                <component :is="CAREER_ICONS[option]" class="w-5 h-5 text-teal-internity" />
+                <span class="text-sm font-bold text-navy-internity">{{ t(`studentServices.alumni.careerStatus.${option}`) }}</span>
+              </label>
+            </RadioGroup>
+          </div>
 
-          <div v-if="values.conditions?.[index]?.career_status" class="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <FormField v-slot="{ componentField }" :name="`conditions[${index}].institution_name`">
-              <FormItem>
-                <FormLabel>{{ institutionLabel(values.conditions[index].career_status) }}</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" class="w-full" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+          <div v-if="condition.career_status" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="space-y-2">
+              <Label>{{ institutionLabel(condition.career_status) }}</Label>
+              <Input v-model="condition.institution_name" class="w-full" />
+            </div>
 
-            <FormField v-slot="{ componentField }" :name="`conditions[${index}].position_or_major`">
-              <FormItem>
-                <FormLabel>{{ t('studentServices.alumni.form.optional', { label: positionLabel(values.conditions[index].career_status) }) }}</FormLabel>
-                <FormControl>
-                  <Input v-bind="componentField" class="w-full" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div class="space-y-2">
+              <Label>{{ t('studentServices.alumni.form.optional', { label: positionLabel(condition.career_status) }) }}</Label>
+              <Input v-model="condition.position_or_major" class="w-full" />
+            </div>
 
-            <FormField v-if="CAREER_STATUSES_WITH_INCOME.includes(values.conditions[index].career_status)" :name="`conditions[${index}].income_range`">
-              <FormItem>
-                <FormLabel>{{ t('studentServices.alumni.form.income') }}</FormLabel>
-                <Select
-                  :model-value="values.conditions[index].income_range || undefined"
-                  :disabled="disabled"
-                  @update:model-value="(val) => updateCondition(index, { income_range: String(val) })"
-                >
-                  <FormControl>
-                    <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.alumni.form.incomePlaceholder')" /></SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem v-for="range in INCOME_RANGE_OPTIONS" :key="range" :value="range">{{ range }}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div v-if="CAREER_STATUSES_WITH_INCOME.includes(condition.career_status)" class="space-y-2">
+              <Label>{{ t('studentServices.alumni.form.income') }}</Label>
+              <Select
+                :model-value="condition.income_range || undefined"
+                :disabled="disabled"
+                @update:model-value="(val) => updateCondition(index, { income_range: String(val) })"
+              >
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.alumni.form.incomePlaceholder')" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="range in INCOME_RANGE_OPTIONS" :key="range" :value="range">{{ range }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <FormField :name="`conditions[${index}].is_major_aligned`">
-              <FormItem>
-                <FormLabel>{{ t('studentServices.alumni.form.aligned') }} <span class="text-red-500">*</span></FormLabel>
-                <Select
-                  :model-value="values.conditions[index].is_major_aligned || undefined"
-                  :disabled="disabled"
-                  @update:model-value="(val) => updateCondition(index, { is_major_aligned: val === 'yes' ? 'yes' : 'no' })"
-                >
-                  <FormControl>
-                    <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.alumni.form.alignedPlaceholder')" /></SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="yes">{{ t('studentServices.alumni.form.alignedYes') }}</SelectItem>
-                    <SelectItem value="no">{{ t('studentServices.alumni.form.alignedNo') }}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div class="space-y-2">
+              <Label>{{ t('studentServices.alumni.form.aligned') }} <span class="text-red-500">*</span></Label>
+              <Select
+                :model-value="condition.is_major_aligned || undefined"
+                :disabled="disabled"
+                @update:model-value="(val) => updateCondition(index, { is_major_aligned: val === 'yes' ? 'yes' : 'no' })"
+              >
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.alumni.form.alignedPlaceholder')" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="yes">{{ t('studentServices.alumni.form.alignedYes') }}</SelectItem>
+                  <SelectItem value="no">{{ t('studentServices.alumni.form.alignedNo') }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <FormField v-if="showWaiting" v-slot="{ componentField }" name="waiting_period_months">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('studentServices.alumni.form.waiting') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="number" min="0" max="120" class="w-full" :placeholder="t('studentServices.alumni.form.waitingPlaceholder')" />
-            </FormControl>
-            <FormDescription>{{ t('studentServices.alumni.form.waitingHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="showWaiting" class="space-y-2 md:col-span-2">
+          <Label>{{ t('studentServices.alumni.form.waiting') }}</Label>
+          <Input
+            :model-value="values.waiting_period_months ?? ''"
+            type="number"
+            min="0"
+            max="120"
+            class="w-full"
+            :placeholder="t('studentServices.alumni.form.waitingPlaceholder')"
+            @update:model-value="(val) => { values.waiting_period_months = val === '' ? null : Number(val); }"
+          />
+          <p class="text-sm text-muted-foreground">{{ t('studentServices.alumni.form.waitingHint') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('studentServices.alumni.form.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentServices.alumni.form.notesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('studentServices.alumni.form.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('studentServices.alumni.form.notesPlaceholder')" />
+        </div>
       </div>
     </fieldset>
 

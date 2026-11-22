@@ -2,19 +2,13 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { useCreateSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import { UsersRound, Loader2, Save, X } from '@lucide/vue';
 import type { SupervisorPayload } from '@/types/School/Supervisors/supervisor';
@@ -31,8 +25,8 @@ const schema = computed(() => z.object({
   password: z.string().min(1, t('schoolPeople.shared.validation.passwordRequired')).min(8, t('schoolPeople.shared.validation.passwordMin')),
 }));
 
-const { handleSubmit } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     employee_number: '',
     full_name: '',
@@ -74,65 +68,35 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="employee_number">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.nip') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.supervisors.form.nipPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.nip') }}</Label>
+          <Input v-model="values.employee_number" :placeholder="t('schoolPeople.supervisors.form.nipPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="full_name">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.fullName') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.supervisors.form.fullNamePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.fullName') }}</Label>
+          <Input v-model="values.full_name" :placeholder="t('schoolPeople.supervisors.form.fullNamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="username">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.username') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.shared.form.usernamePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.username') }}</Label>
+          <Input v-model="values.username" :placeholder="t('schoolPeople.shared.form.usernamePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="email">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.email') }}</FormLabel>
-            <FormControl>
-              <Input type="email" :placeholder="t('schoolPeople.shared.form.emailPlaceholderSchool')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.email') }}</Label>
+          <Input v-model="values.email" type="email" :placeholder="t('schoolPeople.shared.form.emailPlaceholderSchool')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="phone_number">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.phoneOptional') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolPeople.shared.form.phonePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.phoneOptional') }}</Label>
+          <Input v-model="values.phone_number" :placeholder="t('schoolPeople.shared.form.phonePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="password">
-          <FormItem>
-            <FormLabel>{{ t('schoolPeople.shared.form.password') }}</FormLabel>
-            <FormControl>
-              <PasswordInput :placeholder="t('schoolPeople.shared.form.passwordPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.password') }}</Label>
+          <PasswordInput v-model="values.password" :placeholder="t('schoolPeople.shared.form.passwordPlaceholder')" />
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

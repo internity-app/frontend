@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';

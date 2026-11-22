@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import LetterNumberingForm from './_components/LetterNumberingForm.vue';
 import { useLetterNumberingFormatDetailQuery } from '@/hooks/School/LetterNumbering/letterNumbering.queries';
 import { useUpdateLetterNumberingFormatMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';

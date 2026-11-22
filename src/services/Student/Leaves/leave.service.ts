@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 import type { BulkVerifyLeavePayload, Leave, LeaveExportParams, LeaveFilters, LeavePayload, UpdateLeavePayload, VerifyLeavePayload } from '@/types/Student/Leaves/leave';
@@ -35,9 +35,6 @@ export const StudentLeaveService = {
     return response.data;
   },
 
-  /**
-   * Multipart tidak terbaca pada PUT di PHP, jadi dikirim sebagai POST dengan _method=PUT.
-   */
   updateLeave: async (id: number, payload: UpdateLeavePayload) => {
     const formData = toFormData(payload);
     formData.append('_method', 'PUT');

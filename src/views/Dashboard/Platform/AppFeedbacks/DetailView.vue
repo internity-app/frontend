@@ -5,7 +5,7 @@ import { formatDateTime } from '@/lib/date';
 import { getInitials } from '@/lib/display';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import { Badge } from '@/components/ui/badge';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import {
   DetailCallout,
   DetailEmptyState,

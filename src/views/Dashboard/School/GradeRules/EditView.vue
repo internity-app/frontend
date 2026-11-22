@@ -2,19 +2,13 @@
 import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { numericInput } from '@/lib/utils';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { useGradeRuleDetailQuery } from '@/hooks/School/GradeRules/gradeRule.queries';
 import { useUpdateGradeRuleMutation } from '@/hooks/School/GradeRules/gradeRule.mutations';
 import { FileSignature, Loader2, Save, X } from '@lucide/vue';
@@ -36,8 +30,8 @@ const schema = computed(() => z.object({
   path: ['max_score']
 }));
 
-const { handleSubmit, resetForm } = useForm<GradeRulePayload>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<GradeRulePayload>({
+  schema,
 });
 
 const { data: detailData, isLoading } = useGradeRuleDetailQuery(ruleId);
@@ -80,45 +74,45 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="predicate">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolAcademic.gradeRules.form.predicate') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolAcademic.gradeRules.form.predicatePlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolAcademic.gradeRules.form.predicate') }}</Label>
+          <Input
+            :model-value="values.predicate ?? ''"
+            :placeholder="t('schoolAcademic.gradeRules.form.predicatePlaceholder')"
+            @update:model-value="(val) => (values.predicate = String(val ?? ''))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="min_score">
-          <FormItem>
-            <FormLabel>{{ t('schoolAcademic.gradeRules.form.minScore') }}</FormLabel>
-            <FormControl>
-              <Input type="number" min="0" max="100" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolAcademic.gradeRules.form.minScore') }}</Label>
+          <Input
+            type="number"
+            min="0"
+            max="100"
+            :model-value="values.min_score ?? ''"
+            @update:model-value="(val) => (values.min_score = val === '' ? (undefined as unknown as number) : Number(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="max_score">
-          <FormItem>
-            <FormLabel>{{ t('schoolAcademic.gradeRules.form.maxScore') }}</FormLabel>
-            <FormControl>
-              <Input type="number" min="0" max="100" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolAcademic.gradeRules.form.maxScore') }}</Label>
+          <Input
+            type="number"
+            min="0"
+            max="100"
+            :model-value="values.max_score ?? ''"
+            @update:model-value="(val) => (values.max_score = val === '' ? (undefined as unknown as number) : Number(val))"
+          />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="description">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('schoolAcademic.gradeRules.form.description') }}</FormLabel>
-            <FormControl>
-              <Input :placeholder="t('schoolAcademic.gradeRules.form.descriptionPlaceholder')" v-bind="componentField" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('schoolAcademic.gradeRules.form.description') }}</Label>
+          <Input
+            :model-value="values.description ?? ''"
+            :placeholder="t('schoolAcademic.gradeRules.form.descriptionPlaceholder')"
+            @update:model-value="(val) => (values.description = String(val ?? ''))"
+          />
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

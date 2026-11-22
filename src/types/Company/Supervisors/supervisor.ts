@@ -1,6 +1,3 @@
-/**
- * Telepon dibaca sebagai `phone_number`, tetapi ditulis sebagai `phone`.
- */
 export interface Supervisor {
   id: number;
   company_id: number | null;

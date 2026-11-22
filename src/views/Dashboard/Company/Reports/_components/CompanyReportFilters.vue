@@ -3,9 +3,9 @@ import { computed, ref } from 'vue';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
-import { useAuthStore } from '@/stores/auth';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -34,10 +34,6 @@ const { t, te } = useI18n();
 const statusLabel = (value: string) =>
   te(`companyAdmin.reports.dailyReports.status.${value}`) ? t(`companyAdmin.reports.dailyReports.status.${value}`) : value;
 
-/**
- * Laporan perusahaan tidak punya endpoint opsi filter sendiri,
- * sehingga tahun ajaran dan periode diambil dari opsi sertifikat industri.
- */
 const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
 const canReadFilterOptions = computed(() => useAuthStore().hasPermission('industry-certificates:read'));
 const { data: filterOptions } = canReadFilterOptions.value ? useCompanyCertificateFilterOptionsQuery(optionParams) : { data: ref(undefined) };

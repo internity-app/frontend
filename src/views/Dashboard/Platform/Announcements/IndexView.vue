@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import { h, ref, computed, watch } from 'vue';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate, formatDateTime } from '@/lib/date';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { usePlatformAnnouncementsQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
 import {
   useBulkActivatePlatformAnnouncementsMutation,
@@ -26,7 +28,6 @@ import {
   useDeactivatePlatformAnnouncementMutation 
 } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
 import { Megaphone, Plus, Trash2, Edit, CheckCircle, Ban } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS } from '@/types/Platform/Announcements/platformAnnouncement';
 import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platformAnnouncement';
 import type { BulkResult } from '@/types/api';
@@ -63,6 +64,9 @@ const { mutate: bulkDeactivate, isPending: isBulkDeactivating } = useBulkDeactiv
 const announcements = computed<PlatformAnnouncement[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const selectableIds = computed(() => announcements.value.map((a) => a.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 
@@ -118,87 +122,6 @@ const handleToggleActive = (row: PlatformAnnouncement) => {
 
 const typeLabel = (value: string) => (te(`platform.announcements.type.${value}`) ? t(`platform.announcements.type.${value}`) : value);
 const severityLabel = (value: string) => (te(`platform.announcements.severity.${value}`) ? t(`platform.announcements.severity.${value}`) : value);
-
-const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
-  ...(canUpdate.value ? [bulkSelectColumn<PlatformAnnouncement>({
-    selection,
-    rows: () => announcements.value,
-    title: t('platform.announcements.index.selectAll')
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('platform.announcements.index.columns.number')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'title',
-    header: t('platform.announcements.index.columns.title'),
-  },
-  {
-    accessorKey: 'type',
-    header: t('platform.announcements.index.columns.type'),
-    cell: ({ row }) => h('span', { class: 'capitalize' }, typeLabel(row.original.type)),
-  },
-  {
-    accessorKey: 'severity',
-    header: t('platform.announcements.index.columns.severity'),
-    cell: ({ row }) => h(Badge, { variant: PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS[row.original.severity] ?? 'outline' }, () => severityLabel(row.original.severity)),
-  },
-  {
-    accessorKey: 'is_active',
-    header: t('platform.announcements.index.columns.status'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_active ? 'success' : 'secondary' }, () => row.original.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive')),
-  },
-  {
-    accessorKey: 'is_blocking',
-    header: t('platform.announcements.index.columns.blocking'),
-    cell: ({ row }) => h(Badge, { variant: row.original.is_blocking ? 'destructive' : 'secondary' }, () => row.original.is_blocking ? t('platform.announcements.index.blocking') : t('platform.announcements.index.nonBlocking')),
-  },
-  {
-    accessorKey: 'starts_at',
-    header: t('platform.announcements.index.columns.startsAt'),
-    cell: ({ row }) => h('span', formatDateTime(row.original.starts_at) || '-'),
-  },
-  {
-    accessorKey: 'ends_at',
-    header: t('platform.announcements.index.columns.endsAt'),
-    cell: ({ row }) => h('span', formatDateTime(row.original.ends_at) || '-'),
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('platform.announcements.index.columns.createdAt'),
-    cell: ({ row }) => h('span', formatDate(row.original.created_at)),
-  },
-  {
-    id: 'actions',
-    header: t('platform.announcements.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        canUpdate.value && h(Button, {
-          variant: row.original.is_active ? 'destructive' : 'outline',
-          size: 'icon',
-          title: row.original.is_active ? t('platform.announcements.index.deactivate') : t('platform.announcements.index.activate'),
-          onClick: () => handleToggleActive(row.original)
-        }, () => row.original.is_active ? h(Ban, { class: 'w-4 h-4' }) : h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('platform.shared.edit'),
-          onClick: () => router.push({ name: 'platform.announcements.edit', params: { id: row.original.id } })
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('platform.shared.delete'),
-          onClick: () => handleDelete(row.original.id)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
 </script>
 
 <template>
@@ -225,20 +148,8 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select v-model="filters.type">
             <SelectTrigger>
@@ -283,12 +194,126 @@ const columns = computed<ColumnDef<PlatformAnnouncement>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canUpdate" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('platform.announcements.index.selectAll')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('platform.announcements.index.columns.number') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.title') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.type') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.severity') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.blocking') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.startsAt') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.endsAt') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('platform.announcements.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="announcements.length">
+              <TableRow v-for="(row, idx) in announcements" :key="row.id">
+                <TableCell v-if="canUpdate" class="text-center">
+                  <input
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="!selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>{{ row.title }}</TableCell>
+                <TableCell>
+                  <span class="capitalize">{{ typeLabel(row.type) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS[row.severity] ?? 'outline'">
+                    {{ severityLabel(row.severity) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                    {{ row.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_blocking ? 'destructive' : 'secondary'">
+                    {{ row.is_blocking ? t('platform.announcements.index.blocking') : t('platform.announcements.index.nonBlocking') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>{{ formatDateTime(row.starts_at) || '-' }}</TableCell>
+                <TableCell>{{ formatDateTime(row.ends_at) || '-' }}</TableCell>
+                <TableCell>{{ formatDate(row.created_at) }}</TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      v-if="canUpdate"
+                      :variant="row.is_active ? 'destructive' : 'outline'"
+                      size="icon"
+                      :title="row.is_active ? t('platform.announcements.index.deactivate') : t('platform.announcements.index.activate')"
+                      @click="handleToggleActive(row)"
+                    >
+                      <Ban v-if="row.is_active" class="w-4 h-4" />
+                      <CheckCircle v-else class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('platform.shared.edit')"
+                      @click="router.push({ name: 'platform.announcements.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('platform.shared.delete')"
+                      @click="handleDelete(row.id)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('platform.announcements.index.bulkResultTitle')"      :result="bulkResult"
+      :title="t('platform.announcements.index.bulkResultTitle')"
+      :result="bulkResult"
     />
   </div>
 </template>

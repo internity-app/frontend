@@ -2,21 +2,21 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import QuestionOptionsAnswer from '@/components/ui/question/QuestionOptionsAnswer.vue';
-import QuestionScaleAnswer from '@/components/ui/question/QuestionScaleAnswer.vue';
+import QuestionOptionsAnswer from '@/components/shared/question/QuestionOptionsAnswer.vue';
+import QuestionScaleAnswer from '@/components/shared/question/QuestionScaleAnswer.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { useFillableFeedbackDetailQuery } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useSubmitFeedbackResponseMutation, useUpdateFeedbackResponseMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useAuthStore } from '@/stores/auth';
-import SubmittedNotice from '@/components/ui/question/SubmittedNotice.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import SubmittedNotice from '@/components/shared/question/SubmittedNotice.vue';
 import { PenLine, Loader2, Save, X } from '@lucide/vue';
 import type { FeedbackQuestion } from '@/types/School/Feedbacks/feedback';
 import { getPlacementLocation } from '@/lib/display';
@@ -35,10 +35,6 @@ const selectedPlacementId = ref<number | undefined>(undefined);
 const { data: feedbackData, isLoading: isLoadingFeedback } = useFillableFeedbackDetailQuery(feedbackId, selectedPlacementId);
 const feedback = computed(() => feedbackData.value?.data);
 
-/**
- * Backend menolak pengisian bila periode survei berbeda dari periode penempatan, jadi pilihan dibatasi ke periode survei.
- * Endpoint hanya menerima satu status, jadi Active dan Completed disaring di sini.
- */
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({
   per_page: 20,
@@ -86,8 +82,8 @@ const schema = computed(() => {
   );
 });
 
-const { handleSubmit, setFieldValue, setValues, errors } = useForm({
-  validationSchema: schema,
+const { handleSubmit, setValues, values } = useZodForm({
+  schema,
   initialValues: { answers: {} },
 });
 
@@ -106,12 +102,12 @@ const enterEditMode = () => {
   isEditing.value = true;
 };
 
-const onSubmit = handleSubmit((values) => {
+const onSubmit = handleSubmit((formValues) => {
   const answers = questions.value
-    .map((q) => ({ question_id: q.id, answer_text: String((values.answers as Record<string, string | undefined>)[answerKey(q.id)] ?? '').trim() }))
+    .map((q) => ({ question_id: q.id, answer_text: String((formValues.answers as Record<string, string | undefined>)[answerKey(q.id)] ?? '').trim() }))
     .filter((a) => a.answer_text !== '');
 
-  const payload = { school_feedback_id: feedbackId.value, internship_placement_id: values.internship_placement_id, answers };
+  const payload = { school_feedback_id: feedbackId.value, internship_placement_id: formValues.internship_placement_id, answers };
   if (isEditing.value) {
     updateResponse(payload, {
       onSuccess: () => {
@@ -135,8 +131,10 @@ const handlePlacementChange = (val: string | number | null) => {
   setValues({ internship_placement_id: id, answers: {} });
 };
 
+const getAnswer = (questionId: number): string => String(values.answers?.[answerKey(questionId)] ?? '');
+
 const setAnswer = (questionId: number, val: unknown) => {
-  setFieldValue(`answers.${answerKey(questionId)}`, String(val));
+  values.answers[answerKey(questionId)] = String(val ?? '');
 };
 </script>
 
@@ -155,22 +153,17 @@ const setAnswer = (questionId: number, val: unknown) => {
 
     <form v-else-if="feedback" @submit.prevent="onSubmit" class="space-y-6">
       <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-        <FormField v-slot="{ componentField }" name="internship_placement_id">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.common.placementLabel') }}</FormLabel>
-            <FormControl>
-              <AsyncSelect
-                v-model:search="placementSearch"
-                :model-value="componentField.modelValue ?? null"
-                :options="placementSelectOptions"
-                :loading="isFetchingPlacements"
-                :placeholder="t('schoolFeedback.feedbacks.fill.form.studentPlaceholder')"
-                @update:model-value="handlePlacementChange"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.common.placementLabel') }}</Label>
+          <AsyncSelect
+            v-model:search="placementSearch"
+            :model-value="values.internship_placement_id ?? null"
+            :options="placementSelectOptions"
+            :loading="isFetchingPlacements"
+            :placeholder="t('schoolFeedback.feedbacks.fill.form.studentPlaceholder')"
+            @update:model-value="handlePlacementChange"
+          />
+        </div>
         <p v-if="isLoadingPlacements" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.loadingStudents') }}</p>
         <p v-else-if="placementOptions.length === 0 && !placementSearch" class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.fill.form.noStudents') }}</p>
       </div>
@@ -206,33 +199,29 @@ const setAnswer = (questionId: number, val: unknown) => {
           {{ q.question_type === 'Scale' ? scaleLabel(submittedAnswers[q.id]) : submittedAnswers[q.id] }}
         </p>
 
-        <FormField v-else v-slot="{ componentField }" :name="`answers.${answerKey(q.id)}`">
-          <FormItem>
-            <template v-if="q.question_type === 'Options'">
-              <QuestionOptionsAnswer
-                :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-                :options="q.options ?? []"
-                @update:model-value="(val) => setAnswer(q.id, val)"
-              />
-            </template>
+        <div v-else class="space-y-2">
+          <QuestionOptionsAnswer
+            v-if="q.question_type === 'Options'"
+            :model-value="getAnswer(q.id) || undefined"
+            :options="q.options ?? []"
+            @update:model-value="(val) => setAnswer(q.id, val)"
+          />
 
-            <template v-else-if="q.question_type === 'Scale'">
-              <QuestionScaleAnswer
-                :model-value="componentField.modelValue ? String(componentField.modelValue) : undefined"
-                @update:model-value="(val) => setAnswer(q.id, val)"
-              />
-            </template>
+          <QuestionScaleAnswer
+            v-else-if="q.question_type === 'Scale'"
+            :model-value="getAnswer(q.id) || undefined"
+            @update:model-value="(val) => setAnswer(q.id, val)"
+          />
 
-            <template v-else>
-              <FormControl>
-                <Textarea v-bind="componentField" rows="4" :placeholder="t('schoolFeedback.feedbacks.fill.form.answerPlaceholder')" />
-              </FormControl>
-            </template>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+          <Textarea
+            v-else
+            :model-value="getAnswer(q.id)"
+            rows="4"
+            :placeholder="t('schoolFeedback.feedbacks.fill.form.answerPlaceholder')"
+            @update:model-value="(val) => setAnswer(q.id, val)"
+          />
+        </div>
       </div>
-      <p v-if="(!isSubmitted || isEditing) && errors.answers" class="text-sm text-red-500">{{ errors.answers }}</p>
       </template>
 
       <div class="pt-2 flex justify-end gap-3">

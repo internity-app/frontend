@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useBulkVerifyStudentLeavesMutation, useVerifyStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
 import { Loader2, CheckCheck, X } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leaves/leave';
-import { formatLeavePeriod } from './leaveHelpers';
+import { formatLeavePeriod } from '@/lib/display';
 
 const { t, te } = useI18n();
 
@@ -45,8 +44,8 @@ const formSchema = computed(() => z.object({
   }),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
 });
 
 const { mutate: verifyLeave, isPending: isVerifying } = useVerifyStudentLeaveMutation();
@@ -96,32 +95,30 @@ const handleSubmit = form.handleSubmit((values) => {
       </DialogHeader>
 
       <form id="verify-leave-form" class="space-y-3" @submit="handleSubmit">
-        <FormField name="status">
-          <FormItem class="space-y-2">
-            <RadioGroup
-              :model-value="form.values.status"
-              class="grid grid-cols-1 gap-2"
-              @update:model-value="(val) => form.setFieldValue('status', String(val) as 'Approved' | 'Rejected')"
+        <div class="space-y-2">
+          <RadioGroup
+            :model-value="form.values.status"
+            class="grid grid-cols-1 gap-2"
+            @update:model-value="(val) => { form.values.status = String(val) as 'Approved' | 'Rejected'; }"
+          >
+            <label
+              v-for="option in decisions"
+              :key="option.value"
+              class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
+              :class="form.values.status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
             >
-              <label
-                v-for="option in decisions"
-                :key="option.value"
-                class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
-                :class="form.values.status === option.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
-              >
-                <RadioGroupItem :value="option.value" class="mt-1" />
-                <div>
-                  <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
-                  <p class="text-xs text-slate-500">{{ option.description }}</p>
-                </div>
-              </label>
-            </RadioGroup>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+              <RadioGroupItem :value="option.value" class="mt-1" />
+              <div>
+                <p class="text-sm font-bold text-navy-internity">{{ option.label }}</p>
+                <p class="text-xs text-slate-500">{{ option.description }}</p>
+              </div>
+            </label>
+          </RadioGroup>
+        </div>
         <p class="text-xs text-slate-500">
           {{ t('studentServices.leaves.verify.note') }}
-        </p>      </form>
+        </p>
+      </form>
 
       <DialogFooter>
         <Button type="button" variant="outline" @click="emit('update:open', false)">

@@ -2,8 +2,8 @@
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import PageTabs from '@/components/ui/PageTabs.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import { Database, ShieldCheck, UserRound } from '@lucide/vue';
 import AuditLogsTab from './_components/AuditLogsTab.vue';
 import LoginHistoriesTab from './_components/LoginHistoriesTab.vue';
@@ -17,10 +17,8 @@ const tabs = computed(() => [
   { key: 'login_histories' as const, label: t('system.security.tabs.loginHistories'), icon: UserRound },
 ]);
 
-/** Kata kunci disimpan per tab supaya pencarian di satu tab tidak terbawa ke tab lain. */
 const searchByTab = reactive<Record<SecurityTab, string>>({ audit_logs: '', login_histories: '' });
 
-/** Tab baru dipasang (dan datanya diambil) saat pertama kali dibuka, lalu tetap terpasang. */
 const visited = reactive<Record<SecurityTab, boolean>>({ audit_logs: false, login_histories: false });
 watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 
@@ -41,10 +39,6 @@ const pageTitle = computed(() => (isAuditTab.value ? t('system.security.title') 
       <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
     </div>
 
-    <!--
-      v-show menjaga state tiap tab (halaman tabel, jumlah per halaman). Animasi CSS diputar ulang setiap kali
-      elemen berubah dari display:none ke tampil, jadi tidak perlu <Transition> yang menunggu animasi keluar.
-    -->
     <div v-if="visited.audit_logs" v-show="isAuditTab" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
       <AuditLogsTab v-model:search="searchByTab.audit_logs" />
     </div>

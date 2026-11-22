@@ -3,12 +3,12 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Menu, User as UserIcon, Bell, LogOut, MessageSquare, Settings, ChevronDown, ArrowRight, CircleHelp, House } from '@lucide/vue'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/lib/stores/auth'
 import { Button } from '@/components/ui/button'
 import { useLogoutMutation } from '@/hooks/Authentication/auth.mutations'
 import { MENU_CONFIG } from '@/constants/menuConfig'
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries'
-import { flattenChatRooms, formatChatListTime, getMessagePreview } from '@/lib/chat'
+import { flattenChatRooms, formatChatListTime, getMessagePreview } from '@/lib/domain/chat'
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue'
 import { resolveStorageUrl } from '@/lib/file'
 import { useSyncLocaleMutation } from '@/hooks/Authentication/settings.mutations'
@@ -29,7 +29,6 @@ const { mutate: logout } = useLogoutMutation()
 const { mutate: syncLocale } = useSyncLocaleMutation()
 const { hasLayoutTour, startLayoutTour } = useGuidedTour()
 
-// Di layar kecil pilihan bahasa pindah ke menu profil supaya header tidak penuh.
 const selectLocale = (locale: AppLocale) => {
   if (locale === currentLocale.value) return
   setAppLocale(locale)
@@ -38,7 +37,6 @@ const selectLocale = (locale: AppLocale) => {
 
 type MenuKey = 'language' | 'chat' | 'announcements' | 'notifications' | 'profile'
 
-/** Hanya satu dropdown header yang boleh terbuka: membuka satu otomatis menutup yang lain. */
 const openMenu = ref<MenuKey | null>(null)
 
 const menuState = (key: MenuKey) => computed({
@@ -57,7 +55,6 @@ const dropdownOpen = menuState('profile')
 
 const headerActionsRef = ref<HTMLElement | null>(null)
 
-/** Isi menu bahasa dirender di luar header (portal), jadi klik di dalamnya tidak dianggap klik luar. */
 const handleClickOutside = (event: MouseEvent) => {
   const target = event.target as Element
   if (headerActionsRef.value?.contains(target) || target.closest('[role="menu"]')) return

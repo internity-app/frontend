@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { confirmThen } from '@/lib/confirm';
 import { usePagination } from '@/composables/Common/usePagination';
 
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
-import { Plus, Search, Edit,Trash2, Upload, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import { Plus, Search, Edit, Trash2, Upload, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
 import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
 import { useDeleteCompanyMutation, useExportCompaniesMutation } from '@/hooks/School/Companies/company.mutations';
-import ExportFormatMenu from '@/components/ui/ExportFormatMenu.vue';import type { ColumnDef } from '@tanstack/vue-table';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { Badge } from '@/components/ui/badge';
 import { PARTNERSHIP_STATUS_BADGE, type PartnershipStatus } from '@/types/School/Companies/company';
 import type { Company, CompanyFilters } from '@/types/School/Companies/company';
@@ -98,6 +100,7 @@ const handleScopeChange = (value: unknown) => {
 const MAX_VISIBLE_CATEGORIES = 2;
 
 const { data, isLoading } = useSchoolCompaniesQuery(queryFilters);
+const items = computed<Company[]>(() => data.value?.data?.data ?? []);
 const deleteMutation = useDeleteCompanyMutation();
 const { mutate: exportCompanies, isPending: isExporting } = useExportCompaniesMutation();
 
@@ -128,134 +131,17 @@ const getPartnershipLabel = (status: PartnershipStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const columns = computed<ColumnDef<Company>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPlacement.companies.index.columns.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'name',
-    header: t('schoolPlacement.companies.index.columns.company'),
-    cell: ({ row }) => {
-      const company = row.original;
-      return h('div', { class: 'flex flex-col gap-0.5' }, [
-        h('span', { class: 'font-bold text-navy-internity' }, company.name),
-        company.email
-          ? h('span', { class: 'flex items-center gap-1 text-xs text-slate-500' }, [h(Mail, { class: 'w-3 h-3' }), company.email])
-          : null,
-        company.website
-          ? h('a', {
-              href: normalizeUrl(company.website),
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              class: 'flex items-center gap-1 text-xs text-teal-600 hover:underline'
-            }, [h(Globe, { class: 'w-3 h-3' }), company.website])
-          : null
-      ]);
-    }
-  },
-  {
-    accessorKey: 'partnership_status',
-    header: t('schoolPlacement.companies.index.columns.partnership'),
-    cell: ({ row }) => {
-      const status = row.original.partnership_status;
-      const badge = status ? PARTNERSHIP_STATUS_BADGE[status] : null;
+const getQuotaPercent = (row: Company) => {
+  if (row.student_quota === null || row.student_quota <= 0) return 0;
+  return Math.min(100, Math.round((row.active_placements_count / row.student_quota) * 100));
+};
 
-      return h(Badge, { variant: badge?.variant ?? 'outline' }, () => status ? getPartnershipLabel(status) : t('schoolPlacement.companies.notPartner'));
-    }
-  },
-  {
-    id: 'categories',
-    header: t('schoolPlacement.companies.index.columns.categories'),
-    cell: ({ row }) => {
-      const categories = row.original.categories ?? [];
-      if (categories.length === 0) {
-        return h('span', { class: 'text-xs text-slate-400' }, t('schoolPlacement.companies.index.noCategory'));
-      }
-      const hidden = categories.length - MAX_VISIBLE_CATEGORIES;
-      return h('div', { class: 'flex max-w-56 flex-wrap gap-1', title: categories.map((category) => category.name).join(', ') }, [
-        ...categories.slice(0, MAX_VISIBLE_CATEGORIES).map((category) => h(Badge, { key: category.id, variant: 'tealSoft' }, () => category.name)),
-        hidden > 0 ? h(Badge, { variant: 'neutralSoft' }, () => `+${hidden}`) : null
-      ]);
-    }
-  },
-  {
-    id: 'mou',
-    header: t('schoolPlacement.companies.index.columns.mou'),
-    cell: ({ row }) => {
-      const company = row.original;
-      if (!company.mou_number && !company.mou_starts_at && !company.mou_ends_at) {
-        return h('span', { class: 'text-sm text-slate-400' }, t('common.noMou'));
-      }
-      return h('div', { class: 'flex flex-col' }, [
-        h('span', { class: 'text-sm font-medium text-slate-700' }, company.mou_number || t('common.noMou')),
-        h('span', { class: 'text-xs text-slate-500' }, `${formatDate(company.mou_starts_at)} - ${formatDate(company.mou_ends_at)}`)
-      ]);
-    }
-  },
-  {
-    id: 'quota',
-    header: t('schoolPlacement.companies.index.columns.quota'),
-    cell: ({ row }) => {
-      const { student_quota: quota, active_placements_count: used } = row.original;
-      if (quota === null) {
-        return h('div', { class: 'flex flex-col' }, [
-          h('span', { class: 'text-sm text-slate-600' }, t('schoolPlacement.companies.index.activeStudents', { count: used })),
-          h('span', { class: 'text-xs text-slate-400' }, t('schoolPlacement.companies.index.quotaUnlimited'))
-        ]);
-      }
+const isQuotaFull = (row: Company) => row.student_quota !== null && row.student_quota > 0 && row.active_placements_count >= row.student_quota;
 
-      const percent = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 0;
-      const isFull = quota > 0 && used >= quota;
-      const barColor = isFull ? 'bg-red-500' : percent >= 75 ? 'bg-amber-500' : 'bg-teal-internity';
-
-      return h('div', { class: 'flex flex-col gap-1' }, [
-        h('div', { class: 'flex items-center gap-2' }, [
-          h('span', { class: 'text-sm font-semibold text-slate-700' }, `${used} / ${quota}`),
-          isFull ? h(Badge, { variant: 'destructive' }, () => t('schoolPlacement.companies.index.full')) : null
-        ]),
-        h('div', { class: 'h-1.5 w-24 overflow-hidden rounded-full bg-slate-100' }, [
-          h('div', { class: `h-full rounded-full ${barColor}`, style: { width: `${percent}%` } })
-        ])
-      ]);
-    }
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('schoolPlacement.companies.index.columns.createdAt'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, formatDate(row.original.created_at))
-  },
-  {
-    id: 'actions',
-    header: t('schoolPlacement.companies.index.columns.actions'),
-    cell: ({ row }) => {
-      return h('div', { class: 'flex gap-2' }, [
-        h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.companies.index.actionDetail'),
-          onClick: () => router.push({ name: 'school.companies.detail', params: { id: row.original.id } })
-        }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-        canUpdate.value && h(Button, {
-          variant: 'outline',
-          size: 'icon',
-          title: t('schoolPlacement.companies.index.actionEdit'),
-          onClick: () => openEdit(row.original)
-        }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-        canDelete.value && h(Button, {
-          variant: 'destructive',
-          size: 'icon',
-          title: t('schoolPlacement.companies.index.actionDelete'),
-          onClick: () => handleDelete(row.original)
-        }, () => h(Trash2, { class: 'w-4 h-4' }))
-      ]);
-    }
-  }
-]);
+const getQuotaBarColor = (row: Company) => {
+  if (isQuotaFull(row)) return 'bg-red-500';
+  return getQuotaPercent(row) >= 75 ? 'bg-amber-500' : 'bg-teal-internity';
+};
 </script>
 
 <template>
@@ -282,20 +168,8 @@ const columns = computed<ColumnDef<Company>[]>(() => [
       </template>
     </PageHeader>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('schoolPlacement.companies.index.searchPlaceholder')" @update:model-value="resetPage" />
           <Select :model-value="filterStatus" @update:model-value="handleStatusChange">
@@ -340,8 +214,145 @@ const columns = computed<ColumnDef<Company>[]>(() => [
             </SelectContent>
           </Select>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('schoolPlacement.companies.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.company') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.partnership') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.categories') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.mou') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.quota') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.createdAt') }}</TableHead>
+              <TableHead>{{ t('schoolPlacement.companies.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.name }}</span>
+                    <span v-if="row.email" class="flex items-center gap-1 text-xs text-slate-500">
+                      <Mail class="w-3 h-3" /> {{ row.email }}
+                    </span>
+                    <a
+                      v-if="row.website"
+                      :href="normalizeUrl(row.website)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-center gap-1 text-xs text-teal-600 hover:underline"
+                    >
+                      <Globe class="w-3 h-3" /> {{ row.website }}
+                    </a>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.partnership_status ? PARTNERSHIP_STATUS_BADGE[row.partnership_status]?.variant ?? 'outline' : 'outline'">
+                    {{ row.partnership_status ? getPartnershipLabel(row.partnership_status) : t('schoolPlacement.companies.notPartner') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span v-if="!row.categories || row.categories.length === 0" class="text-xs text-slate-400">
+                    {{ t('schoolPlacement.companies.index.noCategory') }}
+                  </span>
+                  <div
+                    v-else
+                    class="flex max-w-56 flex-wrap gap-1"
+                    :title="row.categories.map((category) => category.name).join(', ')"
+                  >
+                    <Badge
+                      v-for="category in row.categories.slice(0, MAX_VISIBLE_CATEGORIES)"
+                      :key="category.id"
+                      variant="tealSoft"
+                    >
+                      {{ category.name }}
+                    </Badge>
+                    <Badge v-if="row.categories.length > MAX_VISIBLE_CATEGORIES" variant="neutralSoft">
+                      +{{ row.categories.length - MAX_VISIBLE_CATEGORIES }}
+                    </Badge>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span v-if="!row.mou_number && !row.mou_starts_at && !row.mou_ends_at" class="text-sm text-slate-400">
+                    {{ t('common.noMou') }}
+                  </span>
+                  <div v-else class="flex flex-col">
+                    <span class="text-sm font-medium text-slate-700">{{ row.mou_number || t('common.noMou') }}</span>
+                    <span class="text-xs text-slate-500">{{ formatDate(row.mou_starts_at) }} - {{ formatDate(row.mou_ends_at) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div v-if="row.student_quota === null" class="flex flex-col">
+                    <span class="text-sm text-slate-600">{{ t('schoolPlacement.companies.index.activeStudents', { count: row.active_placements_count }) }}</span>
+                    <span class="text-xs text-slate-400">{{ t('schoolPlacement.companies.index.quotaUnlimited') }}</span>
+                  </div>
+                  <div v-else class="flex flex-col gap-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-semibold text-slate-700">{{ row.active_placements_count }} / {{ row.student_quota }}</span>
+                      <Badge v-if="isQuotaFull(row)" variant="destructive">{{ t('schoolPlacement.companies.index.full') }}</Badge>
+                    </div>
+                    <div class="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+                      <div class="h-full rounded-full" :class="getQuotaBarColor(row)" :style="{ width: `${getQuotaPercent(row)}%` }"></div>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span class="text-sm text-slate-600">{{ formatDate(row.created_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.companies.index.actionDetail')"
+                      @click="router.push({ name: 'school.companies.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('schoolPlacement.companies.index.actionEdit')"
+                      @click="openEdit(row)"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('schoolPlacement.companies.index.actionDelete')"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ImportCompanyModal v-model:open="isImportModalOpen" />
   </div>

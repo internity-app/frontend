@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type { HealthInsurance } from '@/types/Student/HealthInsurances/healthInsurance';
 import type { SchoolHealthInsuranceFilters } from '@/types/School/HealthInsurances/healthInsurance';

@@ -1,4 +1,4 @@
-import api from '@/plugins/axios';
+import api from '@/lib/plugins/axios';
 import type { ApiPaginationResponse, ApiResponse } from '@/types/api';
 import type {
   CreateSkillProgramPayload,

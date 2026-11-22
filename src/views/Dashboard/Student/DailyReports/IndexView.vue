@@ -1,26 +1,28 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { useDebounce } from '@vueuse/core';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
-import { bulkSelectColumn, useBulkSelection } from '@/composables/Common/useBulkSelection';
+import { useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { confirmThen } from '@/lib/confirm';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import BulkActionBar from '@/components/ui/BulkActionBar.vue';
-import BulkResultDialog from '@/components/ui/BulkResultDialog.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/ui/AcademicPeriodFilter.vue';
-import PlacementFilter from '@/components/ui/PlacementFilter.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import BulkActionBar from '@/components/shared/BulkActionBar.vue';
+import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import PlacementFilter from '@/components/shared/PlacementFilter.vue';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import { useDeleteStudentDailyReportMutation, useExportStudentDailyReportsPdfMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
 import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
@@ -29,9 +31,8 @@ import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import ExportDailyReportDialog from '@/views/Dashboard/School/Reports/DailyReports/_components/ExportDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
-} from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+} from '@/lib/display';
 import { BookOpen, Download, FileDown, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportExportPdfParams, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -77,7 +78,6 @@ const queryFilters = computed<DailyReportFilters>(() => {
   return f;
 });
 
-/** Di endpoint ekspor, status bernama `report_status` dan filter penempatan tidak dikenal. */
 const exportFilters = computed<DailyReportExportFilters>(() => {
   const f: DailyReportExportFilters = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -145,6 +145,10 @@ const openDetail = (report: DailyReport) => {
 const reports = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+const isSelectableReport = (report: DailyReport) => report.report_status === 'Submitted';
+const selectableIds = computed(() => reports.value.filter(isSelectableReport).map((r) => r.id));
+const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
+const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const isBulkVerify = ref(false);
 const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
@@ -182,82 +186,6 @@ const isLocked = (report: DailyReport) => report.report_status === 'Approved';
 const isOwnReport = (report: DailyReport) => !!report.nis && report.nis === authStore.user?.profile?.nis;
 const canModify = (report: DailyReport) =>
   !isLocked(report) && (authStore.hasPermission('daily-reports:scope-school') || isOwnReport(report));
-
-const columns = computed<ColumnDef<DailyReport>[]>(() => [
-  ...(canVerify.value ? [bulkSelectColumn<DailyReport>({
-    selection,
-    rows: () => reports.value,
-    title: t('studentJournal.dailyReports.index.selectAllPending'),
-    isSelectable: (report) => report.report_status === 'Submitted'
-  })] : []),
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('studentJournal.dailyReports.index.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'report_date',
-    header: t('studentJournal.dailyReports.index.columns.date'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm font-semibold text-navy-internity whitespace-nowrap' }, formatDateLong(row.original.report_date)),
-      h('span', { class: 'text-xs text-slate-500' }, `${formatClock(row.original.start_time)} - ${formatClock(row.original.end_time)}`),
-    ]),
-  },
-  ...(isStudent.value ? [] : [{
-    id: 'student',
-    header: t('studentJournal.dailyReports.index.columns.student'),
-    cell: ({ row }: { row: { original: DailyReport } }) => h('div', { class: 'flex flex-col gap-0.5' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student_name || '-'),
-      ...[
-        { label: t('ui.studentIdentity.nis'), value: row.original.nis },
-        { label: t('ui.studentIdentity.class'), value: row.original.class_name },
-      ].filter((fact) => !!fact.value).map((fact) => h('span', { class: 'flex gap-1.5 text-xs' }, [
-        h('span', { class: 'text-slate-400' }, fact.label),
-        h('span', { class: 'text-slate-600' }, fact.value ?? ''),
-      ])),
-    ]),
-  } satisfies ColumnDef<DailyReport>]),
-  {
-    id: 'work_description',
-    header: t('studentJournal.dailyReports.index.columns.description'),
-    cell: ({ row }) => h('p', { class: 'text-sm text-slate-600 line-clamp-2 max-w-sm' }, row.original.work_description || '-'),
-  },
-  {
-    id: 'attachments',
-    header: t('studentJournal.dailyReports.index.columns.attachments'),
-    cell: ({ row }) => row.original.attachments.length
-      ? h('span', { class: 'flex items-center gap-1 text-sm text-slate-600' }, [h(Paperclip, { class: 'w-3.5 h-3.5' }), String(row.original.attachments.length)])
-      : h('span', { class: 'text-sm text-slate-400' }, '-'),
-  },
-  {
-    id: 'report_status',
-    header: t('studentJournal.dailyReports.index.columns.status'),
-    cell: ({ row }) => h(
-      Badge,
-      { variant: getDailyReportStatusVariant(row.original.report_status) },
-      () => (row.original.report_status ? t(`studentJournal.dailyReports.status.${row.original.report_status}`) : '-')
-    ),
-  },
-  {
-    id: 'actions',
-    header: t('studentJournal.dailyReports.index.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, { variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.detail'), onClick: () => openDetail(row.original) },
-        () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canVerify.value && row.original.report_status === 'Submitted' && h(Button, {
-        variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.verify'), onClick: () => openVerify(row.original)
-      }, () => h(CheckCircle, { class: 'w-4 h-4 text-teal-600' })),
-      canUpdate.value && canModify(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: t('studentJournal.dailyReports.index.actions.edit'),
-        onClick: () => router.push({ name: 'student.daily-reports.edit', params: { id: row.original.id } })
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && canModify(row.original) && h(Button, {
-        variant: 'destructive', size: 'icon', title: t('studentJournal.dailyReports.index.actions.delete'), disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original)
-      }, () => h(Trash2, { class: 'w-4 h-4' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -295,20 +223,8 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
       </Button>
     </BulkActionBar>
 
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
             v-if="canReadPlacementOptions && (academicYears.length || periods.length)"
@@ -351,8 +267,138 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead v-if="canVerify" class="w-10 text-center">
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  :checked="allSelected"
+                  :indeterminate="someSelected"
+                  :disabled="selectableIds.length === 0"
+                  :title="t('studentJournal.dailyReports.index.selectAllPending')"
+                  @change="selection.toggleAll(selectableIds)"
+                />
+              </TableHead>
+              <TableHead class="text-center">{{ t('studentJournal.dailyReports.index.columns.no') }}</TableHead>
+              <TableHead>{{ t('studentJournal.dailyReports.index.columns.date') }}</TableHead>
+              <TableHead v-if="!isStudent">{{ t('studentJournal.dailyReports.index.columns.student') }}</TableHead>
+              <TableHead>{{ t('studentJournal.dailyReports.index.columns.description') }}</TableHead>
+              <TableHead>{{ t('studentJournal.dailyReports.index.columns.attachments') }}</TableHead>
+              <TableHead>{{ t('studentJournal.dailyReports.index.columns.status') }}</TableHead>
+              <TableHead>{{ t('studentJournal.dailyReports.index.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="reports.length">
+              <TableRow v-for="(row, idx) in reports" :key="row.id">
+                <TableCell v-if="canVerify" class="text-center">
+                  <input
+                    v-if="isSelectableReport(row)"
+                    type="checkbox"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    :checked="selection.isSelected(row.id)"
+                    :disabled="!selection.canSelect(row.id)"
+                    @change="selection.toggle(row.id)"
+                  />
+                </TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <div class="flex flex-col">
+                    <span class="whitespace-nowrap text-sm font-semibold text-navy-internity">{{ formatDateLong(row.report_date) }}</span>
+                    <span class="text-xs text-slate-500">{{ formatClock(row.start_time) }} - {{ formatClock(row.end_time) }}</span>
+                  </div>
+                </TableCell>
+                <TableCell v-if="!isStudent">
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
+                    <span v-if="row.nis" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.nis') }}</span>
+                      <span class="text-slate-600">{{ row.nis }}</span>
+                    </span>
+                    <span v-if="row.class_name" class="flex gap-1.5 text-xs">
+                      <span class="text-slate-400">{{ t('ui.studentIdentity.class') }}</span>
+                      <span class="text-slate-600">{{ row.class_name }}</span>
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <p class="line-clamp-2 max-w-sm text-sm text-slate-600">{{ row.work_description || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <span v-if="row.attachments.length" class="flex items-center gap-1 text-sm text-slate-600">
+                    <Paperclip class="w-3.5 h-3.5" /> {{ row.attachments.length }}
+                  </span>
+                  <span v-else class="text-sm text-slate-400">-</span>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="getDailyReportStatusVariant(row.report_status)">
+                    {{ row.report_status ? t(`studentJournal.dailyReports.status.${row.report_status}`) : '-' }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentJournal.dailyReports.index.actions.detail')"
+                      @click="openDetail(row)"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canVerify && row.report_status === 'Submitted'"
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentJournal.dailyReports.index.actions.verify')"
+                      @click="openVerify(row)"
+                    >
+                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate && canModify(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('studentJournal.dailyReports.index.actions.edit')"
+                      @click="router.push({ name: 'student.daily-reports.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && canModify(row)"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('studentJournal.dailyReports.index.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <VerifyDailyReportDialog
       v-if="canVerify"
@@ -363,7 +409,8 @@ const columns = computed<ColumnDef<DailyReport>[]>(() => [
     />
     <BulkResultDialog
       v-model:open="showResult"
-      :title="t('ui.bulk.verifyResultTitle')"      :result="bulkResult"
+      :title="t('ui.bulk.verifyResultTitle')"
+      :result="bulkResult"
     />
     <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
   </div>

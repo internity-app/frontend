@@ -2,21 +2,19 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
-import {
-  FormControl, FormField, FormItem, FormLabel, FormMessage
-} from '@/components/ui/form';
 import { useCreatePlatformAnnouncementMutation } from '@/hooks/Platform/Announcements/platformAnnouncement.mutations';
 import { Megaphone, Loader2, Save, X } from '@lucide/vue';
 import type { StorePlatformAnnouncementPayload, PlatformAnnouncementType, PlatformAnnouncementSeverity } from '@/types/Platform/Announcements/platformAnnouncement';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -42,8 +40,8 @@ const formSchema = computed(() => z.object({
   { message: t('platform.announcements.form.validation.endsAtAfterStartsAt'), path: ['ends_at'] }
 ));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     title: '',
     message: '',
@@ -80,161 +78,105 @@ const onSubmit = form.handleSubmit((values) => {
     />
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <form @submit="onSubmit" class="space-y-6">
-        <FormField v-slot="{ field }" name="title">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('platform.announcements.form.titleLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="field" :placeholder="t('platform.announcements.form.titlePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+      <form @submit.prevent="onSubmit" class="space-y-6">
+        <div class="space-y-2">
+          <Label>{{ t('platform.announcements.form.titleLabel') }}</Label>
+          <Input v-model="form.values.title" :placeholder="t('platform.announcements.form.titlePlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ field }" name="message">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('platform.announcements.form.messageLabel') }}</FormLabel>
-            <FormControl>
-              <Textarea
-                v-bind="field"
-                rows="6"
-                :placeholder="t('platform.announcements.form.messagePlaceholder')"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField name="type">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.typeLabel') }}</FormLabel>
-              <Select :model-value="form.values.type" @update:model-value="form.setFieldValue('type', $event as PlatformAnnouncementType)">
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue :placeholder="t('platform.announcements.form.typePlaceholder')" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
-                  <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
-                  <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
-
-          <FormField name="severity">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.severityLabel') }}</FormLabel>
-              <Select :model-value="form.values.severity" @update:model-value="form.setFieldValue('severity', $event as PlatformAnnouncementSeverity)">
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue :placeholder="t('platform.announcements.form.severityPlaceholder')" />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
-                  <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
-                  <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('platform.announcements.form.messageLabel') }}</Label>
+          <Textarea
+            v-model="form.values.message"
+            rows="6"
+            :placeholder="t('platform.announcements.form.messagePlaceholder')"
+          />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ componentField }" name="starts_at">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.startsAtLabel') }}</FormLabel>
-              <FormControl>
-                <DateInput with-time v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.typeLabel') }}</Label>
+            <Select :model-value="form.values.type" @update:model-value="(val) => (form.values.type = val as PlatformAnnouncementType)">
+              <SelectTrigger>
+                <SelectValue :placeholder="t('platform.announcements.form.typePlaceholder')" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="announcement">{{ t('platform.announcements.type.announcement') }}</SelectItem>
+                <SelectItem value="maintenance">{{ t('platform.announcements.type.maintenance') }}</SelectItem>
+                <SelectItem value="incident">{{ t('platform.announcements.type.incident') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <FormField v-slot="{ componentField }" name="ends_at">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.endsAtLabel') }}</FormLabel>
-              <FormControl>
-                <DateInput with-time v-bind="componentField" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.severityLabel') }}</Label>
+            <Select :model-value="form.values.severity" @update:model-value="(val) => (form.values.severity = val as PlatformAnnouncementSeverity)">
+              <SelectTrigger>
+                <SelectValue :placeholder="t('platform.announcements.form.severityPlaceholder')" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="info">{{ t('platform.announcements.severity.info') }}</SelectItem>
+                <SelectItem value="warning">{{ t('platform.announcements.severity.warning') }}</SelectItem>
+                <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ field }" name="action_label">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.actionLabelLabel') }}</FormLabel>
-              <FormControl>
-                <Input v-bind="field" :placeholder="t('platform.announcements.form.actionLabelPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.startsAtLabel') }}</Label>
+            <DateInput v-model="form.values.starts_at" with-time />
+          </div>
 
-          <FormField name="action_url">
-            <FormItem class="space-y-2">
-              <FormLabel>{{ t('platform.announcements.form.actionUrlLabel') }}</FormLabel>
-              <FormControl>
-                <Input :model-value="form.values.action_url || ''" @update:model-value="form.setFieldValue('action_url', $event as string)" :placeholder="t('platform.announcements.form.actionUrlPlaceholder')" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.endsAtLabel') }}</Label>
+            <DateInput v-model="form.values.ends_at" with-time />
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField v-slot="{ value, handleChange }" name="is_blocking">
-            <FormItem class="space-y-0">
-              <label
-                class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
-                :class="value ? 'border-amber-500 bg-amber-50/40 shadow-xs ring-1 ring-amber-500/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
-              >
-                <FormControl>
-                  <input
-                    type="checkbox"
-                    :checked="value"
-                    @change="handleChange(($event.target as HTMLInputElement).checked)"
-                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-600 accent-amber-600 cursor-pointer shrink-0"
-                  />
-                </FormControl>
-                <div class="space-y-1">
-                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.blockingLabel') }}</p>
-                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.blockingDescription') }}</p>
-                </div>
-              </label>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.actionLabelLabel') }}</Label>
+            <Input v-model="form.values.action_label" :placeholder="t('platform.announcements.form.actionLabelPlaceholder')" />
+          </div>
 
-          <FormField v-slot="{ value, handleChange }" name="is_active">
-            <FormItem class="space-y-0">
-              <label
-                class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
-                :class="value ? 'border-teal-internity bg-teal-50/30 shadow-xs ring-1 ring-teal-internity/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
-              >
-                <FormControl>
-                  <input
-                    type="checkbox"
-                    :checked="value"
-                    @change="handleChange(($event.target as HTMLInputElement).checked)"
-                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity accent-teal-internity cursor-pointer shrink-0"
-                  />
-                </FormControl>
-                <div class="space-y-1">
-                  <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeImmediately') }}</p>
-                  <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.activeImmediatelyDescription') }}</p>
-                </div>
-              </label>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('platform.announcements.form.actionUrlLabel') }}</Label>
+            <Input v-model="form.values.action_url" :placeholder="t('platform.announcements.form.actionUrlPlaceholder')" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <label
+            class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
+            :class="form.values.is_blocking ? 'border-amber-500 bg-amber-50/40 shadow-xs ring-1 ring-amber-500/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
+          >
+            <input
+              v-model="form.values.is_blocking"
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-600 accent-amber-600 cursor-pointer shrink-0"
+            />
+            <div class="space-y-1">
+              <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.blockingLabel') }}</p>
+              <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.blockingDescription') }}</p>
+            </div>
+          </label>
+
+          <label
+            class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
+            :class="form.values.is_active ? 'border-teal-internity bg-teal-50/30 shadow-xs ring-1 ring-teal-internity/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
+          >
+            <input
+              v-model="form.values.is_active"
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity accent-teal-internity cursor-pointer shrink-0"
+            />
+            <div class="space-y-1">
+              <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeImmediately') }}</p>
+              <p class="text-xs text-slate-500 leading-relaxed">{{ t('platform.announcements.form.activeImmediatelyDescription') }}</p>
+            </div>
+          </label>
         </div>
 
         <div class="pt-4 flex justify-end gap-3">

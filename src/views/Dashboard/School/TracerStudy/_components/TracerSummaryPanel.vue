@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Users } from '@lucide/vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
-import ProgressBar from '@/components/ui/ProgressBar.vue';
+import ProgressBar from '@/components/shared/ProgressBar.vue';
 import type { TracerStudySummary, TracerStudySummaryCounts } from '@/types/School/TracerStudy/tracerStudy';
 
 const { t } = useI18n();

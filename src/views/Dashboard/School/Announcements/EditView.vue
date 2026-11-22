@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -14,21 +14,14 @@ import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { useUpdateAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useAnnouncementTargetScope } from '@/composables/School/Announcements/useAnnouncementTargetScope';
 import { Megaphone, Loader2, Save, X } from '@lucide/vue';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   ANNOUNCEMENT_ATTACHMENT_EXTENSIONS,
   ANNOUNCEMENT_MAX_ATTACHMENTS,
@@ -70,8 +63,8 @@ const schema = computed(() => z.object({
   path: ['expires_at']
 }));
 
-const { handleSubmit, setFieldValue, resetForm, values, errors } = useForm({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm({
+  schema,
 });
 
 const canReadClasses = computed(() => useAuthStore().hasPermission('classes:read'));
@@ -108,11 +101,9 @@ watch(detailData, (newVal) => {
 
 const toggleMajor = (majorId: number) => {
   const current = values.major_ids || [];
-  if (current.includes(majorId)) {
-    setFieldValue('major_ids', current.filter(mid => mid !== majorId));
-  } else {
-    setFieldValue('major_ids', [...current, majorId]);
-  }
+  values.major_ids = current.includes(majorId)
+    ? current.filter(mid => mid !== majorId)
+    : [...current, majorId];
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -138,66 +129,57 @@ const onSubmit = handleSubmit((formValues) => {
     </div>
 
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <FormField v-slot="{ componentField }" name="title">
-        <FormItem>
-          <FormLabel>{{ t('schoolFeedback.announcements.form.titleLabel') }}</FormLabel>
-          <FormControl>
-            <Input :placeholder="t('schoolFeedback.announcements.form.titlePlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolFeedback.announcements.form.titleLabel') }}</Label>
+        <Input
+          :model-value="values.title ?? ''"
+          :placeholder="t('schoolFeedback.announcements.form.titlePlaceholder')"
+          @update:model-value="(val) => (values.title = String(val ?? ''))"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="content">
-        <FormItem>
-          <FormLabel>{{ t('schoolFeedback.announcements.form.contentLabel') }}</FormLabel>
-          <FormControl>
-            <Textarea
-              v-bind="componentField"
-              rows="6"
-              :placeholder="t('schoolFeedback.announcements.form.contentPlaceholder')"
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolFeedback.announcements.form.contentLabel') }}</Label>
+        <Textarea
+          :model-value="values.content ?? ''"
+          rows="6"
+          :placeholder="t('schoolFeedback.announcements.form.contentPlaceholder')"
+          @update:model-value="(val) => (values.content = String(val ?? ''))"
+        />
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="type">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.announcements.form.typeLabel') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolFeedback.announcements.form.typePlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
-                <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.form.typeVacancy') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.announcements.form.typeLabel') }}</Label>
+          <Select
+            :model-value="values.type"
+            @update:model-value="(val) => (values.type = String(val) as 'announcement' | 'vacancy')"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolFeedback.announcements.form.typePlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="announcement">{{ t('schoolFeedback.announcements.type.announcement') }}</SelectItem>
+              <SelectItem value="vacancy">{{ t('schoolFeedback.announcements.form.typeVacancy') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-if="!isKaprog" v-slot="{ componentField }" name="target_type">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.announcements.form.targetLabel') }}</FormLabel>
-            <Select v-bind="componentField">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('schoolFeedback.announcements.form.targetPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="all_school">{{ t('schoolFeedback.announcements.form.targetAllSchool') }}</SelectItem>
-                <SelectItem value="specific_majors">{{ t('schoolFeedback.announcements.target.specificMajors') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="!isKaprog" class="space-y-2">
+          <Label>{{ t('schoolFeedback.announcements.form.targetLabel') }}</Label>
+          <Select
+            :model-value="values.target_type"
+            @update:model-value="(val) => (values.target_type = String(val) as 'all_school' | 'specific_majors')"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolFeedback.announcements.form.targetPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all_school">{{ t('schoolFeedback.announcements.form.targetAllSchool') }}</SelectItem>
+              <SelectItem value="specific_majors">{{ t('schoolFeedback.announcements.target.specificMajors') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <div v-if="values.target_type === 'specific_majors' && canReadClasses" class="space-y-3 p-4 border rounded-md bg-slate-50">
@@ -221,31 +203,18 @@ const onSubmit = handleSubmit((formValues) => {
             <span class="text-sm">{{ major.name }}</span>
           </label>
         </div>
-        <div v-if="errors.major_ids" class="text-xs font-medium text-red-500 mt-2">
-          {{ errors.major_ids }}
-        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="published_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.announcements.form.publishedAt') }}</FormLabel>
-            <FormControl>
-              <DateInput with-time v-bind="componentField" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.announcements.form.publishedAt') }}</Label>
+          <DateInput with-time v-model="values.published_at" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="expires_at">
-          <FormItem>
-            <FormLabel>{{ t('schoolFeedback.announcements.form.expiresAt') }}</FormLabel>
-            <FormControl>
-              <DateInput with-time v-bind="componentField" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolFeedback.announcements.form.expiresAt') }}</Label>
+          <DateInput with-time v-model="values.expires_at" class="w-full" />
+        </div>
       </div>
 
       <div class="space-y-2">
@@ -266,11 +235,8 @@ const onSubmit = handleSubmit((formValues) => {
           accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
           :hint="t('schoolFeedback.announcements.form.fileHint')"
           :max-files="ANNOUNCEMENT_MAX_ATTACHMENTS"
-          @update:model-value="(files) => setFieldValue('attachments', files)"
+          @update:model-value="(files) => (values.attachments = files)"
         />
-        <div v-if="errors.attachments" class="text-xs font-medium text-red-500">
-          {{ errors.attachments }}
-        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

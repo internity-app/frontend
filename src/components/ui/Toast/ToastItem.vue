@@ -135,7 +135,7 @@ const isPaused = computed(() => isHovered.value || isDragging.value)
 </script>
 
 <template>
-  <div v-if="isOpen" :class="isStandalone ? 'fixed top-5 right-5 z-50 pointer-events-auto' : 'relative pointer-events-auto'">
+  <div v-if="isOpen" :class="isStandalone ? 'fixed top-5 right-5 z-toast pointer-events-auto' : 'relative pointer-events-auto'">
     <div
       @mouseenter="handleMouseEnter"
       @mouseleave="handleMouseLeave"

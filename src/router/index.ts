@@ -1,11 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from '@/lib/stores/auth'
 import { EXPORT_HISTORY_PERMISSIONS } from '@/constants/exportHistory'
 
-/**
- * Siswa, Orang Tua, dan Perusahaan memegang sebagian permission yang sama (mis. placements:read),
- * jadi route dibatasi juga lewat meta.roleType (cukup salah satu tipe yang cocok).
- */
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
@@ -864,9 +860,6 @@ const router = createRouter({
           meta: { permission: 'certificates:read', roleType: ['Student', 'Guardian'] }
         },
         {
-          /**
-           * Backend hanya memeriksa profil wali (tanpa permission khusus); menu dan route dibatasi role type Guardian.
-           */
           path: 'guardian/my-students',
           name: 'guardian.my-students',
           component: () => import('@/views/Dashboard/Guardian/MyStudentsView.vue'),

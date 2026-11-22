@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -9,15 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useUpdateProposalDispositionMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
-import { useAuthStore } from '@/stores/auth';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Check, Loader2, X } from '@lucide/vue';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 
-/** Mengikuti UpdateStudentDispositionRequest di backend: mimes:pdf,jpg,jpeg,png, max:10240 (KB). */
 const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
@@ -52,8 +50,8 @@ interface DispositionFormValues {
   end_date: string;
 }
 
-const { handleSubmit, setFieldValue, resetForm, values } = useForm<DispositionFormValues>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<DispositionFormValues>({
+  schema,
   initialValues: { notes: '', school_supervisor_id: null, start_date: '', end_date: '' },
 });
 
@@ -87,9 +85,6 @@ const onReplyLetterPicked = (file: File | null) => {
   replyLetter.value = file;
 };
 
-/**
- * Endpoint form-options hanya untuk izin placements:create, jadi hanya dimuat saat dialog terima dibuka oleh pemilik izin itu.
- */
 const optionsEnabled = computed(() => props.open && isAccept.value && authStore.hasPermission('placements:create'));
 const optionParams = computed(() => ({ supervisor_search: supervisorSearch.value || undefined }));
 const { data: formOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(optionsEnabled, optionParams);
@@ -134,56 +129,38 @@ const onSubmit = handleSubmit((formValues) => {
 
       <form id="proposal-disposition-form" class="space-y-4" @submit.prevent="onSubmit">
         <template v-if="isAccept">
-          <FormField name="school_supervisor_id">
-            <FormItem>
-              <FormLabel>{{ t('schoolPlacement.proposals.disposition.supervisor') }}</FormLabel>
-              <AsyncSelect
-                v-model:search="supervisorSearch"
-                :model-value="values.school_supervisor_id"
-                :options="supervisorOptions"
-                :loading="isFetchingOptions"
-                :placeholder="t('schoolPlacement.proposals.disposition.supervisorAuto')"
-                clearable
-                @update:model-value="(val) => setFieldValue('school_supervisor_id', val === null ? null : Number(val))"
-              />
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('schoolPlacement.proposals.disposition.supervisor') }}</Label>
+            <AsyncSelect
+              v-model:search="supervisorSearch"
+              :model-value="values.school_supervisor_id"
+              :options="supervisorOptions"
+              :loading="isFetchingOptions"
+              :placeholder="t('schoolPlacement.proposals.disposition.supervisorAuto')"
+              clearable
+              @update:model-value="(val) => { values.school_supervisor_id = val === null ? null : Number(val); }"
+            />
+          </div>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FormField v-slot="{ componentField }" name="start_date">
-              <FormItem>
-                <FormLabel>{{ t('schoolPlacement.proposals.disposition.startDate') }}</FormLabel>
-                <FormControl>
-                  <DateInput v-bind="componentField" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div class="space-y-2">
+              <Label>{{ t('schoolPlacement.proposals.disposition.startDate') }}</Label>
+              <DateInput v-model="values.start_date" />
+            </div>
 
-            <FormField v-slot="{ componentField }" name="end_date">
-              <FormItem>
-                <FormLabel>{{ t('schoolPlacement.proposals.disposition.endDate') }}</FormLabel>
-                <FormControl>
-                  <DateInput v-bind="componentField" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            </FormField>
+            <div class="space-y-2">
+              <Label>{{ t('schoolPlacement.proposals.disposition.endDate') }}</Label>
+              <DateInput v-model="values.end_date" />
+            </div>
           </div>
           <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.disposition.autoHint') }}</p>
         </template>
 
-        <FormField v-slot="{ componentField }" name="notes">
-          <FormItem>
-            <FormLabel>{{ t('schoolPlacement.proposals.disposition.notes') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('schoolPlacement.proposals.disposition.notesPlaceholder')" />
-            </FormControl>
-            <FormDescription v-if="!isAccept">{{ t('schoolPlacement.proposals.disposition.rejectHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.disposition.notes') }}</Label>
+          <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.proposals.disposition.notesPlaceholder')" />
+          <p v-if="!isAccept" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.disposition.rejectHint') }}</p>
+        </div>
 
         <div v-if="!isAccept" class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.disposition.replyLetter') }}</Label>

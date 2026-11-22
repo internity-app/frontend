@@ -2,8 +2,8 @@
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ShieldCheck, Activity, Users, Settings, School, Building2, ArrowRight } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
-import PageHeader from '@/components/ui/PageHeader.vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import PageHeader from '@/components/shared/PageHeader.vue';
 import type { DashboardResponseData } from '@/types/Dashboard/Overview/dashboard';
 import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
 

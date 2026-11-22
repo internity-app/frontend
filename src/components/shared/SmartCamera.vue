@@ -1,0 +1,416 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
+import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from '@lucide/vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { isMobileDevice } from '@/lib/domain/device';
+
+export interface SmartCameraCapture {
+  file: File;
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  isMockLocation: boolean;
+}
+
+const props = withDefaults(defineProps<{
+  isLoading?: boolean;
+  autoCapture?: boolean;
+  captureLabel?: string;
+}>(), {
+  isLoading: false,
+  autoCapture: true,
+  captureLabel: undefined,
+});
+
+const { t } = useI18n();
+
+const emit = defineEmits<{
+  (e: 'capture', result: SmartCameraCapture): void;
+}>();
+
+const WASM_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+const BLINK_CLOSED = 0.6;          // skor eyeBlink saat mata tertutup
+const EYES_OPEN = 0.3;             // skor eyeBlink maksimum saat mata terbuka
+const MIN_FACE_WIDTH = 0.25;       // lebar wajah minimum relatif terhadap lebar frame
+const FACE_LOST_GRACE_FRAMES = 12; // toleransi frame tanpa wajah sebelum tantangan diulang
+const COUNTDOWN_MS = 1000;         // jeda setelah kedip sebelum foto otomatis diambil
+const MOTION_STD_DEV = 0.02;       // variasi akselerometer minimum (HP dipegang manusia, bukan diletakkan)
+
+type LivenessStep = 'face' | 'blink' | 'ready';
+
+const videoRef = ref<HTMLVideoElement | null>(null);
+const canvasRef = ref<HTMLCanvasElement | null>(null);
+
+const modelState = ref<'loading' | 'ready' | 'error'>('loading');
+const cameraError = ref('');
+const locationError = ref('');
+const location = ref<{ latitude: number; longitude: number; accuracy: number } | null>(null);
+
+const isMobile = isMobileDevice();
+const motionValid = ref(!isMobile);
+
+const faceCount = ref(0);
+const faceTooSmall = ref(false);
+const eyesSeenOpen = ref(false);
+const blinked = ref(false);
+
+let landmarker: FaceLandmarker | null = null;
+let stream: MediaStream | null = null;
+let rafId = 0;
+let watchId: number | null = null;
+let lostFrames = 0;
+let lastVideoTime = -1;
+let countdownTimer: ReturnType<typeof setTimeout> | null = null;
+let disposed = false;
+const motionSamples: number[] = [];
+
+const resetChallenge = () => {
+  eyesSeenOpen.value = false;
+  blinked.value = false;
+};
+
+const step = computed<LivenessStep>(() => {
+  if (faceCount.value !== 1 || faceTooSmall.value) return 'face';
+  if (!blinked.value) return 'blink';
+  return 'ready';
+});
+
+const canCapture = computed(() =>
+  modelState.value === 'ready' &&
+  !cameraError.value &&
+  step.value === 'ready' &&
+  !!location.value &&
+  motionValid.value &&
+  !props.isLoading
+);
+
+const canAutoCapture = computed(() =>
+  modelState.value === 'ready' &&
+  !cameraError.value &&
+  faceCount.value === 1 &&
+  blinked.value &&
+  !!location.value &&
+  motionValid.value &&
+  !props.isLoading
+);
+
+const isCountingDown = ref(false);
+let captureDue = false;
+let faceInFrame = false;
+
+const instruction = computed(() => {
+  if (faceCount.value > 1) return t('ui.camera.multipleFaces');
+  if (faceCount.value === 0) return t('ui.camera.noFace');
+  if (faceTooSmall.value) return t('ui.camera.tooFar');
+  switch (step.value) {
+    case 'blink': return t('ui.camera.blink');
+    default:
+      if (!location.value) return t('ui.camera.waitingGps');
+      if (!motionValid.value) return t('ui.camera.moveDevice');
+      return isCountingDown.value ? t('ui.camera.holding') : t('ui.camera.verified');
+  }
+});
+
+const checklist = computed(() => [
+  { label: t('ui.camera.checklist.face'), done: faceCount.value === 1 && !faceTooSmall.value },
+  { label: t('ui.camera.checklist.blink'), done: blinked.value },
+]);
+
+const ovalClass = computed(() => {
+  if (faceCount.value > 1) return 'border-red-500';
+  if (step.value === 'ready') return 'border-emerald-400';
+  if (faceCount.value === 1) return 'border-amber-300';
+  return 'border-white/40';
+});
+
+const processResult = (result: FaceLandmarkerResult) => {
+  const faces = result.faceLandmarks.length;
+  faceInFrame = faces === 1;
+
+  if (faceInFrame && captureDue) {
+    captureDue = false;
+    isCountingDown.value = false;
+    capture();
+    return;
+  }
+
+  if (faces === 0) {
+    lostFrames += 1;
+    if (lostFrames > FACE_LOST_GRACE_FRAMES) {
+      faceCount.value = 0;
+      resetChallenge();
+    }
+    return;
+  }
+
+  lostFrames = 0;
+  faceCount.value = faces;
+
+  if (faces > 1) {
+    resetChallenge();
+    return;
+  }
+
+  const landmarks = result.faceLandmarks[0];
+  const left = landmarks[234];
+  const right = landmarks[454];
+  if (!left || !right) return;
+
+  const width = Math.abs(right.x - left.x);
+  faceTooSmall.value = width < MIN_FACE_WIDTH;
+  if (faceTooSmall.value) return;
+
+  const categories = result.faceBlendshapes[0]?.categories ?? [];
+  const score = (name: string) => categories.find((c) => c.categoryName === name)?.score ?? 0;
+  const blinkLeft = score('eyeBlinkLeft');
+  const blinkRight = score('eyeBlinkRight');
+  const eyesOpen = blinkLeft < EYES_OPEN && blinkRight < EYES_OPEN;
+
+  if (!blinked.value) {
+    if (eyesOpen) eyesSeenOpen.value = true;
+    else if (eyesSeenOpen.value && blinkLeft > BLINK_CLOSED && blinkRight > BLINK_CLOSED) blinked.value = true;
+  }
+};
+
+const loop = () => {
+  if (disposed) return;
+  const video = videoRef.value;
+  if (landmarker && video && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    processResult(landmarker.detectForVideo(video, performance.now()));
+  }
+  rafId = requestAnimationFrame(loop);
+};
+
+const startLocation = () => {
+  if (!('geolocation' in navigator)) {
+    locationError.value = 'ui.camera.gpsUnsupported';
+    return;
+  }
+  watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      location.value = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy };
+      locationError.value = '';
+    },
+    () => {
+      locationError.value = 'ui.camera.gpsDenied';
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+};
+
+const handleMotion = (event: DeviceMotionEvent) => {
+  const acc = event.accelerationIncludingGravity;
+  if (!acc) return;
+  const magnitude = Math.sqrt((acc.x ?? 0) ** 2 + (acc.y ?? 0) ** 2 + (acc.z ?? 0) ** 2);
+  motionSamples.push(magnitude);
+  if (motionSamples.length > 40) motionSamples.shift();
+  if (motionSamples.length < 20) return;
+
+  const mean = motionSamples.reduce((a, b) => a + b, 0) / motionSamples.length;
+  const variance = motionSamples.reduce((a, b) => a + (b - mean) ** 2, 0) / motionSamples.length;
+  if (Math.sqrt(variance) > MOTION_STD_DEV) motionValid.value = true;
+};
+
+const startMotion = () => {
+  if (!isMobile) return;
+  if (!('DeviceMotionEvent' in window)) {
+    motionValid.value = true;
+    return;
+  }
+  window.addEventListener('devicemotion', handleMotion);
+};
+
+const startCamera = async () => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraError.value = 'ui.camera.httpsRequired';
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    if (disposed) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    if (videoRef.value) {
+      videoRef.value.srcObject = stream;
+      await videoRef.value.play();
+    }
+  } catch {
+    cameraError.value = 'ui.camera.cameraDenied';
+  }
+};
+
+const loadModel = async () => {
+  try {
+    const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
+    const options = {
+      outputFaceBlendshapes: true,
+      runningMode: 'VIDEO' as const,
+      numFaces: 2,
+    };
+    try {
+      landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' } });
+    } catch {
+      landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' } });
+    }
+    if (disposed) {
+      landmarker.close();
+      landmarker = null;
+      return;
+    }
+    modelState.value = 'ready';
+  } catch {
+    modelState.value = 'error';
+  }
+};
+
+const capture = () => {
+  const video = videoRef.value;
+  const canvas = canvasRef.value;
+  const loc = location.value;
+  if (!video || !canvas || !loc || !(canCapture.value || canAutoCapture.value)) return;
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.save();
+  ctx.translate(canvas.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  ctx.restore();
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    emit('capture', {
+      file: new File([blob], `attendance_${Date.now()}.jpg`, { type: 'image/jpeg' }),
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      accuracy: loc.accuracy,
+      isMockLocation: loc.accuracy === 0,
+    });
+  }, 'image/jpeg', 0.85);
+};
+
+const clearCountdown = () => {
+  if (countdownTimer) clearTimeout(countdownTimer);
+  countdownTimer = null;
+  captureDue = false;
+  isCountingDown.value = false;
+};
+
+watch(canAutoCapture, (ready) => {
+  clearCountdown();
+  if (!ready || !props.autoCapture) return;
+  isCountingDown.value = true;
+  countdownTimer = setTimeout(() => {
+    countdownTimer = null;
+    if (faceInFrame) {
+      isCountingDown.value = false;
+      capture();
+    } else {
+      captureDue = true;
+    }
+  }, COUNTDOWN_MS);
+});
+
+onMounted(async () => {
+  startLocation();
+  startMotion();
+  await Promise.all([startCamera(), loadModel()]);
+  if (!disposed && modelState.value === 'ready') loop();
+});
+
+onBeforeUnmount(() => {
+  disposed = true;
+  clearCountdown();
+  cancelAnimationFrame(rafId);
+  stream?.getTracks().forEach((track) => track.stop());
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  window.removeEventListener('devicemotion', handleMotion);
+  landmarker?.close();
+  landmarker = null;
+});
+
+const reload = () => window.location.reload();
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="relative w-full overflow-hidden rounded-2xl bg-slate-900 aspect-3/4 md:aspect-video">
+      <video ref="videoRef" class="absolute inset-0 h-full w-full object-cover -scale-x-100" playsinline muted />
+      <canvas ref="canvasRef" class="hidden" />
+
+      <div v-if="modelState === 'loading'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-900 text-white/80">
+        <Loader2 class="w-8 h-8 animate-spin" />
+        <span class="text-sm">{{ t('ui.camera.loadingModel') }}</span>
+      </div>
+      <div v-else-if="modelState === 'error'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-900 px-6 text-center text-white/80">
+        <AlertCircle class="w-8 h-8 text-red-400" />
+        <span class="text-sm">{{ t('ui.camera.modelError') }}</span>
+        <Button variant="outline" size="sm" @click="reload">{{ t('ui.camera.reload') }}</Button>
+      </div>
+
+      <div class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+        <div class="h-3/4 aspect-3/4 rounded-full border-4 border-dashed transition-colors duration-300" :class="ovalClass" />
+      </div>
+
+      <div v-if="modelState === 'ready'" class="absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-2 px-3 text-center">
+        <Badge v-if="cameraError" variant="destructive" class="px-3 py-1.5">
+          <AlertCircle class="w-3.5 h-3.5" /> {{ t(cameraError) }}
+        </Badge>
+        <Badge v-else-if="locationError" variant="destructive" class="px-3 py-1.5">
+          <MapPin class="w-3.5 h-3.5" /> {{ t(locationError) }}
+        </Badge>
+        <Badge
+          v-if="!cameraError"
+          :variant="step === 'ready' ? 'teal' : faceCount > 1 ? 'destructive' : 'navy'"
+          class="px-3 py-1.5 text-sm font-semibold"
+        >
+          <Loader2 v-if="isCountingDown" class="w-4 h-4 animate-spin" />
+          <CheckCircle2 v-else-if="step === 'ready'" class="w-4 h-4" />
+          <ScanFace v-else class="w-4 h-4" />
+          {{ instruction }}
+        </Badge>
+      </div>
+    </div>
+
+    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <li
+        v-for="item in checklist"
+        :key="item.label"
+        class="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
+        :class="item.done ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'"
+      >
+        <CheckCircle2 v-if="item.done" class="w-4 h-4 shrink-0" />
+        <Circle v-else class="w-4 h-4 shrink-0" />
+        {{ item.label }}
+      </li>
+    </ul>
+
+    <div class="flex flex-wrap gap-2 text-xs">
+      <span class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="location ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
+        <MapPin class="w-3.5 h-3.5" />
+        <template v-if="location">{{ t('ui.camera.gpsActive', { accuracy: Math.round(location.accuracy) }) }}</template>
+        <template v-else>{{ t('ui.camera.searchingGps') }}</template>
+      </span>
+      <span v-if="isMobile" class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="motionValid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
+        <Smartphone class="w-3.5 h-3.5" />
+        {{ motionValid ? t('ui.camera.motionVerified') : t('ui.camera.motionHint') }}
+      </span>
+    </div>
+
+    <Button v-if="!autoCapture" variant="navy" class="w-full" :disabled="!canCapture" @click="capture">
+      <Loader2 v-if="isLoading" class="w-4 h-4 animate-spin" />
+      <Camera v-else class="w-4 h-4" />
+      {{ captureLabel || t('ui.camera.capture') }}
+    </Button>
+  </div>
+</template>

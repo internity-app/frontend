@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { toast } from '@/lib/toast';
 import { resolveFcmToken } from '@/lib/realtime';
 import { useRouter, type Router } from 'vue-router';
@@ -27,9 +27,7 @@ export const useLoginMutation = () => {
       router.push(resolveLoginRedirect(router));
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -79,9 +77,7 @@ export const useForgotPasswordMutation = () => {
       toast.success(res.message);
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -90,9 +86,7 @@ export const useVerifyOtpMutation = () => {
   return useMutation({
     mutationFn: AuthService.verifyOtp,
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };
@@ -107,9 +101,7 @@ export const useResetPasswordMutation = () => {
       router.push('/login');
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };

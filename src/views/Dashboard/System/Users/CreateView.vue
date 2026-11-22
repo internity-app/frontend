@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { useUserFormOptionsQuery } from '@/hooks/System/Users/user.queries';
 import { useCreateUserMutation } from '@/hooks/System/Users/user.mutations';
 import { Users } from '@lucide/vue';
@@ -11,7 +10,6 @@ import UserForm from './_components/UserForm.vue';
 
 const router = useRouter();
 const { t } = useI18n();
-const userForm = ref<InstanceType<typeof UserForm> | null>(null);
 
 const { data: formOptions, isLoading: isOptionsLoading } = useUserFormOptionsQuery();
 const { mutate: createUser, isPending } = useCreateUserMutation();
@@ -19,7 +17,6 @@ const { mutate: createUser, isPending } = useCreateUserMutation();
 const onCreate = (payload: StoreUserPayload) => {
   createUser(payload, {
     onSuccess: () => router.push({ name: 'system.users.index' }),
-    onError: (error) => userForm.value?.applyBackendErrors(error),
   });
 };
 </script>
@@ -44,7 +41,7 @@ const onCreate = (payload: StoreUserPayload) => {
       </div>
 
       <div class="bg-white rounded-md border shadow-sm p-6 w-full">
-        <UserForm ref="userForm" :form-options="formOptions?.data" :is-pending="isPending" @create="onCreate" />
+        <UserForm :form-options="formOptions?.data" :is-pending="isPending" @create="onCreate" />
       </div>
     </div>
   </div>

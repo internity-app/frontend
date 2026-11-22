@@ -2,18 +2,17 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
+import { toLocalDate } from '@/lib/date';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import type { AxiosError } from 'axios';
-import type { ApiErrorResponse } from '@/types/api';
 import { GUIDANCE_NOTE_MAX_LENGTH } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type { GuidanceEntry, GuidanceEntryPayload, UpdateGuidanceEntryPayload } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
@@ -31,10 +30,7 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const isEdit = computed(() => !!props.entry);
-
-const toLocalDate = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const todayString = toLocalDate(new Date());
+const todayString = toLocalDate();
 
 const { options: placementOptions, isLoading: isLoadingPlacements } = !props.entry && authStore.hasPermission('placements:read')
   ? useOwnActivePlacementsQuery()
@@ -63,32 +59,19 @@ interface GuidanceEntryFormValues {
   student_note: string;
 }
 
-const { handleSubmit, setFieldValue, setFieldError, values } = useForm<GuidanceEntryFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<GuidanceEntryFormValues>({
+  schema,
   initialValues: {
     entry_date: props.entry?.entry_date ?? todayString,
     student_note: props.entry?.student_note ?? '',
   },
 });
 
-const BACKEND_FIELDS = ['internship_placement_id', 'entry_date', 'student_note'] as const;
-
-const applyBackendErrors = (error: AxiosError<ApiErrorResponse>) => {
-  const backendErrors = error.response?.data?.errors;
-  if (error.response?.status !== 422 || !backendErrors) return;
-  for (const field of BACKEND_FIELDS) {
-    const message = backendErrors[field]?.[0];
-    if (message) setFieldError(field, message);
-  }
-};
-
-defineExpose({ applyBackendErrors });
-
 watch(
   placementOptions,
   (options) => {
     if (options.length > 0 && values.internship_placement_id === undefined) {
-      setFieldValue('internship_placement_id', options[0].placementId);
+      values.internship_placement_id = options[0].placementId;
     }
   },
   { immediate: true },
@@ -123,50 +106,35 @@ const onSubmit = handleSubmit((formValues) => {
         {{ t('guidanceJournal.form.noActivePlacement') }}
       </div>
 
-      <FormField v-if="showPlacementPicker" name="internship_placement_id">
-        <FormItem>
-          <FormLabel>{{ t('guidanceJournal.form.placement') }}</FormLabel>
-          <Select
-            :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
-            @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-          >
-            <FormControl>
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.form.placementPlaceholder')" /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div v-if="showPlacementPicker" class="space-y-2">
+        <Label>{{ t('guidanceJournal.form.placement') }}</Label>
+        <Select
+          :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
+          @update:model-value="(val) => { values.internship_placement_id = Number(val); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('guidanceJournal.form.placementPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       <div v-else-if="entry?.company_name || singlePlacementLabel">
         <p class="text-xs text-slate-500">{{ t('guidanceJournal.form.placement') }}</p>
         <p class="text-sm font-semibold text-slate-700">{{ entry?.company_name || singlePlacementLabel }}</p>
       </div>
 
-      <FormField v-slot="{ componentField }" name="entry_date">
-        <FormItem>
-          <FormLabel>{{ t('guidanceJournal.form.entryDate') }}</FormLabel>
-          <FormControl>
-            <DateInput v-bind="componentField" :max="todayString" class="w-full md:w-1/2" />
-          </FormControl>
-          <FormDescription>{{ t('guidanceJournal.form.entryDateHint') }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('guidanceJournal.form.entryDate') }}</Label>
+        <DateInput v-model="values.entry_date" :max="todayString" class="w-full md:w-1/2" />
+        <p class="text-sm text-muted-foreground">{{ t('guidanceJournal.form.entryDateHint') }}</p>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="student_note">
-        <FormItem>
-          <FormLabel>{{ t('guidanceJournal.form.studentNote') }}</FormLabel>
-          <FormControl>
-            <Textarea v-bind="componentField" rows="6" :placeholder="t('guidanceJournal.form.studentNotePlaceholder')" />
-          </FormControl>
-          <FormDescription>{{ t('guidanceJournal.form.noteCount', { count: values.student_note?.length ?? 0, max: GUIDANCE_NOTE_MAX_LENGTH }) }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('guidanceJournal.form.studentNote') }}</Label>
+        <Textarea v-model="values.student_note" rows="6" :placeholder="t('guidanceJournal.form.studentNotePlaceholder')" />
+        <p class="text-sm text-muted-foreground">{{ t('guidanceJournal.form.noteCount', { count: values.student_note?.length ?? 0, max: GUIDANCE_NOTE_MAX_LENGTH }) }}</p>
+      </div>
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

@@ -1,24 +1,9 @@
 import axios from 'axios';
-import { authClient } from '@/plugins/authClient';
-import { ACCESS_TOKEN_KEY, useAuthStore } from '@/stores/auth';
+import { authClient } from '@/lib/plugins/authClient';
+import { ACCESS_TOKEN_KEY, useAuthStore } from '@/lib/stores/auth';
 import type { ApiErrorResponse, ApiResponse } from '@/types/api';
 import type { RefreshResponseData } from '@/types/Authentication/Auth';
 
-/**
- * Manajemen sesi (refresh access token).
- *
- * Mekanisme backend (AuthController/AuthService):
- * - Access token: Sanctum token, berlaku 15 menit (expires_in = 900).
- * - Refresh token: cookie httpOnly `internity_refresh_token`, SEKALI PAKAI. Setiap refresh menghapus
- *   token lama dan menerbitkan access + refresh token baru (rotasi).
- *
- * Konsekuensinya hanya boleh ada SATU refresh yang berjalan pada satu waktu, termasuk lintas tab.
- * Jika dua refresh berjalan bersamaan, yang kedua memakai token yang sudah dihapus dan mendapat 401.
- * Karena itu:
- * - dalam satu tab, semua pemanggil berbagi satu promise (`refreshPromise`);
- * - lintas tab, refresh diserialisasi dengan Web Locks API dan tab yang menunggu memakai
- *   token hasil refresh tab lain tanpa memanggil API lagi.
- */
 
 const LOCK_NAME = 'internity-auth-refresh';
 export const REFRESH_MARGIN_MS = 60_000;
@@ -59,10 +44,6 @@ const requestNewToken = async (): Promise<string> => {
     authStore.setAuth(access_token, undefined, expires_in);
     return access_token;
   } catch (error) {
-    /**
-     * Hanya jawaban "ditolak" dari backend yang mengakhiri sesi.
-     * Gangguan jaringan / 5xx tidak boleh melogout user.
-     */
     if (axios.isAxiosError<ApiErrorResponse>(error) && (error.response?.status === 401 || error.response?.status === 403)) {
       endSession(error.response.data?.message);
     }

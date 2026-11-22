@@ -3,11 +3,11 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIntervalFn, useTimeoutFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateTime } from '@/lib/date';
 import { confirmDialog } from '@/lib/confirm';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import QrCode from '@/components/ui/QrCode.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import QrCode from '@/components/shared/QrCode.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useActivePairingTokenQuery, useConnectedGuardiansQuery } from '@/hooks/Student/Pairing/pairing.queries';
@@ -81,7 +81,6 @@ const shareLink = async () => {
       url: pairingLink.value,
     });
   } catch {
-    /** Pengguna membatalkan dialog berbagi, bukan kesalahan. */
   }
 };
 

@@ -13,15 +13,8 @@ export const LEAVE_TYPE_OPTIONS: LeaveType[] = [
   'Sick', 'Permission', 'HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation',
 ];
 
-/**
- * Tipe berikut hanya berlaku pada satu hari (end_date harus sama dengan start_date).
- */
 export const SINGLE_DAY_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival', 'EarlyLeave', 'Compensation'];
 
-/**
- * Tipe yang memakai isian jam. Jam mana yang wajib mengikuti backend: Setengah Hari keduanya,
- * Datang Terlambat hanya jam mulai, Pulang Lebih Awal hanya jam selesai.
- */
 export const START_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'LateArrival'];
 export const END_TIME_REQUIRED_LEAVE_TYPES: LeaveType[] = ['HalfDay', 'EarlyLeave'];
 
@@ -37,9 +30,6 @@ export interface LeaveAttachment {
   file_size: number | null;
 }
 
-/**
- * `internship_placement` hanya ada bila relasinya dimuat backend.
- */
 export interface Leave {
   id: number;
   internship_placement_id: number;
@@ -94,10 +84,6 @@ export interface LeavePayload {
   target_work_date?: string | null;
   exchange_holiday_date?: string | null;
   reason: string;
-  /**
-   * Maksimal LEAVE_MAX_ATTACHMENTS berkas. Bila dikirim saat ubah, seluruh lampiran lama diganti;
-   * bila tidak dikirim, lampiran lama tetap.
-   */
   attachments?: File[];
 }
 

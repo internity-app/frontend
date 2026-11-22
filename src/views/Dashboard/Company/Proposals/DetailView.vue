@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, h } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import { Badge } from '@/components/ui/badge';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   DetailCallout,
   DetailEmptyState,
@@ -20,12 +22,10 @@ import {
 } from '@/components/ui/detail';
 import ProposalRespondForm from './_components/ProposalRespondForm.vue';
 import { useCompanyProposalDetailQuery } from '@/hooks/Company/Proposals/proposal.queries';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { CalendarRange, FileText, Paperclip, Send, UserCheck, Users } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
-import type { ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -43,49 +43,6 @@ const sentAtText = computed(() => {
   if (!p) return '-';
   return p.sent_to_company_at ? formatDateTime(p.sent_to_company_at) : formatDate(p.created_at);
 });
-
-const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('companyPortal.proposals.columns.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('companyPortal.proposals.detail.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.student?.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student?.student_number || '-'),
-    ]),
-  },
-  {
-    id: 'class',
-    header: t('companyPortal.proposals.detail.columns.class'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-600' }, row.original.student?.class?.name || '-'),
-  },
-  {
-    id: 'companyAnswer',
-    header: t('companyPortal.proposals.detail.columns.companyAnswer'),
-    cell: ({ row }) => {
-      const entry = row.original;
-      if (!entry.company_response_status) {
-        return h('span', { class: 'text-sm text-slate-500' }, t(entry.answer_source === 'school'
-          ? 'companyPortal.proposals.detail.answerSource.school'
-          : 'companyPortal.proposals.detail.companyAnswerNone'));
-      }
-      return h('div', { class: 'flex flex-col items-start gap-1' }, [
-        h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[entry.company_response_status] }, () => t(`companyPortal.proposals.detail.decision.${entry.company_response_status}`)),
-        entry.company_response_notes ? h('span', { class: 'text-xs text-slate-500' }, entry.company_response_notes) : null,
-        entry.company_responded_at ? h('span', { class: 'text-xs text-slate-400' }, formatDateTime(entry.company_responded_at)) : null,
-      ]);
-    },
-  },
-  {
-    id: 'schoolDecision',
-    header: t('companyPortal.proposals.detail.columns.schoolDecision'),
-    cell: ({ row }) => h(Badge, { variant: PROPOSAL_DISPOSITION_VARIANTS[row.original.disposition_status] }, () => t(`companyPortal.proposals.detail.schoolDecision.${row.original.disposition_status}`)),
-  },
-]);
 </script>
 
 <template>
@@ -146,7 +103,53 @@ const columns = computed<ColumnDef<ProposalStudent>[]>(() => [
           :icon="Users"
           :padded="false"
         >
-          <BaseTable :columns="columns" :data="proposal.application_students" :is-loading="false" flush />
+          <div class="relative overflow-hidden bg-white">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="text-center">{{ t('companyPortal.proposals.columns.no') }}</TableHead>
+                  <TableHead>{{ t('companyPortal.proposals.detail.columns.student') }}</TableHead>
+                  <TableHead>{{ t('companyPortal.proposals.detail.columns.class') }}</TableHead>
+                  <TableHead>{{ t('companyPortal.proposals.detail.columns.companyAnswer') }}</TableHead>
+                  <TableHead>{{ t('companyPortal.proposals.detail.columns.schoolDecision') }}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <template v-if="proposal.application_students.length">
+                  <TableRow v-for="(entry, idx) in proposal.application_students" :key="entry.id">
+                    <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                    <TableCell>
+                      <div class="flex flex-col">
+                        <span class="font-bold text-navy-internity">{{ entry.student?.full_name || '-' }}</span>
+                        <span class="text-xs text-slate-500">{{ entry.student?.student_number || '-' }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span class="text-sm text-slate-600">{{ entry.student?.class?.name || '-' }}</span>
+                    </TableCell>
+                    <TableCell>
+                      <span v-if="!entry.company_response_status" class="text-sm text-slate-500">
+                        {{ t(entry.answer_source === 'school' ? 'companyPortal.proposals.detail.answerSource.school' : 'companyPortal.proposals.detail.companyAnswerNone') }}
+                      </span>
+                      <div v-else class="flex flex-col items-start gap-1">
+                        <Badge :variant="PROPOSAL_DISPOSITION_VARIANTS[entry.company_response_status]">
+                          {{ t(`companyPortal.proposals.detail.decision.${entry.company_response_status}`) }}
+                        </Badge>
+                        <span v-if="entry.company_response_notes" class="text-xs text-slate-500">{{ entry.company_response_notes }}</span>
+                        <span v-if="entry.company_responded_at" class="text-xs text-slate-400">{{ formatDateTime(entry.company_responded_at) }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge :variant="PROPOSAL_DISPOSITION_VARIANTS[entry.disposition_status]">
+                        {{ t(`companyPortal.proposals.detail.schoolDecision.${entry.disposition_status}`) }}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                </template>
+                <TableEmpty v-else />
+              </TableBody>
+            </Table>
+          </div>
         </DetailSection>
 
         <ProposalRespondForm v-if="canRespond && isOpenForAnswer" :proposal="proposal" />

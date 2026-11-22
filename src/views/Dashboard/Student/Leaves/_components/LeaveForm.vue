@@ -1,24 +1,23 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
+import { formatFileSize } from '@/lib/file';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from '@lucide/vue';
-import FileAttachmentPicker from '@/components/ui/FileAttachmentPicker.vue';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
-import { useAuthStore } from '@/stores/auth';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import type { AxiosError } from 'axios';
-import type { ApiErrorResponse } from '@/types/api';
 import {
   LEAVE_ATTACHMENT_TYPES,
   LEAVE_MAX_ATTACHMENTS,
@@ -47,7 +46,6 @@ const isEdit = computed(() => !!props.leave);
 const isStudent = authStore.hasRoleType('Student');
 const canPickPlacement = !props.leave && authStore.hasPermission('placements:read');
 const { options: placementOptions } = canPickPlacement ? useOwnPlacementOptionsQuery() : { options: computed(() => []) };
-/** Wali selalu memilih penempatan anak; siswa baru memilih bila punya lebih dari satu penempatan aktif. */
 const needsChildPicker = computed(() => canPickPlacement && (!isStudent || placementOptions.value.length > 1));
 
 const typeLabel = (type: LeaveType) => {
@@ -90,46 +88,23 @@ const schema = computed(() => {
   });
 });
 
-const BACKEND_FIELDS = [
-  'internship_placement_id',
-  'leave_type',
-  'start_date',
-  'end_date',
-  'start_time',
-  'end_time',
-  'target_work_date',
-  'exchange_holiday_date',
-  'reason',
-] as const;
-
-const applyBackendErrors = (error: AxiosError<ApiErrorResponse>) => {
-  const backendErrors = error.response?.data?.errors;
-  if (error.response?.status !== 422 || !backendErrors) return;
-  for (const field of BACKEND_FIELDS) {
-    const message = backendErrors[field]?.[0];
-    if (message) setFieldError(field, message);
-  }
-};
-
-defineExpose({ applyBackendErrors });
-
 interface LeaveFormValues {
-  internship_placement_id: number | null;
+  internship_placement_id?: number | null;
   leave_type: LeaveType | undefined;
   start_date: string;
   end_date: string;
   start_time: string;
   end_time: string;
-  target_work_date: string;
-  exchange_holiday_date: string;
+  target_work_date?: string;
+  exchange_holiday_date?: string;
   reason: string;
   attachments: File[];
 }
 
 const l = props.leave;
 
-const { handleSubmit, setFieldValue, setFieldError, values } = useForm<LeaveFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<LeaveFormValues>({
+  schema,
   initialValues: {
     internship_placement_id: null,
     leave_type: l?.leave_type,
@@ -155,7 +130,7 @@ watch(
   placementOptions,
   (options) => {
     if (needsChildPicker.value && options.length === 1 && !values.internship_placement_id) {
-      setFieldValue('internship_placement_id', options[0].placementId);
+      values.internship_placement_id = options[0].placementId;
     }
   },
   { immediate: true },
@@ -165,23 +140,20 @@ watch(
   [() => values.leave_type, () => values.start_date],
   () => {
     if (isSingleDay.value && values.start_date && values.end_date !== values.start_date) {
-      setFieldValue('end_date', values.start_date);
+      values.end_date = values.start_date;
     }
   },
 );
 
-/** Ganti Hari Kerja tidak punya rentang tanggal sendiri; backend memakai tanggal hari libur yang ditukar. */
 watch(
   [isCompensation, () => values.exchange_holiday_date],
   () => {
     if (isCompensation.value && values.exchange_holiday_date) {
-      setFieldValue('start_date', values.exchange_holiday_date);
-      setFieldValue('end_date', values.exchange_holiday_date);
+      values.start_date = values.exchange_holiday_date;
+      values.end_date = values.exchange_holiday_date;
     }
   },
 );
-
-const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} KB` : '');
 
 const onSubmit = handleSubmit((formValues) => {
   if (!formValues.leave_type) return;
@@ -215,121 +187,76 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentServices.leaves.form.detailsTitle') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-if="needsChildPicker" name="internship_placement_id">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t(isStudent ? 'studentServices.leaves.form.placement' : 'studentServices.leaves.form.student') }}</FormLabel>
-            <Select
-              :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
-              @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t(isStudent ? 'studentServices.leaves.form.placementPlaceholder' : 'studentServices.leaves.form.studentPlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">
-                  {{ isStudent ? option.companyName : `${option.studentName} · ${option.companyName}` }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="needsChildPicker" class="space-y-2 md:col-span-2">
+          <Label>{{ t(isStudent ? 'studentServices.leaves.form.placement' : 'studentServices.leaves.form.student') }}</Label>
+          <Select
+            :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
+            @update:model-value="(val) => { values.internship_placement_id = Number(val); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t(isStudent ? 'studentServices.leaves.form.placementPlaceholder' : 'studentServices.leaves.form.studentPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">
+                {{ isStudent ? option.companyName : `${option.studentName} · ${option.companyName}` }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField name="leave_type">
-          <FormItem class="md:col-span-2">
-            <FormLabel>{{ t('studentServices.leaves.form.leaveType') }}</FormLabel>
-            <Select
-              :model-value="values.leave_type"
-              @update:model-value="(val) => setFieldValue('leave_type', String(val) as LeaveType)"
-            >
-              <FormControl>
-                <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.form.leaveTypePlaceholder')" /></SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem v-for="type in LEAVE_TYPE_OPTIONS" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormDescription v-if="isCompensation">{{ t('studentServices.leaves.form.compensationHint') }}</FormDescription>
-            <FormDescription v-else-if="isSingleDay">{{ t('studentServices.leaves.form.singleDayHint') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('studentServices.leaves.form.leaveType') }}</Label>
+          <Select
+            :model-value="values.leave_type"
+            @update:model-value="(val) => { values.leave_type = String(val) as LeaveType; }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentServices.leaves.form.leaveTypePlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="type in LEAVE_TYPE_OPTIONS" :key="type" :value="type">{{ typeLabel(type) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p v-if="isCompensation" class="text-sm text-muted-foreground">{{ t('studentServices.leaves.form.compensationHint') }}</p>
+          <p v-else-if="isSingleDay" class="text-sm text-muted-foreground">{{ t('studentServices.leaves.form.singleDayHint') }}</p>
+        </div>
 
         <template v-if="isCompensation">
-          <FormField v-slot="{ componentField }" name="exchange_holiday_date">
-            <FormItem>
-              <FormLabel>{{ t('studentServices.leaves.form.exchangeHolidayDate') }}</FormLabel>
-              <FormControl>
-                <DateInput v-bind="componentField" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('studentServices.leaves.form.exchangeHolidayDate') }}</Label>
+            <DateInput v-model="values.exchange_holiday_date" class="w-full" />
+          </div>
 
-          <FormField v-slot="{ componentField }" name="target_work_date">
-            <FormItem>
-              <FormLabel>{{ t('studentServices.leaves.form.targetWorkDate') }}</FormLabel>
-              <FormControl>
-                <DateInput v-bind="componentField" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('studentServices.leaves.form.targetWorkDate') }}</Label>
+            <DateInput v-model="values.target_work_date" class="w-full" />
+          </div>
         </template>
 
         <template v-else>
-          <FormField v-slot="{ componentField }" name="start_date">
-            <FormItem>
-              <FormLabel>{{ t('studentServices.leaves.form.startDate') }}</FormLabel>
-              <FormControl>
-                <DateInput v-bind="componentField" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('studentServices.leaves.form.startDate') }}</Label>
+            <DateInput v-model="values.start_date" class="w-full" />
+          </div>
 
-          <FormField v-slot="{ componentField }" name="end_date">
-            <FormItem>
-              <FormLabel>{{ t('studentServices.leaves.form.endDate') }}</FormLabel>
-              <FormControl>
-                <DateInput v-bind="componentField" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          </FormField>
+          <div class="space-y-2">
+            <Label>{{ t('studentServices.leaves.form.endDate') }}</Label>
+            <DateInput v-model="values.end_date" :min="values.start_date || undefined" :disabled="isSingleDay" class="w-full" />
+          </div>
         </template>
 
-        <FormField v-if="showStartTime" v-slot="{ componentField }" name="start_time">
-          <FormItem>
-            <FormLabel>{{ startTimeLabel }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="time" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="showStartTime" class="space-y-2">
+          <Label>{{ startTimeLabel }}</Label>
+          <Input v-model="values.start_time" type="time" class="w-full" />
+        </div>
 
-        <FormField v-if="showEndTime" v-slot="{ componentField }" name="end_time">
-          <FormItem>
-            <FormLabel>{{ endTimeLabel }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="time" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-if="showEndTime" class="space-y-2">
+          <Label>{{ endTimeLabel }}</Label>
+          <Input v-model="values.end_time" type="time" class="w-full" />
+        </div>
       </div>
 
-      <FormField v-slot="{ componentField }" name="reason">
-        <FormItem>
-          <FormLabel>{{ t('studentServices.leaves.form.reason') }}</FormLabel>
-          <FormControl>
-            <Textarea v-bind="componentField" rows="4" :placeholder="t('studentServices.leaves.form.reasonPlaceholder')" />
-          </FormControl>
-          <FormDescription>{{ t('studentServices.leaves.form.reasonCount', { count: values.reason?.length ?? 0 }) }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('studentServices.leaves.form.reason') }}</Label>
+        <Textarea v-model="values.reason" rows="4" :placeholder="t('studentServices.leaves.form.reasonPlaceholder')" />
+        <p class="text-sm text-muted-foreground">{{ t('studentServices.leaves.form.reasonCount', { count: values.reason?.length ?? 0 }) }}</p>
+      </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-4">
@@ -340,23 +267,18 @@ const onSubmit = handleSubmit((formValues) => {
         <ul class="space-y-1">
           <li v-for="file in leave.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
             <FileAttachmentLink :file="file" :gallery="leave.attachments" :label="file.file_name || t('studentServices.leaves.form.currentAttachment')" />
-            <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
+            <span class="text-xs text-slate-400">{{ formatFileSize(file.file_size) }}</span>
           </li>
         </ul>
         <InfoNote variant="warning">{{ t('studentServices.leaves.form.replaceNotice') }}</InfoNote>
       </div>
 
-      <FormField name="attachments">
-        <FormItem>
-          <FileAttachmentPicker
-            :model-value="values.attachments"
-            :hint="t('studentServices.leaves.form.attachmentHint')"
-            :max-files="LEAVE_MAX_ATTACHMENTS"
-            @update:model-value="(files) => setFieldValue('attachments', files)"
-          />
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <FileAttachmentPicker
+        :model-value="values.attachments"
+        :hint="t('studentServices.leaves.form.attachmentHint')"
+        :max-files="LEAVE_MAX_ATTACHMENTS"
+        @update:model-value="(files) => { values.attachments = files; }"
+      />
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

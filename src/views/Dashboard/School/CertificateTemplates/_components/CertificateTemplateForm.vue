@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import LayoutCanvasEditor from './LayoutCanvasEditor.vue';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2, Save, X } from '@lucide/vue';
 import { resolveStorageUrl } from '@/lib/file';
 import {
@@ -86,7 +85,6 @@ const schema = computed(() => z.object({
   layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
 }));
 
-/** Objek `image_file` dari backend menjadi URL pratinjau; hanya `image_file_id` yang dikirim kembali saat simpan. */
 const elementFromResponse = (element: LayoutElementResponse): LayoutElement => {
   const { image_file: imageFile, ...rest } = element;
   return normalizeElement({ ...rest, image_preview: imageFile?.file_path ? resolveStorageUrl(imageFile.file_path) : null });
@@ -94,8 +92,8 @@ const elementFromResponse = (element: LayoutElementResponse): LayoutElement => {
 
 const defaultCanvas = canvasForPaper(props.template?.paper_size ?? CERTIFICATE_DEFAULT_PAPER, props.template?.orientation ?? CERTIFICATE_DEFAULT_ORIENTATION);
 
-const { handleSubmit, values, errors, setFieldValue } = useForm({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm({
+  schema,
   initialValues: {
     title: props.template?.title ?? '',
     description: props.template?.description ?? '',
@@ -113,7 +111,6 @@ const MIN_FONT_SIZE = 6;
 const MAX_FONT_SIZE = 120;
 const MIN_OBJECT_SIZE = 10;
 
-/** Ukuran desain dan seluruh isiannya diskalakan bersama saat kertas atau orientasi diganti, supaya tata letak tetap sama secara relatif. */
 const rescale = (value: number | null | undefined, factor: number, min: number, max = Number.POSITIVE_INFINITY) => (
   value ? Math.round(Math.min(max, Math.max(min, value * factor))) : value
 );
@@ -125,7 +122,7 @@ const onLayoutChange = (changed: Partial<{ paper_size: CertificatePaperSize; ori
   const factorX = next.width / (values.canvas_width || next.width);
   const factorY = next.height / (values.canvas_height || next.height);
 
-  setFieldValue('layout_elements', (values.layout_elements ?? []).map((element) => ({
+  values.layout_elements = (values.layout_elements ?? []).map((element) => ({
     ...element,
     x: Math.round(element.x * factorX),
     y: Math.round(element.y * factorY),
@@ -133,11 +130,11 @@ const onLayoutChange = (changed: Partial<{ paper_size: CertificatePaperSize; ori
     width: rescale(element.width, factorX, MIN_OBJECT_SIZE),
     height: rescale(element.height, factorY, MIN_OBJECT_SIZE),
     max_width: rescale(element.max_width, factorX, MIN_OBJECT_SIZE),
-  })) as LayoutElement[]);
-  setFieldValue('paper_size', paper);
-  setFieldValue('orientation', orientation);
-  setFieldValue('canvas_width', next.width);
-  setFieldValue('canvas_height', next.height);
+  })) as LayoutElement[];
+  values.paper_size = paper;
+  values.orientation = orientation;
+  values.canvas_width = next.width;
+  values.canvas_height = next.height;
 };
 
 const RATIO_TOLERANCE = 0.02;
@@ -149,7 +146,9 @@ const ratioMismatch = computed(() => {
 
 const elements = computed<LayoutElement[]>({
   get: () => (values.layout_elements ?? []) as LayoutElement[],
-  set: (value) => setFieldValue('layout_elements', value),
+  set: (value) => {
+    values.layout_elements = value;
+  },
 });
 
 const existingBackgroundUrl = computed(() => (props.template?.background_file?.file_path ? resolveStorageUrl(props.template.background_file.file_path) : null));
@@ -165,10 +164,8 @@ onBeforeUnmount(() => {
 
 const onFilePicked = (files: File[]) => {
   backgroundFile.value = files[0];
-  setFieldValue('background_file', backgroundFile.value);
+  values.background_file = backgroundFile.value;
 };
-
-const elementsError = computed(() => Object.entries(errors.value).find(([key]) => key.startsWith('layout_elements'))?.[1]);
 
 const onSubmit = handleSubmit((formValues) => {
   emit('submit', {
@@ -188,110 +185,83 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <FormField v-slot="{ componentField }" name="title">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolCertificateTemplates.form.title') }}</FormLabel>
-          <FormControl>
-            <Input :placeholder="t('schoolCertificateTemplates.form.titlePlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolCertificateTemplates.form.title') }}</Label>
+        <Input
+          :model-value="values.title"
+          :placeholder="t('schoolCertificateTemplates.form.titlePlaceholder')"
+          @update:model-value="(val) => (values.title = String(val ?? ''))"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="description">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolCertificateTemplates.form.description') }}</FormLabel>
-          <FormControl>
-            <Textarea :placeholder="t('schoolCertificateTemplates.form.descriptionPlaceholder')" v-bind="componentField" />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolCertificateTemplates.form.description') }}</Label>
+        <Textarea
+          :model-value="values.description ?? ''"
+          :placeholder="t('schoolCertificateTemplates.form.descriptionPlaceholder')"
+          @update:model-value="(val) => (values.description = String(val ?? ''))"
+        />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="is_active">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolCertificateTemplates.form.status') }}</FormLabel>
-          <Select v-bind="componentField">
-            <FormControl>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
-              <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.statusHint') }}</p>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolCertificateTemplates.form.status') }}</Label>
+        <Select
+          :model-value="values.is_active"
+          @update:model-value="(val) => (values.is_active = String(val) as 'active' | 'inactive')"
+        >
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">{{ t('schoolCertificateTemplates.status.active') }}</SelectItem>
+            <SelectItem value="inactive">{{ t('schoolCertificateTemplates.status.inactive') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <p class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.statusHint') }}</p>
+      </div>
 
-      <FormField name="paper_size">
-        <FormItem>
-          <FormLabel>{{ t('schoolCertificateTemplates.form.paperSize') }}</FormLabel>
-          <Select :model-value="values.paper_size" @update:model-value="(value) => onLayoutChange({ paper_size: value as CertificatePaperSize })">
-            <FormControl>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="size in CERTIFICATE_PAPER_SIZES" :key="size" :value="size">{{ size }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolCertificateTemplates.form.paperSize') }}</Label>
+        <Select :model-value="values.paper_size" @update:model-value="(value) => onLayoutChange({ paper_size: value as CertificatePaperSize })">
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="size in CERTIFICATE_PAPER_SIZES" :key="size" :value="size">{{ size }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <FormField name="orientation">
-        <FormItem>
-          <FormLabel>{{ t('schoolCertificateTemplates.form.orientation') }}</FormLabel>
-          <Select :model-value="values.orientation" @update:model-value="(value) => onLayoutChange({ orientation: value as CertificateOrientation })">
-            <FormControl>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="orientation in CERTIFICATE_ORIENTATIONS" :key="orientation" :value="orientation">{{ t(`schoolCertificateTemplates.form.orientations.${orientation}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolCertificateTemplates.form.orientation') }}</Label>
+        <Select :model-value="values.orientation" @update:model-value="(value) => onLayoutChange({ orientation: value as CertificateOrientation })">
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="orientation in CERTIFICATE_ORIENTATIONS" :key="orientation" :value="orientation">{{ t(`schoolCertificateTemplates.form.orientations.${orientation}`) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <FormField v-slot="{ componentField }" name="canvas_width">
-        <FormItem>
-          <FormLabel>{{ t('schoolCertificateTemplates.form.canvasWidth') }}</FormLabel>
-          <FormControl>
-            <Input type="number" v-bind="componentField" disabled />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolCertificateTemplates.form.canvasWidth') }}</Label>
+        <Input type="number" :model-value="values.canvas_width" disabled />
+      </div>
 
-      <FormField v-slot="{ componentField }" name="canvas_height">
-        <FormItem>
-          <FormLabel>{{ t('schoolCertificateTemplates.form.canvasHeight') }}</FormLabel>
-          <FormControl>
-            <Input type="number" v-bind="componentField" disabled />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('schoolCertificateTemplates.form.canvasHeight') }}</Label>
+        <Input type="number" :model-value="values.canvas_height" disabled />
+      </div>
       <InfoNote class="md:col-span-2 -mt-2">{{ t('schoolCertificateTemplates.form.canvasHint') }}</InfoNote>
       <InfoNote v-if="ratioMismatch" variant="warning" class="md:col-span-2 -mt-2">{{ t('schoolCertificateTemplates.form.canvasRatioWarning') }}</InfoNote>
 
-      <FormField name="background_file">
-        <FormItem class="md:col-span-2">
-          <FormLabel>{{ t('schoolCertificateTemplates.form.background') }}</FormLabel>
-          <ImageAttachmentPicker
-            :model-value="backgroundFile ? [backgroundFile] : []"
-            accept=".png,.jpg,.jpeg"
-            :hint="t('schoolCertificateTemplates.form.backgroundHint')"
-            :max-files="1"
-            :disabled="isPending"
-            @update:model-value="onFilePicked"
-          />
-          <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.file_name }) }}</p>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2 md:col-span-2">
+        <Label>{{ t('schoolCertificateTemplates.form.background') }}</Label>
+        <ImageAttachmentPicker
+          :model-value="backgroundFile ? [backgroundFile] : []"
+          accept=".png,.jpg,.jpeg"
+          :hint="t('schoolCertificateTemplates.form.backgroundHint')"
+          :max-files="1"
+          :disabled="isPending"
+          @update:model-value="onFilePicked"
+        />
+        <p v-if="template?.background_file" class="text-xs text-slate-500">{{ t('schoolCertificateTemplates.form.backgroundCurrent', { name: template.background_file.file_name }) }}</p>
+      </div>
     </div>
 
     <div class="space-y-3">
@@ -302,7 +272,6 @@ const onSubmit = handleSubmit((formValues) => {
         :canvas-height="values.canvas_height || 1080"
         :background-url="backgroundUrl ?? existingBackgroundUrl"
       />
-      <p v-if="elementsError" class="text-xs font-medium text-red-500">{{ elementsError }}</p>
     </div>
 
     <div class="pt-4 flex justify-end gap-3">

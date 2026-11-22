@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { useAuthStore } from '@/lib/stores/auth';
+import DOMPurify from 'dompurify';
 import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
 import { usePublicLegalDocumentQuery } from '@/hooks/LegalDocuments/legalDocument.queries';
 import { useSubmitLegalDocumentConsentMutation } from '@/hooks/LegalDocuments/legalDocument.mutations';
@@ -75,7 +75,7 @@ const handleConsent = () => {
             <h3 class="text-lg font-bold text-slate-800">{{ data.data.title }}</h3>
             <p class="text-xs text-slate-500 mb-4">{{ t('layout.legalConsent.version', { version: data.data.version }) }}</p>
           </div>
-          <div class="prose prose-sm prose-slate max-w-none whitespace-pre-wrap font-sans" v-html="sanitizeHtml(data.data.content)"></div>
+          <div class="prose prose-sm prose-slate max-w-none whitespace-pre-wrap font-sans" v-html="DOMPurify.sanitize(data.data.content)"></div>
         </div>
       </div>
 

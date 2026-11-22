@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { useRouter } from 'vue-router';
 import { PairingService } from '@/services/Pairing/pairing.service';
 import { AuthService } from '@/services/Authentication/auth.service';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import type { ClaimPairingPayload, RegisterGuardianPayload } from '@/types/Pairing/pairing';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -47,9 +47,7 @@ export const useRegisterGuardianMutation = () => {
       router.push('/dashboard');
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
-      if (error.response?.status !== 422) {
-        toast.error(error.response?.data?.message as string);
-      }
+      toast.error(error.response?.data?.message as string);
     },
   });
 };

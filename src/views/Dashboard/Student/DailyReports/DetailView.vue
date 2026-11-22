@@ -3,8 +3,8 @@ import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatClock, formatDateLong, formatDateTime } from '@/lib/date';
-import { getInitials } from '@/lib/display';
-import { useAuthStore } from '@/stores/auth';
+import { getDailyReportPlacementLabel, getDailyReportStatusVariant, getInitials } from '@/lib/display';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -21,15 +21,11 @@ import {
   DetailSteps,
   DetailTopBar,
 } from '@/components/ui/detail';
-import ImagePreviewDialog from '@/components/ui/ImagePreviewDialog.vue';
+import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useStudentDailyReportDetailQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
-import {
-  getDailyReportStatusVariant,
-} from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
 import { BookOpen, Building2, CalendarDays, Clock, GraduationCap, IdCard, Images, ListChecks, School, ShieldCheck, TriangleAlert, UserCheck } from '@lucide/vue';
-import type { DailyReport } from '@/types/Student/DailyReports/dailyReport';
 import type { DetailCalloutVariant, DetailStep } from '@/types/Common/detail';
 
 interface TextField {
@@ -77,14 +73,6 @@ const issueFields = computed<TextField[]>(() => {
     { label: t('studentJournal.dailyReports.detail.sections.solutions'), value: report.value.solutions },
   ];
 });
-
-const placementLabel = (item: DailyReport): string => {
-  switch (item.placement_type) {
-    case 'School': return t('studentJournal.dailyReports.placementType.School');
-    case 'Industry':
-    default: return item.company_name || '-';
-  }
-};
 
 const workHours = computed(() => (report.value ? `${formatClock(report.value.start_time)} - ${formatClock(report.value.end_time)}` : '-'));
 
@@ -156,7 +144,7 @@ const feedbackVariant = computed<DetailCalloutVariant>(() => {
           <DetailMetaItem v-if="report.major_name" :label="t('ui.studentIdentity.major')" :value="report.major_name" :icon="GraduationCap" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.date')" :value="formatDateLong(report.report_date)" :icon="CalendarDays" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.workHours')" :value="workHours" :icon="Clock" />
-          <DetailMetaItem :label="t('studentJournal.dailyReports.detail.placement')" :value="placementLabel(report)" :icon="Building2" />
+          <DetailMetaItem :label="t('studentJournal.dailyReports.detail.placement')" :value="getDailyReportPlacementLabel(report)" :icon="Building2" />
           <DetailMetaItem :label="t('studentJournal.dailyReports.detail.supervisor')" :value="report.school_supervisor_name" :icon="UserCheck" />
         </template>
       </DetailHero>

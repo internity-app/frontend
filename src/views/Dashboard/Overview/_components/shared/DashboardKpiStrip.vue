@@ -7,7 +7,6 @@ export interface KpiItem {
   note?: string;
   icon: Component;
   tone: 'teal' | 'navy' | 'success' | 'amber' | 'danger';
-  /** Nilai 0 sampai 1; bila diisi ikon dilingkari cincin progres. */
   progress?: number;
 }
 

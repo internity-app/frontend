@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
-import { h, ref, computed } from 'vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatDateLong } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
-import PageHeader from '@/components/ui/PageHeader.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import BaseTable from '@/components/ui/BaseTable.vue';
+import PageHeader from '@/components/shared/PageHeader.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { useStudentGuidanceEntriesQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import {
   useDeleteStudentGuidanceEntryMutation,
@@ -22,7 +24,6 @@ import {
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import ReportTitleDialog from './_components/ReportTitleDialog.vue';
 import { BookOpenCheck, Download, Edit, Eye, Loader2, Plus, Trash2, Type } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { GuidanceEntry, GuidanceEntryFilters } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
 type SignedFilter = 'all' | 'signed' | 'unsigned';
@@ -65,7 +66,7 @@ const { options: placementOptions } = authStore.hasPermission('placements:read')
   : { options: computed(() => []) };
 const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 
-const entries = computed(() => data.value?.data?.data ?? []);
+const entries = computed<GuidanceEntry[]>(() => data.value?.data?.data ?? []);
 const isJournalSigned = computed(() => entries.value.some((entry) => !!entry.journal?.is_signed));
 const isEntryLocked = (entry: GuidanceEntry) => entry.is_signed || !!entry.journal?.is_signed;
 const currentTitle = computed(() => entries.value.find((entry) => entry.report_title)?.report_title ?? null);
@@ -94,56 +95,6 @@ const handleDelete = (entry: GuidanceEntry) => {
     variant: 'destructive',
   }, () => deleteEntry(entry.id));
 };
-
-const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('guidanceJournal.columns.number')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, (pageIndex.value - 1) * perPage.value + row.index + 1),
-  },
-  {
-    id: 'entry_date',
-    header: t('guidanceJournal.columns.date'),
-    cell: ({ row }) => h('span', { class: 'text-sm text-slate-700 whitespace-nowrap' }, formatDateLong(row.original.entry_date)),
-  },
-  {
-    id: 'student_note',
-    header: t('guidanceJournal.columns.studentNote'),
-    cell: ({ row }) => h('p', { class: 'max-w-xs text-sm text-slate-600 line-clamp-2' }, row.original.student_note || '-'),
-  },
-  {
-    id: 'supervisor_advice',
-    header: t('guidanceJournal.columns.supervisorAdvice'),
-    cell: ({ row }) => h('p', { class: 'max-w-xs text-sm text-slate-600 line-clamp-2' }, row.original.supervisor_advice || '-'),
-  },
-  {
-    id: 'status',
-    header: t('guidanceJournal.columns.status'),
-    cell: ({ row }) => h(
-      Badge,
-      { variant: row.original.is_signed ? 'success' : 'warning', class: 'px-2.5 py-1' },
-      () => (row.original.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')),
-    ),
-  },
-  {
-    id: 'actions',
-    header: t('guidanceJournal.columns.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      h(Button, {
-        variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.view'),
-        onClick: () => router.push({ name: 'student.guidance-entries.detail', params: { id: row.original.id } }),
-      }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' })),
-      canUpdate.value && !isEntryLocked(row.original) && h(Button, {
-        variant: 'outline', size: 'icon', title: t('guidanceJournal.actions.edit'),
-        onClick: () => router.push({ name: 'student.guidance-entries.edit', params: { id: row.original.id } }),
-      }, () => h(Edit, { class: 'w-4 h-4 text-amber-600' })),
-      canDelete.value && !isEntryLocked(row.original) && h(Button, {
-        variant: 'destructive', size: 'icon', title: t('guidanceJournal.actions.delete'), disabled: isDeleting.value,
-        onClick: () => handleDelete(row.original),
-      }, () => h(Trash2, { class: 'w-4 h-4' })),
-    ]),
-  },
-]);
 </script>
 
 <template>
@@ -170,20 +121,8 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
 
     <InfoNote>{{ isJournalSigned ? t('guidanceJournal.student.index.lockedNotice') : t('guidanceJournal.journal.pdfNote') }}</InfoNote>
 
-    <BaseTable
-      :columns="columns"
-      :data="entries"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select
             v-if="showPlacementFilter"
@@ -222,8 +161,88 @@ const columns = computed<ColumnDef<GuidanceEntry>[]>(() => [
             <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
           </template>
         </FilterContainer>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('guidanceJournal.columns.number') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.date') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.studentNote') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.supervisorAdvice') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.status') }}</TableHead>
+              <TableHead>{{ t('guidanceJournal.columns.actions') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="entries.length">
+              <TableRow v-for="(row, idx) in entries" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="whitespace-nowrap text-sm text-slate-700">{{ formatDateLong(row.entry_date) }}</span>
+                </TableCell>
+                <TableCell>
+                  <p class="line-clamp-2 max-w-xs text-sm text-slate-600">{{ row.student_note || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <p class="line-clamp-2 max-w-xs text-sm text-slate-600">{{ row.supervisor_advice || '-' }}</p>
+                </TableCell>
+                <TableCell>
+                  <Badge :variant="row.is_signed ? 'success' : 'warning'" class="px-2.5 py-1">
+                    {{ row.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned') }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <div class="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      :title="t('guidanceJournal.actions.view')"
+                      @click="router.push({ name: 'student.guidance-entries.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-slate-600" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate && !isEntryLocked(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('guidanceJournal.actions.edit')"
+                      @click="router.push({ name: 'student.guidance-entries.edit', params: { id: row.id } })"
+                    >
+                      <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDelete && !isEntryLocked(row)"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('guidanceJournal.actions.delete')"
+                      :disabled="isDeleting"
+                      @click="handleDelete(row)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <ReportTitleDialog v-if="canEditTitle && !isJournalSigned" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
   </div>

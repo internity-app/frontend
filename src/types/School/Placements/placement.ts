@@ -12,7 +12,6 @@ export const PLACEMENT_TYPE_OPTIONS: Array<{ value: PlacementType }> = [
 
 export const PLACEMENT_STATUS_OPTIONS: PlacementStatus[] = ['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped'];
 
-/** Mengikuti PlacementStatus::allowedTransitions() di backend; transisi lain ditolak dengan HTTP 422. */
 export const PLACEMENT_STATUS_TRANSITIONS: Record<PlacementStatus, PlacementStatus[]> = {
   Draft: ['Pending', 'Active', 'Cancelled'],
   Pending: ['Active', 'Cancelled', 'Dropped'],
@@ -66,9 +65,6 @@ export interface PlacementFilters {
   student_id?: number;
 }
 
-/**
- * Penempatan yang sudah Selesai tidak bisa difinalisasi ulang.
- */
 export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Pending', 'Draft', 'Cancelled', 'Dropped'];
 
 export interface PlacementPayload {

@@ -8,9 +8,6 @@ export const HEALTH_INSURANCE_TYPE_BADGE: Record<HealthInsuranceType, 'success' 
   Other: 'outline',
 };
 
-/**
- * `student_name` dan `class_name` null bila relasinya tidak dimuat backend; keduanya terisi pada daftar sisi sekolah.
- */
 export interface HealthInsurance {
   id: number;
   student_id: number;
@@ -42,7 +39,6 @@ export interface HealthInsurancePayload {
 
 export type UpdateHealthInsurancePayload = Partial<HealthInsurancePayload>;
 
-/** Nama resmi penyelenggara, bukan teks tampilan, jadi tidak diterjemahkan. */
 export const HEALTH_INSURANCE_BPJS_PROVIDER = 'BPJS Kesehatan';
 
 export const HEALTH_INSURANCE_PROVIDER_MAX = 100;

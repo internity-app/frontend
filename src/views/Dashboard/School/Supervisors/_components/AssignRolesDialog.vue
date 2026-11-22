@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useAssignableRolesQuery } from '@/hooks/System/Users/user.queries';
 import { useBulkAssignRolesMutation } from '@/hooks/System/Users/user.mutations';
 import { confirmThen } from '@/lib/confirm';
@@ -33,8 +32,8 @@ const schema = computed(() => z.object({
   role_ids: z.array(z.number()).min(1, t('schoolPeople.supervisors.assignRoles.validation.roleRequired')),
 }));
 
-const { handleSubmit, setFieldValue, resetForm, values } = useForm<{ role_ids: number[] }>({
-  validationSchema: schema,
+const { handleSubmit, resetForm, values } = useZodForm<{ role_ids: number[] }>({
+  schema,
   initialValues: { role_ids: [] },
 });
 
@@ -46,7 +45,7 @@ watch(() => props.open, (open) => {
 
 const toggleRole = (id: number) => {
   const current = values.role_ids ?? [];
-  setFieldValue('role_ids', current.includes(id) ? current.filter((roleId) => roleId !== id) : [...current, id]);
+  values.role_ids = current.includes(id) ? current.filter((roleId) => roleId !== id) : [...current, id];
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -82,27 +81,24 @@ const onSubmit = handleSubmit((formValues) => {
         <p v-else-if="roles.length === 0" class="rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           {{ t('schoolPeople.supervisors.assignRoles.empty') }}
         </p>
-        <FormField v-else name="role_ids">
-          <FormItem class="space-y-2">
-            <div class="grid grid-cols-1 gap-2">
-              <label
-                v-for="role in roles"
-                :key="role.id"
-                class="flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors"
-                :class="values.role_ids?.includes(role.id) ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
-              >
-                <input
-                  type="checkbox"
-                  class="size-4 accent-teal-600 cursor-pointer"
-                  :checked="values.role_ids?.includes(role.id)"
-                  @change="toggleRole(role.id)"
-                />
-                <span class="text-sm font-semibold text-navy-internity">{{ role.name }}</span>
-              </label>
-            </div>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div v-else class="space-y-2">
+          <div class="grid grid-cols-1 gap-2">
+            <label
+              v-for="role in roles"
+              :key="role.id"
+              class="flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors"
+              :class="values.role_ids?.includes(role.id) ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+            >
+              <input
+                type="checkbox"
+                class="size-4 accent-teal-600 cursor-pointer"
+                :checked="values.role_ids?.includes(role.id)"
+                @change="toggleRole(role.id)"
+              />
+              <span class="text-sm font-semibold text-navy-internity">{{ role.name }}</span>
+            </label>
+          </div>
+        </div>
         <InfoNote variant="warning">{{ t('schoolPeople.supervisors.assignRoles.replaceNote') }}</InfoNote>
       </form>
 

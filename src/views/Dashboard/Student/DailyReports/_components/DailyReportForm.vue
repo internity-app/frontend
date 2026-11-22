@@ -1,29 +1,30 @@
 <script setup lang="ts">
-import InfoNote from '@/components/ui/InfoNote.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import { formatClock } from '@/lib/date';
+import { formatClock, toLocalDate } from '@/lib/date';
+import { formatFileSize } from '@/lib/file';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
-import { useAuthStore } from '@/stores/auth';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
+import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
-import FileAttachmentLink from '@/components/ui/FileAttachmentLink.vue';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   DAILY_REPORT_ATTACHMENT_TYPES,
   DAILY_REPORT_MAX_ATTACHMENT_SIZE,
 } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportPayload, UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
-import { getDailyReportStatusVariant } from '@/views/Dashboard/School/Reports/DailyReports/_components/dailyReportHelpers';
+import { getDailyReportStatusVariant } from '@/lib/display';
 
 const props = defineProps<{
   report?: DailyReport | null;
@@ -38,10 +39,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const router = useRouter();
 const isEdit = computed(() => !!props.report);
-
-const toLocalDate = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const todayString = toLocalDate(new Date());
+const todayString = toLocalDate();
 
 const schema = computed(() => {
   const timeField = z.string().regex(/^(\d{2}:\d{2})?$/, t('studentJournal.dailyReports.form.validation.timeInvalid'));
@@ -94,8 +92,8 @@ interface DailyReportFormValues {
 
 const r = props.report;
 
-const { handleSubmit, setFieldValue, values } = useForm<DailyReportFormValues>({
-  validationSchema: schema,
+const { handleSubmit, values } = useZodForm<DailyReportFormValues>({
+  schema,
   initialValues: {
     report_date: r?.report_date ?? todayString,
     start_time: formatClock(r?.start_time, ''),
@@ -116,7 +114,7 @@ watch(
   placementOptions,
   (options) => {
     if (options.length > 1 && values.internship_placement_id === undefined) {
-      setFieldValue('internship_placement_id', options[0].placementId);
+      values.internship_placement_id = options[0].placementId;
     }
   },
   { immediate: true },
@@ -133,7 +131,6 @@ const onSubmit = handleSubmit((formValues) => {
     obstacles: formValues.obstacles.trim() || null,
     solutions: formValues.solutions.trim() || null,
   };
-  /** Pada edit, lampiran hanya dikirim bila ada gambar baru karena backend menggantikan seluruh lampiran lama. */
   if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
 
   if (isEdit.value) {
@@ -149,8 +146,6 @@ const onSubmit = handleSubmit((formValues) => {
     internship_placement_id: showPlacementPicker.value ? formValues.internship_placement_id : undefined,
   });
 });
-
-const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} KB` : '');
 </script>
 
 <template>
@@ -167,113 +162,68 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.timeSection') }}</h3>
 
-      <FormField v-if="showPlacementPicker" name="internship_placement_id">
-        <FormItem>
-          <FormLabel>{{ t('studentJournal.dailyReports.form.placement') }}</FormLabel>
-          <Select
-            :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
-            @update:model-value="(val) => setFieldValue('internship_placement_id', Number(val))"
-          >
-            <FormControl>
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.dailyReports.form.placementPlaceholder')" /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <FormDescription>{{ t('studentJournal.dailyReports.form.placementHint') }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div v-if="showPlacementPicker" class="space-y-2">
+        <Label>{{ t('studentJournal.dailyReports.form.placement') }}</Label>
+        <Select
+          :model-value="values.internship_placement_id ? String(values.internship_placement_id) : undefined"
+          @update:model-value="(val) => { values.internship_placement_id = Number(val); }"
+        >
+          <SelectTrigger class="w-full"><SelectValue :placeholder="t('studentJournal.dailyReports.form.placementPlaceholder')" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in placementOptions" :key="option.placementId" :value="String(option.placementId)">{{ option.label }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <p class="text-sm text-muted-foreground">{{ t('studentJournal.dailyReports.form.placementHint') }}</p>
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <FormField v-slot="{ componentField }" name="report_date">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.date') }}</FormLabel>
-            <FormControl>
-              <DateInput v-bind="componentField" :max="todayString" class="w-full" />
-            </FormControl>
-            <FormDescription>{{ t('studentJournal.dailyReports.form.datePerDay') }}</FormDescription>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.date') }}</Label>
+          <DateInput v-model="values.report_date" :max="todayString" class="w-full" />
+          <p class="text-sm text-muted-foreground">{{ t('studentJournal.dailyReports.form.datePerDay') }}</p>
+        </div>
 
-        <FormField v-slot="{ componentField }" name="start_time">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.startTime') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="time" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.startTime') }}</Label>
+          <Input v-model="values.start_time" type="time" class="w-full" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="end_time">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.endTime') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="componentField" type="time" class="w-full" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.endTime') }}</Label>
+          <Input v-model="values.end_time" type="time" class="w-full" />
+        </div>
       </div>
     </div>
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('studentJournal.dailyReports.form.activitySection') }}</h3>
 
-      <FormField v-slot="{ componentField }" name="work_description">
-        <FormItem>
-          <FormLabel>{{ t('studentJournal.dailyReports.form.workDescription') }}</FormLabel>
-          <FormControl>
-            <Textarea v-bind="componentField" rows="6" :placeholder="t('studentJournal.dailyReports.form.workDescriptionPlaceholder')" />
-          </FormControl>
-          <FormDescription>{{ t('studentJournal.dailyReports.form.characters', { count: values.work_description?.length ?? 0, max: 5000 }) }}</FormDescription>
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <div class="space-y-2">
+        <Label>{{ t('studentJournal.dailyReports.form.workDescription') }}</Label>
+        <Textarea v-model="values.work_description" rows="6" :placeholder="t('studentJournal.dailyReports.form.workDescriptionPlaceholder')" />
+        <p class="text-sm text-muted-foreground">{{ t('studentJournal.dailyReports.form.characters', { count: values.work_description?.length ?? 0, max: 5000 }) }}</p>
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField v-slot="{ componentField }" name="tools">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.tools') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.toolsPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.tools') }}</Label>
+          <Textarea v-model="values.tools" rows="3" :placeholder="t('studentJournal.dailyReports.form.toolsPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="skills">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.skills') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.skillsPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.skills') }}</Label>
+          <Textarea v-model="values.skills" rows="3" :placeholder="t('studentJournal.dailyReports.form.skillsPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="obstacles">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.obstacles') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.obstaclesPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.obstacles') }}</Label>
+          <Textarea v-model="values.obstacles" rows="3" :placeholder="t('studentJournal.dailyReports.form.obstaclesPlaceholder')" />
+        </div>
 
-        <FormField v-slot="{ componentField }" name="solutions">
-          <FormItem>
-            <FormLabel>{{ t('studentJournal.dailyReports.form.solutions') }}</FormLabel>
-            <FormControl>
-              <Textarea v-bind="componentField" rows="3" :placeholder="t('studentJournal.dailyReports.form.solutionsPlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('studentJournal.dailyReports.form.solutions') }}</Label>
+          <Textarea v-model="values.solutions" rows="3" :placeholder="t('studentJournal.dailyReports.form.solutionsPlaceholder')" />
+        </div>
       </div>
     </div>
 
@@ -285,21 +235,16 @@ const formatSize = (size: number | null) => (size ? `${Math.ceil(size / 1024)} K
         <ul class="space-y-1">
           <li v-for="file in report.attachments" :key="file.id" class="flex items-center gap-2 text-sm">
             <FileAttachmentLink :file="file" :gallery="report.attachments" :label="file.file_name || t('studentJournal.dailyReports.form.attachmentFallback')" />
-            <span class="text-xs text-slate-400">{{ formatSize(file.file_size) }}</span>
+            <span class="text-xs text-slate-400">{{ formatFileSize(file.file_size) }}</span>
           </li>
         </ul>
         <InfoNote variant="warning">{{ t('studentJournal.dailyReports.form.replaceNote') }}</InfoNote>
       </div>
 
-      <FormField name="attachments">
-        <FormItem>
-          <ImageAttachmentPicker
-            :model-value="values.attachments"
-            @update:model-value="(files) => setFieldValue('attachments', files)"
-          />
-          <FormMessage />
-        </FormItem>
-      </FormField>
+      <ImageAttachmentPicker
+        :model-value="values.attachments"
+        @update:model-value="(files) => { values.attachments = files; }"
+      />
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

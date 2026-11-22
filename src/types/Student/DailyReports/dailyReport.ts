@@ -22,18 +22,12 @@ export interface DailyReportFilters {
   internship_placement_id?: number;
   start_date?: string;
   end_date?: string;
-  /**
-   * Filter status bernama `status`, bukan `report_status`.
-   */
   status?: DailyReportStatus;
 }
 
 export type DailyReportExportPdfParams = Pick<DailyReportFilters, 'internship_placement_id' | 'start_date' | 'end_date'>;
 
 export interface DailyReportPayload {
-  /**
-   * Hanya dikirim saat membuat jurnal untuk siswa dengan lebih dari satu penempatan aktif.
-   */
   internship_placement_id?: number;
   report_date: string;
   start_time?: string | null;
@@ -46,9 +40,6 @@ export interface DailyReportPayload {
   attachments?: File[];
 }
 
-/**
- * `attachments` yang dikirim menggantikan seluruh lampiran lama.
- */
 export type UpdateDailyReportPayload = Partial<DailyReportPayload>;
 
 export interface VerifyDailyReportPayload {

@@ -1,9 +1,9 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
-import { useAuthStore } from '@/stores/auth';
-import { useChatStore } from '@/stores/chat';
+import { useAuthStore } from '@/lib/stores/auth';
+import { useChatStore } from '@/lib/stores/chat';
 import { connectEcho, disconnectEcho, getEcho } from '@/lib/realtime';
-import { i18n } from '@/plugins/i18n';
+import { i18n } from '@/lib/plugins/i18n';
 import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys';
 import {
   applyChatDelivered,
@@ -15,7 +15,7 @@ import {
   markChatMessagesDeleted,
   markChatUserOnline,
   upsertChatMessage,
-} from '@/lib/chat';
+} from '@/lib/domain/chat';
 import { useChatRoomsInfiniteQuery } from '@/hooks/Chat/chat.queries';
 import {
   useChatHeartbeatMutation,
@@ -32,7 +32,6 @@ import type {
   RoomUpdatedEvent,
 } from '@/types/Chat/chat';
 
-/** Data dimuat ulang saat tab kembali terlihat hanya bila tab tersembunyi sedikitnya selama ini, supaya pindah tab cepat tidak memicu request. */
 const VISIBILITY_RESYNC_MIN_HIDDEN_MS = 15000;
 const MAX_INITIAL_DELIVERY_SYNC = 20;
 

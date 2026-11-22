@@ -1,6 +1,5 @@
 import type { BarSeriesOption, EChartsOption, LineSeriesOption } from 'echarts';
 
-/** Warna status dipertahankan agar sama dengan kartu statistik; teal adalah warna utama merek. */
 export const CHART_COLORS = {
   teal: '#0F8389',
   amber: '#F59E0B',
@@ -14,11 +13,10 @@ const INK = '#334155';
 const TICK = '#64748B';
 const GRID = '#E2E8F0';
 
-export interface ChartSeries {
+interface ChartSeries {
   name: string;
   data: number[];
   color: string;
-  /** Garis: `false` tanpa area, angka berarti area datar dengan opacity tersebut. */
   area?: boolean | number;
   symbol?: 'circle' | 'emptyCircle' | 'none';
   width?: number;
@@ -30,25 +28,17 @@ interface AxisTooltipParams {
 }
 
 interface ChartInput {
-  /** Teks sumbu X; larik berarti beberapa baris. */
   categories: Array<string | string[]>;
   series: ChartSeries[];
-  /** Warna per batang untuk grafik dengan satu seri. */
   colors?: string[];
-  /** Tulis angka di atas batang atau titik. */
   valueLabels?: boolean;
-  /** Garis melengkung secara bawaan; matikan untuk data berurutan seperti skala 1 sampai 5. */
   smooth?: boolean;
-  /** Isi tooltip sendiri; bila kosong memakai tooltip bawaan. */
   tooltip?: (index: number, value: number) => string;
-  /** Sembunyikan legend bawaan saat kartu menampilkan legend sendiri. */
   legend?: boolean;
   solidGrid?: boolean;
-  /** Batang berwarna solid dengan sudut membulat penuh. */
   solidBars?: boolean;
   barMaxWidth?: number;
   strongCategoryLabels?: boolean;
-  /** Semua seri ditumpuk menjadi satu batang per kategori. */
   stacked?: boolean;
 }
 

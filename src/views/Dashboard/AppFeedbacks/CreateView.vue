@@ -2,17 +2,15 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import SubpageHeader from '@/components/ui/SubpageHeader.vue';
+import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
 } from '@/components/ui/select';
-import { 
-  FormControl, FormField, FormItem, FormLabel, FormMessage 
-} from '@/components/ui/form';
-import ImageAttachmentPicker from '@/components/ui/ImageAttachmentPicker.vue';
+import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
 import { useCreateAppFeedbackMutation } from '@/hooks/AppFeedbacks/appFeedback.mutations';
 import { MessageSquare, Loader2, Send, X } from '@lucide/vue';
 import {
@@ -22,7 +20,7 @@ import {
   type StoreAppFeedbackPayload,
   type AppFeedbackCategory,
 } from '@/types/AppFeedbacks/appFeedback';
-import { useForm } from 'vee-validate';
+import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const router = useRouter();
@@ -38,8 +36,8 @@ const formSchema = computed(() => z.object({
     .refine((files) => files.every((file) => file.size <= APP_FEEDBACK_ATTACHMENT_MAX_SIZE), t('feedback.create.validation.attachmentSize')),
 }));
 
-const form = useForm({
-  validationSchema: formSchema,
+const form = useZodForm({
+  schema: formSchema,
   initialValues: {
     title: '',
     category: 'suggestion',
@@ -76,61 +74,43 @@ const onSubmit = form.handleSubmit((values) => {
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <form @submit="onSubmit" class="space-y-6">
-        <FormField v-slot="{ field }" name="title">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('feedback.create.titleLabel') }}</FormLabel>
-            <FormControl>
-              <Input v-bind="field" :placeholder="t('feedback.create.titlePlaceholder')" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('feedback.create.titleLabel') }}</Label>
+          <Input v-model="form.values.title" :placeholder="t('feedback.create.titlePlaceholder')" />
+        </div>
 
-        <FormField name="category">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('feedback.create.categoryLabel') }}</FormLabel>
-            <Select :model-value="form.values.category" @update:model-value="form.setFieldValue('category', $event as AppFeedbackCategory)">
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue :placeholder="t('feedback.create.categoryPlaceholder')" />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
-                <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
-                <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('feedback.create.categoryLabel') }}</Label>
+          <Select :model-value="form.values.category" @update:model-value="(val) => { form.values.category = val as AppFeedbackCategory }">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('feedback.create.categoryPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="bug">{{ t('feedback.category.bug') }}</SelectItem>
+              <SelectItem value="suggestion">{{ t('feedback.category.suggestion') }}</SelectItem>
+              <SelectItem value="other">{{ t('feedback.category.other') }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-        <FormField v-slot="{ field }" name="description">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('feedback.create.descriptionLabel') }}</FormLabel>
-            <FormControl>
-              <Textarea 
-                v-bind="field"
-                rows="6"
-                :placeholder="t('feedback.create.descriptionPlaceholder')"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('feedback.create.descriptionLabel') }}</Label>
+          <Textarea
+            v-model="form.values.description"
+            rows="6"
+            :placeholder="t('feedback.create.descriptionPlaceholder')"
+          />
+        </div>
 
-        <FormField name="attachments">
-          <FormItem class="space-y-2">
-            <FormLabel>{{ t('feedback.create.attachmentLabel') }}</FormLabel>
-            <ImageAttachmentPicker
-              :model-value="form.values.attachments"
-              accept="image/jpeg,image/png,image/webp"
-              :hint="t('feedback.create.attachmentHint')"
-              @update:model-value="(files) => form.setFieldValue('attachments', files)"
-            />
-            <FormMessage />
-          </FormItem>
-        </FormField>
+        <div class="space-y-2">
+          <Label>{{ t('feedback.create.attachmentLabel') }}</Label>
+          <ImageAttachmentPicker
+            :model-value="form.values.attachments"
+            accept="image/jpeg,image/png,image/webp"
+            :hint="t('feedback.create.attachmentHint')"
+            @update:model-value="(files) => { form.values.attachments = files }"
+          />
+        </div>
 
         <div class="pt-4 flex justify-end gap-3">
           <Button type="button" variant="outline" @click="router.push('/dashboard/app-feedbacks')">

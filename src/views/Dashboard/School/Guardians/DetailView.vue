@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { getInitials } from '@/lib/display';
-import BaseTable from '@/components/ui/BaseTable.vue';
 import {
   DetailEmptyState,
   DetailField,
@@ -18,13 +17,15 @@ import {
   DetailSection,
   DetailTopBar,
 } from '@/components/ui/detail';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import AttachStudentsDialog from './_components/AttachStudentsDialog.vue';
 import { useGuardianDetailQuery, useGuardianStudentsQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDetachGuardianStudentMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Edit, Link2, Ban, Heart, MapPin, Phone, ShieldCheck, Users } from '@lucide/vue';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { GuardianStudent } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -54,43 +55,6 @@ const handleDetach = (student: GuardianStudent) => {
     })
   }, () => detachStudent({ id: guardianId.value, studentId: student.id }));
 };
-
-const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('schoolPeople.shared.no')),
-    cell: ({ row }) => h('div', { class: 'text-center' }, row.index + 1),
-  },
-  {
-    id: 'student',
-    header: t('schoolPeople.guardians.detail.columns.student'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'font-bold text-navy-internity' }, row.original.full_name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.student_number)
-    ])
-  },
-  {
-    id: 'class',
-    header: t('schoolPeople.shared.class'),
-    cell: ({ row }) => h('div', { class: 'flex flex-col' }, [
-      h('span', { class: 'text-sm' }, row.original.class?.name || '-'),
-      h('span', { class: 'text-xs text-slate-500' }, row.original.class?.major?.name || '')
-    ])
-  },
-  {
-    id: 'actions',
-    header: t('schoolPeople.shared.actions'),
-    cell: ({ row }) => h('div', { class: 'flex gap-2' }, [
-      canUpdate.value && h(Button, {
-        variant: 'destructive',
-        size: 'icon',
-        title: t('schoolPeople.guardians.detail.detachTitle'),
-        disabled: isDetaching.value,
-        onClick: () => handleDetach(row.original)
-      }, () => h(Ban, { class: 'w-4 h-4' }))
-    ])
-  }
-]);
 </script>
 
 <template>
@@ -153,12 +117,52 @@ const columns = computed<ColumnDef<GuardianStudent>[]>(() => [
           :icon="Users"
           :padded="false"
         >
-          <BaseTable
-            :columns="columns"
-            :data="students"
-            :is-loading="isLoadingStudents"
-            flush
-          />
+          <div class="relative overflow-hidden bg-white">
+            <Table :loading="isLoadingStudents">
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
+                  <TableHead>{{ t('schoolPeople.guardians.detail.columns.student') }}</TableHead>
+                  <TableHead>{{ t('schoolPeople.shared.class') }}</TableHead>
+                  <TableHead>{{ t('schoolPeople.shared.actions') }}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <template v-if="students.length">
+                  <TableRow v-for="(row, idx) in students" :key="row.id">
+                    <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                    <TableCell>
+                      <div class="flex flex-col">
+                        <span class="font-bold text-navy-internity">{{ row.full_name || '-' }}</span>
+                        <span class="text-xs text-slate-500">{{ row.student_number }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div class="flex flex-col">
+                        <span class="text-sm">{{ row.class?.name || '-' }}</span>
+                        <span class="text-xs text-slate-500">{{ row.class?.major?.name || '' }}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div class="flex gap-2">
+                        <Button
+                          v-if="canUpdate"
+                          variant="destructive"
+                          size="icon"
+                          :title="t('schoolPeople.guardians.detail.detachTitle')"
+                          :disabled="isDetaching"
+                          @click="handleDetach(row)"
+                        >
+                          <Ban class="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                </template>
+                <TableEmpty v-else-if="!isLoadingStudents" />
+              </TableBody>
+            </Table>
+          </div>
         </DetailSection>
       </DetailLayout>
     </template>

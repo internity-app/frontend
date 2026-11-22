@@ -1,21 +1,23 @@
 <script setup lang="ts">
-import { h, ref, computed, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime, formatDateTimeShort } from '@/lib/date';
-import { usePagination } from '@/composables/Common/usePagination';import BaseTable from '@/components/ui/BaseTable.vue';
-import FilterContainer from '@/components/ui/FilterContainer.vue';
-import SearchInput from '@/components/ui/SearchInput.vue';
+import { usePagination } from '@/composables/Common/usePagination';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DateInput } from '@/components/ui/date-input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
+import {
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
+} from '@/components/ui/table';
 import { Eye, Activity, Download, Loader2 } from '@lucide/vue';
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from '@/lib/stores/auth';
 import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditLogs/auditLog.queries';
 import { useExportAuditLogsMutation } from '@/hooks/System/AuditLogs/auditLog.mutations';
-import type { ColumnDef } from '@tanstack/vue-table';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
 const { t, te } = useI18n();
@@ -54,6 +56,7 @@ const queryFilters = computed<AuditLogFilters>(() => {
 
 const { data, isLoading } = useAuditLogsQuery(queryFilters);
 const { mutate: exportAuditLogs, isPending: isExporting } = useExportAuditLogsMutation();
+const items = computed<AuditLog[]>(() => data.value?.data?.data ?? []);
 
 const handleExport = () => {
   const { page, per_page, ...activeFilters } = queryFilters.value;
@@ -79,100 +82,99 @@ const openDetail = (id: number) => {
   selectedLogId.value = id;
   isModalOpen.value = true;
 };
-
-const columns = computed<ColumnDef<AuditLog>[]>(() => [
-  {
-    id: 'no',
-    header: () => h('div', { class: 'text-center' }, t('system.common.no')),
-    cell: ({ row }) => {
-      const index = (pageIndex.value - 1) * perPage.value + row.index + 1;
-      return h('div', { class: 'text-center' }, index);
-    },
-  },
-  {
-    accessorKey: 'table_name',
-    header: t('system.security.audit.columns.table'),
-    cell: ({ row }) => h('span', { class: 'font-semibold text-navy-internity' }, row.original.table_name)
-  },
-  {
-    accessorKey: 'action',
-    header: t('system.security.audit.columns.action'),
-    cell: ({ row }) => h(
-      Badge,
-      { variant: 'neutralSoft', class: `font-semibold ${ACTION_BADGE_CLASS[row.original.action] ?? ''}` },
-      () => actionLabel(row.original.action)
-    )
-  },
-  {
-    id: 'user',
-    header: t('system.security.audit.columns.user'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.user?.full_name ?? t('system.common.systemGuest'))
-  },
-  {
-    accessorKey: 'ip_address',
-    header: t('system.common.ipAddress'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' }, row.original.ip_address)
-  },
-  {
-    accessorKey: 'created_at',
-    header: t('system.security.audit.columns.time'),
-    cell: ({ row }) => h('span', { class: 'text-slate-700' }, formatDateTimeShort(row.original.created_at))
-  },
-  {
-    id: 'actions',
-    header: t('system.common.action'),
-    cell: ({ row }) => h(Button, {
-      variant: 'outline',
-      size: 'icon-sm',
-      title: t('system.common.detail'),
-      'aria-label': t('system.common.detail'),
-      onClick: () => openDetail(row.original.id)
-    }, () => h(Eye, { class: 'w-4 h-4 text-slate-600' }))
-  }
-]);
 </script>
 
 <template>
   <div>
-    <BaseTable
-      :columns="columns"
-      :data="data?.data?.data || []"
-      :is-loading="isLoading"
-      :page-index="pageIndex"
-      :page-count="data?.data?.meta?.last_page || 1"
-      :total-data="data?.data?.meta?.total"
-      :per-page="perPage"
-      :can-previous-page="pageIndex > 1"
-      :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
-      @update:page-index="handlePageChange"
-      @update:per-page="handlePerPageChange"
-    >
-      <template #toolbar>
-        <div class="space-y-4">
-          <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-            <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
-            <div>
-              <label class="text-xs font-medium text-slate-600" for="audit-start-date">{{ t('system.security.audit.startDate') }}</label>
-              <DateInput id="audit-start-date" v-model="startDate" />
-            </div>
-            <div>
-              <label class="text-xs font-medium text-slate-600" for="audit-end-date">{{ t('system.security.audit.endDate') }}</label>
-              <DateInput id="audit-end-date" v-model="endDate" :min="startDate || undefined" />
-            </div>
-            <template #messages>
-              <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-            </template>
-          </FilterContainer>
-          <div v-if="canExport" class="flex justify-end">
-            <Button type="button" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
-              <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
-              <Download v-else class="w-4 h-4" />
-              {{ t('system.security.audit.export') }}
-            </Button>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="mb-4 space-y-4">
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="audit-start-date">{{ t('system.security.audit.startDate') }}</label>
+            <DateInput id="audit-start-date" v-model="startDate" />
           </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600" for="audit-end-date">{{ t('system.security.audit.endDate') }}</label>
+            <DateInput id="audit-end-date" v-model="endDate" :min="startDate || undefined" />
+          </div>
+          <template #messages>
+            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
+          </template>
+        </FilterContainer>
+        <div v-if="canExport" class="flex justify-end">
+          <Button type="button" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
+            <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
+            <Download v-else class="w-4 h-4" />
+            {{ t('system.security.audit.export') }}
+          </Button>
         </div>
-      </template>
-    </BaseTable>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-slate-200">
+        <Table :loading="isLoading">
+          <TableHeader>
+            <TableRow>
+              <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
+              <TableHead>{{ t('system.security.audit.columns.table') }}</TableHead>
+              <TableHead>{{ t('system.security.audit.columns.action') }}</TableHead>
+              <TableHead>{{ t('system.security.audit.columns.user') }}</TableHead>
+              <TableHead>{{ t('system.common.ipAddress') }}</TableHead>
+              <TableHead>{{ t('system.security.audit.columns.time') }}</TableHead>
+              <TableHead>{{ t('system.common.action') }}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <template v-if="items.length">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
+                <TableCell>
+                  <span class="font-semibold text-navy-internity">{{ row.table_name }}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="neutralSoft" :class="`font-semibold ${ACTION_BADGE_CLASS[row.action] ?? ''}`">
+                    {{ actionLabel(row.action) }}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ row.user?.full_name ?? t('system.common.systemGuest') }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ row.ip_address }}</span>
+                </TableCell>
+                <TableCell>
+                  <span class="text-slate-700">{{ formatDateTimeShort(row.created_at) }}</span>
+                </TableCell>
+                <TableCell>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    :title="t('system.common.detail')"
+                    :aria-label="t('system.common.detail')"
+                    @click="openDetail(row.id)"
+                  >
+                    <Eye class="w-4 h-4 text-slate-600" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </template>
+            <TableEmpty v-else-if="!isLoading" />
+          </TableBody>
+        </Table>
+      </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
+    </div>
 
     <Dialog :open="isModalOpen" @update:open="isModalOpen = $event">
       <DialogContent class="sm:max-w-2xl overflow-x-hidden">

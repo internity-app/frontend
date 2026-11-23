@@ -27,8 +27,9 @@ const { t } = useI18n();
 const schema = computed(() =>
   z.object({
     format: z.enum(['xlsx', 'pdf'], {
-      required_error: t('schoolReports.reports.assessments.export.formatRequired'),
-      invalid_type_error: t('schoolReports.reports.assessments.export.formatInvalid'),
+      error: (issue) => (issue.input === undefined
+        ? t('schoolReports.reports.assessments.export.formatRequired')
+        : t('schoolReports.reports.assessments.export.formatInvalid')),
     }),
   }),
 );

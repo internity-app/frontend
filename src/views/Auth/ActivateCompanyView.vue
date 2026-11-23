@@ -31,11 +31,11 @@ const verifyErrorMessage = computed(() => {
 })
 
 const schema = computed(() => z.object({
-  admin_name: z.string({ required_error: t('auth.activate.validation.adminNameRequired') }).trim().min(1, t('auth.activate.validation.adminNameRequired')).max(100, t('auth.activate.validation.adminNameMax')),
+  admin_name: z.string({ error: t('auth.activate.validation.adminNameRequired') }).trim().min(1, t('auth.activate.validation.adminNameRequired')).max(100, t('auth.activate.validation.adminNameMax')),
   position: z.string().max(100, t('auth.activate.validation.positionMax')).optional(),
-  phone: z.string({ required_error: t('auth.activate.validation.phoneRequired') }).trim().min(1, t('auth.activate.validation.phoneRequired')).max(30, t('auth.activate.validation.phoneMax')),
-  password: z.string({ required_error: t('auth.activate.validation.passwordRequired') }).min(8, t('auth.activate.validation.passwordMin')),
-  password_confirmation: z.string({ required_error: t('auth.activate.validation.confirmRequired') }),
+  phone: z.string({ error: t('auth.activate.validation.phoneRequired') }).trim().min(1, t('auth.activate.validation.phoneRequired')).max(30, t('auth.activate.validation.phoneMax')),
+  password: z.string({ error: t('auth.activate.validation.passwordRequired') }).min(8, t('auth.activate.validation.passwordMin')),
+  password_confirmation: z.string({ error: t('auth.activate.validation.confirmRequired') }),
 }).refine((data) => data.password === data.password_confirmation, {
   message: t('auth.activate.validation.mismatch'),
   path: ['password_confirmation'],

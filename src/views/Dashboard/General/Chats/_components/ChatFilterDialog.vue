@@ -41,7 +41,7 @@ const { mutate: updateFilter, isPending: isUpdating } = useUpdateChatFilterMutat
 const { mutate: deleteFilter } = useDeleteChatFilterMutation();
 
 const formSchema = computed(() => z.object({
-  name: z.string({ required_error: t('chats.filters.nameRequired') }).trim().min(1, t('chats.filters.nameRequired')).max(50, t('chats.filters.nameMax')),
+  name: z.string({ error: t('chats.filters.nameRequired') }).trim().min(1, t('chats.filters.nameRequired')).max(50, t('chats.filters.nameMax')),
   room_ids: z.array(z.number()),
 }));
 

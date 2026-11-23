@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateLong } from '@/lib/date';
-import { studentOptionDetails } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -66,7 +65,6 @@ const studentOptions = computed(() =>
   (studentsData.value?.data?.data ?? []).map((student) => ({
     value: student.id,
     label: student.full_name || '-',
-    details: studentOptionDetails({ nis: student.student_number, className: student.class?.name, majorName: student.class?.major?.name }),
   }))
 );
 

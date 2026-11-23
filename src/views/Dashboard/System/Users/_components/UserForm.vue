@@ -55,7 +55,11 @@ const formSchema = computed(() => z.object({
   password: isEdit.value
     ? z.string().min(8, t('system.users.validation.passwordMin')).optional().or(z.literal(''))
     : z.string().min(1, t('system.users.validation.passwordRequired')).min(8, t('system.users.validation.passwordMin')),
-  role_id: z.number({ required_error: t('system.users.validation.roleRequired'), invalid_type_error: t('system.users.validation.roleRequired') }),
+  role_id: z.number({
+    error: (issue) => (issue.input === undefined
+      ? t('system.users.validation.roleRequired')
+      : t('system.users.validation.roleRequired')),
+  }),
   nis: z.string().max(50, t('system.users.validation.nisMax')).optional().nullable(),
   nip: z.string().max(50, t('system.users.validation.nipMax')).optional().nullable(),
   class_id: z.number().optional().nullable(),

@@ -20,7 +20,7 @@ const { t } = useI18n();
 
 const schema = computed(() => z.object({
   supervisor_advice: z
-    .string({ required_error: t('guidanceJournal.sign.validation.adviceRequired') })
+    .string({ error: t('guidanceJournal.sign.validation.adviceRequired') })
     .trim()
     .min(1, t('guidanceJournal.sign.validation.adviceRequired'))
     .max(GUIDANCE_NOTE_MAX_LENGTH, t('guidanceJournal.sign.validation.adviceMax', { max: GUIDANCE_NOTE_MAX_LENGTH })),

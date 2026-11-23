@@ -1,9 +1,11 @@
 {
   "asyncSelect": {
-    "searchPlaceholder": "Ketik untuk mencari...",
+    "searchPlaceholder": "Cari...",
     "empty": "Tidak ada hasil",
     "loading": "Memuat...",
-    "clear": "Kosongkan pilihan"
+    "clear": "Kosongkan pilihan",
+    "clearLabel": "Kosongkan",
+    "selectedCount": "{count} dipilih"
   },
   "studentIdentity": {
     "nis": "NIS",

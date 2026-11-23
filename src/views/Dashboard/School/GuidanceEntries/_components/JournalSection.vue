@@ -42,7 +42,7 @@ const hasActions = computed(() => canRead.value || (canApprove.value && !isSigne
 
 const schema = computed(() => z.object({
   report_title: z
-    .string({ required_error: t('guidanceJournal.reportTitle.validation.required') })
+    .string({ error: t('guidanceJournal.reportTitle.validation.required') })
     .trim()
     .min(1, t('guidanceJournal.reportTitle.validation.required'))
     .max(GUIDANCE_REPORT_TITLE_MAX_LENGTH, t('guidanceJournal.reportTitle.validation.max', { max: GUIDANCE_REPORT_TITLE_MAX_LENGTH })),

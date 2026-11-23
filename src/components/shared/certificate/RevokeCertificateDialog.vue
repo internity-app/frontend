@@ -25,7 +25,7 @@ const { t } = useI18n();
 
 const schema = computed(() => z.object({
   reason: z
-    .string({ required_error: t('ui.certificate.revokeDialog.validation.required') })
+    .string({ error: t('ui.certificate.revokeDialog.validation.required') })
     .trim()
     .min(5, t('ui.certificate.revokeDialog.validation.min'))
     .max(500, t('ui.certificate.revokeDialog.validation.max')),

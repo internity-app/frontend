@@ -42,8 +42,18 @@
   --text-5xl: 1.875rem;
   --text-6xl: 2rem;
   --text-7xl: 2.150rem;
+  --text-hero-mobile: 2rem;
+  --text-hero: 2.75rem;
+  --text-stat: 1.875rem;
 
   --shadow-card: 0 4px 20px 0 rgb(219 208 208 / 0.32);
+  --shadow-brutal-teal: 7px 7px 0 0 #0F8389;
+  --shadow-brutal-teal-sm: 4px 4px 0 0 #0F8389;
+  --shadow-brutal-navy: 7px 7px 0 0 #06182B;
+  --shadow-brutal-navy-lg: 12px 12px 0 0 #06182B;
+  --shadow-brutal-navy-sm: 4px 4px 0 0 #06182B;
+  --shadow-brutal-white: 4px 4px 0 0 #ffffff;
+  --radius-hero: 4.5rem;
 
   --z-index-toast: 100;
 
@@ -190,6 +200,7 @@
   body {
     @apply bg-background text-foreground;
     letter-spacing: 0.03em;
+    cursor: url('/cursor.svg') 4 3, auto;
   }
 }
 
@@ -302,4 +313,64 @@
 
 .driver-popover.tour-popover .tour-action {
   @apply cursor-pointer font-sans text-sm font-medium text-slate-500 underline-offset-2 transition-colors hover:text-navy-internity hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-internity/50 md:text-base;
+}
+
+.text-brutal-teal {
+  text-shadow: 2px 2px 0 #ffffff, 4px 4px 0 var(--color-teal-internity);
+}
+
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease-out, opacity 0.25s ease-out;
+}
+
+.accordion-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.legal-markdown h1 {
+  @apply mt-6 mb-3 text-xl font-extrabold text-navy-internity first:mt-0 sm:text-2xl;
+}
+
+.legal-markdown h2 {
+  @apply mt-6 mb-2.5 text-lg font-bold text-navy-internity sm:text-xl;
+}
+
+.legal-markdown h3 {
+  @apply mt-4 mb-2 text-base font-bold text-navy-internity sm:text-lg;
+}
+
+.legal-markdown p {
+  @apply mb-3 text-sm leading-relaxed text-slate-700 sm:text-base;
+}
+
+.legal-markdown ul {
+  @apply mb-4 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-700 sm:text-base;
+}
+
+.legal-markdown ol {
+  @apply mb-4 list-decimal space-y-1.5 pl-6 text-sm leading-relaxed text-slate-700 sm:text-base;
+}
+
+.legal-markdown strong {
+  @apply font-bold text-navy-internity;
+}
+
+.legal-markdown a {
+  @apply font-semibold text-teal-internity underline-offset-2 hover:underline;
+}
+
+.legal-markdown hr {
+  @apply my-6 border-slate-200;
+}
+
+.legal-markdown blockquote {
+  @apply my-4 border-l-4 border-teal-internity bg-teal-soft-internity/20 px-4 py-2 text-sm text-slate-700 italic;
 }

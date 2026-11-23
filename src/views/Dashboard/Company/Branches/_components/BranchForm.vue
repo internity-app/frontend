@@ -54,24 +54,21 @@ const schema = computed(() => z.object({
   address: z.string().nullable().optional(),
   latitude: numericInput(
     z.number({
-      required_error: t('companyOps.branches.form.validation.latitudeRequired'),
-      invalid_type_error: t('companyOps.branches.form.validation.latitudeNumber'),
+      error: (issue) => (issue.input === undefined ? t('companyOps.branches.form.validation.latitudeRequired') : t('companyOps.branches.form.validation.latitudeNumber')),
     })
       .min(-90, t('companyOps.branches.form.validation.latitudeMin'))
       .max(90, t('companyOps.branches.form.validation.latitudeMax'))
   ),
   longitude: numericInput(
     z.number({
-      required_error: t('companyOps.branches.form.validation.longitudeRequired'),
-      invalid_type_error: t('companyOps.branches.form.validation.longitudeNumber'),
+      error: (issue) => (issue.input === undefined ? t('companyOps.branches.form.validation.longitudeRequired') : t('companyOps.branches.form.validation.longitudeNumber')),
     })
       .min(-180, t('companyOps.branches.form.validation.longitudeMin'))
       .max(180, t('companyOps.branches.form.validation.longitudeMax'))
   ),
   geofence_radius: numericInput(
     z.number({
-      required_error: t('companyOps.branches.form.validation.radiusRequired'),
-      invalid_type_error: t('companyOps.branches.form.validation.radiusNumber'),
+      error: (issue) => (issue.input === undefined ? t('companyOps.branches.form.validation.radiusRequired') : t('companyOps.branches.form.validation.radiusNumber')),
     })
       .int(t('companyOps.branches.form.validation.radiusInt'))
       .min(1, t('companyOps.branches.form.validation.radiusMin'))

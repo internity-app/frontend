@@ -44,8 +44,12 @@ const cleanOptions = (options: string[]) => options.map((o) => o.trim()).filter(
 const schema = computed(() => {
   const questionSchema = z
     .object({
-      question_text: z.string({ required_error: t('schoolFeedback.feedbacks.validation.questionRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.questionRequired')),
-      type: z.enum(FEEDBACK_QUESTION_TYPE_OPTIONS, { required_error: t('schoolFeedback.feedbacks.validation.typeRequired'), invalid_type_error: t('schoolFeedback.feedbacks.validation.typeInvalid') }),
+      question_text: z.string({ error: t('schoolFeedback.feedbacks.validation.questionRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.questionRequired')),
+      type: z.enum(FEEDBACK_QUESTION_TYPE_OPTIONS, {
+        error: (issue) => (issue.input === undefined
+          ? t('schoolFeedback.feedbacks.validation.typeRequired')
+          : t('schoolFeedback.feedbacks.validation.typeInvalid')),
+      }),
       options: z.array(z.string()),
       is_required: z.boolean(),
     })
@@ -62,11 +66,12 @@ const schema = computed(() => {
 
   return (
     z.object({
-      internship_period_id: z.number({ required_error: t('schoolFeedback.feedbacks.validation.periodRequired'), invalid_type_error: t('schoolFeedback.feedbacks.validation.periodRequired') }).min(1, t('schoolFeedback.feedbacks.validation.periodRequired')),
-      title: z.string({ required_error: t('schoolFeedback.feedbacks.validation.titleRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.titleRequired')).max(200, t('schoolFeedback.feedbacks.validation.titleMax')),
+      internship_period_id: z.number({ error: t('schoolFeedback.feedbacks.validation.periodRequired') }).min(1, t('schoolFeedback.feedbacks.validation.periodRequired')),
+      title: z.string({ error: t('schoolFeedback.feedbacks.validation.titleRequired') }).trim().min(1, t('schoolFeedback.feedbacks.validation.titleRequired')).max(200, t('schoolFeedback.feedbacks.validation.titleMax')),
       target_role: z.enum(['Student', 'Parent', 'SchoolSupervisor', 'CompanySupervisor'], {
-        required_error: t('schoolFeedback.feedbacks.validation.targetRequired'),
-        invalid_type_error: t('schoolFeedback.feedbacks.validation.targetInvalid'),
+        error: (issue) => (issue.input === undefined
+          ? t('schoolFeedback.feedbacks.validation.targetRequired')
+          : t('schoolFeedback.feedbacks.validation.targetInvalid')),
       }),
       is_active: z.boolean(),
       questions: z.array(questionSchema).min(1, t('schoolFeedback.feedbacks.validation.questionsMin')),

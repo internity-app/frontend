@@ -28,7 +28,7 @@ const isBulk = computed(() => (props.bulkIds?.length ?? 0) > 0);
 const { t } = useI18n();
 
 const formSchema = computed(() => z.object({
-  reason: z.string({ required_error: t('system.users.suspend.reasonRequired') })
+  reason: z.string({ error: t('system.users.suspend.reasonRequired') })
     .trim()
     .min(5, t('system.users.suspend.reasonMin'))
     .max(500, t('system.users.suspend.reasonMax')),

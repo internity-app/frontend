@@ -68,12 +68,12 @@ const schema = computed(() => {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const q of questions.value) {
     shape[answerKey(q.id)] = q.is_required
-      ? z.string({ required_error: t('schoolFeedback.feedbacks.fill.validation.answerRequired') }).trim().min(1, t('schoolFeedback.feedbacks.fill.validation.answerRequired'))
+      ? z.string({ error: t('schoolFeedback.feedbacks.fill.validation.answerRequired') }).trim().min(1, t('schoolFeedback.feedbacks.fill.validation.answerRequired'))
       : z.string().optional();
   }
   return (
     z.object({
-      internship_placement_id: z.number({ required_error: t('schoolFeedback.common.placementRequired'), invalid_type_error: t('schoolFeedback.common.placementRequired') }).int().min(1, t('schoolFeedback.common.placementRequired')),
+      internship_placement_id: z.number({ error: t('schoolFeedback.common.placementRequired') }).int().min(1, t('schoolFeedback.common.placementRequired')),
       answers: z.object(shape).refine(
         (a) => Object.values(a).some((v) => typeof v === 'string' && v.trim() !== ''),
         { message: t('schoolFeedback.feedbacks.fill.validation.atLeastOne') },

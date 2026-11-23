@@ -16,9 +16,9 @@ const authStore = useAuthStore();
 const canSubmit = computed(() => authStore.hasPermission('auth:update') || !!authStore.user?.must_change_password);
 
 const formSchema = computed(() => z.object({
-  current_password: z.string({ required_error: t('settings.password.validation.currentRequired') }).min(1, t('settings.password.validation.currentRequired')),
-  password: z.string({ required_error: t('settings.password.validation.newRequired') }).min(8, t('settings.password.validation.newMin')),
-  password_confirmation: z.string({ required_error: t('settings.password.validation.confirmRequired') }).min(1, t('settings.password.validation.confirmRequired')),
+  current_password: z.string({ error: t('settings.password.validation.currentRequired') }).min(1, t('settings.password.validation.currentRequired')),
+  password: z.string({ error: t('settings.password.validation.newRequired') }).min(8, t('settings.password.validation.newMin')),
+  password_confirmation: z.string({ error: t('settings.password.validation.confirmRequired') }).min(1, t('settings.password.validation.confirmRequired')),
 }).refine((data) => data.password === data.password_confirmation, {
   message: t('settings.password.validation.mismatch'),
   path: ['password_confirmation'],

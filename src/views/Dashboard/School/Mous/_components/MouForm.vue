@@ -31,11 +31,11 @@ const { t } = useI18n();
 const router = useRouter();
 
 const schema = computed(() => z.object({
-  company_id: z.number({ required_error: t('schoolMous.validation.companyRequired'), invalid_type_error: t('schoolMous.validation.companyRequired') }),
-  mou_number: z.string({ required_error: t('schoolMous.validation.mouNumberRequired') }).trim().min(1, t('schoolMous.validation.mouNumberRequired')).max(100, t('schoolMous.validation.mouNumberMax')),
-  title: z.string({ required_error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
-  starts_at: z.string({ required_error: t('schoolMous.validation.startsAtRequired') }).min(1, t('schoolMous.validation.startsAtRequired')),
-  ends_at: z.string({ required_error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
+  company_id: z.number({ error: t('schoolMous.validation.companyRequired') }),
+  mou_number: z.string({ error: t('schoolMous.validation.mouNumberRequired') }).trim().min(1, t('schoolMous.validation.mouNumberRequired')).max(100, t('schoolMous.validation.mouNumberMax')),
+  title: z.string({ error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
+  starts_at: z.string({ error: t('schoolMous.validation.startsAtRequired') }).min(1, t('schoolMous.validation.startsAtRequired')),
+  ends_at: z.string({ error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
   mou_file: z.custom<File | undefined>((value) => value === undefined || value instanceof File)
     .refine((file) => !file || /\.pdf$/i.test(file.name), t('schoolMous.validation.fileInvalidFormat'))
     .refine((file) => !file || file.size <= MAX_FILE_SIZE, t('schoolMous.validation.fileTooLarge')),

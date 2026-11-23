@@ -6,7 +6,7 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
-import { getPlacementStatusLabel, studentOptionDetails } from '@/lib/display';
+import { getPlacementStatusLabel } from '@/lib/display';
 import { refinePlacementTarget } from '@/lib/domain/placementRules';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
@@ -130,7 +130,6 @@ watch(formOptions, (options) => {
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map(o => ({
   value: o.id,
   label: o.name || '-',
-  details: studentOptionDetails({ nis: o.student_number, className: o.class_name }),
 })));
 const studentLabel = ref(props.placement?.student?.full_name ?? '');
 

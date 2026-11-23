@@ -37,15 +37,15 @@ const { t } = useI18n();
 const router = useRouter();
 
 const optionalNumber = (min: number, max: number | null, message: string) => {
-  const base = z.number({ invalid_type_error: message }).min(min, message);
+  const base = z.number({ error: message }).min(min, message);
   return (max === null ? base : base.max(max, message)).nullable().optional();
 };
 
 const elementSchema = computed(() => z.object({
   field: z.enum(CERTIFICATE_TEMPLATE_FIELDS).nullable().optional(),
   text: z.string().max(500, t('schoolCertificateTemplates.validation.textMax')).nullable().optional(),
-  x: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
-  y: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
+  x: z.number({ error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
+  y: z.number({ error: t('schoolCertificateTemplates.validation.positionMin') }).min(0, t('schoolCertificateTemplates.validation.positionMin')),
   font_size: optionalNumber(6, 120, t('schoolCertificateTemplates.validation.fontSizeRange')),
   font_weight: z.enum(CERTIFICATE_FONT_WEIGHTS).nullable().optional(),
   font_family: z.enum(CERTIFICATE_FONT_FAMILIES).nullable().optional(),
@@ -54,7 +54,7 @@ const elementSchema = computed(() => z.object({
   max_width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   height: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
-  rotation: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.rotationRange') })
+  rotation: z.number({ error: t('schoolCertificateTemplates.validation.rotationRange') })
     .min(-CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
     .max(CERTIFICATE_ROTATION_LIMIT, t('schoolCertificateTemplates.validation.rotationRange'))
     .nullable().optional(),
@@ -70,13 +70,13 @@ const elementSchema = computed(() => z.object({
 }));
 
 const schema = computed(() => z.object({
-  title: z.string({ required_error: t('schoolCertificateTemplates.validation.titleRequired') }).trim().min(1, t('schoolCertificateTemplates.validation.titleRequired')).max(255, t('schoolCertificateTemplates.validation.titleMax')),
+  title: z.string({ error: t('schoolCertificateTemplates.validation.titleRequired') }).trim().min(1, t('schoolCertificateTemplates.validation.titleRequired')).max(255, t('schoolCertificateTemplates.validation.titleMax')),
   description: z.string().max(1000, t('schoolCertificateTemplates.validation.descriptionMax')).optional(),
   is_active: z.enum(['active', 'inactive']),
   paper_size: z.enum(CERTIFICATE_PAPER_SIZES),
   orientation: z.enum(CERTIFICATE_ORIENTATIONS),
-  canvas_width: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasWidthRange') }).int().min(600, t('schoolCertificateTemplates.validation.canvasWidthRange')).max(4000, t('schoolCertificateTemplates.validation.canvasWidthRange')),
-  canvas_height: z.number({ invalid_type_error: t('schoolCertificateTemplates.validation.canvasHeightRange') }).int().min(400, t('schoolCertificateTemplates.validation.canvasHeightRange')).max(3000, t('schoolCertificateTemplates.validation.canvasHeightRange')),
+  canvas_width: z.number({ error: t('schoolCertificateTemplates.validation.canvasWidthRange') }).int().min(600, t('schoolCertificateTemplates.validation.canvasWidthRange')).max(4000, t('schoolCertificateTemplates.validation.canvasWidthRange')),
+  canvas_height: z.number({ error: t('schoolCertificateTemplates.validation.canvasHeightRange') }).int().min(400, t('schoolCertificateTemplates.validation.canvasHeightRange')).max(3000, t('schoolCertificateTemplates.validation.canvasHeightRange')),
   background_file: z.custom<File>((value) => value === undefined || value instanceof File)
     .optional()
     .refine((file) => props.template !== undefined || file !== undefined, t('schoolCertificateTemplates.validation.backgroundRequired'))

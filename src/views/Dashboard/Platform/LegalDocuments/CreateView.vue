@@ -20,10 +20,10 @@ const router = useRouter();
 const { t } = useI18n();
 
 const formSchema = computed(() => z.object({
-  title: z.string({ required_error: t('platform.legalDocuments.create.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.titleRequired')).max(255, t('platform.legalDocuments.create.validation.titleMax')),
-  version: z.string({ required_error: t('platform.legalDocuments.create.validation.versionRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.versionRequired')).max(32, t('platform.legalDocuments.create.validation.versionMax')),
-  type: z.enum(['terms_and_conditions', 'privacy_policy'], { required_error: t('platform.legalDocuments.create.validation.typeRequired'), invalid_type_error: t('platform.legalDocuments.create.validation.typeInvalid') }),
-  content: z.string({ required_error: t('platform.legalDocuments.create.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.contentRequired')),
+  title: z.string({ error: t('platform.legalDocuments.create.validation.titleRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.titleRequired')).max(255, t('platform.legalDocuments.create.validation.titleMax')),
+  version: z.string({ error: t('platform.legalDocuments.create.validation.versionRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.versionRequired')).max(32, t('platform.legalDocuments.create.validation.versionMax')),
+  type: z.enum(['terms_and_conditions', 'privacy_policy'], { error: (issue) => (issue.input === undefined ? t('platform.legalDocuments.create.validation.typeRequired') : t('platform.legalDocuments.create.validation.typeInvalid')) }),
+  content: z.string({ error: t('platform.legalDocuments.create.validation.contentRequired') }).trim().min(1, t('platform.legalDocuments.create.validation.contentRequired')),
 }));
 
 const form = useZodForm({
@@ -71,7 +71,7 @@ const onSubmit = form.handleSubmit((values) => {
           </div>
         </div>
 
-        <div class="space-y-2 md:w-1/2">
+        <div class="space-y-2 w-full">
           <Label>{{ t('platform.legalDocuments.create.typeLabel') }}</Label>
           <Select :model-value="form.values.type" @update:model-value="(val) => (form.values.type = val as LegalDocumentType)">
             <SelectTrigger>

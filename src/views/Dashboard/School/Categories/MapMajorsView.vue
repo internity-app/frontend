@@ -167,7 +167,7 @@ const onSubmit = handleSubmit(async (formValues) => {
 
     <div v-else class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6">
       <form novalidate @submit.prevent="onSubmit" class="space-y-6">
-        <div class="space-y-2 w-full max-w-xl">
+        <div class="space-y-2 w-full">
           <label class="text-xs font-bold uppercase tracking-wider text-navy-internity flex items-center gap-2">
             <BookOpen :size="16" class="text-teal-internity" />
             {{ t('schoolAcademic.categories.mapMajors.selectLabel') }}

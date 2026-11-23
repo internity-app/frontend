@@ -30,7 +30,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const schema = computed(() => z.object({
-  format: z.enum(['xlsx', 'pdf'], { required_error: t('schoolReports.reports.attendances.export.formatRequired') }),
+  format: z.enum(['xlsx', 'pdf'], { error: t('schoolReports.reports.attendances.export.formatRequired') }),
   layout: z.enum(['daily', 'summary'])
 }));
 

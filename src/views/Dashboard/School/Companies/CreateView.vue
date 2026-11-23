@@ -37,7 +37,7 @@ const schema = computed(() =>
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
     student_quota: z.preprocess(
       (val) => (val === '' || val === null || val === undefined ? null : Number(val)),
-      z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
+      z.number({ error: t('schoolPlacement.companies.form.validation.quotaNumber') })
         .int(t('schoolPlacement.companies.form.validation.quotaInt'))
         .min(1, t('schoolPlacement.companies.form.validation.quotaMin'))
         .nullable(),

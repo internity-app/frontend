@@ -16,7 +16,6 @@ import { useManualAttendanceMutation } from '@/hooks/Student/Attendances/attenda
 import { Loader2, Save, X } from '@lucide/vue';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 import { toLocalDate } from '@/lib/date';
-import { getPlacementLocation, studentOptionDetails } from '@/lib/display';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -44,10 +43,6 @@ const studentChoices = computed(() => {
     pl.student ? [{
       value: pl.student.id,
       label: pl.student.full_name || '-',
-      details: [
-        ...studentOptionDetails({ nis: pl.student.student_number, className: pl.student.class?.name, majorName: pl.student.class?.major?.name }),
-        { label: t('studentAttendance.attendances.detail.placement'), value: getPlacementLocation(pl).title },
-      ],
     }] : []
   );
 });
@@ -56,10 +51,11 @@ const todayString = toLocalDate();
 
 const schema = computed(() => z.object({
   student_id: z.number({
-    required_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
-    invalid_type_error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
+    error: (issue) => (issue.input === undefined
+      ? t('studentAttendance.attendances.manualDialog.validation.studentRequired')
+      : t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
   }).int().min(1, t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
-  date: z.string({ required_error: t('studentAttendance.attendances.manualDialog.validation.dateRequired') }).min(1, t('studentAttendance.attendances.manualDialog.validation.dateRequired')),
+  date: z.string({ error: t('studentAttendance.attendances.manualDialog.validation.dateRequired') }).min(1, t('studentAttendance.attendances.manualDialog.validation.dateRequired')),
   notes: z.string().max(500, t('studentAttendance.attendances.manualDialog.validation.notesMax')),
 }));
 

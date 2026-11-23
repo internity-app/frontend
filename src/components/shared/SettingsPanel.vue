@@ -80,8 +80,7 @@ const rowSchema = (def: SettingDefinition) => z.preprocess(
   },
   z
     .number({
-      required_error: t('ui.settings.validation.required'),
-      invalid_type_error: t('ui.settings.validation.integer'),
+      error: (issue) => (issue.input === undefined ? t('ui.settings.validation.required') : t('ui.settings.validation.integer')),
     })
     .int(t('ui.settings.validation.integer'))
     .min(def.min, t('ui.settings.validation.range', { min: def.min, max: def.max }))

@@ -24,8 +24,9 @@ const authStore = useAuthStore();
 const formSchema = computed(() => z.object({
   name: z.string().trim().min(1, t('system.roles.validation.nameRequired')).max(100, t('system.roles.validation.nameMax')),
   role_type: z.enum(['student', 'school', 'company', 'guardian'], {
-    required_error: t('system.roles.validation.typeRequired'),
-    invalid_type_error: t('system.roles.validation.typeInvalid'),
+    error: (issue) => (issue.input === undefined
+      ? t('system.roles.validation.typeRequired')
+      : t('system.roles.validation.typeInvalid')),
   }),
   description: z.string().optional().nullable(),
 }));

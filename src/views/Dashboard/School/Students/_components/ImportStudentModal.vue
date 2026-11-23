@@ -34,7 +34,7 @@ const { mutate: importStudents, isPending } = useImportStudentMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadStudentImportTemplateMutation();
 
 const schema = computed(() => z.object({
-  initial_password: z.string({ required_error: t('ui.importPassword.validation.required') })
+  initial_password: z.string({ error: t('ui.importPassword.validation.required') })
     .min(1, t('ui.importPassword.validation.required'))
     .min(8, t('ui.importPassword.validation.min'))
     .max(72, t('ui.importPassword.validation.max')),

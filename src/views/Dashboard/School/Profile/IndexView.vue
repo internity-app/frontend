@@ -54,19 +54,23 @@ const optionalNumber = (message: string, schema: z.ZodNumber) => z.preprocess(
 ).refine((v) => v === null || !Number.isNaN(v), message);
 
 const schema = computed(() => z.object({
-  npsn: z.string({ required_error: t('schoolAcademic.profile.validation.npsnRequired') }).trim().min(1, t('schoolAcademic.profile.validation.npsnRequired')).max(50, t('schoolAcademic.profile.validation.npsnMax')),
-  name: z.string({ required_error: t('schoolAcademic.profile.validation.nameRequired') }).trim().min(1, t('schoolAcademic.profile.validation.nameRequired')).max(150, t('schoolAcademic.profile.validation.nameMax')),
+  npsn: z.string({ error: t('schoolAcademic.profile.validation.npsnRequired') }).trim().min(1, t('schoolAcademic.profile.validation.npsnRequired')).max(50, t('schoolAcademic.profile.validation.npsnMax')),
+  name: z.string({ error: t('schoolAcademic.profile.validation.nameRequired') }).trim().min(1, t('schoolAcademic.profile.validation.nameRequired')).max(150, t('schoolAcademic.profile.validation.nameMax')),
   address: z.string().nullable().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : null)),
-  latitude: optionalNumber(t('schoolAcademic.profile.validation.latitudeNumber'), z.number({ invalid_type_error: t('schoolAcademic.profile.validation.latitudeNumber') }).min(-90, t('schoolAcademic.profile.validation.latitudeMin')).max(90, t('schoolAcademic.profile.validation.latitudeMax'))),
-  longitude: optionalNumber(t('schoolAcademic.profile.validation.longitudeNumber'), z.number({ invalid_type_error: t('schoolAcademic.profile.validation.longitudeNumber') }).min(-180, t('schoolAcademic.profile.validation.longitudeMin')).max(180, t('schoolAcademic.profile.validation.longitudeMax'))),
+  latitude: optionalNumber(t('schoolAcademic.profile.validation.latitudeNumber'), z.number({ error: t('schoolAcademic.profile.validation.latitudeNumber') }).min(-90, t('schoolAcademic.profile.validation.latitudeMin')).max(90, t('schoolAcademic.profile.validation.latitudeMax'))),
+  longitude: optionalNumber(t('schoolAcademic.profile.validation.longitudeNumber'), z.number({ error: t('schoolAcademic.profile.validation.longitudeNumber') }).min(-180, t('schoolAcademic.profile.validation.longitudeMin')).max(180, t('schoolAcademic.profile.validation.longitudeMax'))),
   geofence_radius: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? undefined : Number(v)),
-    z.number({ required_error: t('schoolAcademic.profile.validation.radiusRequired'), invalid_type_error: t('schoolAcademic.profile.validation.radiusNumber') })
+    z.number({
+      error: (issue) => (issue.input === undefined
+        ? t('schoolAcademic.profile.validation.radiusRequired')
+        : t('schoolAcademic.profile.validation.radiusNumber')),
+    })
       .int(t('schoolAcademic.profile.validation.radiusInt'))
       .min(10, t('schoolAcademic.profile.validation.radiusMin'))
       .max(1000, t('schoolAcademic.profile.validation.radiusMax'))
   ),
-  timezone: z.string({ required_error: t('schoolAcademic.profile.validation.timezoneRequired') }).min(1, t('schoolAcademic.profile.validation.timezoneRequired')),
+  timezone: z.string({ error: t('schoolAcademic.profile.validation.timezoneRequired') }).min(1, t('schoolAcademic.profile.validation.timezoneRequired')),
 }));
 
 const { handleSubmit, resetForm, values } = useZodForm({

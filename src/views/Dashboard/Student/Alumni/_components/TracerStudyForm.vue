@@ -61,8 +61,9 @@ const positionLabel = (status: AlumniCareerStatus) => t(`studentServices.alumni.
 const schema = computed(() => {
   const conditionSchema = z.object({
     career_status: z.enum(['Employed', 'HigherEducation', 'Entrepreneur', 'Other'], {
-      required_error: t('studentServices.alumni.form.validation.careerRequired'),
-      invalid_type_error: t('studentServices.alumni.form.validation.careerRequired'),
+      error: (issue) => (issue.input === undefined
+        ? t('studentServices.alumni.form.validation.careerRequired')
+        : t('studentServices.alumni.form.validation.careerRequired')),
     }),
     institution_name: z.string().max(200, t('studentServices.alumni.form.validation.institutionMax')),
     position_or_major: z.string().max(150, t('studentServices.alumni.form.validation.positionMax')),
@@ -84,7 +85,7 @@ const schema = computed(() => {
       .max(MAX_TRACER_CONDITIONS, t('studentServices.alumni.form.validation.conditionsMax')),
     waiting_period_months: z.preprocess(
       (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
-      z.number({ invalid_type_error: t('studentServices.alumni.form.validation.waitingNumber') }).int(t('studentServices.alumni.form.validation.waitingInt')).min(0, t('studentServices.alumni.form.validation.waitingMin')).max(120, t('studentServices.alumni.form.validation.waitingMax')).nullable()
+      z.number({ error: t('studentServices.alumni.form.validation.waitingNumber') }).int(t('studentServices.alumni.form.validation.waitingInt')).min(0, t('studentServices.alumni.form.validation.waitingMin')).max(120, t('studentServices.alumni.form.validation.waitingMax')).nullable()
     ),
     notes: z.string().max(1000, t('studentServices.alumni.form.validation.notesMax')),
   }).superRefine((data, ctx) => {

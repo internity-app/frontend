@@ -15,7 +15,6 @@ import {
   useScheduleFilterOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
 import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
-import { studentOptionDetails } from '@/lib/display';
 import { CalendarDays, CalendarSearch, UserRound } from '@lucide/vue';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 import type {
@@ -68,7 +67,6 @@ const { data: placementOptionsData, isFetching: isFetchingPlacements } = canRead
 const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
   value: placement.id,
   label: placement.student?.full_name || '-',
-  details: studentOptionDetails({ nis: placement.student?.student_number, className: placement.student?.class?.name })
 })));
 
 const { data: placementDetailData } = canReadPlacements ? usePlacementDetailQuery(selectedPlacementId) : { data: ref(undefined) };

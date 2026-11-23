@@ -32,10 +32,10 @@ const router = useRouter();
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v : null);
 
 const schema = computed(() => z.object({
-  title: z.string({ required_error: t('schoolFeedback.announcements.validation.titleRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.titleRequired')).max(200, t('schoolFeedback.announcements.validation.titleMax')),
-  content: z.string({ required_error: t('schoolFeedback.announcements.validation.contentRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.contentRequired')),
-  type: z.enum(['announcement', 'vacancy'], { required_error: t('schoolFeedback.announcements.validation.typeRequired'), invalid_type_error: t('schoolFeedback.announcements.validation.typeInvalid') }),
-  target_type: z.enum(['all_school', 'specific_majors'], { required_error: t('schoolFeedback.announcements.validation.targetRequired'), invalid_type_error: t('schoolFeedback.announcements.validation.targetInvalid') }),
+  title: z.string({ error: t('schoolFeedback.announcements.validation.titleRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.titleRequired')).max(200, t('schoolFeedback.announcements.validation.titleMax')),
+  content: z.string({ error: t('schoolFeedback.announcements.validation.contentRequired') }).trim().min(1, t('schoolFeedback.announcements.validation.contentRequired')),
+  type: z.enum(['announcement', 'vacancy'], { error: (issue) => (issue.input === undefined ? t('schoolFeedback.announcements.validation.typeRequired') : t('schoolFeedback.announcements.validation.typeInvalid')) }),
+  target_type: z.enum(['all_school', 'specific_majors'], { error: (issue) => (issue.input === undefined ? t('schoolFeedback.announcements.validation.targetRequired') : t('schoolFeedback.announcements.validation.targetInvalid')) }),
   major_ids: z.array(z.number()).optional(),
   published_at: z.string().nullable().optional().transform(emptyToNull),
   expires_at: z.string().nullable().optional().transform(emptyToNull),

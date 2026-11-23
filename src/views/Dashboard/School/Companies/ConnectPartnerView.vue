@@ -44,7 +44,7 @@ const companiesList = computed(() => {
 const schema = computed(() =>
   z.object({
     partnership_status: z.enum(['Active', 'Pending', 'Expired', 'Suspended']).nullable().optional(),
-    student_quota: z.number({ invalid_type_error: t('schoolPlacement.companies.form.validation.quotaNumber') })
+    student_quota: z.number({ error: t('schoolPlacement.companies.form.validation.quotaNumber') })
       .int(t('schoolPlacement.companies.form.validation.quotaInt'))
       .min(1, t('schoolPlacement.companies.form.validation.quotaMin'))
       .nullable()

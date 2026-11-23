@@ -51,7 +51,7 @@ const schema = computed(() => z.object({
       props.questions.map((q) => [
         answerKey(q.id),
         q.is_required
-          ? z.string({ required_error: t('ui.question.required') }).trim().min(1, t('ui.question.required'))
+          ? z.string({ error: t('ui.question.required') }).trim().min(1, t('ui.question.required'))
           : z.string().optional(),
       ])
     )

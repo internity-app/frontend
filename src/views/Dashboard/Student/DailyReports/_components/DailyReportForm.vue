@@ -47,13 +47,13 @@ const schema = computed(() => {
   return z.object({
     internship_placement_id: z.number().optional(),
     report_date: z
-      .string({ required_error: t('studentJournal.dailyReports.form.validation.dateRequired') })
+      .string({ error: t('studentJournal.dailyReports.form.validation.dateRequired') })
       .min(1, t('studentJournal.dailyReports.form.validation.dateRequired'))
       .refine((value) => value <= todayString, t('studentJournal.dailyReports.form.validation.dateFuture')),
     start_time: timeField,
     end_time: timeField,
     work_description: z
-      .string({ required_error: t('studentJournal.dailyReports.form.validation.descriptionRequired') })
+      .string({ error: t('studentJournal.dailyReports.form.validation.descriptionRequired') })
       .trim()
       .min(1, t('studentJournal.dailyReports.form.validation.descriptionRequired'))
       .max(5000, t('studentJournal.dailyReports.form.validation.descriptionMax')),

@@ -1,9 +1,11 @@
 {
   "asyncSelect": {
-    "searchPlaceholder": "Type to search...",
+    "searchPlaceholder": "Search...",
     "empty": "No results",
     "loading": "Loading...",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "clearLabel": "Clear",
+    "selectedCount": "{count} selected"
   },
   "studentIdentity": {
     "nis": "NIS",

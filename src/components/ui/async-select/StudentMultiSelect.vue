@@ -7,7 +7,7 @@ import { X } from '@lucide/vue';
 import type { PickedStudent } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
-  options: Array<{ value: number; label: string; majorId?: number | null; details?: Array<{ label: string; value: string }> }>;
+  options: Array<{ value: number; label: string; majorId?: number | null }>;
   excludeIds: number[];
   majorId?: number | null;
   loading?: boolean;
@@ -23,9 +23,25 @@ const availableOptions = computed(() => props.options.filter((o) =>
   !props.excludeIds.includes(o.value) && (!props.majorId || o.majorId === props.majorId)
 ));
 
-const add = (value: string | number | null) => {
-  const option = availableOptions.value.find((o) => o.value === value);
-  if (option) picked.value = [...picked.value, { id: option.value, label: option.label, majorId: option.majorId ?? null }];
+const selectedIds = computed(() => picked.value.map((s) => s.id));
+
+const updateSelectedIds = (nextIds: Array<string | number>) => {
+  const numericIds = nextIds.map((id) => Number(id));
+  const nextPicked: PickedStudent[] = [];
+
+  for (const id of numericIds) {
+    const existing = picked.value.find((s) => s.id === id);
+    if (existing) {
+      nextPicked.push(existing);
+      continue;
+    }
+    const option = availableOptions.value.find((o) => o.value === id);
+    if (option) {
+      nextPicked.push({ id: option.value, label: option.label, majorId: option.majorId ?? null });
+    }
+  }
+
+  picked.value = nextPicked;
 };
 
 const remove = (id: number) => {
@@ -37,11 +53,13 @@ const remove = (id: number) => {
   <div class="space-y-2">
     <AsyncSelect
       v-model:search="search"
-      :model-value="null"
+      :selected-values="selectedIds"
       :options="availableOptions"
       :loading="loading"
       :placeholder="placeholder"
-      @update:model-value="add"
+      multiple
+      clearable
+      @update:selected-values="updateSelectedIds"
     />
     <div v-if="picked.length > 0" class="flex flex-wrap gap-2">
       <Badge v-for="student in picked" :key="student.id" variant="tealOutline" class="gap-2 py-1">

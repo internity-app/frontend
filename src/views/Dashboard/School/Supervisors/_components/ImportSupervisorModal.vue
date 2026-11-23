@@ -49,7 +49,7 @@ const { mutate: importSupervisors, isPending } = useImportSupervisorMutation();
 const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadSupervisorImportTemplateMutation();
 
 const schema = computed(() => z.object({
-  initial_password: z.string({ required_error: t('ui.importPassword.validation.required') })
+  initial_password: z.string({ error: t('ui.importPassword.validation.required') })
     .min(1, t('ui.importPassword.validation.required'))
     .min(8, t('ui.importPassword.validation.min'))
     .max(72, t('ui.importPassword.validation.max')),

@@ -30,11 +30,11 @@ const RELATIONSHIPS = ['Ayah', 'Ibu', 'Saudara'] as const;
 type Relationship = (typeof RELATIONSHIPS)[number] | '';
 
 const formSchema = computed(() => z.object({
-  full_name: z.string({ required_error: t('pairing.register.validation.fullNameRequired') }).trim().min(1, t('pairing.register.validation.fullNameRequired')).max(100, t('pairing.register.validation.fullNameMax')),
-  email: z.string({ required_error: t('pairing.register.validation.emailRequired') }).trim().min(1, t('pairing.register.validation.emailRequired')).email(t('pairing.register.validation.emailInvalid')).max(255, t('pairing.register.validation.emailMax')),
+  full_name: z.string({ error: t('pairing.register.validation.fullNameRequired') }).trim().min(1, t('pairing.register.validation.fullNameRequired')).max(100, t('pairing.register.validation.fullNameMax')),
+  email: z.string({ error: t('pairing.register.validation.emailRequired') }).trim().min(1, t('pairing.register.validation.emailRequired')).email(t('pairing.register.validation.emailInvalid')).max(255, t('pairing.register.validation.emailMax')),
   phone_number: z.string().trim().max(20, t('pairing.register.validation.phoneMax')),
   relationship: z.enum(RELATIONSHIPS).or(z.literal('')),
-  password: z.string({ required_error: t('pairing.register.validation.passwordRequired') }).min(8, t('pairing.register.validation.passwordMin')),
+  password: z.string({ error: t('pairing.register.validation.passwordRequired') }).min(8, t('pairing.register.validation.passwordMin')),
 }));
 
 const form = useZodForm({

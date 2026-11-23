@@ -5,7 +5,7 @@ import { CircleHelp } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { useGuidedTour } from '@/composables/Tour/useGuidedTour';
 import { Badge } from '@/components/ui/badge';
-import mascotImg from '@/assets/mascot-internity.webp';
+import mascotImg from '@/assets/male-internity-mascot.webp';
 
 interface PageHeaderProps {
   title: string;

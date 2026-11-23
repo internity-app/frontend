@@ -118,7 +118,7 @@ const onSubmit = () => {
     />
 
     <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div v-if="canReadTemplates" class="space-y-2 md:max-w-md">
+      <div v-if="canReadTemplates" class="space-y-2 w-full">
         <Label>{{ t('schoolPlacement.certificates.generate.template') }}</Label>
         <Select v-model="templateChoice">
           <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>

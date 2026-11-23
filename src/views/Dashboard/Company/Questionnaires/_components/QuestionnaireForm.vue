@@ -57,8 +57,8 @@ const cleanOptions = (options: string[]) => options.map((o) => o.trim()).filter(
 const schema = computed(() => {
   const questionSchema = z
     .object({
-      question_text: z.string({ required_error: t('companyAssessment.questionnaires.validation.questionRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.questionRequired')),
-      type: z.enum(QUESTIONNAIRE_QUESTION_TYPE_OPTIONS, { required_error: t('companyAssessment.questionnaires.validation.typeRequired'), invalid_type_error: t('companyAssessment.questionnaires.validation.typeInvalid') }),
+      question_text: z.string({ error: t('companyAssessment.questionnaires.validation.questionRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.questionRequired')),
+      type: z.enum(QUESTIONNAIRE_QUESTION_TYPE_OPTIONS, { error: (issue) => (issue.input === undefined ? t('companyAssessment.questionnaires.validation.typeRequired') : t('companyAssessment.questionnaires.validation.typeInvalid')) }),
       options: z.array(z.string()),
       is_required: z.boolean(),
     })
@@ -66,9 +66,9 @@ const schema = computed(() => {
       if (q.type === 'Options') {
         const options = cleanOptions(q.options);
         if (options.length < 2) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsMin') });
+          ctx.addIssue({ code: 'custom', path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsMin') });
         } else if (new Set(options.map((o) => o.toLowerCase())).size !== options.length) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsUnique') });
+          ctx.addIssue({ code: 'custom', path: ['options'], message: t('companyAssessment.questionnaires.validation.optionsUnique') });
         }
       }
     });
@@ -76,13 +76,13 @@ const schema = computed(() => {
   return z
       .object({
         company_id: z.number().nullable().optional(),
-        title: z.string({ required_error: t('companyAssessment.questionnaires.validation.titleRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.titleRequired')).max(200, t('companyAssessment.questionnaires.validation.titleMax')),
+        title: z.string({ error: t('companyAssessment.questionnaires.validation.titleRequired') }).trim().min(1, t('companyAssessment.questionnaires.validation.titleRequired')).max(200, t('companyAssessment.questionnaires.validation.titleMax')),
         is_active: z.boolean(),
         questions: z.array(questionSchema),
       })
       .superRefine((data, ctx) => {
         if (needsCompanyField.value && !data.company_id) {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['company_id'], message: t('companyAssessment.questionnaires.validation.companyRequired') });
+          ctx.addIssue({ code: 'custom', path: ['company_id'], message: t('companyAssessment.questionnaires.validation.companyRequired') });
         }
       });
 });

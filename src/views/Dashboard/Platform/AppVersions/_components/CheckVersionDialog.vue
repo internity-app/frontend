@@ -26,9 +26,11 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const formSchema = computed(() => z.object({
-  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.check.validation.platformRequired'), invalid_type_error: t('platform.appVersions.check.validation.platformRequired') }),
+  platform: z.enum(['Android', 'iOS', 'Web'], { error: t('platform.appVersions.check.validation.platformRequired') }),
   build_number: numericInput(
-    z.number({ required_error: t('platform.appVersions.check.validation.buildNumberRequired'), invalid_type_error: t('platform.appVersions.check.validation.buildNumberInvalid') })
+    z.number({
+      error: (issue) => (issue.input === undefined ? t('platform.appVersions.check.validation.buildNumberRequired') : t('platform.appVersions.check.validation.buildNumberInvalid')),
+    })
       .int(t('platform.appVersions.check.validation.buildNumberInvalid'))
       .min(1, t('platform.appVersions.check.validation.buildNumberInvalid')),
   ),

@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toStr } from '@/lib/utils';
-import { studentOptionDetails } from '@/lib/display';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -102,7 +101,6 @@ const studentOptions = computed(() => (formOptions.value?.data?.available_studen
   .map((o) => ({
     value: o.id,
     label: o.name || '-',
-    details: studentOptionDetails({ nis: o.student_number, className: o.class_name }),
     majorId: o.major_id,
   })));
 

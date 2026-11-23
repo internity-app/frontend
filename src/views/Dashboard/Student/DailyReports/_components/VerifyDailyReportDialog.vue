@@ -39,14 +39,15 @@ const isFeedbackRequired = computed(() =>
 
 const schema = computed(() => z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
-    required_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
-    invalid_type_error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
+    error: (issue) => (issue.input === undefined
+      ? t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired')
+      : t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired')),
   }),
   feedback: z.string().max(2000, t('studentJournal.dailyReports.verifyDialog.validation.feedbackMax')),
 }).superRefine((val, ctx) => {
   if ((val.report_status === 'Revision' || val.report_status === 'Rejected') && val.feedback.trim() === '') {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['feedback'],
       message: t('studentJournal.dailyReports.verifyDialog.validation.feedbackRequired'),
     });

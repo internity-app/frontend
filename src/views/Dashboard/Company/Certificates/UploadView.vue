@@ -22,11 +22,11 @@ const router = useRouter();
 
 const schema = computed(() => z.object({
   internship_placement_id: z
-    .number({ required_error: t('companyAdmin.certificates.upload.validation.studentRequired'), invalid_type_error: t('companyAdmin.certificates.upload.validation.studentRequired') })
+    .number({ error: t('companyAdmin.certificates.upload.validation.studentRequired') })
     .int()
     .min(1, t('companyAdmin.certificates.upload.validation.studentRequired')),
   certificate_number: z
-    .string({ required_error: t('companyAdmin.certificates.upload.validation.numberRequired') })
+    .string({ error: t('companyAdmin.certificates.upload.validation.numberRequired') })
     .trim()
     .min(1, t('companyAdmin.certificates.upload.validation.numberRequired'))
     .max(100, t('companyAdmin.certificates.upload.validation.numberMax')),

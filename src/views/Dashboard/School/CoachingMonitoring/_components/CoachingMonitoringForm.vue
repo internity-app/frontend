@@ -51,10 +51,11 @@ const categoryLabel = (value: string, fallback?: string) =>
 const schema = computed(() => z.object({
   internship_placement_id: z.number().optional(),
   category: z.enum(COACHING_MONITORING_CATEGORIES, {
-    required_error: t('schoolFeedback.coachingMonitoring.validation.categoryRequired'),
-    invalid_type_error: t('schoolFeedback.coachingMonitoring.validation.categoryInvalid'),
+    error: (issue) => (issue.input === undefined
+      ? t('schoolFeedback.coachingMonitoring.validation.categoryRequired')
+      : t('schoolFeedback.coachingMonitoring.validation.categoryInvalid')),
   }),
-  content: z.string({ required_error: t('schoolFeedback.coachingMonitoring.validation.contentRequired') }).trim().min(1, t('schoolFeedback.coachingMonitoring.validation.contentRequired')),
+  content: z.string({ error: t('schoolFeedback.coachingMonitoring.validation.contentRequired') }).trim().min(1, t('schoolFeedback.coachingMonitoring.validation.contentRequired')),
   follow_up: z.string(),
   attachments: z.array(z.instanceof(File))
     .max(COACHING_MONITORING_MAX_ATTACHMENTS, t('schoolFeedback.coachingMonitoring.validation.tooMany', { max: COACHING_MONITORING_MAX_ATTACHMENTS }))

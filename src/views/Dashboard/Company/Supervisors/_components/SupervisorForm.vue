@@ -38,12 +38,12 @@ const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).ma
 
 const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),
-  full_name: z.string({ required_error: t('companyAdmin.supervisors.form.validation.fullNameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.fullNameRequired')).max(100, t('companyAdmin.supervisors.form.validation.fullNameMax')),
-  username: z.string({ required_error: t('companyAdmin.supervisors.form.validation.usernameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.usernameRequired')).max(50, t('companyAdmin.supervisors.form.validation.usernameMax')),
-  email: z.string({ required_error: t('companyAdmin.supervisors.form.validation.emailRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.emailRequired')).email(t('companyAdmin.supervisors.form.validation.emailInvalid')).max(100, t('companyAdmin.supervisors.form.validation.emailMax')),
+  full_name: z.string({ error: t('companyAdmin.supervisors.form.validation.fullNameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.fullNameRequired')).max(100, t('companyAdmin.supervisors.form.validation.fullNameMax')),
+  username: z.string({ error: t('companyAdmin.supervisors.form.validation.usernameRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.usernameRequired')).max(50, t('companyAdmin.supervisors.form.validation.usernameMax')),
+  email: z.string({ error: t('companyAdmin.supervisors.form.validation.emailRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.emailRequired')).email(t('companyAdmin.supervisors.form.validation.emailInvalid')).max(100, t('companyAdmin.supervisors.form.validation.emailMax')),
   password: z.string().max(255, t('companyAdmin.supervisors.form.validation.passwordTooLong')).optional(),
   position: z.string().max(100, t('companyAdmin.supervisors.form.validation.positionMax')).nullable().optional(),
-  phone: z.string({ required_error: t('companyAdmin.supervisors.form.validation.phoneRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.phoneRequired')).max(30, t('companyAdmin.supervisors.form.validation.phoneMax')),
+  phone: z.string({ error: t('companyAdmin.supervisors.form.validation.phoneRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.phoneRequired')).max(30, t('companyAdmin.supervisors.form.validation.phoneMax')),
   company_branch_ids: z.array(z.number()).min(1, t('companyAdmin.supervisors.form.validation.branchMin')),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {

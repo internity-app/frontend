@@ -47,7 +47,7 @@ const { mutate: createPrivateRoom, isPending: isCreatingPrivate } = useCreatePri
 const { mutate: createGroup, isPending: isCreatingGroup } = useCreateGroupMutation();
 
 const groupSchema = computed(() => z.object({
-  name: z.string({ required_error: t('chats.newChat.groupNameRequired') }).trim().min(1, t('chats.newChat.groupNameRequired')).max(150, t('chats.newChat.groupNameMax')),
+  name: z.string({ error: t('chats.newChat.groupNameRequired') }).trim().min(1, t('chats.newChat.groupNameRequired')).max(150, t('chats.newChat.groupNameMax')),
   member_ids: z.array(z.number()).min(1, t('chats.newChat.membersMin')),
   avatar: z.custom<File | null>().nullable().optional().refine(
     (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),

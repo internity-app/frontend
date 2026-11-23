@@ -2,7 +2,11 @@
   "brand": "Internity",
   "logoAlt": "Logo Internity",
   "nav": {
-    "features": "Fitur Utama",
+    "about": "Tentang",
+    "features": "Fitur",
+    "howItWorks": "Cara Kerja",
+    "testimonials": "Kata Mereka",
+    "faq": "FAQ",
     "impact": "Dampak Terukur",
     "login": "Masuk"
   },
@@ -40,7 +44,19 @@
     "activityOneTitle": "Maintenance Server",
     "activityOneMeta": "Disetujui oleh Supervisor 2 jam lalu",
     "activityTwoTitle": "Setup Jaringan LAN",
-    "activityTwoMeta": "Disetujui oleh Supervisor Kemarin"
+    "activityTwoMeta": "Disetujui oleh Supervisor Kemarin",
+    "ourDashboard": "OUR DASHBOARD",
+    "signInToLearnMore": "Masuk untuk mengetahui lebih lanjut",
+    "marqueeLabel": "Fitur unggulan Internity",
+    "mainFeaturesTitle": "Fitur Utama Internity",
+    "cards": {
+      "oneTitle": "Presensi Presisi Berbasis Geofencing",
+      "oneDesc": "Siswa hanya dapat melakukan check-in dan check-out saat berada di dalam radius lokasi industri yang ditentukan sekolah atau perusahaan.",
+      "twoTitle": "Jurnal Harian Digital & Bimbingan",
+      "twoDesc": "Catatan aktivitas harian siswa langsung terhubung ke guru pembimbing dan pembimbing industri untuk verifikasi cepat tanpa kertas.",
+      "threeTitle": "Penilaian & Sertifikat Otomatis",
+      "threeDesc": "Kelola rubrik penilaian sesuai standar DUDI, terbitkan sertifikat PKL resmi dengan tanda tangan digital dan kode verifikasi QR."
+    }
   },
   "facts": {
     "title": "Beberapa fakta singkat tentang kami dalam angka",
@@ -48,6 +64,82 @@
     "autoValidation": "Validasi Otomatis",
     "partners": "Mitra Industri",
     "schools": "Sekolah Bergabung"
+  },
+  "howItWorks": {
+    "titleLine1": "Mulai terhubung",
+    "titleLine2": "dengan 3 langkah",
+    "step1Title": "Masuk ke akun Anda",
+    "step1Desc": "Gunakan akun yang telah disiapkan oleh sekolah sesuai dengan peran Anda.",
+    "step2Title": "Lengkapi perjalanan PKL",
+    "step2Desc": "Akses informasi penempatan, catat presensi, dan dokumentasikan kegiatan harian.",
+    "step3Title": "Pantau & evaluasi bersama",
+    "step3Desc": "Pembimbing meninjau aktivitas, sementara progres PKL tersimpan lebih terstruktur.",
+    "downloadGuide": "Download buku panduan internity",
+    "guideUnavailable": "Panduan belum tersedia."
+  },
+  "guardianPairing": {
+    "badge": "Khusus Orang Tua & Wali",
+    "cardTitle": "Hubungkan Akun Wali",
+    "cardSubtitle": "Masukkan kode pairing dari sekolah",
+    "exampleLabel": "Contoh kode pairing",
+    "singleUse": "Satu kode, satu kali pemakaian",
+    "headingLine1": "Tetap terlibat,",
+    "headingLine2": "di setiap langkah anak.",
+    "description": "Pantau kehadiran, jurnal, dan nilai PKL anak Anda. Cukup hubungkan akun wali menggunakan kode pairing yang diberikan oleh sekolah.",
+    "cta": "Hubungkan akun wali",
+    "footnote": "*Kode berlaku 7 hari dan hanya dapat digunakan sekali."
+  },
+  "testimonials": {
+    "titleLine1": "Kata mereka",
+    "titleLine2": "Tentang Internity",
+    "hint": "*klik nama dibawah ini untuk melihat testimoni mereka",
+    "items": {
+      "hendraRole": "Koordinator PKL · SMKN 1 Cibinong",
+      "hendraQuote": "Rekapitulasi jurnal dan presensi siswa yang biasanya memakan waktu berhari-hari kini selesai dalam hitungan menit.",
+      "nabilaRole": "Siswa XI RPL · Peserta PKL",
+      "nabilaQuote": "Check-in dengan validasi radius langsung dari HP sangat praktis dan pengisian jurnal harian jadi tidak pernah terlewat.",
+      "andiRole": "Pembimbing Industri · PT Solusi Teknologi",
+      "andiQuote": "Validasi aktivitas siswa bimbingan dan pengisian nilai akhir terasa sangat terstruktur dan transparan.",
+      "fajarRole": "Admin Sekolah · SMKN 1 Jakarta",
+      "fajarQuote": "Manajemen penempatan ratusan siswa ke puluhan mitra industri menjadi jauh lebih rapi dan minim kesalahan.",
+      "ratnaRole": "Guru Pembimbing · SMKN 2 Bandung",
+      "ratnaQuote": "Kami bisa memantau perkembangan siswa di lapangan secara real-time tanpa harus menunggu laporan fisik akhir bulan.",
+      "bimaRole": "Siswa XII TKJ · Alumni PKL",
+      "bimaQuote": "Sertifikat digital dengan kode QR memudahkan saya saat melampirkan bukti pengalaman kerja ke perusahaan.",
+      "rezaRole": "HRD Mitra Industri",
+      "rezaQuote": "Koordinasi jadwal shift kerja siswa dan penanganan izin ketidakhadiran jauh lebih jelas untuk tim kami.",
+      "dimasRole": "Ketua Program Keahlian",
+      "dimasQuote": "Kustomisasi rubrik penilaian memudahkan penyelarasan standar kompetensi antara sekolah dan DUDI.",
+      "bagasRole": "Wali Murid",
+      "bagasQuote": "Sebagai orang tua, saya merasa tenang karena dapat memantau kehadiran dan perkembangan anak selama PKL.",
+      "amandaRole": "Siswa XI SIJA · Peserta PKL",
+      "amandaQuote": "Tampilan aplikasinya ringan, mudah dipahami, dan catatan bimbingan dari guru langsung terlihat.",
+      "rizkyRole": "Supervisor Lapangan",
+      "rizkyQuote": "Persetujuan jurnal harian cukup sekali klik, sangat menghemat waktu di tengah kesibukan operasional.",
+      "sitiRole": "Guru Bimbingan Konseling",
+      "sitiQuote": "Deteksi dini siswa yang terlambat atau belum mengisi jurnal membantu kami melakukan pendampingan lebih cepat."
+    }
+  },
+  "faq": {
+    "badge": "FAQ",
+    "titleLine1": "Kenali Internity",
+    "titleLine2": "Lebih Dekat",
+    "subtitle": "Informasi singkat sebelum Anda memulai perjalanan PKL bersama kami.",
+    "items": {
+      "q1": "Apa itu Internity?",
+      "a1": "Internity adalah portal pengelolaan PKL yang menghubungkan siswa, sekolah, perusahaan, dan orang tua dalam satu platform.",
+      "q2": "Siapa yang dapat menggunakan Internity?",
+      "a2": "Internity dirancang untuk Admin Sekolah, Guru Pembimbing, Pembimbing & Admin Perusahaan (DUDI), Siswa peserta PKL, serta Orang Tua/Wali.",
+      "q3": "Bagaimana cara mendapatkan akun?",
+      "a3": "Akun siswa, guru pembimbing, dan mitra perusahaan disiapkan langsung oleh pihak Admin Sekolah. Anda tinggal masuk menggunakan kredensial yang diberikan.",
+      "q4": "Bagaimana orang tua memantau anak?",
+      "a4": "Orang tua cukup meminta kode pairing unik dari sekolah dan memasukkannya pada halaman Hubungkan Akun Wali untuk melihat kehadiran, jurnal, dan nilai anak."
+    }
+  },
+  "ctaBanner": {
+    "title": "Mulai Transformasi PKL Sekolah Anda",
+    "subtitle": "Kelola presensi, jurnal harian, dan penilaian dalam satu platform terpadu.",
+    "button": "Install internity sekarang juga"
   },
   "footer": {
     "description": "Membangun ekosistem magang yang transparan, akurat, dan terukur untuk masa depan vokasi Indonesia.",

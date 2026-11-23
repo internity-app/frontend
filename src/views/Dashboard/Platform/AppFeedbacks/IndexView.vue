@@ -78,7 +78,7 @@ const isResponseModalOpen = ref(false);
 const selectedFeedback = ref<AppFeedback | null>(null);
 
 const formSchema = computed(() => z.object({
-  status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { required_error: t('platform.appFeedbacks.index.statusRequired') }),
+  status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { error: t('platform.appFeedbacks.index.statusRequired') }),
   admin_notes: z.string().optional(),
 }));
 

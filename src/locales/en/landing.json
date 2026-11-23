@@ -2,7 +2,11 @@
   "brand": "Internity",
   "logoAlt": "Internity Logo",
   "nav": {
-    "features": "Key Features",
+    "about": "About",
+    "features": "Features",
+    "howItWorks": "How It Works",
+    "testimonials": "Testimonials",
+    "faq": "FAQ",
     "impact": "Measurable Impact",
     "login": "Log in"
   },
@@ -40,7 +44,19 @@
     "activityOneTitle": "Server Maintenance",
     "activityOneMeta": "Approved by Supervisor 2 hours ago",
     "activityTwoTitle": "LAN Network Setup",
-    "activityTwoMeta": "Approved by Supervisor Yesterday"
+    "activityTwoMeta": "Approved by Supervisor Yesterday",
+    "ourDashboard": "OUR DASHBOARD",
+    "signInToLearnMore": "Sign in to learn more",
+    "marqueeLabel": "Featured Internity Capabilities",
+    "mainFeaturesTitle": "Internity Core Features",
+    "cards": {
+      "oneTitle": "Precise Geofencing Attendance",
+      "oneDesc": "Students can only check in and check out while inside the designated company or branch geofence radius.",
+      "twoTitle": "Paperless Daily Journal & Guidance",
+      "twoDesc": "Student daily logs sync directly with school supervisors and industry mentors for fast, paperless review and approval.",
+      "threeTitle": "Automated Assessment & Certificates",
+      "threeDesc": "Customize DUDI-aligned assessment rubrics and issue official internship certificates with digital signatures and QR verification."
+    }
   },
   "facts": {
     "title": "A few more facts about us in numbers",
@@ -48,6 +64,82 @@
     "autoValidation": "Automatic Validation",
     "partners": "Industry Partners",
     "schools": "Schools Joined"
+  },
+  "howItWorks": {
+    "titleLine1": "Get connected",
+    "titleLine2": "in 3 easy steps",
+    "step1Title": "Sign in to your account",
+    "step1Desc": "Use the account prepared by your school according to your role.",
+    "step2Title": "Complete your internship journey",
+    "step2Desc": "Access placement details, record attendance, and log daily activities.",
+    "step3Title": "Monitor & evaluate together",
+    "step3Desc": "Supervisors review activities while internship progress stays structured.",
+    "downloadGuide": "Download internity guidebook",
+    "guideUnavailable": "Guidebook is not available yet."
+  },
+  "guardianPairing": {
+    "badge": "For Parents & Guardians",
+    "cardTitle": "Link Guardian Account",
+    "cardSubtitle": "Enter the pairing code from school",
+    "exampleLabel": "Example pairing code",
+    "singleUse": "One code, single use only",
+    "headingLine1": "Stay involved,",
+    "headingLine2": "at every step your child takes.",
+    "description": "Monitor your child's attendance, journals, and internship grades. Simply link a guardian account using the pairing code provided by the school.",
+    "cta": "Link guardian account",
+    "footnote": "*Code is valid for 7 days and can only be used once."
+  },
+  "testimonials": {
+    "titleLine1": "What they say",
+    "titleLine2": "About Internity",
+    "hint": "*click a name below to view their testimonial",
+    "items": {
+      "hendraRole": "Internship Coordinator · SMKN 1 Cibinong",
+      "hendraQuote": "Recapping student journals and attendance that used to take days can now be completed in minutes.",
+      "nabilaRole": "11th Grade Software Eng. · Intern",
+      "nabilaQuote": "Checking in with radius validation straight from my phone is super convenient and keeps daily logs on track.",
+      "andiRole": "Industry Mentor · PT Solusi Teknologi",
+      "andiQuote": "Reviewing intern activities and submitting final evaluations feels well-structured and transparent.",
+      "fajarRole": "School Admin · SMKN 1 Jakarta",
+      "fajarQuote": "Managing placements for hundreds of students across dozens of industry partners is now neat and error-free.",
+      "ratnaRole": "School Supervisor · SMKN 2 Bandung",
+      "ratnaQuote": "We can monitor student progress in the field in real time without waiting for end-of-month paper reports.",
+      "bimaRole": "12th Grade Network Eng. · Alumni",
+      "bimaQuote": "Digital certificates with QR verification made it easy for me to attach verified internship proof to employers.",
+      "rezaRole": "Industry Partner HR",
+      "rezaQuote": "Coordinating student work shifts and handling leave approvals is much clearer for our team.",
+      "dimasRole": "Head of Skill Program",
+      "dimasQuote": "Customizable assessment rubrics make aligning competency standards between school and industry effortless.",
+      "bagasRole": "Parent / Guardian",
+      "bagasQuote": "As a parent, I have peace of mind being able to monitor my child's attendance and progress during internship.",
+      "amandaRole": "11th Grade SIJA · Intern",
+      "amandaQuote": "The interface is lightweight, intuitive, and supervisor feedback appears right away.",
+      "rizkyRole": "Field Supervisor",
+      "rizkyQuote": "Approving daily journals takes just one click, saving huge amounts of time during busy operations.",
+      "sitiRole": "Guidance Counselor",
+      "sitiQuote": "Early detection of late attendance or missing logs helps us support students much faster."
+    }
+  },
+  "faq": {
+    "badge": "FAQ",
+    "titleLine1": "Get to Know",
+    "titleLine2": "Internity Closer",
+    "subtitle": "Quick answers before you start your internship journey with us.",
+    "items": {
+      "q1": "What is Internity?",
+      "a1": "Internity is an internship management portal connecting students, schools, companies, and parents on one platform.",
+      "q2": "Who can use Internity?",
+      "a2": "Internity is built for School Admins, School Supervisors, Industry Partners (Mentors/HR), Intern Students, and Parents/Guardians.",
+      "q3": "How do I get an account?",
+      "a3": "Student, supervisor, and partner accounts are provisioned directly by your School Admin. Simply sign in with the credentials provided.",
+      "q4": "How do parents monitor their child?",
+      "a4": "Parents just request a unique pairing code from school and enter it on the Link Guardian Account page to view attendance, journals, and grades."
+    }
+  },
+  "ctaBanner": {
+    "title": "Start Transforming Your School Internships",
+    "subtitle": "Manage attendance, daily journals, and evaluations on one unified platform.",
+    "button": "Install internity right now"
   },
   "footer": {
     "description": "Building a transparent, accurate, and measurable internship ecosystem for the future of vocational education in Indonesia.",

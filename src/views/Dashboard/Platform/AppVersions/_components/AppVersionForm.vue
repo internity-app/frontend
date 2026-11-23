@@ -32,22 +32,22 @@ const isEdit = computed(() => !!props.version);
 const requiredInt = (message: string) =>
   z.preprocess(
     (value) => (value === '' || value === null || value === undefined || (typeof value === 'number' && Number.isNaN(value)) ? null : Number(value)),
-    z.number({ required_error: message, invalid_type_error: message }).int(t('platform.appVersions.form.validation.integer')).min(1, t('platform.appVersions.form.validation.min1'))
+    z.number({ error: message }).int(t('platform.appVersions.form.validation.integer')).min(1, t('platform.appVersions.form.validation.min1'))
   );
 
 const parseBlacklist = (text: string): number[] =>
   text.split(',').map((part) => part.trim()).filter((part) => part !== '').map(Number);
 
 const schema = computed(() => z.object({
-  platform: z.enum(['Android', 'iOS', 'Web'], { required_error: t('platform.appVersions.form.validation.platformRequired'), invalid_type_error: t('platform.appVersions.form.validation.platformRequired') }),
-  version: z.string({ required_error: t('platform.appVersions.form.validation.versionRequired') }).trim().min(1, t('platform.appVersions.form.validation.versionRequired')).max(32, t('platform.appVersions.form.validation.versionMax')),
+  platform: z.enum(['Android', 'iOS', 'Web'], { error: t('platform.appVersions.form.validation.platformRequired') }),
+  version: z.string({ error: t('platform.appVersions.form.validation.versionRequired') }).trim().min(1, t('platform.appVersions.form.validation.versionRequired')).max(32, t('platform.appVersions.form.validation.versionMax')),
   build_number: requiredInt(t('platform.appVersions.form.validation.buildNumberRequired')),
   min_supported_build_number: requiredInt(t('platform.appVersions.form.validation.minBuildRequired')),
-  title: z.string({ required_error: t('platform.appVersions.form.validation.titleRequired') }).trim().min(1, t('platform.appVersions.form.validation.titleRequired')).max(255, t('platform.appVersions.form.validation.titleMax')),
+  title: z.string({ error: t('platform.appVersions.form.validation.titleRequired') }).trim().min(1, t('platform.appVersions.form.validation.titleRequired')).max(255, t('platform.appVersions.form.validation.titleMax')),
   changelog: z
     .array(z.string().max(500, t('platform.appVersions.form.validation.changelogItemMax')))
     .refine((items) => items.some((item) => item.trim() !== ''), t('platform.appVersions.form.validation.changelogRequired')),
-  download_url: z.string({ required_error: t('platform.appVersions.form.validation.downloadUrlRequired') }).trim().min(1, t('platform.appVersions.form.validation.downloadUrlRequired')).url(t('platform.appVersions.form.validation.urlInvalid')),
+  download_url: z.string({ error: t('platform.appVersions.form.validation.downloadUrlRequired') }).trim().min(1, t('platform.appVersions.form.validation.downloadUrlRequired')).url(t('platform.appVersions.form.validation.urlInvalid')),
   blacklisted_text: z.string().refine(
     (text) => parseBlacklist(text).every((n) => Number.isInteger(n) && n >= 1),
     t('platform.appVersions.form.validation.blacklistInvalid')

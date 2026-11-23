@@ -66,14 +66,14 @@ interface FeedbackFillFormValues {
 }
 
 const schema = computed(() => {
-  const shape: Record<string, z.ZodType<string | undefined, z.ZodTypeDef, string | undefined>> = {};
+  const shape: Record<string, z.ZodType<string | undefined, string | undefined>> = {};
   for (const q of questions.value) {
     shape[answerKey(q.id)] = q.is_required
-      ? z.string({ required_error: t('companyAssessment.feedbackResponses.validation.answerRequired') }).trim().min(1, t('companyAssessment.feedbackResponses.validation.answerRequired'))
+      ? z.string({ error: t('companyAssessment.feedbackResponses.validation.answerRequired') }).trim().min(1, t('companyAssessment.feedbackResponses.validation.answerRequired'))
       : z.string().optional();
   }
   return z.object({
-    internship_placement_id: z.number({ required_error: t('companyAssessment.feedbackResponses.validation.studentRequired'), invalid_type_error: t('companyAssessment.feedbackResponses.validation.studentRequired') }).int().min(1, t('companyAssessment.feedbackResponses.validation.studentRequired')),
+    internship_placement_id: z.number({ error: t('companyAssessment.feedbackResponses.validation.studentRequired') }).int().min(1, t('companyAssessment.feedbackResponses.validation.studentRequired')),
     answers: z.object(shape),
   });
 });

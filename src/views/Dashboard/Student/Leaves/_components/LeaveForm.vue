@@ -59,16 +59,17 @@ const schema = computed(() => {
   return z.object({
     internship_placement_id: z.number().int().nullable().optional(),
     leave_type: z.enum(LEAVE_TYPE_OPTIONS as [LeaveType, ...LeaveType[]], {
-      required_error: t('studentServices.leaves.form.validation.leaveTypeRequired'),
-      invalid_type_error: t('studentServices.leaves.form.validation.leaveTypeRequired'),
+      error: (issue) => (issue.input === undefined
+        ? t('studentServices.leaves.form.validation.leaveTypeRequired')
+        : t('studentServices.leaves.form.validation.leaveTypeRequired')),
     }),
-    start_date: z.string({ required_error: t('studentServices.leaves.form.validation.startDateRequired') }).min(1, t('studentServices.leaves.form.validation.startDateRequired')),
-    end_date: z.string({ required_error: t('studentServices.leaves.form.validation.endDateRequired') }).min(1, t('studentServices.leaves.form.validation.endDateRequired')),
+    start_date: z.string({ error: t('studentServices.leaves.form.validation.startDateRequired') }).min(1, t('studentServices.leaves.form.validation.startDateRequired')),
+    end_date: z.string({ error: t('studentServices.leaves.form.validation.endDateRequired') }).min(1, t('studentServices.leaves.form.validation.endDateRequired')),
     start_time: timeField,
     end_time: timeField,
     target_work_date: z.string().optional(),
     exchange_holiday_date: z.string().optional(),
-    reason: z.string({ required_error: t('studentServices.leaves.form.validation.reasonRequired') }).trim().min(1, t('studentServices.leaves.form.validation.reasonRequired')).max(2000, t('studentServices.leaves.form.validation.reasonMax')),
+    reason: z.string({ error: t('studentServices.leaves.form.validation.reasonRequired') }).trim().min(1, t('studentServices.leaves.form.validation.reasonRequired')).max(2000, t('studentServices.leaves.form.validation.reasonMax')),
     attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
       if (files.length > LEAVE_MAX_ATTACHMENTS) {
         ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentCount', { max: LEAVE_MAX_ATTACHMENTS }) });

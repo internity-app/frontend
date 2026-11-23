@@ -39,11 +39,11 @@ const { options: placementOptions, isLoading: isLoadingPlacements } = !props.ent
 const schema = computed(() => z.object({
   internship_placement_id: z.number().optional(),
   entry_date: z
-    .string({ required_error: t('guidanceJournal.form.validation.dateRequired') })
+    .string({ error: t('guidanceJournal.form.validation.dateRequired') })
     .min(1, t('guidanceJournal.form.validation.dateRequired'))
     .refine((value) => value <= todayString, t('guidanceJournal.form.validation.dateFuture')),
   student_note: z
-    .string({ required_error: t('guidanceJournal.form.validation.noteRequired') })
+    .string({ error: t('guidanceJournal.form.validation.noteRequired') })
     .trim()
     .min(1, t('guidanceJournal.form.validation.noteRequired'))
     .max(GUIDANCE_NOTE_MAX_LENGTH, t('guidanceJournal.form.validation.noteMax', { max: GUIDANCE_NOTE_MAX_LENGTH })),
@@ -126,7 +126,7 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div class="space-y-2">
         <Label>{{ t('guidanceJournal.form.entryDate') }}</Label>
-        <DateInput v-model="values.entry_date" :max="todayString" class="w-full md:w-1/2" />
+        <DateInput v-model="values.entry_date" :max="todayString" class="w-full" />
         <p class="text-sm text-muted-foreground">{{ t('guidanceJournal.form.entryDateHint') }}</p>
       </div>
 

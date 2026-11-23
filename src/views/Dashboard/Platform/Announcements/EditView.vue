@@ -26,10 +26,10 @@ const id = route.params.id as string;
 const emptyToNull = (v: string | null | undefined) => (v && v.trim() !== '' ? v.trim() : null);
 
 const formSchema = computed(() => z.object({
-  title: z.string({ required_error: t('platform.announcements.form.validation.titleRequired') }).trim().min(1, t('platform.announcements.form.validation.titleRequired')).max(255, t('platform.announcements.form.validation.titleMax')),
-  message: z.string({ required_error: t('platform.announcements.form.validation.messageRequired') }).trim().min(1, t('platform.announcements.form.validation.messageRequired')),
-  type: z.enum(['maintenance', 'incident', 'announcement'], { required_error: t('platform.announcements.form.validation.typeRequired'), invalid_type_error: t('platform.announcements.form.validation.typeInvalid') }),
-  severity: z.enum(['info', 'warning', 'critical'], { required_error: t('platform.announcements.form.validation.severityRequired'), invalid_type_error: t('platform.announcements.form.validation.severityInvalid') }),
+  title: z.string({ error: t('platform.announcements.form.validation.titleRequired') }).trim().min(1, t('platform.announcements.form.validation.titleRequired')).max(255, t('platform.announcements.form.validation.titleMax')),
+  message: z.string({ error: t('platform.announcements.form.validation.messageRequired') }).trim().min(1, t('platform.announcements.form.validation.messageRequired')),
+  type: z.enum(['maintenance', 'incident', 'announcement'], { error: (issue) => (issue.input === undefined ? t('platform.announcements.form.validation.typeRequired') : t('platform.announcements.form.validation.typeInvalid')) }),
+  severity: z.enum(['info', 'warning', 'critical'], { error: (issue) => (issue.input === undefined ? t('platform.announcements.form.validation.severityRequired') : t('platform.announcements.form.validation.severityInvalid')) }),
   is_blocking: z.boolean(),
   is_active: z.boolean(),
   action_url: z.string().nullable().optional()

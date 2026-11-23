@@ -39,8 +39,9 @@ const typeLabel = (type: LeaveType) => {
 
 const formSchema = computed(() => z.object({
   status: z.enum(['Approved', 'Rejected'], {
-    required_error: t('studentServices.leaves.verify.decisionRequired'),
-    invalid_type_error: t('studentServices.leaves.verify.decisionRequired'),
+    error: (issue) => (issue.input === undefined
+      ? t('studentServices.leaves.verify.decisionRequired')
+      : t('studentServices.leaves.verify.decisionRequired')),
   }),
 }));
 

@@ -43,8 +43,9 @@ const needsCheckout = computed(() => !!props.attendance?.check_in_at && !props.a
 
 const schema = computed(() => z.object({
   verification_status: z.enum(['Approved', 'Rejected'], {
-    required_error: t('studentAttendance.attendances.verifyDialog.validation.decisionRequired'),
-    invalid_type_error: t('studentAttendance.attendances.verifyDialog.validation.decisionRequired'),
+    error: (issue) => (issue.input === undefined
+      ? t('studentAttendance.attendances.verifyDialog.validation.decisionRequired')
+      : t('studentAttendance.attendances.verifyDialog.validation.decisionRequired')),
   }),
   is_overtime: z.enum(['yes', 'no']),
   check_out_time: z.string().regex(/^(\d{2}:\d{2})?$/, t('studentAttendance.attendances.verifyDialog.validation.timeInvalid')),
@@ -52,7 +53,7 @@ const schema = computed(() => z.object({
 }).superRefine((val, ctx) => {
   if (!isBulk.value && needsCheckout.value && val.verification_status === 'Approved' && val.check_out_time.trim() === '') {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['check_out_time'],
       message: t('studentAttendance.attendances.verifyDialog.validation.checkOutRequired'),
     });

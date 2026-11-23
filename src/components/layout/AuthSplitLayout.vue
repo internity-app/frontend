@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue'
 import AuthBackdrop from '@/components/layout/AuthBackdrop.vue'
-import authStudentsImg from '@/assets/auth-students.webp'
+import authStudentsImg from '@/assets/duo-internity-maskot.webp'
 import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg'
 
 withDefaults(defineProps<{

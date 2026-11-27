@@ -15,6 +15,7 @@ import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/shared/PlacementFilter.vue';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
+import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -181,7 +182,11 @@ const handleDelete = (report: DailyReport) => {
   }, () => deleteReport(report.id));
 };
 
-const isLocked = (report: DailyReport) => report.report_status === 'Approved';
+const { options: completedPlacements } = canReadPlacementOptions.value
+  ? useOwnActivePlacementsQuery(['Completed'])
+  : { options: computed<ActivePlacementOption[]>(() => []) };
+const isLocked = (report: DailyReport) =>
+  report.report_status === 'Approved' || completedPlacements.value.some((option) => option.placementId === report.internship_placement_id);
 
 const isOwnReport = (report: DailyReport) => !!report.nis && report.nis === authStore.user?.profile?.nis;
 const canModify = (report: DailyReport) =>

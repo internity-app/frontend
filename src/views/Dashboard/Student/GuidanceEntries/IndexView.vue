@@ -22,6 +22,7 @@ import {
   useExportStudentGuidancePdfMutation,
 } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
+import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import ReportTitleDialog from './_components/ReportTitleDialog.vue';
 import { BookOpenCheck, Download, Edit, Eye, Loader2, Plus, Trash2, Type } from '@lucide/vue';
 import type { GuidanceEntry, GuidanceEntryFilters } from '@/types/Student/GuidanceEntries/guidanceEntry';
@@ -63,12 +64,14 @@ const { mutate: exportPdf, isPending: isExporting } = useExportStudentGuidancePd
 
 const { options: placementOptions } = authStore.hasPermission('placements:read')
   ? useOwnActivePlacementsQuery(['Active', 'Completed'])
-  : { options: computed(() => []) };
+  : { options: computed<ActivePlacementOption[]>(() => []) };
 const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 
 const entries = computed<GuidanceEntry[]>(() => data.value?.data?.data ?? []);
 const isJournalSigned = computed(() => entries.value.some((entry) => !!entry.journal?.is_signed));
-const isEntryLocked = (entry: GuidanceEntry) => entry.is_signed || !!entry.journal?.is_signed;
+const isPlacementCompleted = (entry: GuidanceEntry) =>
+  placementOptions.value.some((option) => option.placementId === entry.internship_placement_id && option.status === 'Completed');
+const isEntryLocked = (entry: GuidanceEntry) => entry.is_signed || !!entry.journal?.is_signed || isPlacementCompleted(entry);
 const currentTitle = computed(() => entries.value.find((entry) => entry.report_title)?.report_title ?? null);
 const subtitle = computed(() => (currentTitle.value
   ? t('guidanceJournal.student.index.subtitleWithTitle', { title: currentTitle.value })

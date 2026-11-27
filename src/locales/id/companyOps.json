@@ -55,6 +55,7 @@
       "placementStatus": "Status Penempatan",
       "status": "Status",
       "statusPlaceholder": "Pilih Status",
+      "statusTerminalHint": "Status penempatan ini sudah final dan tidak dapat diubah lagi.",
       "reason": "Alasan Perubahan Status",
       "reasonOptional": "Alasan Perubahan Status (opsional)",
       "reasonPlaceholder": "Contoh: Penyesuaian penempatan",
@@ -74,6 +75,7 @@
       "empty": "Belum ada lokasi presensi tambahan. Siswa hanya dapat presensi di lokasi penempatan utama.",
       "addedAt": "Ditambahkan {date}",
       "readOnlyHint": "Anda hanya memiliki akses lihat untuk lokasi presensi tambahan pada penempatan ini.",
+      "inactiveHint": "Lokasi presensi tambahan hanya dapat ditambahkan saat status penempatan Aktif.",
       "removeTitle": "Hapus Lokasi Tambahan",
       "removeMessage": "Hapus {name} dari daftar lokasi presensi tambahan siswa ini?"
     }

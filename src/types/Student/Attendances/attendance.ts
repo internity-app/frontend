@@ -187,6 +187,7 @@ export interface BulkVerifyAttendancePayload {
 
 export interface ManualAttendancePayload {
   student_id: number;
+  internship_placement_id?: number;
   date: string;
   notes?: string | null;
 }

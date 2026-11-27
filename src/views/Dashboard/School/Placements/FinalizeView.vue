@@ -94,7 +94,7 @@ const isProcessing = computed(() => isFinalizing.value || isBulkFinalizing.value
 
 const placements = computed<Placement[]>(() => data.value?.data?.data || []);
 
-const isSelectable = (placement: Placement) => placement.status !== 'Completed';
+const isSelectable = (placement: Placement) => placement.status === 'Active';
 
 const selection = useBulkSelection();
 const { selectedIds } = selection;

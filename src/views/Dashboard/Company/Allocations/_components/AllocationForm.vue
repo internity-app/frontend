@@ -13,8 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from '@lucide/vue';
 import { getPlacementStatusLabel } from '@/lib/display';
-import type { PlacementStatus } from '@/types/School/Placements/placement';
-import { ALLOCATION_STATUS_OPTIONS, type Allocation, type AllocationPayload } from '@/types/Company/Allocations/allocation';
+import { PLACEMENT_STATUS_TRANSITIONS, type PlacementStatus } from '@/types/School/Placements/placement';
+import type { Allocation, AllocationPayload } from '@/types/Company/Allocations/allocation';
 
 const props = defineProps<{
   allocation: Allocation;
@@ -29,6 +29,15 @@ const router = useRouter();
 const { t } = useI18n();
 
 const a = props.allocation;
+
+const statusOptions = computed<PlacementStatus[]>(() => {
+  const current = props.allocation.status;
+  const reachable = PLACEMENT_STATUS_TRANSITIONS[current].filter(
+    (st) => st !== 'Completed' && st !== 'Draft',
+  );
+  return [current, ...reachable];
+});
+const canChangeStatus = computed(() => statusOptions.value.length > 1);
 
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.allocations.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.branchRequired')),
@@ -65,7 +74,7 @@ const branches = computed(() => optionsData.value?.data?.branches ?? []);
 const supervisors = computed(() => optionsData.value?.data?.supervisors ?? []);
 const schedules = computed(() => optionsData.value?.data?.work_schedules ?? []);
 
-const statusChanged = computed(() => values.status !== a.status);
+const statusChanged = computed(() => values.status !== props.allocation.status);
 
 const handleBranchChange = (val: unknown) => {
   values.company_branch_id = Number(val);
@@ -182,14 +191,21 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">
             <Label>{{ t('companyOps.allocations.form.status') }}</Label>
-            <Select :model-value="values.status" @update:model-value="(val) => (values.status = val as PlacementStatus)">
+            <Select
+              :model-value="values.status"
+              :disabled="!canChangeStatus"
+              @update:model-value="(val) => (values.status = val as PlacementStatus)"
+            >
               <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
               <SelectContent>
-                <SelectItem v-for="st in ALLOCATION_STATUS_OPTIONS" :key="st" :value="st">
+                <SelectItem v-for="st in statusOptions" :key="st" :value="st">
                   {{ getPlacementStatusLabel(st) }}
                 </SelectItem>
               </SelectContent>
             </Select>
+            <p v-if="!canChangeStatus" class="text-xs text-slate-500">
+              {{ t('companyOps.allocations.form.statusTerminalHint') }}
+            </p>
           </div>
 
           <div class="space-y-2">

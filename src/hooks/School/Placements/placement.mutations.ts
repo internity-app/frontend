@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { PlacementService } from '@/services/School/Placements/placement.service';
-import type { PlacementBulkPayload, PlacementPayload, PlacementExportParams } from '@/types/School/Placements/placement';
+import type { PlacementBulkPayload, PlacementPayload, PlacementUpdatePayload, PlacementExportParams } from '@/types/School/Placements/placement';
 import { useJobTrackerStore } from '@/lib/stores/jobTracker';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -41,7 +41,7 @@ export const useUpdatePlacementMutation = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Partial<PlacementPayload> }) => 
+    mutationFn: ({ id, payload }: { id: number; payload: Partial<PlacementUpdatePayload> }) => 
       PlacementService.updatePlacement(id, payload),
     onSuccess: (res) => {
       toast.success(res.message);

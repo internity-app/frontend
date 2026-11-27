@@ -20,9 +20,10 @@ import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplate
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import { getScoreVariant } from '@/lib/display';
+import { getPlacementStatusLabel, getScoreVariant } from '@/lib/display';
 import { Award, FilePlus2, Loader2 } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
+import type { PlacementStatus } from '@/types/School/Placements/placement';
 import type { AssessmentReportFilters, AssessmentReportItem } from '@/types/School/Reports/Assessments/assessmentReport';
 
 const { t } = useI18n();
@@ -30,18 +31,22 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const USE_ACTIVE_TEMPLATE = 'active';
+const DEFAULT_STATUS: PlacementStatus = 'Active';
+const CERTIFICATE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Completed'];
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination(20);
 
 const search = ref('');
+const statusFilter = ref<PlacementStatus | undefined>(DEFAULT_STATUS);
 const debouncedSearch = useDebounce(search, 400);
 const templateChoice = ref(USE_ACTIVE_TEMPLATE);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
 
 const queryFilters = computed<AssessmentReportFilters>(() => {
-  const f: AssessmentReportFilters = { page: pageIndex.value, per_page: perPage.value, status: 'Active' };
+  const f: AssessmentReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (statusFilter.value) f.status = statusFilter.value;
   return f;
 });
 
@@ -64,7 +69,7 @@ const isPending = computed(() => isGenerating.value || isBulkGenerating.value);
 const rows = computed<AssessmentReportItem[]>(() => data.value?.data?.data ?? []);
 
 const isSelectable = (item: AssessmentReportItem) =>
-  item.id !== null && item.is_complete && item.status !== 'Cancelled' && item.status !== 'Dropped';
+  item.id !== null && item.is_complete && (item.status === 'Active' || item.status === 'Completed');
 
 const selectableIds = computed<number[]>(() =>
   rows.value.filter(isSelectable).map((item) => item.id).filter((id): id is number => id !== null)
@@ -72,12 +77,13 @@ const selectableIds = computed<number[]>(() =>
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
-const hasActiveFilters = computed(() => search.value.trim() !== '');
+const hasActiveFilters = computed(() => search.value.trim() !== '' || statusFilter.value !== DEFAULT_STATUS);
 
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
   search.value = '';
+  statusFilter.value = DEFAULT_STATUS;
   resetPage();
 };
 
@@ -158,6 +164,20 @@ const onSubmit = () => {
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('schoolPlacement.certificates.generate.searchPlaceholder')" />
+          <Select
+            :model-value="statusFilter ?? 'all'"
+            @update:model-value="(v) => { statusFilter = v === 'all' ? undefined : (String(v) as PlacementStatus); resetPage(); }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in CERTIFICATE_STATUS_OPTIONS" :key="st" :value="st">
+                {{ getPlacementStatusLabel(st) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </FilterContainer>
       </div>
 

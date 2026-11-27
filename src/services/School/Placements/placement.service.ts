@@ -1,7 +1,7 @@
 import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse, BulkResult } from '@/types/api';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
+import type { Placement, PlacementBulkPayload, PlacementFilters, PlacementPayload, PlacementUpdatePayload, FormOptions, FormOptionsParams, FilterOptions, FilterOptionsParams, PlacementExportParams, RecommendedCompany } from '@/types/School/Placements/placement';
 
 export const PlacementService = {
   getPlacements: async (params?: PlacementFilters) => {
@@ -24,7 +24,7 @@ export const PlacementService = {
     return response.data;
   },
 
-  updatePlacement: async (id: number, payload: Partial<PlacementPayload>) => {
+  updatePlacement: async (id: number, payload: Partial<PlacementUpdatePayload>) => {
     const response = await api.put<ApiResponse<Placement>>(`v1/school/placements/${id}`, payload);
     return response.data;
   },

@@ -24,10 +24,12 @@ const canReadPlacementOptions = authStore.hasPermission(authStore.isCompanyUser 
 const { data: placementsData, isFetching: isFetchingPlacements } = canReadPlacementOptions ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const placementSelectOptions = computed(() =>
-  (placementsData.value?.data?.data ?? []).map((placement) => ({
-    value: placement.id,
-    label: `${placement.student?.full_name || '-'} - ${placement.company?.name || '-'}`
-  }))
+  (placementsData.value?.data?.data ?? [])
+    .filter((placement) => placement.status === 'Active' || placement.status === 'Completed')
+    .map((placement) => ({
+      value: placement.id,
+      label: `${placement.student?.full_name || '-'} - ${placement.company?.name || '-'}`
+    }))
 );
 
 const { data: formOptions, isFetching: isFetchingOptions } = useCompanyAssessmentFormOptionsQuery(placementId);

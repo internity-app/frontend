@@ -7,7 +7,7 @@ import PlacementForm from './_components/PlacementForm.vue';
 import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
 import { MapPin, Loader2 } from '@lucide/vue';
-import type { PlacementPayload } from '@/types/School/Placements/placement';
+import type { PlacementUpdatePayload } from '@/types/School/Placements/placement';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -17,7 +17,7 @@ const placementId = computed(() => Number(route.params.id));
 const { data: detailData, isLoading: isLoadingDetail } = usePlacementDetailQuery(placementId);
 const { mutate: updatePlacement, isPending } = useUpdatePlacementMutation();
 
-const handleSubmit = (payload: PlacementPayload) => {
+const handleUpdate = (payload: PlacementUpdatePayload) => {
   updatePlacement({ id: placementId.value, payload }, {
     onSuccess: () => {
       router.push({ name: 'school.placements' });
@@ -44,7 +44,7 @@ const handleSubmit = (payload: PlacementPayload) => {
       :key="detailData.data.id"
       :placement="detailData.data"
       :is-pending="isPending"
-      @submit="handleSubmit"
+      @update="handleUpdate"
     />
   </div>
 </template>

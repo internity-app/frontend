@@ -50,6 +50,7 @@ const handleSubmit = (payload: AllocationPayload) => {
       <AdditionalLocationsSection
         :placement-id="detailData.data.id"
         :primary-branch-id="detailData.data.company_branch?.id ?? null"
+        :status="detailData.data.status"
       />
     </template>
   </div>

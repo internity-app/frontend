@@ -16,16 +16,19 @@ import {
 } from '@/hooks/Company/Allocations/allocation.mutations';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
 import type { PlacementAttendanceLocation } from '@/types/Company/Allocations/allocation';
+import type { PlacementStatus } from '@/types/School/Placements/placement';
 import { Loader2, MapPin, Plus, Trash2 } from '@lucide/vue';
 
 const props = defineProps<{
   placementId: number;
   primaryBranchId: number | null;
+  status: PlacementStatus;
 }>();
 
 const { t } = useI18n();
 const authStore = useAuthStore();
 
+const isPlacementActive = computed(() => props.status === 'Active');
 const canReadLocations = computed(() => authStore.hasPermission('mentor-allocations:read'));
 const canManageLocations = computed(() => {
   if (!authStore.hasPermission('mentor-allocations:update')) return false;
@@ -34,6 +37,7 @@ const canManageLocations = computed(() => {
   return authStore.hasPermission('company-settings:update');
 });
 const canSearchBranches = computed(() => canManageLocations.value && authStore.hasPermission('company-branches:read'));
+const canAddLocations = computed(() => canSearchBranches.value && isPlacementActive.value);
 
 const placementIdRef = computed(() => props.placementId);
 const { data: locationsData, isLoading } = useAllocationAttendanceLocationsQuery(placementIdRef, canReadLocations);
@@ -45,7 +49,7 @@ const branchFilters = computed<BranchFilters>(() => ({
   per_page: 20,
   search: debouncedSearch.value.trim() || undefined,
 }));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canSearchBranches);
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canAddLocations);
 
 const selectedBranchId = ref<number | null>(null);
 
@@ -70,7 +74,7 @@ const { mutate: addLocation, isPending: isAdding } = useAddAllocationAttendanceL
 const { mutate: removeLocation, isPending: isRemoving } = useRemoveAllocationAttendanceLocationMutation();
 
 const handleAdd = () => {
-  if (!selectedBranchId.value) return;
+  if (!selectedBranchId.value || !isPlacementActive.value) return;
   addLocation(
     { placementId: props.placementId, payload: { company_branch_id: selectedBranchId.value } },
     {
@@ -104,7 +108,7 @@ const handleRemove = (location: PlacementAttendanceLocation) => {
       <p class="text-sm text-slate-500">{{ t('companyOps.allocations.additionalLocations.description') }}</p>
     </div>
 
-    <div v-if="canSearchBranches" class="flex flex-col md:flex-row gap-3">
+    <div v-if="canAddLocations" class="flex flex-col md:flex-row gap-3">
       <div class="flex-1">
         <AsyncSelect
           v-model:search="branchSearch"
@@ -127,6 +131,10 @@ const handleRemove = (location: PlacementAttendanceLocation) => {
         {{ t('companyOps.allocations.additionalLocations.add') }}
       </Button>
     </div>
+
+    <InfoNote v-else-if="canManageLocations && !isPlacementActive" variant="info">
+      {{ t('companyOps.allocations.additionalLocations.inactiveHint') }}
+    </InfoNote>
 
     <InfoNote v-else-if="!canManageLocations" variant="info">
       {{ t('companyOps.allocations.additionalLocations.readOnlyHint') }}

@@ -25,7 +25,7 @@ const { data: placementsData, isFetching: isFetchingPlacements } = authStore.has
 
 const placementSelectOptions = computed(() =>
   (placementsData.value?.data?.data ?? [])
-    .filter((placement) => placement.status !== 'Cancelled' && placement.status !== 'Dropped')
+    .filter((placement) => placement.status === 'Active' || placement.status === 'Completed')
     .map((placement) => ({
       value: placement.id,
       label: `${placement.student?.full_name || '-'} - ${getPlacementLocation(placement).title}`

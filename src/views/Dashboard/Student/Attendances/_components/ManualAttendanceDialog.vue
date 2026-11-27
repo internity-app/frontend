@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useAuthStore } from '@/lib/stores/auth';
+import { getPlacementLocation } from '@/lib/display';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { DateInput } from '@/components/ui/date-input';
@@ -30,6 +31,8 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 
 const studentSearch = ref('');
+const selectedStudentId = ref<number | undefined>(undefined);
+const selectedStudentLabel = ref('');
 const allocationFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
 const placementFilters = computed<PlacementFilters>(() => ({ page: 1, per_page: 20, status: 'Active', search: studentSearch.value || undefined }));
 const useAllocations = computed(() => props.open && authStore.isCompanyUser);
@@ -37,49 +40,74 @@ const usePlacements = computed(() => props.open && !authStore.isCompanyUser);
 const { data: allocationsData, isFetching: isFetchingAllocations } = useAllocationsQuery(allocationFilters, useAllocations);
 const { data: placementsData, isFetching: isFetchingPlacements } = usePlacementsQuery(placementFilters, usePlacements);
 
-const studentChoices = computed(() => {
-  const source = authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data;
-  return (source ?? []).flatMap((pl) =>
+const activePlacements = computed(() =>
+  (authStore.isCompanyUser ? allocationsData.value?.data?.data : placementsData.value?.data?.data) ?? []
+);
+
+const studentChoices = computed(() =>
+  activePlacements.value.flatMap((pl) =>
     pl.student ? [{
-      value: pl.student.id,
-      label: pl.student.full_name || '-',
+      value: pl.id,
+      label: `${pl.student.full_name || '-'} - ${getPlacementLocation(pl).title}`,
     }] : []
-  );
-});
+  )
+);
 const isLoadingChoices = computed(() => isFetchingAllocations.value || isFetchingPlacements.value);
 const todayString = toLocalDate();
 
 const schema = computed(() => z.object({
-  student_id: z.number({
-    error: (issue) => (issue.input === undefined
-      ? t('studentAttendance.attendances.manualDialog.validation.studentRequired')
-      : t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
+  internship_placement_id: z.number({
+    error: t('studentAttendance.attendances.manualDialog.validation.studentRequired'),
   }).int().min(1, t('studentAttendance.attendances.manualDialog.validation.studentRequired')),
   date: z.string({ error: t('studentAttendance.attendances.manualDialog.validation.dateRequired') }).min(1, t('studentAttendance.attendances.manualDialog.validation.dateRequired')),
   notes: z.string().max(500, t('studentAttendance.attendances.manualDialog.validation.notesMax')),
 }));
 
 interface ManualFormValues {
-  student_id: number | undefined;
+  internship_placement_id: number | undefined;
   date: string;
   notes: string;
 }
 
 const { handleSubmit, resetForm, values } = useZodForm<ManualFormValues>({
   schema,
-  initialValues: { student_id: undefined, date: todayString, notes: '' },
+  initialValues: { internship_placement_id: undefined, date: todayString, notes: '' },
 });
 
 const { mutate: storeManual, isPending } = useManualAttendanceMutation();
 
+const onPlacementPick = (val: string | number | null) => {
+  const pickedId = val === null ? undefined : Number(val);
+  values.internship_placement_id = pickedId;
+  const pickedPlacement = pickedId !== undefined
+    ? activePlacements.value.find((pl) => pl.id === pickedId)
+    : undefined;
+  selectedStudentId.value = pickedPlacement?.student?.id;
+  selectedStudentLabel.value = pickedPlacement?.student
+    ? `${pickedPlacement.student.full_name || '-'} - ${getPlacementLocation(pickedPlacement).title}`
+    : '';
+};
+
 watch(() => props.open, (isOpen) => {
-  if (isOpen) resetForm({ values: { student_id: undefined, date: todayString, notes: '' } });
+  if (isOpen) {
+    selectedStudentId.value = undefined;
+    selectedStudentLabel.value = '';
+    studentSearch.value = '';
+    resetForm({ values: { internship_placement_id: undefined, date: todayString, notes: '' } });
+  }
 });
 
 const onSubmit = handleSubmit((formValues) => {
-  if (!formValues.student_id) return;
+  const studentId = selectedStudentId.value
+    ?? activePlacements.value.find((pl) => pl.id === formValues.internship_placement_id)?.student?.id;
+  if (!formValues.internship_placement_id || !studentId) return;
   storeManual(
-    { student_id: formValues.student_id, date: formValues.date, notes: formValues.notes.trim() || null },
+    {
+      student_id: studentId,
+      internship_placement_id: formValues.internship_placement_id,
+      date: formValues.date,
+      notes: formValues.notes.trim() || null,
+    },
     { onSuccess: () => emit('update:open', false) }
   );
 });
@@ -100,11 +128,12 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('studentAttendance.attendances.manualDialog.student') }}</Label>
           <AsyncSelect
             v-model:search="studentSearch"
-            :model-value="values.student_id ?? null"
+            :model-value="values.internship_placement_id ?? null"
+            :selected-label="selectedStudentLabel"
             :options="studentChoices"
             :loading="isLoadingChoices"
             :placeholder="t('studentAttendance.attendances.manualDialog.selectStudent')"
-            @update:model-value="(val) => { values.student_id = val === null ? undefined : Number(val); }"
+            @update:model-value="onPlacementPick"
           />
         </div>
 

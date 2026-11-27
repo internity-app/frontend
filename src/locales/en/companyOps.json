@@ -55,6 +55,7 @@
       "placementStatus": "Placement Status",
       "status": "Status",
       "statusPlaceholder": "Select Status",
+      "statusTerminalHint": "This placement status is final and can no longer be changed.",
       "reason": "Reason for Status Change",
       "reasonOptional": "Reason for Status Change (optional)",
       "reasonPlaceholder": "Example: Placement adjustment",
@@ -74,6 +75,7 @@
       "empty": "No additional attendance locations yet. The student can only check in at the primary placement location.",
       "addedAt": "Added {date}",
       "readOnlyHint": "You only have read-only access to additional attendance locations on this placement.",
+      "inactiveHint": "Additional attendance locations can only be added while the placement status is Active.",
       "removeTitle": "Remove Additional Location",
       "removeMessage": "Remove {name} from this student's additional attendance locations?"
     }

@@ -11,7 +11,7 @@ const router = useRouter();
 const { t } = useI18n();
 const { mutate: createPlacement, isPending } = useCreatePlacementMutation();
 
-const handleSubmit = (payload: PlacementPayload) => {
+const handleCreate = (payload: PlacementPayload) => {
   createPlacement(payload, {
     onSuccess: () => {
       router.push({ name: 'school.placements' });
@@ -29,6 +29,6 @@ const handleSubmit = (payload: PlacementPayload) => {
       :icon="MapPin"
     />
 
-    <PlacementForm :is-pending="isPending" @submit="handleSubmit" />
+    <PlacementForm :is-pending="isPending" @create="handleCreate" />
   </div>
 </template>

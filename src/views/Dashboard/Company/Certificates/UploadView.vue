@@ -53,7 +53,7 @@ const { mutate: uploadCertificate, isPending } = useUploadCompanyCertificateMuta
 
 const placementOptions = computed(() =>
   (allocationsData.value?.data?.data ?? [])
-    .filter((pl) => pl.status !== 'Cancelled' && pl.status !== 'Dropped')
+    .filter((pl) => pl.status === 'Active' || pl.status === 'Completed')
     .map((pl) => ({
       value: pl.id,
       label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch')}`

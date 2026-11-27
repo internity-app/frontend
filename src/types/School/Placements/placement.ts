@@ -65,7 +65,7 @@ export interface PlacementFilters {
   student_id?: number;
 }
 
-export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Pending', 'Draft', 'Cancelled', 'Dropped'];
+export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active'];
 
 export interface PlacementPayload {
   internship_period_id: number;
@@ -83,6 +83,8 @@ export interface PlacementPayload {
   status_reason?: string | null;
   continued_from_placement_id?: number | null;
 }
+
+export type PlacementUpdatePayload = Omit<PlacementPayload, 'student_id'>;
 
 export interface PlacementBulkMapping {
   placement_type: PlacementType;
@@ -160,4 +162,3 @@ export interface PlacementExportParams {
 }
 
 export type RecommendedCompany = Company;
-

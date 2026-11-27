@@ -25,6 +25,7 @@ import {
   type PlacementPayload,
   type PlacementStatus,
   type PlacementType,
+  type PlacementUpdatePayload,
 } from '@/types/School/Placements/placement';
 
 const props = defineProps<{
@@ -33,7 +34,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'submit', payload: PlacementPayload): void;
+  (e: 'create', payload: PlacementPayload): void;
+  (e: 'update', payload: PlacementUpdatePayload): void;
 }>();
 
 const router = useRouter();
@@ -152,7 +154,10 @@ const onSupervisorPick = (val: string | number | null) => {
 };
 
 const studentMajorId = computed(() =>
-  pickedMajorId.value ?? (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id ?? null
+  pickedMajorId.value
+  ?? (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id
+  ?? props.placement?.student?.class?.major?.id
+  ?? null
 );
 
 const workScheduleOptions = computed(() =>
@@ -231,10 +236,9 @@ watch(() => values.company_id, (id) => {
 
 const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
   const industry = formValues.placement_type === 'Industry';
-  const payload: PlacementPayload = {
+  const basePayload: PlacementUpdatePayload = {
     placement_type: formValues.placement_type,
     internship_period_id: formValues.internship_period_id,
-    student_id: formValues.student_id,
     school_supervisor_id: formValues.school_supervisor_id,
     start_date: formValues.start_date,
     end_date: formValues.end_date,
@@ -245,8 +249,15 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     notes: formValues.notes || null,
   };
   const targetStatus = status ?? formValues.status;
-  if (targetStatus) payload.status = targetStatus;
-  emit('submit', payload);
+  if (targetStatus) basePayload.status = targetStatus;
+  if (isEdit.value) {
+    emit('update', basePayload);
+    return;
+  }
+  emit('create', {
+    ...basePayload,
+    student_id: formValues.student_id,
+  });
 })();
 </script>
 
@@ -280,6 +291,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
             :options="studentOptions"
             :selected-label="studentLabel"
             :loading="isFetchingOptions"
+            :disabled="isEdit"
             :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')"
             @update:model-value="onStudentPick"
           />

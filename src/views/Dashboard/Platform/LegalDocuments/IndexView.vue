@@ -34,7 +34,6 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('legal-documents:create'));
 const canUpdate = computed(() => authStore.hasPermission('legal-documents:update'));
 const canDelete = computed(() => authStore.hasPermission('legal-documents:delete'));
-const canPublish = computed(() => authStore.hasPermission('legal-documents:update'));
 
 const isDetailOpen = ref(false);
 const selectedDocument = ref<LegalDocument | null>(null);
@@ -190,7 +189,7 @@ const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canPublish && !row.is_published"
+                      v-if="canUpdate && !row.is_published"
                       variant="outline"
                       size="icon"
                       :title="t('platform.legalDocuments.index.publish')"
@@ -272,7 +271,7 @@ const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.
             {{ t('ui.dialog.close') }}
           </Button>
           <Button
-            v-if="canPublish && selectedDocument && !selectedDocument.is_published"
+            v-if="canUpdate && selectedDocument && !selectedDocument.is_published"
             variant="navy"
             @click="handlePublishFromModal"
           >

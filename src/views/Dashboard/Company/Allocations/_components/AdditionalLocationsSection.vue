@@ -30,12 +30,10 @@ const authStore = useAuthStore();
 
 const isPlacementActive = computed(() => props.status === 'Active');
 const canReadLocations = computed(() => authStore.hasPermission('mentor-allocations:read'));
-const canManageLocations = computed(() => {
-  if (!authStore.hasPermission('mentor-allocations:update')) return false;
-  if (authStore.isSuperAdmin) return true;
-  if (authStore.isCompanyUser) return authStore.hasPermission('company-staffs:create');
-  return authStore.hasPermission('company-settings:update');
-});
+const canRemoveLocations = computed(() => authStore.hasPermission('mentor-allocations:update') && authStore.canManageCompanySettings);
+const canManageLocations = computed(() =>
+  canRemoveLocations.value && (!authStore.isCompanyUser || authStore.hasPermission('company-staffs:create'))
+);
 const canSearchBranches = computed(() => canManageLocations.value && authStore.hasPermission('company-branches:read'));
 const canAddLocations = computed(() => canSearchBranches.value && isPlacementActive.value);
 
@@ -167,7 +165,7 @@ const handleRemove = (location: PlacementAttendanceLocation) => {
         </div>
 
         <Button
-          v-if="canManageLocations"
+          v-if="canRemoveLocations"
           type="button"
           variant="destructive"
           size="icon"

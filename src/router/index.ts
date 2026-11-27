@@ -290,13 +290,13 @@ const router = createRouter({
           path: 'school/letter-numbering-formats/create',
           name: 'school.letter-numbering-formats.create',
           component: () => import('@/views/Dashboard/School/LetterNumbering/CreateView.vue'),
-          meta: { permission: ['letter-numbering-formats:create', 'letter-numbering-formats:update'], roleType: ['School'] }
+          meta: { permission: 'letter-numbering-formats:create', roleType: ['School'] }
         },
         {
           path: 'school/letter-numbering-formats/:id(\\d+)/edit',
           name: 'school.letter-numbering-formats.edit',
           component: () => import('@/views/Dashboard/School/LetterNumbering/EditView.vue'),
-          meta: { permission: ['letter-numbering-formats:update', 'letter-numbering-formats:create'], roleType: ['School'] }
+          meta: { permission: 'letter-numbering-formats:update', roleType: ['School'] }
         },
         {
           path: 'school/mous',
@@ -518,7 +518,7 @@ const router = createRouter({
           path: 'school/certificates/generate',
           name: 'school.certificates.generate',
           component: () => import('@/views/Dashboard/School/Certificates/GenerateView.vue'),
-          meta: { permission: 'certificates:create', roleType: ['School'] }
+          meta: { permission: 'certificates:create', permissionAll: ['certificates:create', 'school-assessments:read'], roleType: ['School'] }
         },
         {
           path: 'school/certificates/:id(\\d+)',

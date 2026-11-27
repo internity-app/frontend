@@ -46,8 +46,7 @@
     },
     "edit": {
       "title": "Ubah Catatan Bimbingan",
-      "subtitle": "Perbarui tanggal atau isi catatan yang belum diparaf.",
-      "lockedNotice": "Catatan ini sudah diparaf pembimbing sehingga tidak bisa diubah lagi."
+      "subtitle": "Perbarui tanggal atau isi catatan yang belum diparaf."
     },
     "detail": {
       "title": "Detail Catatan Bimbingan",

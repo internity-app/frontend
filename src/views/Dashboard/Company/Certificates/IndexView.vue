@@ -223,7 +223,7 @@ const handleOpenFile = (certificate: Certificate) => {
                       <Ban class="w-4 h-4" />
                     </Button>
                     <Button
-                      v-if="canDelete && row.status === 'Draft'"
+                      v-if="canDelete && row.status !== 'Active'"
                       variant="destructive"
                       size="icon"
                       :title="t('common.actions.delete')"

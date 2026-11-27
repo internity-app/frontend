@@ -174,7 +174,7 @@ const getStatusLabel = (status: CertificateStatus) => {
       <template #action>
         <div class="flex flex-wrap gap-2">
           <ExportFormatMenu v-if="canExport" :label="t('schoolPlacement.certificates.index.export')" :loading="isExporting" @select="handleExport" />
-          <Button v-if="canCreate" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
+          <Button v-if="canCreate && authStore.hasPermission('school-assessments:read')" variant="navy" @click="router.push({ name: 'school.certificates.generate' })">
             <Plus class="w-4 h-4 " /> {{ t('schoolPlacement.certificates.index.create') }}
           </Button>
           <span v-if="canSign && selection.limitReached.value" class="self-center text-xs text-slate-600">{{ t('ui.bulk.limitReached', { max: BULK_MAX_ITEMS }) }}</span>
@@ -336,7 +336,7 @@ const getStatusLabel = (status: CertificateStatus) => {
                       <Ban class="w-4 h-4" />
                     </Button>
                     <Button
-                      v-if="canDelete && row.status === 'Draft'"
+                      v-if="canDelete && row.status !== 'Active'"
                       variant="destructive"
                       size="icon"
                       :title="t('schoolPlacement.certificates.index.actionDelete')"

@@ -20,7 +20,7 @@ import type { Role } from '@/types/System/Roles/role';
 const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
-const { canManageRole } = useRoleAccess();
+const { canSyncRole, canDeleteRole } = useRoleAccess();
 
 const canCreate = computed(() => authStore.hasPermission('rbac:create'));
 const canUpdate = computed(() => authStore.hasPermission('rbac:update'));
@@ -89,7 +89,7 @@ const roleTypeLabel = (roleType: string | null | undefined): string => {
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="canUpdate && canManageRole(row)"
+                      v-if="canUpdate && canSyncRole(row)"
                       variant="outline"
                       size="icon"
                       :title="t('system.roles.managePermissions')"
@@ -98,7 +98,7 @@ const roleTypeLabel = (roleType: string | null | undefined): string => {
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canDelete && canManageRole(row)"
+                      v-if="canDelete && canDeleteRole(row)"
                       variant="destructive"
                       size="icon"
                       :title="t('system.roles.delete')"

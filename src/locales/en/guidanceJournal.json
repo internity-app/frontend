@@ -46,8 +46,7 @@
     },
     "edit": {
       "title": "Edit Guidance Note",
-      "subtitle": "Update the date or content of a note that has not been initialed.",
-      "lockedNotice": "This note has been initialed by your supervisor, so it can no longer be changed."
+      "subtitle": "Update the date or content of a note that has not been initialed."
     },
     "detail": {
       "title": "Guidance Note Details",

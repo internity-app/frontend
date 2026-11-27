@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, computed, ref } from 'vue';
+import { watch, computed, ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -29,7 +29,7 @@ const canUpdate = computed(() => authStore.hasPermission('school-profile:update'
 type ProfileTabKey = 'profile' | 'settings';
 const activeTab = ref<ProfileTabKey>('profile');
 
-const tabs = computed<Array<{ key: ProfileTabKey; label: string; icon: any }>>(() => [
+const tabs = computed<Array<{ key: ProfileTabKey; label: string; icon: Component }>>(() => [
   { key: 'profile', label: t('schoolAcademic.profile.tabs.profile'), icon: Building2 },
   { key: 'settings', label: t('schoolAcademic.profile.tabs.settings'), icon: SlidersHorizontal },
 ]);

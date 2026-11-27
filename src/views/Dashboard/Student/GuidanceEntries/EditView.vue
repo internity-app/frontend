@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import GuidanceEntryForm from './_components/GuidanceEntryForm.vue';
-import { useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
+import { useGuidanceEntryLock, useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import { useUpdateStudentGuidanceEntryMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
-import { FilePen, Loader2, Lock } from '@lucide/vue';
+import { FilePen, Loader2 } from '@lucide/vue';
 import type { UpdateGuidanceEntryPayload } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
 const { t } = useI18n();
@@ -17,6 +17,12 @@ const entryId = computed(() => Number(route.params.id) || null);
 const { data: detailData, isLoading } = useStudentGuidanceEntryDetailQuery(entryId);
 const { mutate: updateEntry, isPending } = useUpdateStudentGuidanceEntryMutation();
 const entry = computed(() => detailData.value?.data ?? null);
+const isEntryLocked = useGuidanceEntryLock();
+const isLocked = computed(() => !!entry.value && isEntryLocked(entry.value));
+
+watch(isLocked, (locked) => {
+  if (locked) router.replace({ name: 'student.guidance-entries.detail', params: { id: route.params.id } });
+}, { immediate: true });
 
 const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
   if (!entryId.value) return;
@@ -37,13 +43,8 @@ const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
       :icon="FilePen"
     />
 
-    <div v-if="isLoading || !entry" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+    <div v-if="isLoading || !entry || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
-    </div>
-
-    <div v-else-if="entry.is_signed || entry.journal?.is_signed" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-      <Lock class="w-4 h-4 mt-0.5 shrink-0" />
-      <p>{{ t('guidanceJournal.student.edit.lockedNotice') }}</p>
     </div>
 
     <GuidanceEntryForm

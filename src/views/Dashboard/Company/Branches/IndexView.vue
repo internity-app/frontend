@@ -25,7 +25,7 @@ const router = useRouter();
 const { t, te } = useI18n();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:create'));
+const canCreate = computed(() => authStore.hasPermission('company-branches:create'));
 const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:update'));
 const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:delete'));
 

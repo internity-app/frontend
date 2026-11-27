@@ -147,7 +147,7 @@ const handleDelete = (guardian: Guardian) => {
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canDelete"
+                      v-if="canDelete && !row.students_count"
                       variant="destructive"
                       size="icon"
                       :title="t('schoolPeople.shared.delete')"

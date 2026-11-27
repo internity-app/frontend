@@ -23,6 +23,7 @@ import BulkSignDialog from './_components/BulkSignDialog.vue';
 import { BookOpenCheck, Eye, PenLine } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { SchoolGuidanceEntryFilters } from '@/types/School/GuidanceEntries/guidanceEntry';
+import type { GuidanceEntry } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type { StudentFilters } from '@/types/School/Students/student';
 
 type SignedFilter = 'all' | 'signed' | 'unsigned';
@@ -72,7 +73,8 @@ const entries = computed(() => data.value?.data?.data ?? []);
 
 const selection = useBulkSelection();
 const { selectedIds } = selection;
-const selectableIds = computed(() => entries.value.filter((entry) => !entry.is_signed).map((entry) => entry.id));
+const isSignable = (entry: GuidanceEntry) => !entry.is_signed && !entry.journal?.is_signed;
+const selectableIds = computed(() => entries.value.filter(isSignable).map((entry) => entry.id));
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
@@ -197,7 +199,7 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
                     type="checkbox"
                     :class="checkboxClass"
                     :checked="selection.isSelected(row.id)"
-                    :disabled="row.is_signed || !selection.canSelect(row.id)"
+                    :disabled="!isSignable(row) || !selection.canSelect(row.id)"
                     :aria-label="t('guidanceJournal.school.index.selectRow')"
                     @change="selection.toggle(row.id)"
                   />

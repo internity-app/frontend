@@ -22,10 +22,8 @@ import {
 } from '@/components/ui/detail';
 import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
-import { useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
+import { useGuidanceEntryLock, useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import { useDeleteStudentGuidanceEntryMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
-import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { BookOpenCheck, Building2, CalendarDays, Edit, FileText, NotebookPen, ShieldCheck, Trash2, UserCheck } from '@lucide/vue';
 
 const { t } = useI18n();
@@ -39,14 +37,10 @@ const { mutate: deleteEntry, isPending: isDeleting } = useDeleteStudentGuidanceE
 
 const entry = computed(() => data.value?.data ?? null);
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
-const { options: completedPlacements } = authStore.hasPermission('placements:read')
-  ? useOwnActivePlacementsQuery(['Completed'])
-  : { options: computed<ActivePlacementOption[]>(() => []) };
-const isLocked = computed(() => entry.value?.is_signed === true
-  || entry.value?.journal?.is_signed === true
-  || completedPlacements.value.some((option) => option.placementId === entry.value?.internship_placement_id));
-const canUpdate = computed(() => authStore.hasPermission('guidance-journals:update') && !isLocked.value);
-const canDelete = computed(() => authStore.hasPermission('guidance-journals:delete') && !isLocked.value);
+const isEntryLocked = useGuidanceEntryLock();
+const isEditable = computed(() => !!entry.value && !isEntryLocked(entry.value));
+const canUpdate = computed(() => authStore.hasPermission('guidance-journals:update') && isEditable.value);
+const canDelete = computed(() => authStore.hasPermission('guidance-journals:delete') && isEditable.value);
 const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')));
 
 const handleDelete = () => {

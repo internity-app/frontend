@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
@@ -16,6 +16,16 @@ const leaveId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useStudentLeaveDetailQuery(leaveId);
 const { mutate: updateLeave, isPending } = useUpdateStudentLeaveMutation();
+
+const isLocked = computed(() => {
+  const leave = detailData.value?.data;
+  return !!leave && (leave.school_approval_status !== 'Pending'
+    || (leave.internship_placement?.placement_type === 'Industry' && leave.company_approval_status !== 'Pending'));
+});
+
+watch(isLocked, (locked) => {
+  if (locked) router.replace({ name: 'student.leaves.detail', params: { id: leaveId.value } });
+}, { immediate: true });
 
 const handleUpdate = (payload: UpdateLeavePayload) => {
   updateLeave({ id: leaveId.value, payload }, {
@@ -35,7 +45,7 @@ const handleUpdate = (payload: UpdateLeavePayload) => {
       :icon="FilePen"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+    <div v-if="isLoading || !detailData?.data || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
       <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
     </div>
 

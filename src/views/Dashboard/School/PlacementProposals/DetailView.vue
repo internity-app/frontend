@@ -49,21 +49,12 @@ const proposal = computed(() => data.value?.data ?? null);
 
 const canReview = computed(() => authStore.hasPermission('placements:approve') && proposal.value?.status === 'Submitted');
 const canUpdate = computed(() => authStore.hasPermission('placements:update') && proposal.value?.status === 'Received');
-const canUploadLetter = computed(() => (
-  (authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'))
-  && (proposal.value?.status === 'Submitted' || proposal.value?.status === 'Received' || proposal.value?.status === 'Processed')
-));
-
-const canManageCompanyStep = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
-const canSendToCompany = computed(() => canManageCompanyStep.value && proposal.value?.status === 'Received');
-const canUploadReplyLetter = computed(() => (
-  canManageCompanyStep.value
-  && (proposal.value?.status === 'Received' || proposal.value?.status === 'Processed')
-));
-const showCompanyStep = computed(() => (
-  !!proposal.value
-  && (proposal.value.status === 'Received' || proposal.value.status === 'Processed' || !!proposal.value.sent_to_company_at)
-));
+const canManageLetters = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
+const isReceivedOrProcessed = computed(() => proposal.value?.status === 'Received' || proposal.value?.status === 'Processed');
+const canUploadLetter = computed(() => canManageLetters.value && (proposal.value?.status === 'Submitted' || isReceivedOrProcessed.value));
+const canSendToCompany = computed(() => canManageLetters.value && proposal.value?.status === 'Received');
+const canUploadReplyLetter = computed(() => canManageLetters.value && isReceivedOrProcessed.value);
+const showCompanyStep = computed(() => isReceivedOrProcessed.value || !!proposal.value?.sent_to_company_at);
 
 const reviewOpen = ref(false);
 

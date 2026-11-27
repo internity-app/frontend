@@ -180,7 +180,7 @@ const handleDelete = (questionnaire: Questionnaire) => {
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canDelete"
+                      v-if="canDelete && !row.responses_count"
                       variant="destructive"
                       size="icon"
                       :title="t('companyAssessment.questionnaires.index.delete')"

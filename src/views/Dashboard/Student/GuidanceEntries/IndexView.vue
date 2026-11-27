@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import { useStudentGuidanceEntriesQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
+import { useGuidanceEntryLock, useStudentGuidanceEntriesQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import {
   useDeleteStudentGuidanceEntryMutation,
   useExportStudentGuidancePdfMutation,
@@ -36,7 +36,7 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('guidance-journals:create'));
 const canUpdate = computed(() => authStore.hasPermission('guidance-journals:update'));
 const canDelete = computed(() => authStore.hasPermission('guidance-journals:delete'));
-const canEditTitle = computed(() => canCreate.value || canUpdate.value);
+const canEditTitle = computed(() => canCreate.value || canUpdate.value || authStore.hasPermission('guidance-journals:approve'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const startDate = ref('');
@@ -69,9 +69,7 @@ const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 
 const entries = computed<GuidanceEntry[]>(() => data.value?.data?.data ?? []);
 const isJournalSigned = computed(() => entries.value.some((entry) => !!entry.journal?.is_signed));
-const isPlacementCompleted = (entry: GuidanceEntry) =>
-  placementOptions.value.some((option) => option.placementId === entry.internship_placement_id && option.status === 'Completed');
-const isEntryLocked = (entry: GuidanceEntry) => entry.is_signed || !!entry.journal?.is_signed || isPlacementCompleted(entry);
+const isEntryLocked = useGuidanceEntryLock();
 const currentTitle = computed(() => entries.value.find((entry) => entry.report_title)?.report_title ?? null);
 const subtitle = computed(() => (currentTitle.value
   ? t('guidanceJournal.student.index.subtitleWithTitle', { title: currentTitle.value })

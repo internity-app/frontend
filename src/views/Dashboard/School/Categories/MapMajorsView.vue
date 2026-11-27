@@ -27,7 +27,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
 
-const { data: categoriesData, isLoading: isLoadingCategories } = useSchoolCategoriesListQuery();
+const { data: categoriesData, isLoading: isLoadingCategories } = authStore.hasPermission('categories:read')
+  ? useSchoolCategoriesListQuery()
+  : { data: ref(undefined), isLoading: ref(false) };
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
 const { data: majorsData, isFetching: isFetchingMajors } = canReadMajors.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };

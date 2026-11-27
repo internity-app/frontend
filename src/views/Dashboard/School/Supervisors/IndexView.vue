@@ -33,6 +33,7 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('school-users:create'));
 const canUpdate = computed(() => authStore.hasPermission('school-users:update'));
 const canDelete = computed(() => authStore.hasPermission('school-users:delete'));
+const canAssignRoles = computed(() => canUpdate.value || authStore.hasPermission('rbac:create'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 const showImportModal = ref(false);
 
@@ -122,7 +123,7 @@ const handleDelete = (id: number) => {
       </template>
     </PageHeader>
 
-    <BulkActionBar v-if="canUpdate" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
+    <BulkActionBar v-if="canAssignRoles" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
       <Button variant="navy" @click="showAssignRoles = true">
         <ShieldCheck class="w-4 h-4" /> {{ t('schoolPeople.supervisors.index.assignRoles') }}
       </Button>
@@ -152,7 +153,7 @@ const handleDelete = (id: number) => {
         <Table :loading="isLoading">
           <TableHeader>
             <TableRow>
-              <TableHead v-if="canUpdate" class="w-10 text-center">
+              <TableHead v-if="canAssignRoles" class="w-10 text-center">
                 <input
                   type="checkbox"
                   class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
@@ -174,7 +175,7 @@ const handleDelete = (id: number) => {
           <TableBody>
             <template v-if="supervisors.length">
               <TableRow v-for="(row, idx) in supervisors" :key="row.id">
-                <TableCell v-if="canUpdate" class="text-center">
+                <TableCell v-if="canAssignRoles" class="text-center">
                   <input
                     type="checkbox"
                     class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
@@ -245,7 +246,7 @@ const handleDelete = (id: number) => {
     </div>
 
     <ImportSupervisorModal v-if="canCreate" v-model:open="showImportModal" />
-    <AssignRolesDialog v-if="canUpdate" v-model:open="showAssignRoles" :user-ids="selectedIds" @assigned="handleAssigned" />
+    <AssignRolesDialog v-if="canAssignRoles" v-model:open="showAssignRoles" :user-ids="selectedIds" @assigned="handleAssigned" />
     <BulkResultDialog
       v-model:open="showResult"
       :title="t('schoolPeople.supervisors.assignRoles.resultTitle')"

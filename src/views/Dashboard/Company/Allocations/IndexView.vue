@@ -29,7 +29,10 @@ const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canUpdate = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('mentor-allocations:update'));
+const canUpdate = computed(() =>
+  authStore.hasPermission('mentor-allocations:update')
+  && (authStore.isCompanyUser ? authStore.hasPermission('company-staffs:create') : authStore.canManageCompanySettings)
+);
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');

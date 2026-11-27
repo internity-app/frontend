@@ -26,7 +26,8 @@ const { t, te } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const canCreate = computed(() => authStore.hasPermission('letter-numbering-formats:create') || authStore.hasPermission('letter-numbering-formats:update'));
+const canCreate = computed(() => authStore.hasPermission('letter-numbering-formats:create'));
+const canUpdate = computed(() => authStore.hasPermission('letter-numbering-formats:update'));
 const canDelete = computed(() => authStore.hasPermission('letter-numbering-formats:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -146,7 +147,7 @@ const handleDelete = (id: number) => {
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="canCreate"
+                      v-if="canUpdate"
                       variant="outline"
                       size="icon"
                       :title="t('schoolLetterNumbering.index.edit')"

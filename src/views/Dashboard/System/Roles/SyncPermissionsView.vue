@@ -16,12 +16,12 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('rbac:update'));
 const roleId = route.params.id as string;
-const { canManageRole } = useRoleAccess();
+const { canSyncRole } = useRoleAccess();
 
 const { data: rolesData } = useRolesQuery();
 watch(rolesData, (roles) => {
   const role = roles?.data?.find((item) => String(item.id) === roleId);
-  if (role && !canManageRole(role)) router.replace({ name: 'system.roles.index' });
+  if (role && !canSyncRole(role)) router.replace({ name: 'system.roles.index' });
 }, { immediate: true });
 
 const { data: catalogData, isLoading: isLoadingCatalog } = usePermissionsCatalogQuery();

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
@@ -16,6 +16,10 @@ const mouId = computed(() => Number(route.params.id));
 
 const { data: detailData, isLoading } = useMouDetailQuery(mouId);
 const { mutate: updateMou, isPending } = useUpdateMouMutation();
+
+watch(() => detailData.value?.data?.status, (status) => {
+  if (status && status !== 'draft' && status !== 'rejected') router.replace({ name: 'school.mous.detail', params: { id: mouId.value } });
+}, { immediate: true });
 
 const onSubmit = (payload: MouPayload) => {
   updateMou({ id: mouId.value, payload }, {

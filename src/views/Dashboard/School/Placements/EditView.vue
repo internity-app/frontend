@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import PlacementForm from './_components/PlacementForm.vue';
 import { useUpdatePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { usePlacementDetailQuery } from '@/hooks/School/Placements/placement.queries';
@@ -35,16 +36,23 @@ const handleUpdate = (payload: PlacementUpdatePayload) => {
       :icon="MapPin"
     />
 
-    <div v-if="isLoadingDetail || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoadingDetail" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <PlacementForm
-      v-else
+      v-else-if="detailData?.data"
       :key="detailData.data.id"
       :placement="detailData.data"
       :is-pending="isPending"
       @update="handleUpdate"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="MapPin"
+      :title="t('schoolPlacement.placements.detail.notFoundTitle')"
+      :description="t('schoolPlacement.placements.detail.notFoundDescription')"
     />
   </div>
 </template>

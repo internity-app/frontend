@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -51,6 +51,10 @@ const form = useZodForm({
   },
 });
 
+watch(() => authStore.user?.locale, (locale) => {
+  if (locale) form.values.locale = locale;
+});
+
 const avatarPreview = ref<string | null>(null);
 const currentAvatar = computed(() => resolveStorageUrl(authStore.user?.avatar));
 const avatarSource = computed(() => avatarPreview.value ?? currentAvatar.value);
@@ -76,7 +80,7 @@ const { mutate: updateProfile, isPending } = useUpdateProfileMutation();
 
 const onSubmit = form.handleSubmit((values) => {
   updateProfile(
-    { phone_number: values.phone_number, locale: values.locale, avatar: values.avatar ?? undefined },
+    { phone_number: values.phone_number || undefined, locale: values.locale, avatar: values.avatar ?? undefined },
     {
       onSuccess: () => {
         releasePreview();

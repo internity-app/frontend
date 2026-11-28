@@ -12,10 +12,5 @@ export const AuditLogService = {
   async exportAuditLogs(params: AuditLogExportParams): Promise<ApiResponse<ExportBatch>> {
     const response = await api.post<ApiResponse<ExportBatch>>('/v1/system/audit-logs/export', { ...params, format: 'xlsx' });
     return response.data;
-  },
-
-  async getAuditLogDetail(id: number | string): Promise<ApiResponse<AuditLog>> {
-    const response = await api.get<ApiResponse<AuditLog>>(`/v1/system/audit-logs/${id}`);
-    return response.data;
   }
 };

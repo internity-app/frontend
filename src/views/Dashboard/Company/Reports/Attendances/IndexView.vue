@@ -58,7 +58,7 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
   { key: 'late', label: t('companyAdmin.reports.attendances.summary.late'), variant: 'warning' },
   { key: 'compensation', label: t('companyAdmin.reports.attendances.summary.compensation'), variant: 'navyOutline' },
   { key: 'sick', label: t('companyAdmin.reports.attendances.summary.sick'), variant: 'teal' },
-  { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'teal' },
+  { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'tealOutline' },
   { key: 'alfa', label: t('companyAdmin.reports.attendances.summary.alfa'), variant: 'destructive' },
 ]);
 </script>
@@ -97,7 +97,7 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
           </TableHeader>
           <TableBody>
             <template v-if="items.length">
-              <TableRow v-for="(row, idx) in items" :key="`${row.nis ?? ''}-${idx}`">
+              <TableRow v-for="(row, idx) in items" :key="row.id">
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
                 <TableCell>
                   <div class="flex flex-col">

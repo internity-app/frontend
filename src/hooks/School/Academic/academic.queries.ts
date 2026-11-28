@@ -6,30 +6,6 @@ import type { ApiErrorResponse } from '@/types/api';
 import type { Ref } from 'vue';
 import type { AcademicYearFilters } from '@/types/School/Academic/academic';
 
-export const useAcademicYearDetailQuery = (id: Ref<number | null>) => {
-  return useQuery({
-    queryKey: ['academic-years', 'detail', id],
-    queryFn: () => AcademicService.getAcademicYearById(id.value as number),
-    enabled: () => id.value !== null,
-    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-      return false;
-    }
-  });
-};
-
-export const useInternshipPeriodDetailQuery = (id: Ref<number | null>) => {
-  return useQuery({
-    queryKey: ['internship-periods', 'detail', id],
-    queryFn: () => AcademicService.getInternshipPeriodById(id.value as number),
-    enabled: () => id.value !== null,
-    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-      return false;
-    }
-  });
-};
-
 export const useAcademicYearsQuery = (filters: Ref<Record<string, string | number>>) => {
   return useQuery({
     queryKey: ['academic-years', filters],

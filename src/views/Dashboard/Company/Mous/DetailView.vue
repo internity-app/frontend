@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/lib/stores/auth';
+import { usePartnershipsQuery } from '@/hooks/Company/Partnerships/partnership.queries';
+import type { PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 import { Building2, CalendarRange, FileSignature, FileText, School, ShieldCheck } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
@@ -31,7 +34,14 @@ const mou = computed(() => data.value?.data);
 
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
 
-const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at)} - ${formatDate(mou.value.ends_at)}` : '-'));
+const canReadPartnerships = computed(() => useAuthStore().hasPermission('partnerships:read'));
+const { data: partnershipsData } = usePartnershipsQuery(ref<PartnershipFilters>({ per_page: 100 }), canReadPartnerships);
+const schoolName = computed(() => mou.value?.school?.name
+  ?? (partnershipsData.value?.data?.data ?? []).find((partnership) => partnership.school.id === mou.value?.school_id)?.school.name);
+
+const periodText = computed(() => (mou.value
+  ? t('companyPortal.mous.periodRange', { start: formatDate(mou.value.starts_at), end: formatDate(mou.value.ends_at) })
+  : '-'));
 </script>
 
 <template>
@@ -51,7 +61,7 @@ const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at
           <Badge :variant="MOU_STATUS_VARIANTS[mou.status]">{{ statusLabel(mou.status) }}</Badge>
         </template>
         <template #meta>
-          <DetailMetaItem :label="t('companyPortal.mous.detail.school')" :value="mou.school?.name" :icon="School" />
+          <DetailMetaItem :label="t('companyPortal.mous.detail.school')" :value="schoolName" :icon="School" />
           <DetailMetaItem :label="t('companyPortal.mous.detail.company')" :value="mou.company?.name" :icon="Building2" />
           <DetailMetaItem :label="t('companyPortal.mous.detail.startsAt')" :value="formatDate(mou.starts_at)" :icon="CalendarRange" />
           <DetailMetaItem :label="t('companyPortal.mous.detail.endsAt')" :value="formatDate(mou.ends_at)" :icon="CalendarRange" />
@@ -80,7 +90,7 @@ const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at
           <DetailFieldGrid>
             <DetailField :label="t('companyPortal.mous.detail.mouNumber')" :value="mou.mou_number" />
             <DetailField :label="t('companyPortal.mous.detail.mouTitle')" :value="mou.title" />
-            <DetailField :label="t('companyPortal.mous.detail.school')" :value="mou.school?.name" />
+            <DetailField :label="t('companyPortal.mous.detail.school')" :value="schoolName" />
             <DetailField :label="t('companyPortal.mous.detail.company')" :value="mou.company?.name" />
             <DetailField :label="t('companyPortal.mous.detail.period')" :value="periodText" full />
           </DetailFieldGrid>

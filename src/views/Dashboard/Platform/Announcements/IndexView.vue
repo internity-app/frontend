@@ -82,14 +82,14 @@ const handleBulkDone = (res: { data: BulkResult }) => {
 
 const handleBulkActivate = () => {
   confirmThen(
-    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkActivate', { count: selectedIds.value.length }) },
+    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkActivate', { count: selectedIds.value.length }), confirmText: t('platform.announcements.index.activate'), variant: 'navy' },
     () => bulkActivate({ announcement_ids: selectedIds.value }, { onSuccess: handleBulkDone })
   );
 };
 
 const handleBulkDeactivate = () => {
   confirmThen(
-    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkDeactivate', { count: selectedIds.value.length }) },
+    { title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmBulkDeactivate', { count: selectedIds.value.length }), confirmText: t('platform.announcements.index.deactivate'), variant: 'navy' },
     () => bulkDeactivate({ announcement_ids: selectedIds.value }, { onSuccess: handleBulkDone })
   );
 };
@@ -114,9 +114,9 @@ const handleDelete = (id: number) => {
 
 const handleToggleActive = (row: PlatformAnnouncement) => {
   if (row.is_active) {
-    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDeactivate') }, () => deactivateAnnouncement(row.id));
+    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmDeactivate'), confirmText: t('platform.announcements.index.deactivate'), variant: 'navy' }, () => deactivateAnnouncement(row.id));
   } else {
-    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmActivate') }, () => activateAnnouncement(row.id));
+    confirmThen({ title: t('ui.confirm.title'), message: t('platform.announcements.index.confirmActivate'), confirmText: t('platform.announcements.index.activate'), variant: 'navy' }, () => activateAnnouncement(row.id));
   }
 };
 
@@ -203,7 +203,7 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
               <TableHead v-if="canUpdate" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -229,7 +229,7 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
                 <TableCell v-if="canUpdate" class="text-center">
                   <input
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -246,12 +246,12 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ row.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive') }}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_blocking ? 'destructive' : 'secondary'">
+                  <Badge :variant="row.is_blocking ? 'destructive' : 'outline'">
                     {{ row.is_blocking ? t('platform.announcements.index.blocking') : t('platform.announcements.index.nonBlocking') }}
                   </Badge>
                 </TableCell>
@@ -268,7 +268,7 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
                       @click="handleToggleActive(row)"
                     >
                       <Ban v-if="row.is_active" class="w-4 h-4" />
-                      <CheckCircle v-else class="w-4 h-4 text-teal-600" />
+                      <CheckCircle v-else class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canUpdate"

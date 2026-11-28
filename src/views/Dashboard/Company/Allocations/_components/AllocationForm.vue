@@ -12,7 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from '@lucide/vue';
-import { getPlacementStatusLabel } from '@/lib/display';
+import { formatDate } from '@/lib/date';
+import { getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { PLACEMENT_STATUS_TRANSITIONS, type PlacementStatus } from '@/types/School/Placements/placement';
 import type { Allocation, AllocationPayload } from '@/types/Company/Allocations/allocation';
 
@@ -45,6 +46,14 @@ const schema = computed(() => z.object({
   default_work_schedule_id: z.number({ message: t('companyOps.allocations.form.validation.scheduleRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.scheduleRequired')),
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']),
   status_reason: z.string().trim().max(255, t('companyOps.allocations.form.validation.reasonMax')),
+}).superRefine((data, ctx) => {
+  if (data.status !== props.allocation.status && !data.status_reason.trim()) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['status_reason'],
+      message: t('companyOps.allocations.form.validation.reasonRequired'),
+    });
+  }
 }));
 
 interface AllocationFormValues {
@@ -70,9 +79,43 @@ const selectedBranch = computed(() => values.company_branch_id ?? undefined);
 const allocationCompanyId = computed(() => props.allocation.company?.id);
 const { data: optionsData, isLoading: isLoadingOptions } = useAllocationFormOptionsQuery(selectedBranch, allocationCompanyId);
 
-const branches = computed(() => optionsData.value?.data?.branches ?? []);
-const supervisors = computed(() => optionsData.value?.data?.supervisors ?? []);
-const schedules = computed(() => optionsData.value?.data?.work_schedules ?? []);
+const isInitialBranch = computed(() => values.company_branch_id === (props.allocation.company_branch?.id ?? null));
+
+const branches = computed(() => {
+  const list = optionsData.value?.data?.branches ?? [];
+  const current = props.allocation.company_branch;
+  if (current && !list.some((item) => item.id === current.id)) {
+    return [{ id: current.id, company_id: props.allocation.company?.id ?? 0, name: current.name, address: null }, ...list];
+  }
+  return list;
+});
+
+const supervisors = computed(() => {
+  const list = optionsData.value?.data?.supervisors ?? [];
+  const current = props.allocation.company_supervisor;
+  if (isInitialBranch.value && current && !list.some((item) => item.id === current.id)) {
+    return [{ id: current.id, name: current.full_name, position: null }, ...list];
+  }
+  return list;
+});
+
+const schedules = computed(() => {
+  const list = optionsData.value?.data?.work_schedules ?? [];
+  const current = props.allocation.default_work_schedule;
+  if (isInitialBranch.value && current && !list.some((item) => item.id === current.id)) {
+    return [
+      {
+        id: current.id,
+        company_branch_id: values.company_branch_id ?? 0,
+        name: current.name,
+        work_start_time: current.work_start_time ?? '',
+        work_end_time: current.work_end_time ?? '',
+      },
+      ...list,
+    ];
+  }
+  return list;
+});
 
 const statusChanged = computed(() => values.status !== props.allocation.status);
 
@@ -126,11 +169,11 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
         <div class="flex flex-col">
           <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.internshipTime') }}</span>
-          <span class="text-sm text-slate-700">{{ t('companyOps.allocations.form.dateRange', { start: allocation.start_date || '-', end: allocation.end_date || '-' }) }}</span>
+          <span class="text-sm text-slate-700">{{ t('companyOps.allocations.form.dateRange', { start: formatDate(allocation.start_date), end: formatDate(allocation.end_date) }) }}</span>
         </div>
         <div class="flex flex-col gap-1">
           <span class="text-xs text-slate-500">{{ t('companyOps.allocations.form.currentStatus') }}</span>
-          <Badge variant="secondary">{{ getPlacementStatusLabel(allocation.status) }}</Badge>
+          <Badge :variant="getPlacementStatusVariant(allocation.status)">{{ getPlacementStatusLabel(allocation.status) }}</Badge>
         </div>
       </div>
     </div>
@@ -139,7 +182,7 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="space-y-4">
         <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.allocation') }}</h3>
         <div v-if="isLoadingOptions" class="flex justify-center p-6">
-          <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+          <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
         </div>
         <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="space-y-2">

@@ -14,6 +14,7 @@
     "web": "Web",
     "mobile": "Mobile"
   },
+  "untitled": "Tanpa judul",
   "index": {
     "title": "Umpan Balik Saya",
     "subtitle": "Pantau riwayat saran atau laporan masalah yang telah Anda kirim.",
@@ -35,7 +36,7 @@
   "create": {
     "title": "Buat Umpan Balik",
     "subtitle": "Kirimkan saran atau laporkan masalah yang Anda temui.",
-    "titleLabel": "Judul Laporan / Saran",
+    "titleLabel": "Judul Laporan / Saran (Opsional)",
     "titlePlaceholder": "Masukkan judul yang singkat dan jelas...",
     "categoryLabel": "Kategori",
     "categoryPlaceholder": "Pilih Kategori",
@@ -46,9 +47,8 @@
     "cancel": "Batal",
     "submit": "Kirim Umpan Balik",
     "validation": {
-      "titleRequired": "Judul wajib diisi",
       "titleMax": "Judul maksimal 255 karakter",
-      "descriptionMin": "Deskripsi minimal 10 karakter",
+      "descriptionRequired": "Deskripsi wajib diisi",
       "descriptionMax": "Deskripsi maksimal 5000 karakter",
       "attachmentMax": "Lampiran maksimal {max} gambar",
       "attachmentType": "Format gambar harus JPG, PNG, atau WEBP",

@@ -113,7 +113,7 @@ const handleDelete = (schedule: WorkSchedule) => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
+          <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" />
 
           <AsyncSelect
             v-if="showCompanyFilter"
@@ -127,6 +127,7 @@ const handleDelete = (schedule: WorkSchedule) => {
           />
 
           <AsyncSelect
+            v-if="authStore.hasPermission('company-branches:read')"
             v-model:search="branchSearch"
             :model-value="branchId ?? null"
             :options="branchOptions"
@@ -179,7 +180,7 @@ const handleDelete = (schedule: WorkSchedule) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ row.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive') }}
                   </Badge>
                 </TableCell>

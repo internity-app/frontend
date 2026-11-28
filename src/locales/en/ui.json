@@ -90,7 +90,10 @@
     "clear": "Clear"
   },
   "dateInput": {
-    "openCalendar": "Open calendar"
+    "openCalendar": "Open calendar",
+    "hour": "Hour",
+    "minute": "Minute",
+    "done": "Done"
   },
   "download": {
     "interrupted": "The download failed or was interrupted. Please try again."
@@ -198,6 +201,7 @@
       "empty": "No answers yet."
     },
     "required": "This question is required",
+    "atLeastOne": "Provide at least one answer",
     "answered": "{answered} of {total} questions answered",
     "answerPlaceholder": "Write your answer...",
     "cancel": "Cancel",

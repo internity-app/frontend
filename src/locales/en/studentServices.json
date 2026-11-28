@@ -125,7 +125,13 @@
         "attachmentSize": "Attachment {name} must be at most 5 MB",
         "attachmentCount": "You can attach at most {max} files",
         "studentRequired": "Child is required",
-        "placementRequired": "Placement is required"
+        "placementRequired": "Placement is required",
+        "endDateBeforeStart": "End date cannot be before the start date",
+        "startTimeRequired": "Start time is required",
+        "endTimeRequired": "End time is required",
+        "targetWorkDateRequired": "Replacement work date is required",
+        "exchangeHolidayDateRequired": "Exchanged holiday date is required",
+        "exchangeHolidayDateDifferent": "Exchanged holiday date must differ from the replacement work date"
       }
     },
     "verify": {
@@ -265,6 +271,8 @@
       "subtitle": "Fill in surveys from the school to help improve the quality of the internship program.",
       "noPlacement": "There is no active internship placement yet, so surveys cannot be filled in.",
       "selectStudent": "Select student",
+      "placementOption": "{student} - {company}",
+      "placementOptionWithPeriod": "{student} - {company} ({period})",
       "hubTitle": "Surveys & Questionnaires",
       "hubSubtitle": "Fill in surveys from the school and questionnaires from the company where you do your internship.",
       "tabs": {
@@ -277,7 +285,10 @@
       "fallbackTitle": "Fill Survey",
       "subtitle": "Your answers help the school improve the quality of the internship program.",
       "alreadySubmitted": "You have already completed this survey. Your answers are shown read-only.",
-      "submit": "Submit Survey"
+      "submit": "Submit Survey",
+      "placementRequired": "Select a placement before submitting the survey.",
+      "notFoundTitle": "Survey not found",
+      "notFoundDescription": "This survey is not available or is no longer active."
     }
   },
   "questionnaires": {
@@ -290,7 +301,10 @@
       "fallbackTitle": "Fill Questionnaire",
       "subtitle": "Your answers help the company evaluate and improve the internship experience.",
       "alreadySubmitted": "You have already completed this questionnaire. Your answers are shown read-only.",
-      "submit": "Submit Questionnaire"
+      "submit": "Submit Questionnaire",
+      "placementRequired": "Select a placement before submitting the questionnaire.",
+      "notFoundTitle": "Questionnaire not found",
+      "notFoundDescription": "This questionnaire is not available or is no longer active."
     }
   }
 }

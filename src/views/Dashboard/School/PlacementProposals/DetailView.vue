@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { confirmThen } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
@@ -52,7 +54,7 @@ const canUpdate = computed(() => authStore.hasPermission('placements:update') &&
 const canManageLetters = computed(() => authStore.hasPermission('placements:update') || authStore.hasPermission('placements:create'));
 const isReceivedOrProcessed = computed(() => proposal.value?.status === 'Received' || proposal.value?.status === 'Processed');
 const canUploadLetter = computed(() => canManageLetters.value && (proposal.value?.status === 'Submitted' || isReceivedOrProcessed.value));
-const canSendToCompany = computed(() => canManageLetters.value && proposal.value?.status === 'Received');
+const canSendToCompany = computed(() => canManageLetters.value && proposal.value?.status === 'Received' && !!proposal.value?.company?.email);
 const canUploadReplyLetter = computed(() => canManageLetters.value && isReceivedOrProcessed.value);
 const showCompanyStep = computed(() => isReceivedOrProcessed.value || !!proposal.value?.sent_to_company_at);
 
@@ -60,38 +62,40 @@ const reviewOpen = ref(false);
 
 const { mutate: uploadLetter, isPending: isUploading } = useUploadProposalLetterMutation();
 const { mutate: sendToCompany, isPending: isSending } = useSendProposalToCompanyMutation();
+
+const handleSendToCompany = () => {
+  const id = proposalId.value;
+  const email = proposal.value?.company?.email;
+  if (!id || !email) return;
+  confirmThen({
+    title: t('ui.confirm.title'),
+    message: t('schoolPlacement.proposals.detail.sendToCompanyConfirm', { email }),
+    confirmText: proposal.value?.sent_to_company_at ? t('schoolPlacement.proposals.detail.resendToCompany') : t('schoolPlacement.proposals.detail.sendToCompany'),
+    variant: 'navy',
+  }, () => sendToCompany(id));
+};
 const { mutate: uploadReplyLetter, isPending: isUploadingReply } = useUploadProposalReplyLetterMutation();
 const letterFile = ref<File | null>(null);
-const letterError = ref<string | null>(null);
 const replyLetterFile = ref<File | null>(null);
-const replyLetterError = ref<string | null>(null);
 
-const validateLetter = (file: File): string | null => {
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return t('schoolPlacement.proposals.detail.letterInvalidFormat');
-  if (file.size > MAX_LETTER_SIZE) return t('schoolPlacement.proposals.detail.letterTooLarge');
-  return null;
+const isValidLetter = (file: File): boolean => {
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
+    return false;
+  }
+  if (file.size > MAX_LETTER_SIZE) {
+    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
+    return false;
+  }
+  return true;
 };
 
 const onReplyLetterPicked = (file: File | null) => {
-  if (!file) {
-    replyLetterFile.value = null;
-    replyLetterError.value = null;
-    return;
-  }
-  const error = validateLetter(file);
-  replyLetterError.value = error;
-  if (!error) replyLetterFile.value = file;
+  replyLetterFile.value = file && isValidLetter(file) ? file : null;
 };
 
 const onLetterPicked = (file: File | null) => {
-  if (!file) {
-    letterFile.value = null;
-    letterError.value = null;
-    return;
-  }
-  const error = validateLetter(file);
-  letterError.value = error;
-  if (!error) letterFile.value = file;
+  letterFile.value = file && isValidLetter(file) ? file : null;
 };
 
 const submitReplyLetter = () => {
@@ -211,7 +215,6 @@ const openDisposition = (entry: ProposalStudent, decision: ProposalDecision) => 
                   :disabled="isUploading"
                   @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
                 />
-                <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
                 <Button variant="navy" size="sm" :disabled="!letterFile || isUploading" @click="submitLetter">
                   <Loader2 v-if="isUploading" class="w-4 h-4 animate-spin" />
                   <UploadCloud v-else class="w-4 h-4" />
@@ -246,7 +249,6 @@ const openDisposition = (entry: ProposalStudent, decision: ProposalDecision) => 
                   :disabled="isUploadingReply"
                   @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
                 />
-                <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
                 <Button variant="navy" size="sm" :disabled="!replyLetterFile || isUploadingReply" @click="submitReplyLetter">
                   <Loader2 v-if="isUploadingReply" class="w-4 h-4 animate-spin" />
                   <UploadCloud v-else class="w-4 h-4" />
@@ -264,7 +266,7 @@ const openDisposition = (entry: ProposalStudent, decision: ProposalDecision) => 
           :icon="Mail"
         >
           <template v-if="canSendToCompany" #action>
-            <Button variant="navy" size="sm" :disabled="isSending" @click="proposalId && sendToCompany(proposalId)">
+            <Button variant="navy" size="sm" :disabled="isSending" @click="handleSendToCompany">
               <Loader2 v-if="isSending" class="w-4 h-4 animate-spin" />
               <Mail v-else class="w-4 h-4" />
               {{ proposal.sent_to_company_at ? t('schoolPlacement.proposals.detail.resendToCompany') : t('schoolPlacement.proposals.detail.sendToCompany') }}

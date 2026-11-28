@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useSupervisorsQuery } from '@/hooks/School/Supervisors/supervisor.queries';
+import { useAssignableRolesQuery } from '@/hooks/System/Users/user.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import ImportSupervisorModal from './_components/ImportSupervisorModal.vue';
 import AssignRolesDialog from './_components/AssignRolesDialog.vue';
@@ -41,7 +42,10 @@ const filters = ref<SupervisorFilters>({
   search: ''
 });
 
-const filterRole = ref<'all' | 'with' | 'without'>('all');
+const filterRole = ref<'all' | 'without' | number>('all');
+
+const { data: rolesData } = useAssignableRolesQuery(ref(true));
+const roleOptions = computed(() => (rolesData.value?.data ?? []).filter((role) => role.role_type === 'school'));
 
 const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
 
@@ -50,7 +54,8 @@ watch(debouncedSearch, resetPage);
 const queryFilters = computed<SupervisorFilters>(() => {
   const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (filterRole.value !== 'all') f.has_role = filterRole.value === 'with';
+  if (filterRole.value === 'without') f.has_role = false;
+  else if (filterRole.value !== 'all') f.role_id = filterRole.value;
   return f;
 });
 
@@ -88,7 +93,7 @@ const handleResetFilters = () => {
 };
 
 const handleRoleChange = (value: unknown) => {
-  filterRole.value = value === 'with' || value === 'without' ? value : 'all';
+  filterRole.value = value === 'all' || value === 'without' ? value : Number(value);
   resetPage();
 };
 
@@ -136,14 +141,14 @@ const handleDelete = (id: number) => {
             v-model="filters.search"
             :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
           />
-          <Select :model-value="filterRole" @update:model-value="handleRoleChange">
+          <Select :model-value="String(filterRole)" @update:model-value="handleRoleChange">
             <SelectTrigger class="w-full">
               <SelectValue :placeholder="t('schoolPeople.supervisors.index.rolePlaceholder')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPeople.supervisors.index.allRoles') }}</SelectItem>
-              <SelectItem value="with">{{ t('schoolPeople.supervisors.index.withRole') }}</SelectItem>
               <SelectItem value="without">{{ t('schoolPeople.supervisors.index.withoutRole') }}</SelectItem>
+              <SelectItem v-for="role in roleOptions" :key="role.id" :value="String(role.id)">{{ role.name }}</SelectItem>
             </SelectContent>
           </Select>
         </FilterContainer>
@@ -156,7 +161,7 @@ const handleDelete = (id: number) => {
               <TableHead v-if="canAssignRoles" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -178,7 +183,7 @@ const handleDelete = (id: number) => {
                 <TableCell v-if="canAssignRoles" class="text-center">
                   <input
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.user_id)"
                     :disabled="!selection.canSelect(row.user_id)"
                     @change="selection.toggle(row.user_id)"

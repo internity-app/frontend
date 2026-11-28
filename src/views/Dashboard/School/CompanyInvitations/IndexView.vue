@@ -96,8 +96,9 @@ const handleBulkDone = (res: { data: BulkResult }) => {
 const handleBulkResend = () => {
   confirmThen({
     title: t('schoolPeople.companyInvitations.resendConfirm.title'),
-    message: t('schoolPeople.companyInvitations.bulkResendConfirm', { count: selectedIds.value.length })
-  }, () => bulkResend({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
+    message: t('schoolPeople.companyInvitations.bulkResendConfirm', { count: selectedIds.value.length }),
+    variant: 'navy'
+  },() => bulkResend({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
 };
 
 const handleBulkCancel = () => {
@@ -120,15 +121,17 @@ const handleResetFilters = () => {
 const handleDispatchAll = () => {
   confirmThen({
     title: t('schoolPeople.companyInvitations.dispatchConfirm.title'),
-    message: t('schoolPeople.companyInvitations.dispatchConfirm.message')
-  }, () => dispatchInvitations({}));
+    message: t('schoolPeople.companyInvitations.dispatchConfirm.message'),
+    variant: 'navy'
+  },() => dispatchInvitations({}));
 };
 
 const handleResend = (invitation: CompanyInvitation) => {
   confirmThen({
     title: t('schoolPeople.companyInvitations.resendConfirm.title'),
-    message: t('schoolPeople.companyInvitations.resendConfirm.message', { email: invitation.email })
-  }, () => resendInvitation(invitation.id));
+    message: t('schoolPeople.companyInvitations.resendConfirm.message', { email: invitation.email }),
+    variant: 'navy'
+  },() => resendInvitation(invitation.id));
 };
 
 const handleCancel = (invitation: CompanyInvitation) => {
@@ -143,8 +146,6 @@ const statusLabel = (status: CompanyInvitationStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const effectiveStatus = (invitation: CompanyInvitation): CompanyInvitationStatus =>
-  invitation.is_expired && (invitation.status === 'Pending' || invitation.status === 'Sent') ? 'Expired' : invitation.status;
 
 const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'] => {
   switch (status) {
@@ -211,7 +212,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
               <TableHead v-if="canResend" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -235,7 +236,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
                   <input
                     v-if="canResendRow(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -249,7 +250,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="statusVariant(effectiveStatus(row))">{{ statusLabel(effectiveStatus(row)) }}</Badge>
+                  <Badge :variant="statusVariant(row.status)">{{ statusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm text-slate-600">{{ formatDate(row.sent_at) }}</span>
@@ -270,7 +271,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
                       :disabled="isResending"
                       @click="handleResend(row)"
                     >
-                      <Send class="w-4 h-4 text-blue-600" />
+                      <Send class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canResend && canResendRow(row)"

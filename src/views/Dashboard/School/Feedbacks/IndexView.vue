@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
@@ -41,10 +42,12 @@ const filters = ref<FeedbackFilters>({
   internship_period_id: undefined,
 });
 const academicYearId = ref<number | undefined>(undefined);
+const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
+watch(debouncedSearch, resetPage);
 
 const queryFilters = computed(() => {
   const f: FeedbackFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.target_role) f.target_role = filters.value.target_role;
   if (filters.value.is_active !== undefined) f.is_active = filters.value.is_active;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
@@ -108,7 +111,6 @@ const handleDelete = (feedback: Feedback) => {
           <Input
             v-model="filters.search"
             :placeholder="t('schoolFeedback.feedbacks.index.searchPlaceholder')"
-            @update:model-value="resetPage"
           />
 
           <Select
@@ -173,7 +175,7 @@ const handleDelete = (feedback: Feedback) => {
                   <span class="text-sm">{{ t('schoolFeedback.feedbacks.index.questionsCount', { count: row.questions?.length ?? 0 }) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ row.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}
                   </Badge>
                 </TableCell>

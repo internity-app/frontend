@@ -14,6 +14,7 @@
     "allMajors": "Semua Jurusan",
     "allClasses": "Semua Kelas",
     "company": "Perusahaan",
+    "branch": "Cabang",
     "searchStudentNis": "Cari nama siswa atau NIS...",
     "status": "Status"
   },
@@ -87,13 +88,6 @@
         "student_name_desc": "Nama Siswa (Z-A)",
         "nis_asc": "NIS Terkecil"
       },
-      "export": {
-        "title": "Ekspor Laporan Penilaian",
-        "description": "Rekap nilai akan diekspor sesuai filter yang sedang aktif dan diproses di latar belakang.",
-        "fileFormat": "Format Berkas",
-        "formatRequired": "Format wajib dipilih",
-        "formatInvalid": "Format tidak valid"
-      },
       "detail": {
         "noAssessment": "Belum ada penilaian.",
         "notFoundTitle": "Penilaian tidak ditemukan",
@@ -133,12 +127,6 @@
       "description": "Uraian",
       "verified": "Terverifikasi"
     },
-    "export": {
-      "title": "Ekspor Rekap Jurnal Harian",
-      "description": "Data yang diekspor mengikuti filter yang sedang aktif. Proses berjalan di latar belakang dan file dapat diunduh setelah selesai.",
-      "fileFormat": "Format File",
-      "formatRequired": "Format ekspor wajib dipilih"
-    },
     "detail": {
       "title": "Detail Jurnal Harian",
       "nis": "NIS {nis}",
@@ -149,7 +137,6 @@
       "obstacles": "Kendala",
       "solutions": "Solusi",
       "verification": "Verifikasi",
-      "notVerified": "Belum Diverifikasi",
       "verifiedBy": "Diverifikasi oleh:",
       "time": "Waktu: {time}",
       "supervisorNote": "Catatan Pembimbing"

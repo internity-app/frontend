@@ -39,12 +39,10 @@
     "days": "{count} days",
     "type": {
       "Industry": {
-        "label": "Industry (DUDI)",
-        "description": "The student is placed at a partner company. A company must be selected."
+        "label": "Industry (DUDI)"
       },
       "School": {
-        "label": "School",
-        "description": "The internship takes place within the school. No partner company is required."
+        "label": "School"
       }
     },
     "group": {
@@ -111,8 +109,6 @@
       "selectAll": "Select all on this page",
       "finalizeThis": "Finalize this placement",
       "searchPlaceholder": "Search student name or student ID...",
-      "statusPlaceholder": "Status",
-      "allStatuses": "All Statuses",
       "companyPlaceholder": "Company",
       "supervisorPlaceholder": "Supervising Teacher",
       "majorPlaceholder": "Major",
@@ -147,15 +143,11 @@
       "supervisorPlaceholder": "Select Supervising Teacher",
       "workSchedule": "Work Schedule",
       "workSchedulePlaceholder": "Select Work Schedule",
-      "workScheduleHint": "School-owned work schedule for School placements.",
       "status": "Status (Optional)",
       "statusPlaceholder": "Select Status",
-      "statusHint": "To complete a placement, use the Finalize Placements menu.",
-      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School placements set to Pending automatically become Active.",
       "company": "Company / Partner",
       "companyPlaceholder": "Select Partner",
-      "companyStudentFirst": "Select a student first",
-      "companyEmpty": "No partners for the student's major",
+      "recommended": "Recommended",
       "branch": "Location (Optional)",
       "branchPlaceholder": "Select Location",
       "companySupervisor": "Partner Supervisor (Optional)",
@@ -223,6 +215,8 @@
       "searchPlaceholder": "Search proposal number or notes...",
       "statusPlaceholder": "All statuses",
       "allStatuses": "All Statuses",
+      "allSentStates": "All Deliveries",
+      "sentToCompany": "Sent to company",
       "companyPlaceholder": "All companies",
       "majorPlaceholder": "All majors",
       "allMajors": "All Majors"
@@ -300,6 +294,7 @@
       "sentToCompanyAt": "Sent to the company on {date}",
       "sendToCompany": "Send to Company",
       "resendToCompany": "Send Reminder",
+      "sendToCompanyConfirm": "Send this proposal to the company email {email}? The company will receive an email and a notification right away.",
       "sendToCompanyHint": "The company receives an email and a notification, then answers directly in the app. This step is optional: you can also record the company's answer yourself with the Accept or Reject buttons below.",
       "replyLetterTitle": "Company Reply Letter",
       "noReplyLetter": "No reply letter yet",
@@ -386,6 +381,7 @@
       "allStatuses": "All Statuses",
       "categoryPlaceholder": "Category",
       "allCategories": "All Categories",
+      "allMajors": "All Majors",
       "mappingPlaceholder": "Category Mapping",
       "allMappings": "All Mappings",
       "mapped": "Mapped",
@@ -477,6 +473,7 @@
       "notesPlaceholder": "Internal notes...",
       "sendInvitation": "Send an activation invitation to the company email",
       "sendInvitationHint": "An email is required. The company receives a link to activate its account.",
+      "pendingInvitationHint": "If left unchecked, the invitation is still saved as pending on the Invitations page and can be sent later.",
       "mouFile": "MoU Document (Optional)",
       "mouFileHint": "PDF, up to 20 MB. MoU number, start date, and end date are required. The partnership status becomes Active once the MoU is uploaded.",
       "categories": "Skill Field Categories (Optional)",
@@ -504,9 +501,6 @@
     "connect": {
       "title": "Connect a Company from the Directory",
       "subtitle": "Search the application's global directory for a company and connect it as your school's partner.",
-      "infoTitle": "Global Directory:",
-      "infoBody": "You can search for companies already registered by other users or schools in the Internity system. This feature prevents duplicate company data. If the company you are looking for does not exist, you can add it using the {button} button.",
-      "infoButton": "Add Company",
       "searchLabel": "Search Company",
       "searchPlaceholder": "Type at least 2 characters (e.g. Telkom, Bank)...",
       "typeToSearch": "Type a company name to start searching...",

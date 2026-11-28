@@ -15,6 +15,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
+import type { AssessmentTemplateFilters } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 import { formatScore, getScoreVariant } from '@/lib/display';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
@@ -41,6 +44,7 @@ const queryFilters = computed(() => {
   const f: AssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
+  if (filters.value.assessment_template_id) f.assessment_template_id = filters.value.assessment_template_id;
   return f;
 });
 
@@ -48,10 +52,28 @@ const { data, isLoading } = useAssessmentsQuery(queryFilters);
 const items = computed<PlacementAssessment[]>(() => data.value?.data?.data ?? []);
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 
-const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
+const canReadTemplates = authStore.hasPermission('school-assessment-templates:read');
+const templateSearch = ref('');
+const templateFilters = computed<AssessmentTemplateFilters>(() => ({
+  per_page: 20,
+  search: templateSearch.value || undefined,
+  internship_period_id: filters.value.internship_period_id,
+}));
+const { data: templatesData, isFetching: isFetchingTemplates } = canReadTemplates ? useAssessmentTemplatesQuery(templateFilters) : { data: ref(undefined), isFetching: ref(false) };
+const templateOptions = computed(() => (templatesData.value?.data?.data ?? []).map((template) => ({ value: template.id, label: template.name })));
+
+const handleTemplateChange = (value: string | number | null) => {
+  filters.value.assessment_template_id = value === null ? undefined : Number(value);
+  resetPage();
+};
+
+const hasActiveFilters = computed(() =>
+  (filters.value.search ?? '').trim() !== ''
+  || !!filters.value.assessment_template_id
+);
 
 const handleResetFilters = () => {
-  filters.value = { search: '', internship_period_id: undefined };
+  filters.value = { search: '', internship_period_id: undefined, assessment_template_id: undefined };
   academicYearId.value = undefined;
   resetPagination();
 };
@@ -80,6 +102,17 @@ const handleResetFilters = () => {
             v-model:academic-year-id="academicYearId"
             v-model:period-id="filters.internship_period_id"
             @update:period-id="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="canReadTemplates"
+            v-model:search="templateSearch"
+            :model-value="filters.assessment_template_id ?? null"
+            :options="templateOptions"
+            :loading="isFetchingTemplates"
+            :placeholder="t('assessment.school.index.templateFilter')"
+            clearable
+            @update:model-value="handleTemplateChange"
           />
 
           <Input

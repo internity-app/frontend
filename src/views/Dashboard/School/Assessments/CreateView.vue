@@ -6,11 +6,12 @@ import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import AssessmentSubmitForm from '@/components/shared/assessment/AssessmentSubmitForm.vue';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSubmitAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/lib/stores/auth';
-import { getPlacementLocation } from '@/lib/display';
+import { getPlacementLocation, getPlacementStatusLabel } from '@/lib/display';
 import { ClipboardCheck } from '@lucide/vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 
@@ -18,14 +19,20 @@ const router = useRouter();
 const authStore = useAuthStore();
 const { t } = useI18n();
 
+const ASSESSABLE_STATUSES = ['Active', 'Completed'] as const;
+const placementStatus = ref<(typeof ASSESSABLE_STATUSES)[number]>('Active');
 const placementSearch = ref('');
 const placementId = ref<number | null>(null);
-const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, search: placementSearch.value.trim() || undefined }));
+const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, status: placementStatus.value, search: placementSearch.value.trim() || undefined }));
 const { data: placementsData, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read') ? usePlacementsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
+
+const handlePlacementStatusChange = (value: unknown) => {
+  placementStatus.value = value === 'Completed' ? 'Completed' : 'Active';
+  placementId.value = null;
+};
 
 const placementSelectOptions = computed(() =>
   (placementsData.value?.data?.data ?? [])
-    .filter((placement) => placement.status === 'Active' || placement.status === 'Completed')
     .map((placement) => ({
       value: placement.id,
       label: `${placement.student?.full_name || '-'} - ${getPlacementLocation(placement).title}`
@@ -58,15 +65,28 @@ const handleSubmit = (payload: { assessment_template_id: number; scores: { compo
     />
 
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <div class="space-y-2 pb-6 border-b border-slate-100">
-        <Label>{{ t('assessment.form.placement') }}</Label>
-        <AsyncSelect
-          v-model:search="placementSearch"
-          v-model="placementId"
-          :options="placementSelectOptions"
-          :loading="isFetchingPlacements"
-          :placeholder="t('assessment.form.placementPlaceholder')"
-        />
+      <div class="grid grid-cols-1 gap-4 pb-6 border-b border-slate-100 md:grid-cols-3">
+        <div class="space-y-2">
+          <Label>{{ t('assessment.form.placementStatus') }}</Label>
+          <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="status in ASSESSABLE_STATUSES" :key="status" :value="status">{{ getPlacementStatusLabel(status) }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('assessment.form.placement') }}</Label>
+          <AsyncSelect
+            v-model:search="placementSearch"
+            v-model="placementId"
+            :options="placementSelectOptions"
+            :loading="isFetchingPlacements"
+            :placeholder="t('assessment.form.placementPlaceholder')"
+          />
+        </div>
       </div>
 
       <AssessmentSubmitForm

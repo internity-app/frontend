@@ -229,7 +229,7 @@ const onSubmit = handleSubmit((values) => {
             <label v-for="category in allCategories" :key="category.id" class="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                class="size-4 accent-teal-600"
+                class="size-4 accent-teal-internity"
                 :checked="(values.category_ids ?? []).includes(category.id)"
                 :disabled="isPending"
                 @change="toggleCategory(category.id)"
@@ -252,7 +252,7 @@ const onSubmit = handleSubmit((values) => {
           <input
             id="send_invitation"
             type="checkbox"
-            class="mt-1 size-4 accent-teal-600"
+            class="mt-1 size-4 accent-teal-internity"
             :checked="values.send_invitation"
             :disabled="isPending"
             @change="values.send_invitation = ($event.target as HTMLInputElement).checked"
@@ -260,6 +260,7 @@ const onSubmit = handleSubmit((values) => {
           <div class="space-y-1">
             <Label for="send_invitation">{{ t('schoolPlacement.companies.form.sendInvitation') }}</Label>
             <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.sendInvitationHint') }}</p>
+            <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.pendingInvitationHint') }}</p>
           </div>
         </div>
       </div>

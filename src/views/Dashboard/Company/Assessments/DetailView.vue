@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/detail';
 import { useCompanyAssessmentDetailQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { formatDateTime } from '@/lib/date';
-import { getInitials, getScoreVariant } from '@/lib/display';
+import { formatScore, getInitials, getScoreVariant } from '@/lib/display';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -28,7 +28,7 @@ const detail = computed(() => data.value?.data ?? null);
 const companyComponents = computed(() => (detail.value?.assessment_template?.components ?? []).filter((component) => component.assessor === 'company'));
 const stored = computed(() => Object.fromEntries((detail.value?.scores ?? []).map((item) => [item.component_id, item.score])));
 const student = computed(() => detail.value?.internship_placement?.student ?? null);
-const companyScoreText = computed(() => detail.value?.company_score?.toFixed(2) ?? '-');
+const companyScoreText = computed(() => formatScore(detail.value?.company_score));
 </script>
 
 <template>
@@ -71,6 +71,7 @@ const companyScoreText = computed(() => detail.value?.company_score?.toFixed(2) 
           :editable-sides="[]"
           :entered="{}"
           :stored="stored"
+          :summary="{ school: detail.school_score, company: detail.company_score, total: detail.company_score }"
         />
       </DetailSection>
 

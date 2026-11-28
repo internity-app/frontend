@@ -6,7 +6,6 @@ import { usePagination } from '@/composables/Common/usePagination';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from '@/components/ui/dialog';
@@ -14,32 +13,36 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Eye, Key } from '@lucide/vue';
-import { useLoginHistoriesQuery, useLoginHistoryDetailQuery } from '@/hooks/System/LoginHistories/loginHistory.queries';
+import { useLoginHistoriesQuery } from '@/hooks/System/LoginHistories/loginHistory.queries';
+import { useAuthStore } from '@/lib/stores/auth';
+import UserFilterSelect from './UserFilterSelect.vue';
 import type { LoginHistory, LoginHistoryFilters } from '@/types/System/LoginHistories/loginHistory';
 
 const search = defineModel<string>('search', { required: true });
 
 const { t } = useI18n();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
+const authStore = useAuthStore();
+const canFilterUser = ['school-users:read', 'rbac:read', 'companies:read'].some(authStore.hasPermission);
+const userId = ref<number | null>(null);
 
 const queryFilters = computed<LoginHistoryFilters>(() => {
   const f: LoginHistoryFilters = { page: pageIndex.value, per_page: perPage.value };
   if (search.value) f.search = search.value;
+  if (userId.value) f.user_id = userId.value;
   return f;
 });
 
 const { data, isLoading } = useLoginHistoriesQuery(queryFilters);
 const items = computed<LoginHistory[]>(() => data.value?.data?.data ?? []);
 
-watch(search, resetPage);
+watch([search, userId], resetPage);
 
 const isModalOpen = ref(false);
-const selectedHistoryId = ref<number | null>(null);
+const selectedHistory = ref<LoginHistory | null>(null);
 
-const { data: detailData, isLoading: isDetailLoading } = useLoginHistoryDetailQuery(selectedHistoryId);
-
-const openDetail = (id: number) => {
-  selectedHistoryId.value = id;
+const openDetail = (history: LoginHistory) => {
+  selectedHistory.value = history;
   isModalOpen.value = true;
 };
 </script>
@@ -48,8 +51,9 @@ const openDetail = (id: number) => {
   <div>
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
-        <FilterContainer embedded :has-active-filters="search.trim() !== ''" @reset="search = ''">
+        <FilterContainer embedded :has-active-filters="search.trim() !== '' || userId !== null" @reset="search = ''; userId = null">
           <SearchInput v-model="search" :placeholder="t('system.security.login.searchPlaceholder')" />
+          <UserFilterSelect v-if="canFilterUser" v-model="userId" />
         </FilterContainer>
       </div>
 
@@ -61,7 +65,7 @@ const openDetail = (id: number) => {
               <TableHead>{{ t('system.security.login.columns.user') }}</TableHead>
               <TableHead>{{ t('system.common.ipAddress') }}</TableHead>
               <TableHead>{{ t('system.security.login.columns.loginTime') }}</TableHead>
-              <TableHead>{{ t('system.security.login.columns.sessionStatus') }}</TableHead>
+              <TableHead>{{ t('system.security.login.logoutTime') }}</TableHead>
               <TableHead>{{ t('system.common.action') }}</TableHead>
             </TableRow>
           </TableHeader>
@@ -83,12 +87,7 @@ const openDetail = (id: number) => {
                   <span class="text-slate-700">{{ formatDateTimeNumeric(row.login_at) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge v-if="row.logout_at" variant="neutralSoft" class="font-semibold text-slate-600">
-                    {{ t('system.security.login.finished') }}
-                  </Badge>
-                  <Badge v-else variant="successSoft" class="font-semibold text-green-700">
-                    {{ t('system.security.login.active') }}
-                  </Badge>
+                  <span class="text-slate-700">{{ row.logout_at ? formatDateTimeNumeric(row.logout_at) : '-' }}</span>
                 </TableCell>
                 <TableCell>
                   <Button
@@ -96,7 +95,7 @@ const openDetail = (id: number) => {
                     size="icon-sm"
                     :title="t('system.common.detail')"
                     :aria-label="t('system.common.detail')"
-                    @click="openDetail(row.id)"
+                    @click="openDetail(row)"
                   >
                     <Eye class="w-4 h-4 text-slate-600" />
                   </Button>
@@ -133,19 +132,16 @@ const openDetail = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isDetailLoading" class="flex justify-center py-8">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity"></div>
-        </div>
-        <div v-else-if="detailData?.data" class="space-y-6">
+        <div v-if="selectedHistory" class="space-y-6">
           <div class="bg-slate-50 border border-slate-200 rounded-md p-4">
             <div class="flex flex-col gap-4">
               <div class="flex items-center gap-4">
                 <div class="w-12 h-12 bg-teal-100 text-teal-800 rounded-full flex items-center justify-center font-bold text-lg">
-                  {{ detailData.data.user ? detailData.data.user.full_name.charAt(0) : '?' }}
+                  {{ selectedHistory.user ? selectedHistory.user.full_name.charAt(0) : '?' }}
                 </div>
                 <div>
-                  <p class="font-bold text-navy-internity text-lg">{{ detailData.data.user?.full_name || t('system.security.login.unknownUser') }}</p>
-                  <p class="text-sm text-slate-500">{{ detailData.data.user?.email || '-' }}</p>
+                  <p class="font-bold text-navy-internity text-lg">{{ selectedHistory.user?.full_name || t('system.security.login.unknownUser') }}</p>
+                  <p class="text-sm text-slate-500">{{ selectedHistory.user?.email || '-' }}</p>
                 </div>
               </div>
             </div>
@@ -153,28 +149,20 @@ const openDetail = (id: number) => {
 
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.columns.sessionStatus') }}</dt>
-              <dd>
-                <Badge :variant="detailData.data.logout_at ? 'secondary' : 'success'">
-                  {{ detailData.data.logout_at ? t('system.security.login.finished') : t('system.security.login.active') }}
-                </Badge>
-              </dd>
-            </div>
-            <div>
               <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.common.ipAddress') }}</dt>
-              <dd class="text-sm font-mono text-slate-800">{{ detailData.data.ip_address }}</dd>
+              <dd class="text-sm font-mono text-slate-800">{{ selectedHistory.ip_address }}</dd>
             </div>
             <div>
               <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.columns.loginTime') }}</dt>
-              <dd class="text-sm text-slate-800">{{ formatDateTime(detailData.data.login_at) }}</dd>
+              <dd class="text-sm text-slate-800">{{ formatDateTime(selectedHistory.login_at) }}</dd>
             </div>
             <div>
               <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.logoutTime') }}</dt>
-              <dd class="text-sm text-slate-800">{{ detailData.data.logout_at ? formatDateTime(detailData.data.logout_at) : '-' }}</dd>
+              <dd class="text-sm text-slate-800">{{ selectedHistory.logout_at ? formatDateTime(selectedHistory.logout_at) : '-' }}</dd>
             </div>
             <div class="sm:col-span-2">
               <dt class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.login.device') }}</dt>
-              <dd class="text-sm text-slate-600 bg-slate-50 p-3 rounded border">{{ detailData.data.user_agent }}</dd>
+              <dd class="text-sm text-slate-600 bg-slate-50 p-3 rounded border">{{ selectedHistory.user_agent }}</dd>
             </div>
           </dl>
         </div>

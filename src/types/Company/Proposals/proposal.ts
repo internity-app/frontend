@@ -1,5 +1,7 @@
 import type { PlacementProposal, ProposalDecision, ProposalStatus } from '@/types/School/PlacementProposals/placementProposal';
 
+export const COMPANY_PROPOSAL_STATUS_OPTIONS: ProposalStatus[] = ['Received', 'Processed'];
+
 export interface CompanyProposal extends PlacementProposal {
   school: { id: number; name: string } | null;
 }

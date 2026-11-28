@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { ref, computed } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -61,9 +62,12 @@ const filters = ref<TracerStudyFilters>({
   is_major_aligned: undefined,
 });
 
+const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
+watch(debouncedSearch, resetPage);
+
 const queryFilters = computed(() => {
   const f: TracerStudyFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.academic_year_id) f.academic_year_id = filters.value.academic_year_id;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.career_status) f.career_status = filters.value.career_status;
@@ -115,8 +119,6 @@ const handleResetFilters = () => {
 const handleExport = () => {
   exportTracer(exportFilters.value);
 };
-
-const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => condition.is_major_aligned);
 </script>
 
 <template>
@@ -163,7 +165,6 @@ const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => 
         <Input
           v-model="filters.search"
           :placeholder="t('schoolPeople.tracerStudy.index.searchPlaceholder')"
-          @update:model-value="resetPage"
         />
 
         <Select
@@ -203,7 +204,7 @@ const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => 
       </template>
     </FilterContainer>
 
-    <div v-if="activeTab === 'data'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+    <div v-if="activeTab === 'data'">
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
         <div class="overflow-hidden rounded-xl border border-slate-200">
           <Table :loading="isLoading">
@@ -265,9 +266,12 @@ const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => 
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge :variant="isMajorAligned(row) ? 'success' : 'outline'">
-                      {{ isMajorAligned(row) ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge') }}
-                    </Badge>
+                    <span v-if="row.conditions.length === 0" class="text-sm text-slate-500">-</span>
+                    <div v-else class="flex flex-col items-start gap-1">
+                      <Badge v-for="condition in row.conditions" :key="condition.id" :variant="condition.is_major_aligned ? 'success' : 'outline'">
+                        {{ condition.is_major_aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge') }}
+                      </Badge>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <span class="text-sm text-slate-700">
@@ -298,7 +302,7 @@ const isMajorAligned = (row: TracerStudy) => row.conditions.some((condition) => 
       </div>
     </div>
 
-    <div v-else class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+    <div v-else>
       <TracerSummaryPanel
         :summary="summaryData?.data"
         :is-loading="isSummaryLoading"

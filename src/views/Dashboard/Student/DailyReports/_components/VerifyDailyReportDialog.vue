@@ -39,9 +39,7 @@ const isFeedbackRequired = computed(() =>
 
 const schema = computed(() => z.object({
   report_status: z.enum(['Approved', 'Revision', 'Rejected'], {
-    error: (issue) => (issue.input === undefined
-      ? t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired')
-      : t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired')),
+    error: t('studentJournal.dailyReports.verifyDialog.validation.decisionRequired'),
   }),
   feedback: z.string().max(2000, t('studentJournal.dailyReports.verifyDialog.validation.feedbackMax')),
 }).superRefine((val, ctx) => {

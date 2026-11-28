@@ -5,18 +5,6 @@ import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { computed, type Ref } from 'vue';
 
-export const useCategoryDetailQuery = (id: Ref<number | null>) => {
-  return useQuery({
-    queryKey: ['school-categories', 'detail', id],
-    queryFn: () => CategoryService.getCategoryById(id.value as number),
-    enabled: () => id.value !== null,
-    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-      return false;
-    }
-  });
-};
-
 export const useSchoolCategoriesQuery = (filters: Ref<Record<string, string | number>>) => {
   return useQuery({
     queryKey: ['school-categories', filters],

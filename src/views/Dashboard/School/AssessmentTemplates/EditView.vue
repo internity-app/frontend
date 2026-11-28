@@ -39,7 +39,7 @@ const handleToggleActive = (isActive: boolean) => {
     />
 
     <div v-if="isLoading" class="flex items-center justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <AssessmentTemplateForm v-else-if="template" :template="template" :pending="isPending" @submit="handleSubmit" @toggle-active="handleToggleActive" />

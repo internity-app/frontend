@@ -85,29 +85,6 @@ const headerCard = computed(() => (activeChild.value?.cards.length === 1 ? activ
 
 const displayOf = (placement: StudentPlacement | null) => (placement ? placementDisplay(placement, t, te) : null);
 
-const MS_PER_DAY = 86_400_000;
-const dayStart = (value: string) => {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day).getTime();
-};
-
-const periodProgress = (placement: StudentPlacement) => {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const start = dayStart(placement.start_date);
-  const end = dayStart(placement.end_date);
-  const total = Math.max(Math.round((end - start) / MS_PER_DAY) + 1, 1);
-  const elapsed = Math.min(Math.max(Math.round((today - start) / MS_PER_DAY) + 1, 0), total);
-  return {
-    percent: Math.round((elapsed / total) * 100),
-    elapsed,
-    total,
-    daysLeft: Math.max(Math.round((end - today) / MS_PER_DAY), 0),
-    notStarted: today < start,
-    finished: today > end,
-  };
-};
-
 const attendanceTiles = (summary: StudentSnapshot['attendance_summary']) => [
   { key: 'present', label: t('dashboard.guardian.present'), value: summary?.present ?? 0, tone: 'bg-teal-internity/10 text-teal-dark-internity' },
   { key: 'late', label: t('dashboard.guardian.late'), value: summary?.late ?? 0, tone: 'bg-amber-100 text-amber-700' },
@@ -208,7 +185,7 @@ const statusLabel = (status?: string | null) => {
                   </span>
                   <div class="flex flex-wrap gap-1.5">
                     <Badge v-if="card.journalSummary?.pending" variant="warning">{{ t('dashboard.guardian.journalPending', { count: card.journalSummary.pending }) }}</Badge>
-                    <Badge v-if="card.journalSummary?.revision" variant="secondary">{{ t('dashboard.guardian.journalRevision', { count: card.journalSummary.revision }) }}</Badge>
+                    <Badge v-if="card.journalSummary?.revision" variant="tealOutline">{{ t('dashboard.guardian.journalRevision', { count: card.journalSummary.revision }) }}</Badge>
                     <Badge v-if="card.journalSummary?.rejected" variant="destructive">{{ t('dashboard.guardian.journalRejected', { count: card.journalSummary.rejected }) }}</Badge>
                   </div>
                 </div>
@@ -234,17 +211,6 @@ const statusLabel = (status?: string | null) => {
                     <div class="text-xs text-slate-400 font-semibold uppercase">{{ t('dashboard.guardian.period') }}</div>
                     <div class="text-xs font-medium text-slate-600 flex items-center gap-1">
                       <Calendar :size="12" /> {{ formatDate(card.placement.start_date) }} - {{ formatDate(card.placement.end_date) }}
-                    </div>
-                    <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div class="h-full rounded-full bg-teal-internity" :style="{ width: `${periodProgress(card.placement).percent}%` }" />
-                    </div>
-                    <div class="flex items-center justify-between text-xs text-slate-500">
-                      <span v-if="periodProgress(card.placement).notStarted">{{ t('dashboard.guardian.notStarted') }}</span>
-                      <span v-else-if="periodProgress(card.placement).finished">{{ t('dashboard.guardian.finished') }}</span>
-                      <template v-else>
-                        <span>{{ t('dashboard.guardian.dayOf', { elapsed: periodProgress(card.placement).elapsed, total: periodProgress(card.placement).total }) }}</span>
-                        <span class="font-semibold text-navy-internity">{{ t('dashboard.guardian.daysLeft', { count: periodProgress(card.placement).daysLeft }) }}</span>
-                      </template>
                     </div>
                   </div>
                 </template>

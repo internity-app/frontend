@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useDebounce } from '@vueuse/core';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -28,9 +29,11 @@ const filters = ref<AppFeedbackFilters>({
   search: '', status: 'all', category: 'all', client_type: 'all'
 });
 
+const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
+
 const queryFilters = computed<AppFeedbackFilters>(() => {
   const f: AppFeedbackFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
   if (filters.value.client_type && filters.value.client_type !== 'all') f.client_type = filters.value.client_type;
@@ -47,7 +50,7 @@ const hasActiveFilters = computed(() => {
          (filters.value.client_type !== undefined && filters.value.client_type !== 'all');
 });
 
-watch(() => [filters.value.search, filters.value.status, filters.value.category, filters.value.client_type], resetPage);
+watch(() => [debouncedSearch.value, filters.value.status, filters.value.category, filters.value.client_type], resetPage);
 
 const handleResetFilters = () => {
   filters.value = { search: '', status: 'all', category: 'all', client_type: 'all' };
@@ -132,7 +135,7 @@ const getCategoryLabel = (category: string): string => (te(`feedback.category.${
             <template v-if="items.length">
               <TableRow v-for="(row, idx) in items" :key="row.id">
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
-                <TableCell>{{ row.title }}</TableCell>
+                <TableCell>{{ row.title ?? t('feedback.untitled') }}</TableCell>
                 <TableCell>{{ getCategoryLabel(row.category) }}</TableCell>
                 <TableCell>
                   <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[row.status] ?? 'outline'">

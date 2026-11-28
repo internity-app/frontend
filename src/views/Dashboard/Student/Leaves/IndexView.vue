@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -68,6 +69,7 @@ const canCreate = computed(() => authStore.hasPermission('leaves:create'));
 const canManageOwnRows = computed(() => isStudent.value || isGuardian.value || authStore.hasPermission('leaves:scope-school'));
 const canUpdate = computed(() => canManageOwnRows.value && authStore.hasPermission('leaves:update'));
 const canDelete = computed(() => authStore.hasPermission('leaves:delete'));
+const canCancelRow = (leave: Leave) => canDelete.value && (canManageOwnRows.value || leave.created_by === authStore.user?.id);
 const canVerify = computed(() => authStore.hasPermission('leaves:approve'));
 const canExport = computed(() => authStore.hasPermission('leaves:export'));
 const isCompanyReviewer = computed(() => authStore.hasRoleType('Company'));
@@ -83,7 +85,9 @@ const startDate = ref('');
 const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentServices.leaves.index.dateRangeError')));
+watch(isDateRangeValid, (valid) => {
+  if (!valid) toast.error(t('studentServices.leaves.index.dateRangeError'));
+});
 
 const queryFilters = computed<LeaveFilters>(() => {
   const f: LeaveFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -248,9 +252,6 @@ const handleDelete = (leave: Leave) => {
             <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
             <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 
@@ -261,7 +262,7 @@ const handleDelete = (leave: Leave) => {
               <TableHead v-if="canVerify" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -286,7 +287,7 @@ const handleDelete = (leave: Leave) => {
                   <input
                     v-if="isSelectableLeave(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -354,7 +355,7 @@ const handleDelete = (leave: Leave) => {
                       :title="t('studentServices.leaves.index.actions.verify')"
                       @click="openVerify(row)"
                     >
-                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                      <CheckCircle class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canUpdate && isLeaveEditable(row)"
@@ -366,7 +367,7 @@ const handleDelete = (leave: Leave) => {
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canDelete"
+                      v-if="canCancelRow(row)"
                       variant="destructive"
                       size="icon"
                       :title="t('studentServices.leaves.index.actions.cancel')"

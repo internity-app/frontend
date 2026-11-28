@@ -265,6 +265,8 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
       v-if="canExport"
       v-model:open="showExportDialog"
       :company-id="filters.company_id"
+      :status="filters.status"
+      :school-supervisor-id="filters.school_supervisor_id"
     />
   </div>
 </template>

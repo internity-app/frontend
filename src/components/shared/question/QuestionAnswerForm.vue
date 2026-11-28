@@ -32,7 +32,8 @@ const props = withDefaults(defineProps<{
   isPending?: boolean;
   submitLabel: string;
   canSubmit?: boolean;
-}>(), { canSubmit: true, editMode: false });
+  requireAnyAnswer?: boolean;
+}>(), { canSubmit: true, editMode: false, requireAnyAnswer: false });
 
 const emit = defineEmits<{
   (e: 'submit', answers: AnswerPayload[]): void;
@@ -55,6 +56,9 @@ const schema = computed(() => z.object({
           : z.string().optional(),
       ])
     )
+  ).refine(
+    (a) => !props.requireAnyAnswer || Object.values(a).some((v) => typeof v === 'string' && v.trim() !== ''),
+    { message: t('ui.question.atLeastOne') },
   ),
 }));
 

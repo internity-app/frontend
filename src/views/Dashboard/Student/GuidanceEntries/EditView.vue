@@ -3,6 +3,7 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import GuidanceEntryForm from './_components/GuidanceEntryForm.vue';
 import { useGuidanceEntryLock, useStudentGuidanceEntryDetailQuery } from '@/hooks/Student/GuidanceEntries/guidanceEntry.queries';
 import { useUpdateStudentGuidanceEntryMutation } from '@/hooks/Student/GuidanceEntries/guidanceEntry.mutations';
@@ -43,16 +44,23 @@ const handleUpdate = (payload: UpdateGuidanceEntryPayload) => {
       :icon="FilePen"
     />
 
-    <div v-if="isLoading || !entry || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <GuidanceEntryForm
-      v-else
+      v-else-if="entry"
       :key="entry.id"
       :entry="entry"
       :is-pending="isPending"
       @update="handleUpdate"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="FilePen"
+      :title="t('guidanceJournal.detail.notFoundTitle')"
+      :description="t('guidanceJournal.detail.notFoundDescription')"
     />
   </div>
 </template>

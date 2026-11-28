@@ -4,12 +4,7 @@ export type DailyReportStatus = 'Draft' | 'Submitted' | 'Approved' | 'Revision' 
 
 export type DailyReportPlacementType = 'Industry' | 'School';
 
-export const DAILY_REPORT_STATUS_OPTIONS: DailyReportStatus[] = ['Draft', 'Submitted', 'Approved', 'Revision', 'Rejected'];
-
-export const DAILY_REPORT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
-  { value: 'xlsx', label: 'Excel (.xlsx)' },
-  { value: 'pdf', label: 'PDF (.pdf)' },
-];
+export const DAILY_REPORT_STATUS_OPTIONS: DailyReportStatus[] = ['Submitted', 'Approved', 'Revision', 'Rejected'];
 
 export interface DailyReportAttachment {
   id: number;

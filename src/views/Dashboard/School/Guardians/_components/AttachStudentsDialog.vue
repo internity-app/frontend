@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
@@ -31,9 +32,11 @@ const { pageIndex: page, perPage, resetPage, handlePageChange, reset: resetPagin
 const filters = ref<StudentFilters>({ search: '' });
 const selectedIds = ref<number[]>([]);
 
+const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
+
 const queryFilters = computed<StudentFilters>(() => {
   const f: StudentFilters = { page: page.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   return f;
 });
 
@@ -53,7 +56,7 @@ watch(() => props.open, (isOpen) => {
   }
 });
 
-watch(() => filters.value.search, resetPage);
+watch(debouncedSearch, resetPage);
 
 const isLinked = (id: number) => props.linkedStudentIds.includes(id);
 
@@ -86,7 +89,7 @@ const handleSubmit = () => {
 
         <div class="border rounded-md divide-y max-h-80 overflow-y-auto">
           <div v-if="isLoading" class="flex justify-center p-6">
-            <Loader2 class="w-5 h-5 animate-spin text-teal-600" />
+            <Loader2 class="w-5 h-5 animate-spin text-teal-internity" />
           </div>
           <p v-else-if="students.length === 0" class="p-6 text-center text-sm text-slate-500">{{ t('schoolPeople.guardians.attach.notFound') }}</p>
 
@@ -117,7 +120,7 @@ const handleSubmit = () => {
                 <span class="text-slate-600">{{ student.class.major.name }}</span>
               </span>
             </div>
-            <Badge v-if="isLinked(student.id)" variant="secondary">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
+            <Badge v-if="isLinked(student.id)" variant="successSoft">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
           </label>
         </div>
 

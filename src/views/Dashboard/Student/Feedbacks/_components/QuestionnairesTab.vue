@@ -40,7 +40,7 @@ const openFill = (questionnaire: Questionnaire) => {
     </div>
 
     <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="rows.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -53,7 +53,7 @@ const openFill = (questionnaire: Questionnaire) => {
         v-for="questionnaire in rows"
         :key="questionnaire.id"
         :feedback="questionnaire"
-        :can-fill="!!placementForCompany(questionnaire.company_id)"
+        :can-fill="questionnaire.is_submitted || !!placementForCompany(questionnaire.company_id)"
         :fill-label="t('studentServices.questionnaires.index.fill')"
         view-submitted
         @fill="openFill(questionnaire)"

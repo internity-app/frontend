@@ -14,6 +14,7 @@ export const useUploadCompanyCertificateMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-certificates'] });
+      queryClient.invalidateQueries({ queryKey: ['student-certificates'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
@@ -29,6 +30,7 @@ export const useDeleteCompanyCertificateMutation = () => {
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['company-certificates'] });
+      queryClient.invalidateQueries({ queryKey: ['student-certificates'] });
     },
     onError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);

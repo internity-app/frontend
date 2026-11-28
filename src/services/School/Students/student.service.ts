@@ -3,7 +3,7 @@ import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Student, StudentExportParams, StudentFilters, StudentPayload } from '@/types/School/Students/student';
+import type { Student, StudentExportParams, StudentFilters, StudentPayload, UpdateStudentPayload } from '@/types/School/Students/student';
 
 export const StudentService = {
   getStudents: async (params?: StudentFilters) => {
@@ -21,7 +21,7 @@ export const StudentService = {
     return response.data;
   },
 
-  updateStudent: async (id: number, payload: Partial<StudentPayload>) => {
+  updateStudent: async (id: number, payload: UpdateStudentPayload) => {
     const response = await api.put<ApiResponse<Student>>(`v1/school/students/${id}`, payload);
     return response.data;
   },

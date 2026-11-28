@@ -41,9 +41,17 @@ export const useSubmitMouMutation = () => {
 };
 
 export const useApproveMouMutation = () => {
+  const queryClient = useQueryClient();
+  const handlers = useMouMutationHandlers();
+
   return useMutation({
     mutationFn: (id: number) => MouService.approveMou(id),
-    ...useMouMutationHandlers()
+    onSuccess: (res) => {
+      handlers.onSuccess(res);
+      queryClient.invalidateQueries({ queryKey: ['school-companies'] });
+      queryClient.invalidateQueries({ queryKey: ['school-company-detail'] });
+    },
+    onError: handlers.onError,
   });
 };
 

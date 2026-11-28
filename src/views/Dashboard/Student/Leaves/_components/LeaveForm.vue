@@ -59,12 +59,10 @@ const schema = computed(() => {
   return z.object({
     internship_placement_id: z.number().int().nullable().optional(),
     leave_type: z.enum(LEAVE_TYPE_OPTIONS as [LeaveType, ...LeaveType[]], {
-      error: (issue) => (issue.input === undefined
-        ? t('studentServices.leaves.form.validation.leaveTypeRequired')
-        : t('studentServices.leaves.form.validation.leaveTypeRequired')),
+      error: t('studentServices.leaves.form.validation.leaveTypeRequired'),
     }),
-    start_date: z.string({ error: t('studentServices.leaves.form.validation.startDateRequired') }).min(1, t('studentServices.leaves.form.validation.startDateRequired')),
-    end_date: z.string({ error: t('studentServices.leaves.form.validation.endDateRequired') }).min(1, t('studentServices.leaves.form.validation.endDateRequired')),
+    start_date: z.string(),
+    end_date: z.string(),
     start_time: timeField,
     end_time: timeField,
     target_work_date: z.string().optional(),
@@ -83,8 +81,26 @@ const schema = computed(() => {
       }
     }),
   }).superRefine((data, ctx) => {
+    const v = 'studentServices.leaves.form.validation';
     if (needsChildPicker.value && !data.internship_placement_id) {
-      ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t(isStudent ? 'studentServices.leaves.form.validation.placementRequired' : 'studentServices.leaves.form.validation.studentRequired') });
+      ctx.addIssue({ code: 'custom', path: ['internship_placement_id'], message: t(isStudent ? `${v}.placementRequired` : `${v}.studentRequired`) });
+    }
+    if (data.leave_type === 'Compensation') {
+      if (!data.target_work_date) ctx.addIssue({ code: 'custom', path: ['target_work_date'], message: t(`${v}.targetWorkDateRequired`) });
+      if (!data.exchange_holiday_date) ctx.addIssue({ code: 'custom', path: ['exchange_holiday_date'], message: t(`${v}.exchangeHolidayDateRequired`) });
+      else if (data.exchange_holiday_date === data.target_work_date) ctx.addIssue({ code: 'custom', path: ['exchange_holiday_date'], message: t(`${v}.exchangeHolidayDateDifferent`) });
+    } else {
+      if (!data.start_date) ctx.addIssue({ code: 'custom', path: ['start_date'], message: t(`${v}.startDateRequired`) });
+      if (!data.end_date) ctx.addIssue({ code: 'custom', path: ['end_date'], message: t(`${v}.endDateRequired`) });
+    }
+    if (data.start_date && data.end_date && data.end_date < data.start_date) {
+      ctx.addIssue({ code: 'custom', path: ['end_date'], message: t(`${v}.endDateBeforeStart`) });
+    }
+    if (data.leave_type && START_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.start_time) {
+      ctx.addIssue({ code: 'custom', path: ['start_time'], message: t(`${v}.startTimeRequired`) });
+    }
+    if (data.leave_type && END_TIME_REQUIRED_LEAVE_TYPES.includes(data.leave_type) && !data.end_time) {
+      ctx.addIssue({ code: 'custom', path: ['end_time'], message: t(`${v}.endTimeRequired`) });
     }
   });
 });
@@ -170,6 +186,9 @@ const onSubmit = handleSubmit((formValues) => {
   if (isCompensation.value) {
     payload.target_work_date = formValues.target_work_date || null;
     payload.exchange_holiday_date = formValues.exchange_holiday_date || null;
+  } else if (isEdit.value) {
+    payload.target_work_date = null;
+    payload.exchange_holiday_date = null;
   }
   if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
   if (needsChildPicker.value && formValues.internship_placement_id) payload.internship_placement_id = formValues.internship_placement_id;

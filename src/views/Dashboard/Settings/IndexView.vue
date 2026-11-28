@@ -2,6 +2,7 @@
 import { confirmDialog, confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
 import { resolveStorageUrl } from '@/lib/file';
+import { toast } from '@/lib/toast';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -63,26 +64,23 @@ const SIGNATURE_TYPES = ['image/jpeg', 'image/png'];
 const signatureMode = ref<'draw' | 'upload'>('draw');
 const signatureBlob = ref<Blob | null>(null);
 const signatureFiles = ref<File[]>([]);
-const signatureError = ref('');
 
 const setSignatureMode = (mode: 'draw' | 'upload') => {
   signatureMode.value = mode;
   signatureBlob.value = null;
   signatureFiles.value = [];
-  signatureError.value = '';
 };
 
 const handlePickSignatureFile = (picked: File[]) => {
   const file = picked[picked.length - 1];
   signatureFiles.value = [];
-  signatureError.value = '';
   if (!file) return;
   if (!SIGNATURE_TYPES.includes(file.type)) {
-    signatureError.value = t('settings.signature.invalidType');
+    toast.error(t('settings.signature.invalidType'));
     return;
   }
   if (file.size > SIGNATURE_MAX_BYTES) {
-    signatureError.value = t('settings.signature.tooLarge');
+    toast.error(t('settings.signature.tooLarge'));
     return;
   }
   signatureFiles.value = [file];
@@ -159,7 +157,7 @@ const roleName = computed(() => {
               {{ authStore.user?.full_name || t('settings.defaultName') }}
             </h2>
             <div class="flex items-center justify-center gap-1.5" v-if="authStore.user?.username">
-              <Badge variant="secondary">@{{ authStore.user?.username }}</Badge>
+              <Badge variant="outline">@{{ authStore.user?.username }}</Badge>
             </div>
           </div>
 
@@ -292,10 +290,7 @@ const roleName = computed(() => {
               <div v-if="signatureMode === 'draw'" class="flex justify-center">
                 <SignaturePad @save="blob => signatureBlob = blob" />
               </div>
-              <div v-else class="space-y-2">
-                <ImageAttachmentPicker :model-value="signatureFiles" :hint="t('settings.signature.uploadFileHint')" @update:model-value="handlePickSignatureFile" />
-                <p v-if="signatureError" class="text-xs text-red-600">{{ signatureError }}</p>
-              </div>
+              <ImageAttachmentPicker v-else :model-value="signatureFiles" :hint="t('settings.signature.uploadFileHint')" @update:model-value="handlePickSignatureFile" />
               <div v-if="pendingSignature" class="mt-4 flex flex-col items-center gap-3">
                 <Button variant="navy" @click="handleUploadSignatureFile" :disabled="isUploadingSignature" class="cursor-pointer shadow-sm">
                   <Save :size="14" />

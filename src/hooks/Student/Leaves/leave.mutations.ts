@@ -42,7 +42,7 @@ export const useCreateStudentLeaveMutation = () => {
     mutationFn: (payload: LeavePayload) => StudentLeaveService.createLeave(payload),
     onSuccess: (res) => {
       toast.success(res.message);
-      invalidateRelated(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['student-leaves'] });
     },
     onError,
   });
@@ -55,7 +55,7 @@ export const useUpdateStudentLeaveMutation = () => {
     mutationFn: ({ id, payload }: { id: number; payload: UpdateLeavePayload }) => StudentLeaveService.updateLeave(id, payload),
     onSuccess: (res) => {
       toast.success(res.message);
-      invalidateRelated(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['student-leaves'] });
     },
     onError,
   });

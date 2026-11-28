@@ -11,9 +11,11 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DetailEmptyState } from '@/components/ui/detail';
 import { useGuardianDetailQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useUpdateGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Loader2, Save, X } from '@lucide/vue';
+import { GUARDIAN_RELATIONSHIP_OPTIONS } from '@/types/School/Guardians/guardian';
 import type { UpdateGuardianPayload } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -87,10 +89,10 @@ const onSubmit = handleSubmit((formValues) => {
     />
 
     <div v-if="isLoadingDetail" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
+    <form v-else-if="guardianDetail?.data" @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.shared.form.fullName') }}</Label>
@@ -148,9 +150,9 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectValue :placeholder="t('schoolPeople.guardians.form.relationshipPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Ayah">{{ t('schoolPeople.guardians.form.relationshipFather') }}</SelectItem>
-              <SelectItem value="Ibu">{{ t('schoolPeople.guardians.form.relationshipMother') }}</SelectItem>
-              <SelectItem value="Wali">{{ t('schoolPeople.guardians.form.relationshipOther') }}</SelectItem>
+              <SelectItem v-for="option in GUARDIAN_RELATIONSHIP_OPTIONS" :key="option" :value="option">
+                {{ t(`schoolPeople.guardians.relationship.${option}`) }}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -189,5 +191,12 @@ const onSubmit = handleSubmit((formValues) => {
         </Button>
       </div>
     </form>
+
+    <DetailEmptyState
+      v-else
+      :icon="UserCheck"
+      :title="t('schoolPeople.guardians.detail.notFoundTitle')"
+      :description="t('schoolPeople.guardians.detail.notFoundDescription')"
+    />
   </div>
 </template>

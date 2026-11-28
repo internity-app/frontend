@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { toast } from '@/lib/toast';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -42,7 +43,6 @@ const DUPLICATE_OPTIONS = computed<Array<{ value: DuplicateStrategy; label: stri
 ]);
 
 const selectedFile = ref<File | null>(null);
-const fileError = ref<string | null>(null);
 const batchId = ref<number | null>(null);
 const duplicateStrategy = ref<DuplicateStrategy>('skip');
 const finishedBatch = ref<ImportBatch | null>(null);
@@ -55,7 +55,6 @@ const { mutate: downloadTemplate, isPending: isDownloading } = useDownloadCompan
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   selectedFile.value = null;
-  fileError.value = null;
   duplicateStrategy.value = 'skip';
   batchId.value = null;
   finishedBatch.value = null;
@@ -63,7 +62,6 @@ watch(() => props.open, (isOpen) => {
 
 const handleReset = () => {
   selectedFile.value = null;
-  fileError.value = null;
   duplicateStrategy.value = 'skip';
   batchId.value = null;
   finishedBatch.value = null;
@@ -75,7 +73,7 @@ const handleCompleted = (batch: ImportBatch | null) => {
 
 const handleImport = () => {
   if (!selectedFile.value) {
-    fileError.value = t('ui.importFile.required');
+    toast.error(t('ui.importFile.required'));
     return;
   }
 
@@ -134,7 +132,7 @@ const handleImport = () => {
 
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.companies.import.step2') }}</Label>
-          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
+          <ImportFileField v-model="selectedFile" :disabled="isPending" />
         </div>
 
         <div class="space-y-2">

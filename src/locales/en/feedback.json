@@ -14,6 +14,7 @@
     "web": "Web",
     "mobile": "Mobile"
   },
+  "untitled": "Untitled",
   "index": {
     "title": "My Feedback",
     "subtitle": "Track the history of suggestions or problem reports you have submitted.",
@@ -35,7 +36,7 @@
   "create": {
     "title": "Create Feedback",
     "subtitle": "Send a suggestion or report a problem you encountered.",
-    "titleLabel": "Report / Suggestion Title",
+    "titleLabel": "Report / Suggestion Title (Optional)",
     "titlePlaceholder": "Enter a short and clear title...",
     "categoryLabel": "Category",
     "categoryPlaceholder": "Choose a Category",
@@ -46,9 +47,8 @@
     "cancel": "Cancel",
     "submit": "Send Feedback",
     "validation": {
-      "titleRequired": "Title is required",
       "titleMax": "Title must be at most 255 characters",
-      "descriptionMin": "Description must be at least 10 characters",
+      "descriptionRequired": "Description is required",
       "descriptionMax": "Description must be at most 5000 characters",
       "attachmentMax": "You can attach at most {max} images",
       "attachmentType": "The image must be JPG, PNG, or WEBP",

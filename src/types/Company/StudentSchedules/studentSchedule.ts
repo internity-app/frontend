@@ -45,6 +45,7 @@ export interface MonthlyScheduleParams {
 
 export interface PlacementOptionFilters {
   search?: string;
+  status?: string;
   internship_period_id?: number;
   company_id?: number;
   page?: number;

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { confirmThen } from '@/lib/confirm';
+import { getGuardianRelationshipLabel } from '@/lib/display';
 import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useDeleteGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Plus, Edit, Eye, Trash2, Link2 } from '@lucide/vue';
@@ -119,7 +120,7 @@ const handleDelete = (guardian: Guardian) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{{ row.relationship || t('schoolPeople.guardians.index.defaultRelationship') }}</Badge>
+                  <Badge variant="outline">{{ row.relationship ? getGuardianRelationshipLabel(row.relationship) : t('schoolPeople.guardians.index.defaultRelationship') }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm">{{ row.phone_number || '-' }}</span>

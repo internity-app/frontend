@@ -78,7 +78,7 @@ const onSubmit = form.handleSubmit((values) => {
     />
 
     <div v-if="isLoadingDocument" class="bg-white rounded-md border shadow-sm p-12 flex justify-center">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="isPublished" class="bg-white rounded-md border shadow-sm p-12 flex flex-col items-center gap-4 text-center">

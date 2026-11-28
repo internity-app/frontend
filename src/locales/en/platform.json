@@ -77,8 +77,6 @@
       "actionUrlPlaceholder": "https://...",
       "blockingLabel": "Blocking (Prevent Interaction)",
       "blockingDescription": "Blocks all system interaction for regular users until the announcement ends.",
-      "activeImmediately": "Activate Immediately",
-      "activeImmediatelyDescription": "The announcement is immediately active and published globally upon saving.",
       "activeLabel": "Announcement Active",
       "activeDescription": "The announcement is shown to users while it is within its schedule. Turn off to hide it.",
       "validation": {
@@ -108,6 +106,7 @@
       "respond": "Respond",
       "viewDetail": "View Details",
       "statusRequired": "Status is required",
+      "adminNotesMax": "Admin notes can be at most 5000 characters",
       "columns": {
         "number": "No",
         "user": "User",
@@ -184,8 +183,7 @@
     },
     "form": {
       "identity": {
-        "title": "Release Identity",
-        "lockedHint": "Platform, version, and build cannot be changed after the release is created."
+        "title": "Release Identity"
       },
       "platformLabel": "Platform",
       "platformPlaceholder": "Select platform",
@@ -193,12 +191,9 @@
       "versionPlaceholder": "E.g. 1.4.0",
       "buildNumberLabel": "Build Number",
       "buildNumberPlaceholder": "E.g. 140",
-      "buildNumberHint": "A number that increases with every release; clients use it to determine updates.",
       "minBuildLabel": "Minimum Supported Build",
       "minBuildPlaceholder": "E.g. 120",
-      "minBuildHint": "Clients with a lower build are forced to update.",
       "releasedAtLabel": "Release Date (Optional)",
-      "releasedAtHint": "Leave empty to use the time the release is saved.",
       "content": {
         "title": "Release Content"
       },
@@ -207,7 +202,6 @@
       "changelogLabel": "Release Notes",
       "changelogPlaceholder": "E.g. Improved daily journal layout",
       "changelogAdd": "Add Note",
-      "changelogHint": "One change per item, up to 500 characters.",
       "downloadUrlLabel": "Download URL",
       "downloadUrlPlaceholder": "Start with https:// (app store link or download file)",
       "control": {
@@ -219,8 +213,7 @@
         "statusActive": "Active, shown in release notes",
         "statusInactive": "Inactive",
         "blacklistLabel": "Blocked Builds (Optional)",
-        "blacklistPlaceholder": "E.g. 101, 102",
-        "blacklistHint": "Separate with commas. Clients on these builds are always forced to update."
+        "blacklistPlaceholder": "E.g. 101, 102"
       },
       "submitEdit": "Save Changes",
       "submitCreate": "Save Release",

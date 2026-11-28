@@ -39,12 +39,10 @@
     "days": "{count} hari",
     "type": {
       "Industry": {
-        "label": "Industri (DUDI)",
-        "description": "Siswa ditempatkan di perusahaan mitra. Perusahaan wajib dipilih."
+        "label": "Industri (DUDI)"
       },
       "School": {
-        "label": "Sekolah",
-        "description": "PKL dilakukan di lingkungan sekolah. Tidak memerlukan perusahaan mitra."
+        "label": "Sekolah"
       }
     },
     "group": {
@@ -111,8 +109,6 @@
       "selectAll": "Pilih semua di halaman ini",
       "finalizeThis": "Finalisasi penempatan ini",
       "searchPlaceholder": "Cari nama siswa atau NIS...",
-      "statusPlaceholder": "Status",
-      "allStatuses": "Semua Status",
       "companyPlaceholder": "Perusahaan",
       "supervisorPlaceholder": "Guru Pembimbing",
       "majorPlaceholder": "Jurusan",
@@ -147,15 +143,11 @@
       "supervisorPlaceholder": "Pilih Guru Pembimbing",
       "workSchedule": "Jadwal Kerja",
       "workSchedulePlaceholder": "Pilih Jadwal Kerja",
-      "workScheduleHint": "Jadwal kerja milik sekolah untuk penempatan Sekolah.",
       "status": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
-      "statusHint": "Untuk menyelesaikan penempatan, gunakan menu Finalisasi Penempatan.",
-      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dengan status Pending otomatis menjadi Aktif.",
       "company": "Perusahaan / Mitra",
       "companyPlaceholder": "Pilih Mitra",
-      "companyStudentFirst": "Pilih siswa terlebih dahulu",
-      "companyEmpty": "Tidak ada mitra untuk jurusan siswa",
+      "recommended": "Rekomendasi",
       "branch": "Lokasi (Opsional)",
       "branchPlaceholder": "Pilih Lokasi",
       "companySupervisor": "Supervisor Mitra (Opsional)",
@@ -223,6 +215,8 @@
       "searchPlaceholder": "Cari nomor pengajuan atau catatan...",
       "statusPlaceholder": "Semua status",
       "allStatuses": "Semua Status",
+      "allSentStates": "Semua Pengiriman",
+      "sentToCompany": "Sudah dikirim ke perusahaan",
       "companyPlaceholder": "Semua perusahaan",
       "majorPlaceholder": "Semua jurusan",
       "allMajors": "Semua Jurusan"
@@ -300,6 +294,7 @@
       "sentToCompanyAt": "Dikirim ke perusahaan pada {date}",
       "sendToCompany": "Kirim ke Perusahaan",
       "resendToCompany": "Ingatkan Lagi",
+      "sendToCompanyConfirm": "Kirim pengajuan ini ke email perusahaan {email}? Perusahaan akan langsung menerima email dan notifikasi.",
       "sendToCompanyHint": "Perusahaan menerima email dan notifikasi, lalu menjawab langsung di aplikasi. Langkah ini opsional: Anda juga dapat mencatat jawaban perusahaan sendiri lewat tombol Terima atau Tolak di bawah.",
       "replyLetterTitle": "Surat Balasan Perusahaan",
       "noReplyLetter": "Belum ada surat balasan",
@@ -386,6 +381,7 @@
       "allStatuses": "Semua Status",
       "categoryPlaceholder": "Kategori",
       "allCategories": "Semua Kategori",
+      "allMajors": "Semua Jurusan",
       "mappingPlaceholder": "Pemetaan Kategori",
       "allMappings": "Semua Pemetaan",
       "mapped": "Sudah Dipetakan",
@@ -477,6 +473,7 @@
       "notesPlaceholder": "Catatan internal...",
       "sendInvitation": "Kirim undangan aktivasi ke email perusahaan",
       "sendInvitationHint": "Email wajib diisi. Perusahaan menerima tautan untuk mengaktifkan akunnya.",
+      "pendingInvitationHint": "Jika tidak dicentang, undangan tetap disimpan sebagai tertunda di halaman Undangan dan bisa dikirim nanti.",
       "mouFile": "Dokumen MoU (Opsional)",
       "mouFileHint": "PDF, maksimal 20 MB. Nomor, tanggal mulai, dan tanggal selesai MoU wajib diisi. Status kemitraan menjadi Aktif setelah MoU diunggah.",
       "categories": "Kategori Bidang Keahlian (Opsional)",
@@ -504,9 +501,6 @@
     "connect": {
       "title": "Hubungkan Perusahaan dari Direktori",
       "subtitle": "Cari perusahaan di dalam direktori global aplikasi dan hubungkan sebagai mitra sekolah Anda.",
-      "infoTitle": "Direktori Global:",
-      "infoBody": "Anda dapat mencari perusahaan yang sudah didaftarkan oleh pengguna atau sekolah lain di sistem Internity. Fitur ini mencegah duplikasi data perusahaan. Jika perusahaan yang dicari tidak ada, Anda dapat menambahkannya melalui tombol {button}.",
-      "infoButton": "Tambah Perusahaan",
       "searchLabel": "Cari Perusahaan",
       "searchPlaceholder": "Ketik minimal 2 karakter (cth: Telkom, Bank)...",
       "typeToSearch": "Ketik nama perusahaan untuk mulai mencari...",

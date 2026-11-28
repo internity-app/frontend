@@ -5,13 +5,15 @@
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",
+    "allStatuses": "All Statuses",
     "edit": "Edit",
     "saveData": "Save Data",
     "branch": "Location",
     "company": "Company",
     "selectBranch": "Select Location",
     "locationRadius": "Location & Radius",
-    "daysCount": "{count} day(s)"
+    "daysCount": "{count} day(s)",
+    "branchWithCompany": "{branch} - {company}"
   },
   "allocations": {
     "index": {
@@ -34,7 +36,9 @@
     },
     "update": {
       "title": "Supervisor Allocation",
-      "subtitle": "Assign the industry internship supervisor, location, and work schedule for the student."
+      "subtitle": "Assign the industry internship supervisor, location, and work schedule for the student.",
+      "notFoundTitle": "Placement allocation not found",
+      "notFoundDescription": "This placement is unavailable or you do not have access to edit it."
     },
     "form": {
       "studentInfo": "Student Information",
@@ -64,6 +68,7 @@
         "branchRequired": "Location is required",
         "supervisorRequired": "Industry internship supervisor is required",
         "scheduleRequired": "Work schedule is required",
+        "reasonRequired": "Reason for status change is required",
         "reasonMax": "Reason must be at most 255 characters"
       }
     },
@@ -87,6 +92,7 @@
       "add": "Add Location",
       "searchPlaceholder": "Search location name, address, or company...",
       "notSet": "Not set",
+      "radiusMeters": "{radius} m",
       "deleteTitle": "Delete Location",
       "deleteMessage": "Delete location {name}? Locations that still have work schedules or placements cannot be deleted."
     },
@@ -116,7 +122,9 @@
     },
     "edit": {
       "title": "Edit Internship Placement Location",
-      "subtitle": "Update the location information, coordinates, and geofence radius."
+      "subtitle": "Update the location information, coordinates, and geofence radius.",
+      "notFoundTitle": "Location not found",
+      "notFoundDescription": "This location is unavailable or you do not have access to edit it."
     },
     "form": {
       "info": "Location Information",
@@ -180,7 +188,9 @@
     },
     "edit": {
       "title": "Edit Work Schedule",
-      "subtitle": "Update the work hours, late threshold, and work days."
+      "subtitle": "Update the work hours, late threshold, and work days.",
+      "notFoundTitle": "Work schedule not found",
+      "notFoundDescription": "This work schedule is not available or has been deleted."
     },
     "form": {
       "info": "Schedule Information",
@@ -213,6 +223,7 @@
       "add": "Add Exception",
       "typePlaceholder": "Type",
       "allTypes": "All Types",
+      "dateRangeFormat": "{start} - {end}",
       "deleteTitle": "Delete Calendar Exception",
       "deleteMessage": "Delete the calendar exception for location {branch} for the period {range}?"
     },
@@ -237,7 +248,9 @@
     },
     "edit": {
       "title": "Edit Calendar Exception",
-      "subtitle": "Update the location, date range, or exception type."
+      "subtitle": "Update the location, date range, or exception type.",
+      "notFoundTitle": "Calendar exception not found",
+      "notFoundDescription": "This calendar exception is unavailable or you do not have access to edit it."
     },
     "form": {
       "info": "Exception Information",
@@ -247,6 +260,8 @@
       "typePlaceholder": "Select type",
       "notes": "Notes (Optional)",
       "notesPlaceholder": "Example: Eid al-Fitr collective leave",
+      "pastHolidayConfirmTitle": "Save a holiday for a current or past date?",
+      "pastHolidayConfirmMessage": "Saving a holiday for today or an earlier date permanently updates student attendance records at that location.",
       "validation": {
         "branchRequired": "Location is required",
         "startRequired": "Start date is required",

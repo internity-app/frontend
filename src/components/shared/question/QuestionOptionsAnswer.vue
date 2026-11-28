@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { optionLetter } from '@/lib/domain/question';
 
 defineProps<{
   modelValue?: string;
@@ -11,7 +12,6 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
 
-const letter = (index: number) => String.fromCharCode(65 + (index % 26));
 </script>
 
 <template>
@@ -32,7 +32,7 @@ const letter = (index: number) => String.fromCharCode(65 + (index % 26));
     >
       <RadioGroupItem :value="option" />
       <span class="flex items-center justify-center w-6 h-6 shrink-0 rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-        {{ letter(index) }}
+        {{ optionLetter(index) }}
       </span>
       <span class="text-sm text-slate-700">{{ option }}</span>
     </label>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { toast } from '@/lib/toast';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -57,31 +58,27 @@ const { handleSubmit, resetForm, values } = useZodForm<DispositionFormValues>({
 
 const supervisorSearch = ref('');
 const replyLetter = ref<File | null>(null);
-const replyLetterError = ref<string | null>(null);
 
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   resetForm();
   supervisorSearch.value = '';
   replyLetter.value = null;
-  replyLetterError.value = null;
 });
 
 const onReplyLetterPicked = (file: File | null) => {
   if (!file) {
     replyLetter.value = null;
-    replyLetterError.value = null;
     return;
   }
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    replyLetterError.value = t('schoolPlacement.proposals.disposition.replyLetterInvalidFormat');
+    toast.error(t('schoolPlacement.proposals.disposition.replyLetterInvalidFormat'));
     return;
   }
   if (file.size > MAX_LETTER_SIZE) {
-    replyLetterError.value = t('schoolPlacement.proposals.disposition.replyLetterTooLarge');
+    toast.error(t('schoolPlacement.proposals.disposition.replyLetterTooLarge'));
     return;
   }
-  replyLetterError.value = null;
   replyLetter.value = file;
 };
 
@@ -106,6 +103,7 @@ const onSubmit = handleSubmit((formValues) => {
         school_supervisor_id: formValues.school_supervisor_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
+        reply_letter_file: replyLetter.value,
       }
     : { status: props.decision, notes, reply_letter_file: replyLetter.value };
 
@@ -162,7 +160,7 @@ const onSubmit = handleSubmit((formValues) => {
           <p v-if="!isAccept" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.disposition.rejectHint') }}</p>
         </div>
 
-        <div v-if="!isAccept" class="space-y-2">
+        <div class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.disposition.replyLetter') }}</Label>
           <FileAttachmentPicker
             :model-value="replyLetter ? [replyLetter] : []"
@@ -171,7 +169,6 @@ const onSubmit = handleSubmit((formValues) => {
             :max-files="1"
             @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
           />
-          <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
         </div>
       </form>
 

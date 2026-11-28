@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -34,10 +34,7 @@ const canEditTitle = computed(() => canApprove.value
   || authStore.hasPermission('guidance-journals:update')
   || authStore.hasPermission('guidance-journals:create'));
 
-const journal = ref<GuidanceJournalStatus | null>(props.status);
-watch(() => props.status, (status) => { journal.value = status; });
-
-const isSigned = computed(() => !!journal.value?.is_signed);
+const isSigned = computed(() => !!props.status?.is_signed);
 const hasActions = computed(() => canRead.value || (canApprove.value && !isSigned.value));
 
 const schema = computed(() => z.object({
@@ -62,7 +59,6 @@ const onSaveTitle = handleSubmit((formValues) => {
     { placementId: props.placementId, payload: { report_title: formValues.report_title.trim() } },
     {
       onSuccess: (res) => {
-        journal.value = res.data;
         resetForm({ values: { report_title: res.data.report_title ?? formValues.report_title.trim() } });
       },
     },
@@ -74,7 +70,7 @@ const handleSignJournal = () => {
     title: t('guidanceJournal.journal.signConfirmTitle'),
     message: t('guidanceJournal.journal.signConfirmMessage'),
     variant: 'navy',
-  }, () => signJournal(props.placementId, { onSuccess: (res) => { journal.value = res.data; } }));
+  }, () => signJournal(props.placementId));
 };
 </script>
 
@@ -100,7 +96,7 @@ const handleSignJournal = () => {
 
       <DetailCallout :variant="isSigned ? 'success' : 'warning'" :title="t('guidanceJournal.journal.statusLabel')">
         <template v-if="isSigned">
-          {{ t('guidanceJournal.journal.approvedBy', { name: journal?.signer?.full_name || '-', date: formatDateTimeShort(journal?.signed_at) }) }}
+          {{ t('guidanceJournal.journal.approvedBy', { name: status?.signer?.full_name || '-', date: formatDateTimeShort(status?.signed_at) }) }}
         </template>
         <template v-else>
           <p>{{ t('guidanceJournal.journal.notApproved') }}</p>

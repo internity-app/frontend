@@ -54,7 +54,7 @@ const getStatusLabel = (status: string): string => translateOrRaw(`feedback.stat
 
     <template v-else-if="feedbackData?.data">
       <DetailHero
-        :title="feedbackData.data.title"
+        :title="feedbackData.data.title ?? t('feedback.untitled')"
         :subtitle="feedbackData.data.user?.full_name || t('platform.appFeedbacks.anonymous')"
         :initials="getInitials(feedbackData.data.user?.full_name)"
         :icon="MessageSquare"

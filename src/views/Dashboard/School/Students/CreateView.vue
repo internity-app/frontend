@@ -14,16 +14,13 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { Users, Loader2, Save, X } from '@lucide/vue';
 import type { StudentPayload, StudentStatus } from '@/types/School/Students/student';
-import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 
 const schema = computed(() => z.object({
   username: z.string().min(1, t('schoolPeople.shared.validation.usernameRequired')).max(100, t('schoolPeople.shared.validation.usernameMax')),
@@ -33,7 +30,6 @@ const schema = computed(() => z.object({
   password: z.string().min(1, t('schoolPeople.shared.validation.passwordRequired')).min(8, t('schoolPeople.shared.validation.passwordMin')),
   student_number: z.string().min(1, t('schoolPeople.students.form.validation.nisRequired')).max(50, t('schoolPeople.students.form.validation.nisMax')),
   class_id: canReadClasses.value ? z.number().min(1, t('schoolPeople.students.form.validation.classRequired')) : z.number().optional(),
-  guardian_id: z.number().nullable().optional(),
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
 }));
 
@@ -47,7 +43,6 @@ const { handleSubmit, values } = useZodForm({
     password: '',
     student_number: '',
     class_id: 0,
-    guardian_id: null,
     status: 'Active' as StudentStatus,
   }
 });
@@ -60,12 +55,8 @@ const classFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-const guardianSearch = ref('');
-const guardianFilters = computed<GuardianFilters>(() => ({ per_page: 20, search: guardianSearch.value || undefined }));
-const { data: guardiansData, isFetching: isFetchingGuardians } = canReadGuardians.value ? useGuardiansQuery(guardianFilters) : { data: ref(undefined), isFetching: ref(false) };
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
-const guardianOptions = computed(() => (guardiansData.value?.data?.data ?? []).map((g) => ({ value: g.id, label: g.full_name })));
 
 const onSubmit = handleSubmit((formValues) => {
   const payload: StudentPayload = {
@@ -76,7 +67,6 @@ const onSubmit = handleSubmit((formValues) => {
     student_number: formValues.student_number.trim(),
     class_id: formValues.class_id ?? 0,
     phone_number: formValues.phone_number?.trim() || null,
-    guardian_id: formValues.guardian_id ?? null,
     status: formValues.status ?? null,
   };
 
@@ -138,20 +128,6 @@ const onSubmit = handleSubmit((formValues) => {
             :loading="isFetchingClasses"
             :placeholder="t('schoolPeople.students.form.classPlaceholder')"
             @update:model-value="(val) => { values.class_id = val === null ? 0 : Number(val); }"
-          />
-        </div>
-
-        <div v-if="canReadGuardians" class="space-y-2">
-          <Label>{{ t('schoolPeople.students.form.guardian') }}</Label>
-          <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>
-          <AsyncSelect
-            v-model:search="guardianSearch"
-            :model-value="values.guardian_id ?? null"
-            :options="guardianOptions"
-            :loading="isFetchingGuardians"
-            :placeholder="t('schoolPeople.students.form.guardianPlaceholder')"
-            clearable
-            @update:model-value="(val) => { values.guardian_id = val === null ? null : Number(val); }"
           />
         </div>
 

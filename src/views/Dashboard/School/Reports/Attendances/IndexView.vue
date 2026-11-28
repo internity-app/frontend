@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { toast } from '@/lib/toast';
 import { useI18n } from 'vue-i18n';
 import * as z from 'zod';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -15,6 +16,7 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
+import StudentOptionSelect from '@/components/ui/async-select/StudentOptionSelect.vue';
 import { useAttendanceReportsQuery, useAttendanceReportFilterOptionsQuery } from '@/hooks/School/Reports/Attendances/attendanceReport.queries';
 import ExportDialog from './_components/ExportDialog.vue';
 import { CalendarCheck, Download } from '@lucide/vue';
@@ -47,6 +49,7 @@ const majorId = ref<number | undefined>(undefined);
 const classId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
 const supervisorId = ref<number | undefined>(undefined);
+const studentId = ref<number | undefined>(undefined);
 const startDate = ref('');
 const endDate = ref('');
 
@@ -62,6 +65,10 @@ const dateRangeError = computed(() => {
   return result.success ? '' : result.error.issues[0]?.message ?? '';
 });
 
+watch(dateRangeError, (message) => {
+  if (message) toast.error(message);
+});
+
 const baseFilters = computed<AttendanceReportExportParams>(() => {
   const f: AttendanceReportExportParams = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
@@ -71,6 +78,7 @@ const baseFilters = computed<AttendanceReportExportParams>(() => {
   if (classId.value) f.class_id = classId.value;
   if (companyId.value) f.company_id = companyId.value;
   if (supervisorId.value) f.school_supervisor_id = supervisorId.value;
+  if (studentId.value) f.student_id = studentId.value;
   if (!dateRangeError.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -86,7 +94,6 @@ const queryFilters = computed<AttendanceReportFilters>(() => ({
 
 const optionParams = computed<AttendanceReportFilterOptionsParams>(() => {
   const p: AttendanceReportFilterOptionsParams = {};
-  if (academicYearId.value) p.academic_year_id = academicYearId.value;
   if (majorId.value) p.major_id = majorId.value;
   return p;
 });
@@ -106,6 +113,7 @@ const hasActiveFilters = computed(() =>
   classId.value !== undefined ||
   companyId.value !== undefined ||
   supervisorId.value !== undefined ||
+  studentId.value !== undefined ||
   startDate.value !== '' ||
   endDate.value !== ''
 );
@@ -118,6 +126,7 @@ const handleResetFilters = () => {
   classId.value = undefined;
   companyId.value = undefined;
   supervisorId.value = undefined;
+  studentId.value = undefined;
   startDate.value = '';
   endDate.value = '';
   resetPage();
@@ -140,7 +149,7 @@ const getPlacementLabel = (row: AttendanceReport) => {
 const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: BadgeVariants['variant'] }> = [
   { key: 'present', variant: 'success' },
   { key: 'late', variant: 'warning' },
-  { key: 'compensation', variant: 'secondary' },
+  { key: 'compensation', variant: 'navyOutline' },
   { key: 'sick', variant: 'teal' },
   { key: 'permission', variant: 'teal' },
   { key: 'alfa', variant: 'destructive' },
@@ -173,6 +182,8 @@ const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: Badge
           />
 
           <Input v-model="search" :placeholder="t('schoolReports.shared.searchStudentNis')" @update:model-value="resetPage" />
+
+          <StudentOptionSelect v-model="studentId" :placeholder="t('schoolReports.shared.student')" @update:model-value="resetPage" />
 
           <Select v-if="majors.length" :model-value="majorId ? String(majorId) : 'all'" @update:model-value="handleMajorChange">
             <SelectTrigger class="w-full">
@@ -221,10 +232,6 @@ const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: Badge
             <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
             <DateInput id="attendance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 

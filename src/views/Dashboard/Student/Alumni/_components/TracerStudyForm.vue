@@ -60,11 +60,7 @@ const positionLabel = (status: AlumniCareerStatus) => t(`studentServices.alumni.
 
 const schema = computed(() => {
   const conditionSchema = z.object({
-    career_status: z.enum(['Employed', 'HigherEducation', 'Entrepreneur', 'Other'], {
-      error: (issue) => (issue.input === undefined
-        ? t('studentServices.alumni.form.validation.careerRequired')
-        : t('studentServices.alumni.form.validation.careerRequired')),
-    }),
+    career_status: z.enum(['Employed', 'HigherEducation', 'Entrepreneur', 'Other'], { message: t('studentServices.alumni.form.validation.careerRequired') }),
     institution_name: z.string().max(200, t('studentServices.alumni.form.validation.institutionMax')),
     position_or_major: z.string().max(150, t('studentServices.alumni.form.validation.positionMax')),
     income_range: z.string().max(50, t('studentServices.alumni.form.validation.incomeMax')),

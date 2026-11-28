@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { confirmThen } from '@/lib/confirm';
-import { getInitials } from '@/lib/display';
+import { getGuardianRelationshipLabel, getInitials } from '@/lib/display';
 import PageTabs from '@/components/shared/PageTabs.vue';
 import {
   DetailEmptyState,
@@ -23,12 +23,13 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useStudentGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { useRevokeStudentGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { Users, UserRound, Edit, Ban, GraduationCap, IdCard, Phone, BookOpen, ShieldCheck } from '@lucide/vue';
 import type { Guardian } from '@/types/School/Guardians/guardian';
+import { STUDENT_STATUS_VARIANTS } from '@/types/School/Students/student';
 import type { StudentStatus } from '@/types/School/Students/student';
 
 const { t } = useI18n();
@@ -59,12 +60,6 @@ const tabs = computed(() => [
 ]);
 
 const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.${status}`);
-
-const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
-  Active: 'success',
-  Alumni: 'secondary',
-  Inactive: 'destructive'
-};
 
 const accountStatusText = computed(() => (student.value?.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
 
@@ -105,7 +100,7 @@ const handleRevoke = (guardian: Guardian) => {
         :initials="getInitials(student.full_name)"
       >
         <template #badges>
-          <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
+          <Badge v-if="student.status" :variant="STUDENT_STATUS_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
         </template>
         <template #meta>
           <DetailMetaItem :label="t('schoolPeople.shared.nis')" :value="student.student_number" :icon="IdCard" />
@@ -146,7 +141,7 @@ const handleRevoke = (guardian: Guardian) => {
               <DetailField :label="t('schoolPeople.shared.class')" :value="student.class?.name" />
               <DetailField :label="t('schoolPeople.shared.major')" :value="student.class?.major?.name" />
               <DetailField :label="t('schoolPeople.students.detail.studentStatus')">
-                <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
+                <Badge v-if="student.status" :variant="STUDENT_STATUS_VARIANTS[student.status]">{{ statusLabel(student.status) }}</Badge>
                 <span v-else class="font-normal text-slate-400">-</span>
               </DetailField>
             </DetailFieldGrid>
@@ -183,7 +178,7 @@ const handleRevoke = (guardian: Guardian) => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span class="text-sm">{{ row.relationship || '-' }}</span>
+                    <span class="text-sm">{{ getGuardianRelationshipLabel(row.relationship) }}</span>
                   </TableCell>
                   <TableCell>
                     <span class="text-sm">{{ row.phone_number || '-' }}</span>

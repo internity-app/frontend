@@ -77,8 +77,6 @@
       "actionUrlPlaceholder": "https://...",
       "blockingLabel": "Blocking (Halangi Interaksi)",
       "blockingDescription": "Memblokir seluruh interaksi sistem bagi pengguna biasa hingga pengumuman selesai.",
-      "activeImmediately": "Aktif Langsung",
-      "activeImmediatelyDescription": "Pengumuman langsung aktif dan dipublikasikan secara global saat disimpan.",
       "activeLabel": "Pengumuman Aktif",
       "activeDescription": "Pengumuman tampil kepada pengguna selama berada dalam rentang jadwal. Matikan untuk menyembunyikannya.",
       "validation": {
@@ -108,6 +106,7 @@
       "respond": "Tanggapi",
       "viewDetail": "Lihat Detail",
       "statusRequired": "Status wajib dipilih",
+      "adminNotesMax": "Catatan admin maksimal 5000 karakter",
       "columns": {
         "number": "No",
         "user": "Pengguna",
@@ -184,8 +183,7 @@
     },
     "form": {
       "identity": {
-        "title": "Identitas Rilis",
-        "lockedHint": "Platform, versi, dan build tidak dapat diubah setelah rilis dibuat."
+        "title": "Identitas Rilis"
       },
       "platformLabel": "Platform",
       "platformPlaceholder": "Pilih platform",
@@ -193,12 +191,9 @@
       "versionPlaceholder": "Contoh: 1.4.0",
       "buildNumberLabel": "Build Number",
       "buildNumberPlaceholder": "Contoh: 140",
-      "buildNumberHint": "Angka yang naik pada setiap rilis; dipakai klien untuk menentukan pembaruan.",
       "minBuildLabel": "Build Minimum yang Didukung",
       "minBuildPlaceholder": "Contoh: 120",
-      "minBuildHint": "Klien dengan build lebih rendah dipaksa memperbarui.",
       "releasedAtLabel": "Tanggal Rilis (Opsional)",
-      "releasedAtHint": "Kosongkan untuk memakai waktu saat rilis disimpan.",
       "content": {
         "title": "Konten Rilis"
       },
@@ -207,7 +202,6 @@
       "changelogLabel": "Catatan Rilis",
       "changelogPlaceholder": "Contoh: Perbaikan tampilan jurnal harian",
       "changelogAdd": "Tambah Catatan",
-      "changelogHint": "Satu perubahan per butir, maksimal 500 karakter.",
       "downloadUrlLabel": "URL Unduhan",
       "downloadUrlPlaceholder": "Awali dengan https:// (tautan toko aplikasi atau berkas unduhan)",
       "control": {
@@ -219,8 +213,7 @@
         "statusActive": "Aktif, tampil di catatan rilis",
         "statusInactive": "Nonaktif",
         "blacklistLabel": "Build yang Diblokir (Opsional)",
-        "blacklistPlaceholder": "Contoh: 101, 102",
-        "blacklistHint": "Pisahkan dengan koma. Klien pada build ini selalu dipaksa memperbarui."
+        "blacklistPlaceholder": "Contoh: 101, 102"
       },
       "submitEdit": "Simpan Perubahan",
       "submitCreate": "Simpan Rilis",

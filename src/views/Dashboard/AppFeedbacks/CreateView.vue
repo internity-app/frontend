@@ -27,9 +27,9 @@ const router = useRouter();
 const { t } = useI18n();
 
 const formSchema = computed(() => z.object({
-  title: z.string().min(1, t('feedback.create.validation.titleRequired')).max(255, t('feedback.create.validation.titleMax')),
+  title: z.string().trim().max(255, t('feedback.create.validation.titleMax')),
   category: z.enum(['bug', 'suggestion', 'other']),
-  description: z.string().min(10, t('feedback.create.validation.descriptionMin')).max(5000, t('feedback.create.validation.descriptionMax')),
+  description: z.string().trim().min(1, t('feedback.create.validation.descriptionRequired')).max(5000, t('feedback.create.validation.descriptionMax')),
   attachments: z.array(z.instanceof(File))
     .max(APP_FEEDBACK_MAX_ATTACHMENTS, t('feedback.create.validation.attachmentMax', { max: APP_FEEDBACK_MAX_ATTACHMENTS }))
     .refine((files) => files.every((file) => APP_FEEDBACK_ATTACHMENT_TYPES.includes(file.type)), t('feedback.create.validation.attachmentType'))
@@ -50,7 +50,7 @@ const { mutate: createFeedback, isPending } = useCreateAppFeedbackMutation();
 
 const onSubmit = form.handleSubmit((values) => {
   const payload: StoreAppFeedbackPayload = {
-    title: values.title,
+    title: values.title || undefined,
     category: values.category,
     description: values.description,
     attachments: values.attachments,

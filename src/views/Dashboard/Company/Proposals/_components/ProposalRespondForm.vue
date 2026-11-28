@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { confirmThen } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -53,7 +54,6 @@ const { handleSubmit, resetForm, values } = useZodForm<RespondFormValues>({
 });
 
 const replyLetter = ref<File | null>(null);
-const replyLetterError = ref<string | null>(null);
 
 const answerableKey = computed(() => answerableStudents.value.map((student) => student.id).join(','));
 
@@ -64,7 +64,6 @@ watch(answerableKey, () => {
     },
   });
   replyLetter.value = null;
-  replyLetterError.value = null;
 }, { immediate: true });
 
 const selectDecision = (index: number, decision: ProposalDecision) => {
@@ -73,21 +72,23 @@ const selectDecision = (index: number, decision: ProposalDecision) => {
   row.status = row.status === decision ? '' : decision;
 };
 
+const selectAll = (decision: ProposalDecision) => {
+  values.responses.forEach((row) => { row.status = decision; });
+};
+
 const onReplyLetterPicked = (file: File | null) => {
   if (!file) {
     replyLetter.value = null;
-    replyLetterError.value = null;
     return;
   }
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    replyLetterError.value = t('companyPortal.proposals.respond.validation.replyLetterInvalidFormat');
+    toast.error(t('companyPortal.proposals.respond.validation.replyLetterInvalidFormat'));
     return;
   }
   if (file.size > MAX_LETTER_SIZE) {
-    replyLetterError.value = t('companyPortal.proposals.respond.validation.replyLetterTooLarge');
+    toast.error(t('companyPortal.proposals.respond.validation.replyLetterTooLarge'));
     return;
   }
-  replyLetterError.value = null;
   replyLetter.value = file;
 };
 
@@ -101,7 +102,7 @@ const onSubmit = handleSubmit((formValues) => {
   ));
 
   confirmThen(
-    { title: t('ui.confirm.title'), message: t('companyPortal.proposals.respond.confirm', { count: responses.length }) },
+    { title: t('ui.confirm.title'), message: t('companyPortal.proposals.respond.confirm', { count: responses.length }), variant: 'navy' },
     () => respond({ id: props.proposal.id, payload: { responses, reply_letter_file: replyLetter.value } }),
   );
 });
@@ -123,6 +124,17 @@ const onSubmit = handleSubmit((formValues) => {
       </DetailCallout>
 
       <form v-else class="space-y-6" @submit.prevent="onSubmit">
+        <div v-if="answerableStudents.length > 1" class="flex justify-end gap-2">
+          <Button type="button" size="sm" variant="outline" @click="selectAll('Accepted')">
+            <Check class="w-4 h-4" />
+            {{ t('companyPortal.proposals.respond.acceptAll') }}
+          </Button>
+          <Button type="button" size="sm" variant="outline" @click="selectAll('Rejected')">
+            <X class="w-4 h-4" />
+            {{ t('companyPortal.proposals.respond.rejectAll') }}
+          </Button>
+        </div>
+
         <div class="space-y-3">
           <div
             v-for="(student, index) in answerableStudents"
@@ -185,7 +197,6 @@ const onSubmit = handleSubmit((formValues) => {
             :max-files="1"
             @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
           />
-          <p v-if="replyLetterError" class="text-sm text-destructive">{{ replyLetterError }}</p>
         </div>
 
         <div class="flex justify-end border-t border-slate-100 pt-4">

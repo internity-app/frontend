@@ -11,21 +11,19 @@ import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useUpdateStudentMutation } from '@/hooks/School/Students/student.mutations';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { useGuardiansQuery } from '@/hooks/School/Guardians/guardian.queries';
 import { Users, Loader2, Save, X } from '@lucide/vue';
 import type { UpdateStudentPayload, StudentStatus } from '@/types/School/Students/student';
-import type { GuardianFilters } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const canReadGuardians = computed(() => authStore.hasPermission('guardians:read'));
 const studentId = computed(() => Number(route.params.id));
 
 const schema = computed(() => z.object({
@@ -36,8 +34,8 @@ const schema = computed(() => z.object({
   password: z.string().min(8, t('schoolPeople.shared.validation.passwordMin')).optional().or(z.literal('')),
   student_number: z.string().min(1, t('schoolPeople.students.form.validation.nisRequired')).max(50, t('schoolPeople.students.form.validation.nisMax')),
   class_id: z.number().nullable().optional(),
-  guardian_id: z.number().nullable().optional(),
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
+  is_active: z.boolean(),
 }));
 
 const { handleSubmit, resetForm, values } = useZodForm({
@@ -52,13 +50,9 @@ const classFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-const guardianSearch = ref('');
-const guardianFilters = computed<GuardianFilters>(() => ({ per_page: 20, search: guardianSearch.value || undefined }));
-const { data: guardiansData, isFetching: isFetchingGuardians } = canReadGuardians.value ? useGuardiansQuery(guardianFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: updateStudent, isPending } = useUpdateStudentMutation();
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
-const guardianOptions = computed(() => (guardiansData.value?.data?.data ?? []).map((g) => ({ value: g.id, label: g.full_name })));
 
 watch(studentDetail, (newVal) => {
   if (newVal?.data) {
@@ -71,8 +65,8 @@ watch(studentDetail, (newVal) => {
         phone_number: d.phone_number || null,
         student_number: d.student_number ?? '',
         class_id: d.class?.id ?? null,
-        guardian_id: d.guardian?.id ?? null,
-        status: d.status ?? 'Active',
+        status: d.status,
+        is_active: d.is_active,
         password: ''
       }
     });
@@ -84,10 +78,10 @@ const onSubmit = handleSubmit((formValues) => {
     username: formValues.username.trim(),
     full_name: formValues.full_name.trim(),
     student_number: formValues.student_number.trim(),
+    email: formValues.email?.trim() || null,
     phone_number: formValues.phone_number?.trim() || null,
-    guardian_id: formValues.guardian_id ?? null,
+    is_active: formValues.is_active,
   };
-  if (formValues.email) payload.email = formValues.email.trim();
   if (formValues.password) payload.password = formValues.password;
   if (formValues.class_id) payload.class_id = formValues.class_id;
   if (formValues.status) payload.status = formValues.status;
@@ -110,10 +104,10 @@ const onSubmit = handleSubmit((formValues) => {
     />
 
     <div v-if="isLoadingDetail" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
+    <form v-else-if="studentDetail?.data" @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.shared.nis') }}</Label>
@@ -158,21 +152,6 @@ const onSubmit = handleSubmit((formValues) => {
           />
         </div>
 
-        <div v-if="canReadGuardians" class="space-y-2">
-          <Label>{{ t('schoolPeople.students.form.guardian') }}</Label>
-          <p class="text-xs text-slate-500">{{ t('schoolPeople.students.form.guardianHint') }}</p>
-          <AsyncSelect
-            v-model:search="guardianSearch"
-            :model-value="values.guardian_id ?? null"
-            :options="guardianOptions"
-            :selected-label="studentDetail?.data?.guardian?.full_name"
-            :loading="isFetchingGuardians"
-            :placeholder="t('schoolPeople.students.form.guardianPlaceholder')"
-            clearable
-            @update:model-value="(val) => { values.guardian_id = val === null ? null : Number(val); }"
-          />
-        </div>
-
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.students.form.statusOptional') }}</Label>
           <Select
@@ -189,6 +168,23 @@ const onSubmit = handleSubmit((formValues) => {
             </SelectContent>
           </Select>
         </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.accountStatus') }}</Label>
+          <Select
+            :model-value="values.is_active ? 'active' : 'inactive'"
+            @update:model-value="(val) => { values.is_active = val === 'active'; }"
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">{{ t('schoolPeople.shared.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolPeople.shared.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolPeople.shared.form.accountStatusHint') }}</p>
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">
@@ -203,5 +199,12 @@ const onSubmit = handleSubmit((formValues) => {
         </Button>
       </div>
     </form>
+
+    <DetailEmptyState
+      v-else
+      :icon="Users"
+      :title="t('schoolPeople.students.detail.notFoundTitle')"
+      :description="t('schoolPeople.students.detail.notFoundDescription')"
+    />
   </div>
 </template>

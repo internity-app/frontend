@@ -7,6 +7,7 @@
       "allSchools": "Semua sekolah",
       "view": "Lihat detail"
     },
+    "periodRange": "{start} - {end}",
     "columns": {
       "no": "No",
       "mou": "MoU",
@@ -157,6 +158,8 @@
       "notOpen": "Pengajuan ini tidak dapat dijawab pada statusnya saat ini.",
       "accept": "Terima",
       "reject": "Tolak",
+      "acceptAll": "Terima Semua",
+      "rejectAll": "Tolak Semua",
       "notes": "Catatan (opsional)",
       "notesPlaceholder": "Tambahkan catatan untuk siswa ini",
       "replyLetter": "Surat balasan (opsional)",

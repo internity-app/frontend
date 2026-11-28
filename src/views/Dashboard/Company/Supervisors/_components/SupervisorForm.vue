@@ -43,7 +43,7 @@ const schema = computed(() => z.object({
   email: z.string({ error: t('companyAdmin.supervisors.form.validation.emailRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.emailRequired')).email(t('companyAdmin.supervisors.form.validation.emailInvalid')).max(100, t('companyAdmin.supervisors.form.validation.emailMax')),
   password: z.string().max(255, t('companyAdmin.supervisors.form.validation.passwordTooLong')).optional(),
   position: z.string().max(100, t('companyAdmin.supervisors.form.validation.positionMax')).nullable().optional(),
-  phone: z.string({ error: t('companyAdmin.supervisors.form.validation.phoneRequired') }).trim().min(1, t('companyAdmin.supervisors.form.validation.phoneRequired')).max(30, t('companyAdmin.supervisors.form.validation.phoneMax')),
+  phone: z.string().trim().max(30, t('companyAdmin.supervisors.form.validation.phoneMax')),
   company_branch_ids: z.array(z.number()).min(1, t('companyAdmin.supervisors.form.validation.branchMin')),
 }).superRefine((data, ctx) => {
   if (needsCompanyField.value && !data.company_id) {
@@ -100,7 +100,7 @@ const onSubmit = handleSubmit((formValues) => {
     username: formValues.username.trim(),
     email: formValues.email.trim(),
     position: formValues.position?.trim() || null,
-    phone: formValues.phone.trim(),
+    phone: formValues.phone.trim() || null,
     company_branch_ids: formValues.company_branch_ids,
   };
 

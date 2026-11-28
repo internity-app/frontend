@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateGuardianMutation } from '@/hooks/School/Guardians/guardian.mutations';
 import { UserCheck, Loader2, Save, X } from '@lucide/vue';
+import { GUARDIAN_RELATIONSHIP_OPTIONS } from '@/types/School/Guardians/guardian';
 import type { GuardianPayload } from '@/types/School/Guardians/guardian';
 
 const { t } = useI18n();
@@ -129,9 +130,9 @@ const onSubmit = handleSubmit((formValues) => {
               <SelectValue :placeholder="t('schoolPeople.guardians.form.relationshipPlaceholder')" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Ayah">{{ t('schoolPeople.guardians.form.relationshipFather') }}</SelectItem>
-              <SelectItem value="Ibu">{{ t('schoolPeople.guardians.form.relationshipMother') }}</SelectItem>
-              <SelectItem value="Wali">{{ t('schoolPeople.guardians.form.relationshipOther') }}</SelectItem>
+              <SelectItem v-for="option in GUARDIAN_RELATIONSHIP_OPTIONS" :key="option" :value="option">
+                {{ t(`schoolPeople.guardians.relationship.${option}`) }}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

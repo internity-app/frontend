@@ -15,14 +15,16 @@ import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
+import StudentOptionSelect from '@/components/ui/async-select/StudentOptionSelect.vue';
 import { useDailyReportsQuery, useDailyReportFilterOptionsQuery } from '@/hooks/School/Reports/DailyReports/dailyReport.queries';
-import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
+import { useExportDailyReportsMutation, useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
 import { useAuthStore } from '@/lib/stores/auth';
-import { BookOpen, Download, Eye, FolderArchive, Loader2 } from '@lucide/vue';
+import { BookOpen, Eye, FolderArchive, Loader2 } from '@lucide/vue';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { DailyReport, DailyReportFilters, DailyReportStatus } from '@/types/School/Reports/DailyReports/dailyReport';
 import DailyReportDetailDialog from './_components/DailyReportDetailDialog.vue';
-import ExportDailyReportDialog from './_components/ExportDailyReportDialog.vue';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
+import type { ReportExportFormat } from '@/types/api';
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
@@ -37,7 +39,6 @@ const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:ex
   || authStore.hasPermission('rekap-daily-reports:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
-const showExportDialog = ref(false);
 const showDetailDialog = ref(false);
 const selectedReport = ref<DailyReport | null>(null);
 
@@ -47,6 +48,7 @@ const filters = ref<DailyReportFilters>({
   internship_period_id: undefined,
   major_id: undefined,
   class_id: undefined,
+  student_id: undefined,
   company_id: undefined,
   school_supervisor_id: undefined,
   report_status: undefined,
@@ -80,6 +82,7 @@ const queryFilters = computed(() => {
   if (f.internship_period_id) q.internship_period_id = f.internship_period_id;
   if (f.major_id) q.major_id = f.major_id;
   if (f.class_id) q.class_id = f.class_id;
+  if (f.student_id) q.student_id = f.student_id;
   if (f.company_id) q.company_id = f.company_id;
   if (f.school_supervisor_id) q.school_supervisor_id = f.school_supervisor_id;
   if (f.report_status) q.report_status = f.report_status;
@@ -95,16 +98,20 @@ const handleDownloadZip = () => {
   downloadZip(zipFilters);
 };
 
-const optionParams = ref<{ academic_year_id?: number; major_id?: number }>({});
+const optionParams = computed(() => (filters.value.major_id ? { major_id: filters.value.major_id } : {}));
 const { data, isLoading } = useDailyReportsQuery(queryFilters);
 const items = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
 const canReadFilterOptions = computed(() => authStore.hasPermission('rekap-daily-reports:read'));
 const { data: filterOptions } = canReadFilterOptions.value ? useDailyReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
 
-const visibleClasses = computed(() => {
-  const all = filterOptions.value?.data?.classes || [];
-  return filters.value.major_id ? all.filter((c) => c.major_id === filters.value.major_id) : all;
-});
+const visibleClasses = computed(() => filterOptions.value?.data?.classes || []);
+
+const { mutate: exportReports, isPending: isExporting } = useExportDailyReportsMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  const { page: _page, per_page: _perPage, ...currentFilters } = queryFilters.value;
+  exportReports({ ...currentFilters, format });
+};
 
 const hasActiveFilters = computed(() => {
   const f = filters.value;
@@ -112,6 +119,7 @@ const hasActiveFilters = computed(() => {
     !!f.search?.trim() ||
     f.major_id !== undefined ||
     f.class_id !== undefined ||
+    f.student_id !== undefined ||
     f.company_id !== undefined ||
     f.school_supervisor_id !== undefined ||
     f.report_status !== undefined ||
@@ -127,6 +135,7 @@ const handleResetFilters = () => {
     internship_period_id: undefined,
     major_id: undefined,
     class_id: undefined,
+    student_id: undefined,
     company_id: undefined,
     school_supervisor_id: undefined,
     report_status: undefined,
@@ -164,9 +173,7 @@ const statusLabel = (status: DailyReportStatus): string => {
           <FolderArchive v-else class="w-4 h-4" />
           {{ t('schoolReports.dailyReports.downloadZip') }}
         </Button>
-        <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
-          <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
-        </Button>
+        <ExportFormatMenu v-if="canExport" :label="t('schoolReports.shared.export')" :loading="isExporting" @select="handleExport" />
       </template>
     </PageHeader>
 
@@ -209,6 +216,8 @@ const statusLabel = (status: DailyReportStatus): string => {
               </SelectItem>
             </SelectContent>
           </Select>
+
+          <StudentOptionSelect v-model="filters.student_id" :placeholder="t('schoolReports.shared.student')" @update:model-value="resetPage" />
 
           <PlacementOptionSelect
             v-model="filters.school_supervisor_id"
@@ -333,6 +342,5 @@ const statusLabel = (status: DailyReportStatus): string => {
     </div>
 
     <DailyReportDetailDialog v-model:open="showDetailDialog" :report="selectedReport" />
-    <ExportDailyReportDialog v-model:open="showExportDialog" :filters="queryFilters" />
   </div>
 </template>

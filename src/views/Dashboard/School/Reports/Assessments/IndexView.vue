@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
+import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { formatScore } from '@/lib/display';
+import { formatScore, getPlacementStatusLabel } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -16,17 +17,22 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
+import StudentOptionSelect from '@/components/ui/async-select/StudentOptionSelect.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
+import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
+import type { PlacementStatus } from '@/types/School/Placements/placement';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import {
   useAssessmentReportQuery,
   useAssessmentPredicateOptionsQuery,
 } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
-import { useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
-import ExportAssessmentDialog from './_components/ExportAssessmentDialog.vue';
+import { useExportAssessmentReportMutation, useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { ClipboardCheck, Download, Eye } from '@lucide/vue';
+import type { ReportExportFormat } from '@/types/api';
 import { useAuthStore } from '@/lib/stores/auth';
 import type { MajorFilters } from '@/types/School/Majors/major';
 import {
@@ -51,7 +57,6 @@ const canExport = computed(() => authStore.hasPermission('school-assessments:exp
 const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
-const showExportDialog = ref(false);
 
 const filters = ref<AssessmentReportFilters>({
   search: '',
@@ -60,6 +65,9 @@ const filters = ref<AssessmentReportFilters>({
   internship_period_id: undefined,
   company_id: undefined,
   school_supervisor_id: undefined,
+  company_branch_id: undefined,
+  student_id: undefined,
+  status: undefined,
   evaluation_status: undefined,
   predicate: undefined,
   sort_by: 'latest',
@@ -74,8 +82,11 @@ const parseScore = (value: string): number | undefined => {
   return Number.isFinite(num) ? num : undefined;
 };
 
-const minScore = computed(() => parseScore(minScoreInput.value));
-const maxScore = computed(() => parseScore(maxScoreInput.value));
+const debouncedMinScore = useDebounce(minScoreInput, 400);
+const debouncedMaxScore = useDebounce(maxScoreInput, 400);
+const debouncedPredicate = useDebounce(computed(() => filters.value.predicate ?? ''), 400);
+const minScore = computed(() => parseScore(debouncedMinScore.value));
+const maxScore = computed(() => parseScore(debouncedMaxScore.value));
 
 const scoreError = computed(() => {
   const min = minScore.value;
@@ -89,6 +100,10 @@ const scoreError = computed(() => {
   return null;
 });
 
+watch(scoreError, (message) => {
+  if (message) toast.error(message);
+});
+
 const activeFilters = computed<AssessmentExportParams>(() => {
   const f: AssessmentExportParams = {};
   const v = filters.value;
@@ -98,8 +113,11 @@ const activeFilters = computed<AssessmentExportParams>(() => {
   if (v.internship_period_id) f.internship_period_id = v.internship_period_id;
   if (v.company_id) f.company_id = v.company_id;
   if (v.school_supervisor_id) f.school_supervisor_id = v.school_supervisor_id;
+  if (v.company_branch_id) f.company_branch_id = v.company_branch_id;
+  if (v.student_id) f.student_id = v.student_id;
+  if (v.status) f.status = v.status;
   if (v.evaluation_status) f.evaluation_status = v.evaluation_status;
-  if (v.predicate?.trim()) f.predicate = v.predicate.trim();
+  if (debouncedPredicate.value.trim()) f.predicate = debouncedPredicate.value.trim();
   if (v.sort_by) f.sort_by = v.sort_by;
   if (!scoreError.value) {
     if (minScore.value !== undefined) f.min_score = minScore.value;
@@ -137,7 +155,27 @@ const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: major
 const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const { data: gradeRulesData } = canReadGradeRules.value ? useAssessmentPredicateOptionsQuery() : { data: ref(undefined) };
+const companyIdRef = computed(() => filters.value.company_id ?? 0);
+const { data: companyDetail, isFetching: isFetchingBranches } = authStore.hasPermission('companies:read')
+  ? useCompanyDetailQuery(companyIdRef)
+  : { data: ref(undefined), isFetching: ref(false) };
+const branchOptions = computed(() => (companyDetail.value?.data?.branches ?? []).map((b) => ({ value: b.id, label: b.name })));
+const branchSearch = ref('');
+const visibleBranchOptions = computed(() => {
+  const keyword = branchSearch.value.trim().toLowerCase();
+  return keyword ? branchOptions.value.filter((o) => o.label.toLowerCase().includes(keyword)) : branchOptions.value;
+});
+
+const handleCompanyChange = () => {
+  filters.value.company_branch_id = undefined;
+  resetPage();
+};
 const { mutate: exportStudentSummary, isPending: isExportingSummary } = useExportStudentSummaryMutation();
+const { mutate: exportReport, isPending: isExporting } = useExportAssessmentReportMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  exportReport({ ...activeFilters.value, format });
+};
 
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
@@ -162,6 +200,9 @@ const handleResetFilters = () => {
     internship_period_id: undefined,
     company_id: undefined,
     school_supervisor_id: undefined,
+    company_branch_id: undefined,
+    student_id: undefined,
+    status: undefined,
     evaluation_status: undefined,
     predicate: undefined,
     sort_by: 'latest',
@@ -193,9 +234,7 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
       :icon="ClipboardCheck"
     >
       <template #action>
-        <Button v-if="canExport" variant="gradientTeal" :disabled="!!scoreError" @click="showExportDialog = true">
-          <Download class="w-4 h-4 " /> {{ t('schoolReports.shared.export') }}
-        </Button>
+        <ExportFormatMenu v-if="canExport" :label="t('schoolReports.shared.export')" :loading="isExporting" :disabled="!!scoreError" @select="handleExport" />
       </template>
     </PageHeader>
 
@@ -215,6 +254,8 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
             :placeholder="t('schoolReports.shared.searchStudentNis')"
             @update:model-value="resetPage"
           />
+
+          <StudentOptionSelect v-model="filters.student_id" :placeholder="t('schoolReports.shared.student')" @update:model-value="resetPage" />
 
           <AsyncSelect
             v-if="canReadClasses"
@@ -249,8 +290,30 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
             v-model="filters.company_id"
             kind="company"
             :placeholder="t('schoolReports.shared.company')"
-            @update:model-value="resetPage"
+            @update:model-value="handleCompanyChange"
           />
+
+          <AsyncSelect
+            v-if="filters.company_id"
+            v-model:search="branchSearch"
+            :model-value="filters.company_branch_id ?? null"
+            :options="visibleBranchOptions"
+            :loading="isFetchingBranches"
+            :placeholder="t('schoolReports.shared.branch')"
+            clearable
+            @update:model-value="(v) => { filters.company_branch_id = v === null ? undefined : Number(v); resetPage(); }"
+          />
+
+          <Select
+            :model-value="filters.status ?? 'all'"
+            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : (v as PlacementStatus); resetPage(); }"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
+            </SelectContent>
+          </Select>
 
           <Select
             :model-value="filters.evaluation_status ?? 'all'"
@@ -313,10 +376,6 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
               </SelectItem>
             </SelectContent>
           </Select>
-
-          <template #messages>
-            <p v-if="scoreError" class="text-sm text-red-600">{{ scoreError }}</p>
-          </template>
         </FilterContainer>
       </div>
 
@@ -374,7 +433,7 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
                 <TableCell>
                   <Badge
                     v-if="row.evaluation_status"
-                    :variant="ASSESSMENT_EVALUATION_VARIANTS[row.evaluation_status ?? 'ungraded'] ?? 'secondary'"
+                    :variant="ASSESSMENT_EVALUATION_VARIANTS[row.evaluation_status ?? 'ungraded'] ?? 'outline'"
                   >
                     {{ evaluationStatusLabel(row.evaluation_status) }}
                   </Badge>
@@ -423,6 +482,5 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
       />
     </div>
 
-    <ExportAssessmentDialog v-model:open="showExportDialog" :filters="activeFilters" />
   </div>
 </template>

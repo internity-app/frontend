@@ -38,7 +38,7 @@ import type { SchoolClass } from '@/types/School/Classes/schoolClass';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
@@ -107,14 +107,18 @@ const openCreate = () => {
 };
 
 const openEdit = (item: SchoolClass) => {
+  if (editingId.value === item.id && isDetailError.value) refetchDetail();
   editingId.value = item.id;
   isPrefilled.value = false;
   isModalOpen.value = true;
 };
 
 const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useSchoolClassDetailQuery(editingId);
+const { data: detailData, isFetching: isFetchingDetail, isError: isDetailError, refetch: refetchDetail } = useSchoolClassDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
+watch(() => isDetailError.value && !isFetchingDetail.value, (failed) => {
+  if (failed && isLoadingDetail.value) isModalOpen.value = false;
+});
 watchEffect(() => {
   const item = detailData.value?.data;
   if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== editingId.value) return;
@@ -125,6 +129,11 @@ watchEffect(() => {
     homeroom_teacher_id: item.homeroom_teacher ? String(item.homeroom_teacher.id) : 'none',
   } });
   isPrefilled.value = true;
+});
+
+const majorLabel = computed(() => {
+  const major = detailData.value?.data?.major;
+  return major ? `${major.name} (${major.code})` : '';
 });
 
 const homeroomLabel = computed(() => {
@@ -264,6 +273,7 @@ const handleDelete = (id: number) => {
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
       />
     </div>
 
@@ -276,7 +286,7 @@ const handleDelete = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
+        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-internity" /></div>
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="cl-major">{{ t('schoolAcademic.classesConfig.classes.form.major') }} <span class="text-red-500">*</span></Label>
@@ -284,7 +294,7 @@ const handleDelete = (id: number) => {
               v-model:search="majorSearch"
               :model-value="values.major_id ? Number(values.major_id) : null"
               :options="majorOptions"
-              :selected-label="detailData?.data?.major?.name"
+              :selected-label="majorLabel"
               :loading="isFetchingMajors"
               :placeholder="t('schoolAcademic.classesConfig.classes.form.majorPlaceholder')"
               @update:model-value="(val) => (values.major_id = val === null ? '' : String(val))"

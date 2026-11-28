@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -64,9 +64,12 @@ const placementFilters = computed<PlacementOptionFilters>(() => {
 });
 const canReadPlacements = authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read');
 const { data: placementOptionsData, isFetching: isFetchingPlacements } = canReadPlacements ? usePlacementOptionsQuery(placementFilters) : { data: ref(undefined), isFetching: ref(false) };
+const placementLabel = (placement: SchedulePlacement) => (placement.internship_period
+  ? t('companyAdmin.studentSchedules.index.placementOption', { student: placement.student?.full_name || '-', period: placement.internship_period.name })
+  : placement.student?.full_name || '-');
 const placementOptions = computed(() => (placementOptionsData.value?.data?.data ?? []).map((placement) => ({
   value: placement.id,
-  label: placement.student?.full_name || '-',
+  label: placementLabel(placement),
 })));
 
 const { data: placementDetailData } = canReadPlacements ? usePlacementDetailQuery(selectedPlacementId) : { data: ref(undefined) };
@@ -80,6 +83,11 @@ const scheduleDays = computed(() => scheduleData.value?.data?.days ?? []);
 const totalWorkingDays = computed(() => scheduleData.value?.data?.total_working_days ?? 0);
 
 const hasActiveFilters = computed(() => companyId.value !== undefined);
+
+watch(periodId, (_next, previous) => {
+  if (previous !== undefined) selectedPlacementId.value = null;
+});
+watch(companyId, () => { selectedPlacementId.value = null; });
 
 const handleResetFilters = () => {
   academicYearId.value = undefined;
@@ -123,6 +131,9 @@ const goNextMonth = () => {
 
 const handleSelectDay = (day: StudentScheduleDay) => {
   if (!selectedPlacementId.value) return;
+  const placement = selectedPlacement.value;
+  if (placement?.start_date && day.date < placement.start_date) return;
+  if (placement?.end_date && day.date > placement.end_date) return;
   router.push({
     name: 'company.student-schedules.override',
     params: { placementId: selectedPlacementId.value },

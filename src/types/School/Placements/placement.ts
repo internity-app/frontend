@@ -65,8 +65,6 @@ export interface PlacementFilters {
   student_id?: number;
 }
 
-export const FINALIZABLE_STATUS_OPTIONS: PlacementStatus[] = ['Active'];
-
 export interface PlacementPayload {
   internship_period_id: number;
   student_id: number;
@@ -106,12 +104,11 @@ export interface PlacementBulkPayload {
 export interface PickedStudent {
   id: number;
   label: string;
-  majorId?: number | null;
 }
 
 export interface FormOptions {
   internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;
-  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null }>;
+  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null; active_placements_count: number }>;
   companies: Array<{ id: number; name: string }>;
   supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
   work_schedules: Array<{ id: number; name: string; work_start_time: string; work_end_time: string }>;
@@ -157,6 +154,8 @@ export interface PlacementExportParams {
   class_id?: number;
   major_id?: number;
   company_id?: number;
+  status?: string;
+  school_supervisor_id?: number;
   academic_year_id?: number;
   search?: string;
 }

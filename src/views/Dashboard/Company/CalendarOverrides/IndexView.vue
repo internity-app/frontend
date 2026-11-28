@@ -2,7 +2,8 @@
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { intlLocale } from '@/lib/locale';
+import { formatDate } from '@/lib/date';
+import { getDurationDays } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { confirmThen } from '@/lib/confirm';
@@ -45,7 +46,7 @@ const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.h
 const showBranchFilter = computed(() => authStore.hasPermission('company-branches:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -59,7 +60,7 @@ const branchFilters = computed<BranchFilters>(() => {
   if (companyId.value) f.company_id = companyId.value;
   return f;
 });
-const { data: branchesData, isFetching: isFetchingBranches } = showBranchFilter.value ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, showBranchFilter);
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<CalendarOverrideFilters>(() => {
@@ -101,30 +102,21 @@ const handleTypeChange = (value: unknown) => {
   resetPage();
 };
 
+function formatRange(item: CalendarOverride) {
+  return item.start_date === item.end_date
+    ? formatDate(item.start_date)
+    : t('companyOps.calendarOverrides.index.dateRangeFormat', {
+      start: formatDate(item.start_date),
+      end: formatDate(item.end_date),
+    });
+}
+
 const handleDelete = (item: CalendarOverride) => {
   confirmThen({
     title: t('companyOps.calendarOverrides.index.deleteTitle'),
     message: t('companyOps.calendarOverrides.index.deleteMessage', { branch: item.branch_name ?? '', range: formatRange(item) })
   }, () => deleteOverride(item.id));
 };
-
-const MS_PER_DAY = 86400000;
-
-const parseDate = (value: string) => {
-  const [year, month, day] = value.split('-').map(Number);
-  return Date.UTC(year, month - 1, day);
-};
-
-const formatDate = (value: string) =>
-  new Date(parseDate(value)).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
-const dayCount = (item: CalendarOverride) => Math.round((parseDate(item.end_date) - parseDate(item.start_date)) / MS_PER_DAY) + 1;
-
-function formatRange(item: CalendarOverride) {
-  return item.start_date === item.end_date
-    ? formatDate(item.start_date)
-    : `${formatDate(item.start_date)} - ${formatDate(item.end_date)}`;
-}
 </script>
 
 <template>
@@ -200,7 +192,7 @@ function formatRange(item: CalendarOverride) {
                 <TableCell>
                   <div class="flex flex-col">
                     <span class="text-sm text-slate-700">{{ formatRange(row) }}</span>
-                    <span class="text-xs text-slate-500">{{ t('companyOps.shared.daysCount', { count: dayCount(row) }) }}</span>
+                    <span class="text-xs text-slate-500">{{ t('companyOps.shared.daysCount', { count: getDurationDays(row.start_date, row.end_date) ?? 1 }) }}</span>
                   </div>
                 </TableCell>
                 <TableCell>

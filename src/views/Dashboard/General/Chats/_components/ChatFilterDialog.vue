@@ -30,7 +30,7 @@ const { t } = useI18n();
 
 const isOpen = computed(() => props.open);
 const roomFilters = ref({ filter: 'all' as const });
-const { data: roomsData } = useChatRoomsInfiniteQuery(roomFilters, isOpen);
+const { data: roomsData, hasNextPage: hasMoreRooms, isFetchingNextPage: isFetchingMoreRooms, fetchNextPage: fetchMoreRooms } = useChatRoomsInfiniteQuery(roomFilters, isOpen);
 const { data: filtersData } = useChatFiltersQuery();
 
 const rooms = computed(() => flattenChatRooms(roomsData.value));
@@ -144,6 +144,10 @@ const handleDelete = (filter: ChatFilter) => {
             >
               <span class="truncate">{{ room.name }}</span>
               <Check v-if="form.values.room_ids?.includes(room.id)" class="size-4 text-teal-internity" />
+            </Button>
+            <Button v-if="hasMoreRooms" type="button" variant="outline" size="sm" class="w-full" :disabled="isFetchingMoreRooms" @click="fetchMoreRooms()">
+              <Loader2 v-if="isFetchingMoreRooms" class="w-4 h-4 animate-spin" />
+              {{ t('chats.index.loadMore') }}
             </Button>
           </div>
         </div>

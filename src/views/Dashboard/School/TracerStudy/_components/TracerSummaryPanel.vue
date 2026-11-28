@@ -23,7 +23,7 @@ const statusRows = computed<SummaryRow[]>(() => [
   { key: 'employed', label: t('schoolPeople.tracerStudy.careerStatus.Employed'), variant: 'success' },
   { key: 'higher_education', label: t('schoolPeople.tracerStudy.careerStatus.HigherEducation'), variant: 'teal' },
   { key: 'entrepreneur', label: t('schoolPeople.tracerStudy.careerStatus.Entrepreneur'), variant: 'navy' },
-  { key: 'other', label: t('schoolPeople.tracerStudy.careerStatus.Other'), variant: 'secondary' },
+  { key: 'other', label: t('schoolPeople.tracerStudy.careerStatus.Other'), variant: 'outline' },
 ]);
 
 const highlightRows = computed<SummaryRow[]>(() => [
@@ -93,5 +93,9 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
       <span class="text-sm text-slate-700">{{ t('schoolPeople.tracerStudy.summary.averageWaiting') }}</span>
       <Badge variant="outline">{{ waitingLabel }}</Badge>
     </div>
+  </div>
+
+  <div v-else class="bg-white rounded-md border border-slate-200 p-6 text-sm text-slate-500">
+    {{ t('schoolPeople.tracerStudy.summary.unavailable') }}
   </div>
 </template>

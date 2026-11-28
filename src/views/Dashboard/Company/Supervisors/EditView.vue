@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import SupervisorForm from './_components/SupervisorForm.vue';
 import type { SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 import { useSupervisorDetailQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
@@ -35,16 +36,23 @@ const handleSubmit = (payload: SupervisorFormPayload) => {
       :icon="UserCog"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <SupervisorForm
-      v-else
+      v-else-if="detailData?.data"
       :key="detailData.data.id"
       :supervisor="detailData.data"
       :is-pending="isPending"
       @submit="handleSubmit"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="UserCog"
+      :title="t('companyAdmin.supervisors.edit.notFoundTitle')"
+      :description="t('companyAdmin.supervisors.edit.notFoundDescription')"
     />
   </div>
 </template>

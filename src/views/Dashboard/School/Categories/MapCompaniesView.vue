@@ -122,22 +122,20 @@ const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 const goToCategories = () => router.push({ name: 'school.categories' });
 
-const onSubmit = handleSubmit(async (formValues) => {
+const onSubmit = handleSubmit((formValues) => {
   if (formValues.company_ids.length === 1) {
-    try {
-      await mapCompanyMutation.mutateAsync({
-        companyId: formValues.company_ids[0],
-        payload: { category_ids: formValues.category_ids },
-      });
-      goToCategories();
-    } catch (error) {
-    }
+    mapCompanyMutation.mutate(
+      { companyId: formValues.company_ids[0], payload: { category_ids: formValues.category_ids } },
+      { onSuccess: goToCategories },
+    );
     return;
   }
 
   confirmThen({
     title: t('schoolAcademic.categories.mapCompanies.bulkConfirm.title'),
     message: t('schoolAcademic.categories.mapCompanies.bulkConfirm.message', { count: formValues.company_ids.length }),
+    confirmText: t('schoolAcademic.categories.mapCompanies.submit'),
+    variant: 'navy',
   }, () => bulkMapMutation.mutate(
     { company_ids: formValues.company_ids, category_ids: formValues.category_ids },
     {
@@ -186,7 +184,7 @@ const onSubmit = handleSubmit(async (formValues) => {
             :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')"
           />
           <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-            <input v-model="onlyUnmapped" type="checkbox" class="size-4 accent-teal-600 cursor-pointer" :disabled="isSaving" />
+            <input v-model="onlyUnmapped" type="checkbox" class="size-4 accent-teal-internity cursor-pointer" :disabled="isSaving" />
             {{ t('schoolAcademic.categories.mapCompanies.onlyUnmapped') }}
           </label>
           <p v-if="pickedCompanies.length > 1" class="text-xs text-amber-700">{{ t('schoolAcademic.categories.mapCompanies.bulkNote') }}</p>

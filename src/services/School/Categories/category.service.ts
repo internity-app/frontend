@@ -8,11 +8,6 @@ export const CategoryService = {
     return response.data;
   },
 
-  async getCategoryById(id: number) {
-    const response = await api.get<ApiResponse<Category>>(`v1/school/categories/${id}`);
-    return response.data;
-  },
-
   async createCategory(payload: CreateCategoryPayload) {
     const response = await api.post<ApiResponse<Category>>('v1/school/categories', payload);
     return response.data;

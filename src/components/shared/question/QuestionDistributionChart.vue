@@ -7,6 +7,7 @@ import BaseChart from '@/components/ui/chart/BaseChart.vue';
 import { ChartColumn, Table2 } from '@lucide/vue';
 import { intlLocale } from '@/lib/locale';
 import { barOption, lineOption, CHART_COLORS } from '@/lib/chart';
+import { SCALE_VALUES, optionLetter } from '@/lib/domain/question';
 
 const props = defineProps<{
   type: 'Scale' | 'Options';
@@ -17,11 +18,9 @@ const props = defineProps<{
 
 const { t, te } = useI18n();
 
-const SCALE_VALUES = ['1', '2', '3', '4', '5'];
 
 const showTable = ref(false);
 
-const optionLetter = (index: number) => String.fromCharCode(65 + (index % 26));
 const scaleText = (value: string) => (te(`ui.question.scale.${value}`) ? t(`ui.question.scale.${value}`) : null);
 
 interface ChartRow {

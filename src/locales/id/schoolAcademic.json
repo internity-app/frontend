@@ -248,12 +248,12 @@
       "predicatePlaceholder": "Contoh: A, B+, Sangat Kompeten...",
       "minScore": "Skor Minimal",
       "maxScore": "Skor Maksimal",
+      "maxScoreHint": "Gunakan 2 desimal agar bersambung dengan aturan berikutnya, misalnya 59,99 jika aturan berikutnya mulai dari 60.",
       "description": "Deskripsi (Opsional)",
       "descriptionPlaceholder": "Penjelasan tambahan predikat..."
     },
     "validation": {
       "predicateRequired": "Predikat wajib diisi",
-      "predicateRequiredExample": "Predikat wajib diisi (misal: A, B, Sangat Baik)",
       "predicateMax": "Predikat maksimal 50 karakter",
       "minScoreRequired": "Skor minimal wajib diisi",
       "minScoreNumber": "Skor minimal harus berupa angka",
@@ -316,6 +316,7 @@
       "rowTotal": "Total: {count} baris",
       "rowSuccess": "Sukses: {count}",
       "rowFailed": "Gagal: {count}",
+      "rowSkipped": "Dilewati: {count}",
       "viewLog": "Lihat Log",
       "cancel": "Batalkan Impor",
       "cancelConfirm": {

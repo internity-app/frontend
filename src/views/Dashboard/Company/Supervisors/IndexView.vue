@@ -92,7 +92,7 @@ const handleDelete = (supervisor: Supervisor) => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" @update:model-value="resetPage" />
+          <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" />
 
           <AsyncSelect
             v-if="showCompanyFilter"
@@ -140,7 +140,7 @@ const handleDelete = (supervisor: Supervisor) => {
                 </TableCell>
                 <TableCell>
                   <div v-if="row.company_branches.length" class="flex flex-wrap gap-1">
-                    <Badge v-for="b in row.company_branches" :key="b.id" variant="secondary">{{ b.name }}</Badge>
+                    <Badge v-for="b in row.company_branches" :key="b.id" variant="tealOutline">{{ b.name }}</Badge>
                   </div>
                   <span v-else class="text-sm text-slate-500">-</span>
                 </TableCell>
@@ -149,7 +149,7 @@ const handleDelete = (supervisor: Supervisor) => {
                   <span v-else class="text-sm text-slate-400">-</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ row.is_active ? t('companyAdmin.supervisors.index.active') : t('companyAdmin.supervisors.index.inactive') }}
                   </Badge>
                 </TableCell>

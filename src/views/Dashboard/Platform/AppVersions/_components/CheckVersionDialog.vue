@@ -110,7 +110,7 @@ const verdict = computed<Verdict | null>(() => {
       </form>
 
       <div v-if="isFetching" class="flex justify-center py-4">
-        <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+        <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
       </div>
 
       <div v-else-if="result && verdict" class="rounded-md border border-slate-200 bg-slate-50 p-4 space-y-3">

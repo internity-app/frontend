@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import { confirmThen } from '@/lib/confirm';
+import { toLocalDate } from '@/lib/date';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
@@ -41,10 +43,14 @@ const typeText = (value: string, field: 'label' | 'description') => {
 const branchSearch = ref('');
 const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
 const authStore = useAuthStore();
-const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
+const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
+const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
 const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => {
   const companyName = authStore.isCompanyUser ? null : b.company?.name ?? null;
-  return { value: b.id, label: companyName ? `${b.name} - ${companyName}` : b.name };
+  return {
+    value: b.id,
+    label: companyName ? t('companyOps.shared.branchWithCompany', { branch: b.name, company: companyName }) : b.name,
+  };
 }));
 
 const schema = computed(() => z.object({
@@ -83,13 +89,28 @@ const { handleSubmit, values } = useZodForm<CalendarOverrideFormValues>({
 const onSubmit = handleSubmit((formValues) => {
   if (!formValues.company_branch_id) return;
 
-  emit('submit', {
+  const payload: CalendarOverridePayload = {
     company_branch_id: formValues.company_branch_id,
     start_date: formValues.start_date,
     end_date: formValues.end_date,
     override_type: formValues.override_type,
     notes: formValues.notes?.trim() || null,
-  });
+  };
+
+  if (payload.override_type === 'Holiday' && payload.start_date <= toLocalDate()) {
+    confirmThen(
+      {
+        title: t('companyOps.calendarOverrides.form.pastHolidayConfirmTitle'),
+        message: t('companyOps.calendarOverrides.form.pastHolidayConfirmMessage'),
+        confirmText: t('companyOps.shared.saveData'),
+        variant: 'navy',
+      },
+      () => emit('submit', payload)
+    );
+    return;
+  }
+
+  emit('submit', payload);
 });
 </script>
 

@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
+import { toast } from '@/lib/toast';
 import { formatDateLong } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
@@ -42,7 +43,9 @@ const studentId = ref<number | null>(null);
 const studentSearch = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('guidanceJournal.filters.dateRangeError')));
+watch(isDateRangeValid, (valid) => {
+  if (!valid) toast.error(t('guidanceJournal.filters.dateRangeError'));
+});
 
 const queryFilters = computed<SchoolGuidanceEntryFilters>(() => {
   const f: SchoolGuidanceEntryFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -160,10 +163,6 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
             <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
             <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 

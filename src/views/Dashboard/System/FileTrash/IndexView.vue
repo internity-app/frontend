@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
+import { formatFileSize } from '@/lib/file';
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
@@ -60,21 +61,13 @@ const handleResetFilters = () => {
 };
 
 const handleRestore = (id: number) => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmRestore') }, () => restoreFile(id));
+  confirmThen({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmRestore'), variant: 'navy' }, () => restoreFile(id));
 };
 
 const handleForceDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('system.fileTrash.confirmForceDelete') }, () => forceDeleteFile(id));
 };
 
-function formatBytes(bytes: number, decimals = 2) {
-  if (!+bytes) return `0 ${t('system.fileTrash.bytes')}`;
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = [t('system.fileTrash.bytes'), 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
-}
 </script>
 
 <template>
@@ -88,7 +81,9 @@ function formatBytes(bytes: number, decimals = 2) {
     <div class="bg-amber-50/50 rounded-md border border-amber-100 p-4 text-sm text-amber-800 flex items-start gap-3 mb-4">
       <AlertTriangle class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
       <div>
-        <h4 class="font-bold text-amber-900 mb-1">{{ t('system.fileTrash.retentionTitle') }}</h4>
+        <h4 class="font-bold text-amber-900 mb-1">
+          {{ t('system.fileTrash.retentionTitleGeneric') }}
+        </h4>
         <p>{{ t('system.fileTrash.retentionDescription') }}</p>
       </div>
     </div>
@@ -140,7 +135,7 @@ function formatBytes(bytes: number, decimals = 2) {
                 <TableCell>
                   <div class="flex flex-col">
                     <span class="max-w-48 truncate font-bold text-navy-internity md:max-w-xs" :title="row.file_name">{{ row.file_name }}</span>
-                    <span class="text-xs text-slate-500">{{ formatBytes(row.file_size) }} &bull; {{ row.mime_type }}</span>
+                    <span class="text-xs text-slate-500">{{ formatFileSize(row.file_size) }} &bull; {{ row.mime_type }}</span>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -150,7 +145,7 @@ function formatBytes(bytes: number, decimals = 2) {
                   <span class="text-sm text-slate-600">{{ formatDate(row.deleted_at) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.days_remaining < 7 ? 'destructive' : 'secondary'">
+                  <Badge variant="outline">
                     {{ t('system.fileTrash.daysLeft', { days: row.days_remaining }) }}
                   </Badge>
                 </TableCell>
@@ -164,7 +159,7 @@ function formatBytes(bytes: number, decimals = 2) {
                       :disabled="isRestoring || isForceDeleting"
                       @click="handleRestore(row.id)"
                     >
-                      <RotateCcw class="w-4 h-4 text-teal-600" />
+                      <RotateCcw class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canForceDelete"

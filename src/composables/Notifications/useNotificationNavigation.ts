@@ -32,7 +32,7 @@ export const useNotificationNavigation = () => {
     }
 
     if (type === 'announcement' || data.announcement_id) {
-      router.push({ name: 'announcements.public' });
+      router.push({ name: 'announcements.public', query: data.announcement_id ? { id: String(data.announcement_id) } : undefined });
       return;
     }
 

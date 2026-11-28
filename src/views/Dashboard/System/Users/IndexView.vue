@@ -38,7 +38,7 @@ const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(aut
 const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
 
 const isMutableUser = (user: User) => authStore.user?.role_type === 'admin' || user.role_type !== 'company';
-const isSelectableUser = (user: User) => user.id !== authStore.user?.id;
+const isSelectableUser = (user: User) => user.id !== authStore.user?.id && isMutableUser(user);
 
 const suspendTarget = ref<User | null>(null);
 const showSuspendDialog = ref(false);
@@ -91,7 +91,7 @@ const openBulkSuspend = () => {
 
 const handleBulkUnsuspend = () => {
   confirmThen(
-    { title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.bulkUnsuspendMessage', { count: selectedIds.value.length }) },
+    { title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.bulkUnsuspendMessage', { count: selectedIds.value.length }), confirmText: t('system.users.index.unsuspendTitle'), variant: 'navy' },
     () => bulkUnsuspend({ user_ids: selectedIds.value }, { onSuccess: (res) => showResultIfSkipped(res.data) })
   );
 };
@@ -120,7 +120,7 @@ const openSuspendDialog = (user: User) => {
 };
 
 const handleUnsuspend = (user: User) => {
-  confirmThen({ title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.unsuspendMessage', { name: user.full_name }) }, () => unsuspendUser(user.id));
+  confirmThen({ title: t('system.users.index.unsuspendTitle'), message: t('system.users.index.unsuspendMessage', { name: user.full_name }), confirmText: t('system.users.index.unsuspendTitle'), variant: 'navy' }, () => unsuspendUser(user.id));
 };
 </script>
 
@@ -198,7 +198,7 @@ const handleUnsuspend = (user: User) => {
               <TableHead v-if="canSuspend" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allUsersSelected"
                   :indeterminate="someUsersSelected"
                   :disabled="selectableUserIds.length === 0"
@@ -221,7 +221,7 @@ const handleUnsuspend = (user: User) => {
                   <input
                     v-if="isSelectableUser(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -267,7 +267,7 @@ const handleUnsuspend = (user: User) => {
                 </TableCell>
                 <TableCell>
                   <div class="flex gap-2">
-                    <template v-if="canSuspend && row.id !== authStore.user?.id">
+                    <template v-if="canSuspend && isSelectableUser(row)">
                       <Button
                         v-if="row.is_suspended"
                         variant="outline"
@@ -276,7 +276,7 @@ const handleUnsuspend = (user: User) => {
                         :disabled="isUnsuspending"
                         @click="handleUnsuspend(row)"
                       >
-                        <CheckCircle class="w-4 h-4 text-teal-600" />
+                        <CheckCircle class="w-4 h-4 text-teal-internity" />
                       </Button>
                       <Button
                         v-else

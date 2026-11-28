@@ -34,7 +34,7 @@ const onSubmit = (payload: LetterNumberingFormatPayload) => {
     />
 
     <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <LetterNumberingForm v-else :format="detailData.data" :is-pending="isPending" @submit="onSubmit" />

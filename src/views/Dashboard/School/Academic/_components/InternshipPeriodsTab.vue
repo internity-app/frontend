@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { ref, computed, toRef, watch, watchEffect } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
@@ -23,7 +23,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
-import { useInternshipPeriodsQuery, useAcademicYearsListQuery, useInternshipPeriodDetailQuery } from '@/hooks/School/Academic/academic.queries';
+import { useInternshipPeriodsQuery, useAcademicYearsListQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateInternshipPeriodMutation,
   useUpdateInternshipPeriodMutation,
@@ -33,7 +33,7 @@ import type { InternshipPeriod, CreateInternshipPeriodPayload, AcademicYearFilte
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
@@ -94,18 +94,11 @@ const openCreate = () => {
   isModalOpen.value = true;
 };
 
+const editingYearName = ref('');
+
 const openEdit = (item: InternshipPeriod) => {
   editingId.value = item.id;
-  isPrefilled.value = false;
-  isModalOpen.value = true;
-};
-
-const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useInternshipPeriodDetailQuery(editingId);
-const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
-watchEffect(() => {
-  const item = detailData.value?.data;
-  if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== editingId.value) return;
+  editingYearName.value = item.academic_year?.name ?? '';
   resetForm({ values: {
     academic_year_id: item.academic_year ? String(item.academic_year.id) : '',
     name: item.name,
@@ -113,8 +106,8 @@ watchEffect(() => {
     end_date: item.end_date.slice(0, 10),
     is_active: item.is_active,
   } });
-  isPrefilled.value = true;
-});
+  isModalOpen.value = true;
+};
 
 const handleSubmit = submitForm((formValues) => {
   const payload: CreateInternshipPeriodPayload = {
@@ -242,6 +235,7 @@ const handleDelete = (id: number) => {
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
       />
     </div>
 
@@ -254,15 +248,14 @@ const handleDelete = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
-        <form v-else @submit.prevent="handleSubmit" class="space-y-4">
+        <form @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="ip-ay">{{ t('schoolAcademic.academic.periods.form.academicYear') }} <span class="text-red-500">*</span></Label>
             <AsyncSelect
               v-model:search="academicYearSearch"
               :model-value="values.academic_year_id ? Number(values.academic_year_id) : null"
               :options="academicYearOptions"
-              :selected-label="detailData?.data?.academic_year?.name"
+              :selected-label="editingYearName"
               :loading="isFetchingAcademicYears"
               :placeholder="t('schoolAcademic.academic.periods.form.academicYearPlaceholder')"
               @update:model-value="(val) => (values.academic_year_id = val === null ? '' : String(val))"

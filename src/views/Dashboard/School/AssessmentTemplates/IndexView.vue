@@ -18,7 +18,7 @@ import {
 import { useAssessmentTemplatesQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { useDeleteAssessmentTemplateMutation, useUpdateAssessmentTemplateMutation } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.mutations';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardList, Plus, Edit, Trash2, Power } from '@lucide/vue';
+import { ClipboardList, Plus, Edit, Trash2, Ban, CheckCircle } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { ASSESSOR_MODES, type AssessmentTemplate, type AssessmentTemplateFilters, type AssessorMode } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
@@ -165,10 +165,10 @@ const targetLabel = (isAll: boolean, targetItems: Array<{ name: string }> | unde
                   <span class="text-sm">{{ targetLabel(row.is_all_companies, row.companies, 'assessment.templates.index.allCompanies') }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{{ t('assessment.templates.index.componentsCount', { count: row.components?.length ?? 0 }) }}</Badge>
+                  <Badge variant="outline">{{ t('assessment.templates.index.componentsCount', { count: row.components?.length ?? 0 }) }}</Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ t(`assessment.templates.status.${row.is_active ? 'active' : 'inactive'}`) }}
                   </Badge>
                 </TableCell>
@@ -176,13 +176,15 @@ const targetLabel = (isAll: boolean, targetItems: Array<{ name: string }> | unde
                   <div class="flex gap-2">
                     <Button
                       v-if="canUpdate"
-                      variant="outline"
+                      :variant="row.is_active ? 'destructive' : 'outline'"
                       size="icon"
                       :title="t(row.is_active ? 'assessment.templates.index.deactivate' : 'assessment.templates.index.activate')"
+                      :aria-label="t(row.is_active ? 'assessment.templates.index.deactivate' : 'assessment.templates.index.activate')"
                       :disabled="isUpdating"
                       @click="updateTemplate({ id: row.id, payload: { is_active: !row.is_active } })"
                     >
-                      <Power :class="row.is_active ? 'w-4 h-4 text-teal-600' : 'w-4 h-4 text-slate-500'" />
+                      <Ban v-if="row.is_active" class="w-4 h-4" />
+                      <CheckCircle v-else class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canUpdate"

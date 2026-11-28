@@ -19,8 +19,8 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 
 const headerActions = computed<DashboardAction[]>(() => [
-  { label: t('menu.items.companyReportAttendances'), icon: ClipboardList, to: '/dashboard/company/reports/attendances', visible: authStore.hasPermission('rekap-attendances:read') },
-  { label: t('menu.items.companyReportDailyReports'), icon: BookOpenCheck, to: '/dashboard/company/reports/daily-reports', visible: authStore.hasPermission('rekap-daily-reports:read') },
+  { label: t('menu.items.companyReportAttendances'), icon: ClipboardList, to: '/dashboard/company/reports/attendances', visible: authStore.hasRoleType('Company') && authStore.hasPermission('rekap-attendances:read') },
+  { label: t('menu.items.companyReportDailyReports'), icon: BookOpenCheck, to: '/dashboard/company/reports/daily-reports', visible: authStore.hasRoleType('Company') && authStore.hasPermission('rekap-daily-reports:read') },
 ]);
 
 const kpis = computed<KpiItem[]>(() => [

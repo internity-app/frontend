@@ -3,11 +3,11 @@ import type { Category } from '@/types/School/Categories/category';
 
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
 
-export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
+export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'outline' }> = {
   Active: { variant: 'success' },
   Pending: { variant: 'warning' },
   Expired: { variant: 'destructive' },
-  Suspended: { variant: 'secondary' },
+  Suspended: { variant: 'outline' },
 };
 
 export interface Company {
@@ -40,6 +40,7 @@ export type CompanyFilters = {
   partnership_status?: PartnershipStatus;
   category_id?: number;
   has_categories?: boolean;
+  major_id?: number;
   scope?: 'all';
 };
 

@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DetailEmptyState } from '@/components/ui/detail';
 import { useSupervisorDetailQuery } from '@/hooks/School/Supervisors/supervisor.queries';
 import { useUpdateSupervisorMutation } from '@/hooks/School/Supervisors/supervisor.mutations';
 import { UsersRound, Loader2, Save, X } from '@lucide/vue';
@@ -26,6 +28,7 @@ const schema = computed(() => z.object({
   email: z.string().email(t('schoolPeople.shared.validation.emailInvalid')).max(150, t('schoolPeople.shared.validation.emailMax')).optional().or(z.literal('')),
   phone_number: z.string().max(30, t('schoolPeople.shared.validation.phoneMax')).nullable().optional(),
   password: z.string().min(8, t('schoolPeople.shared.validation.passwordMin')).optional().or(z.literal('')),
+  is_active: z.boolean(),
 }));
 
 const { handleSubmit, resetForm, values } = useZodForm({
@@ -45,6 +48,7 @@ watch(detailData, (newVal) => {
         full_name: d.full_name || '',
         email: d.email || '',
         phone_number: d.phone_number || null,
+        is_active: d.is_active,
         password: ''
       }
     });
@@ -56,9 +60,10 @@ const onSubmit = handleSubmit((formValues) => {
     employee_number: formValues.employee_number.trim(),
     full_name: formValues.full_name.trim(),
     username: formValues.username.trim(),
+    email: formValues.email?.trim() || null,
     phone_number: formValues.phone_number?.trim() || null,
+    is_active: formValues.is_active,
   };
-  if (formValues.email) payload.email = formValues.email.trim();
   if (formValues.password) payload.password = formValues.password;
 
   updateSupervisor({ id: supervisorId.value, payload }, {
@@ -79,10 +84,10 @@ const onSubmit = handleSubmit((formValues) => {
     />
 
     <div v-if="isLoadingDetail" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
+    <form v-else-if="detailData?.data" @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.shared.nip') }}</Label>
@@ -113,6 +118,23 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('schoolPeople.shared.form.newPasswordOptional') }}</Label>
           <PasswordInput v-model="values.password" :placeholder="t('schoolPeople.supervisors.form.passwordKeepPlaceholder')" />
         </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.shared.form.accountStatus') }}</Label>
+          <Select
+            :model-value="values.is_active ? 'active' : 'inactive'"
+            @update:model-value="(val) => { values.is_active = val === 'active'; }"
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">{{ t('schoolPeople.shared.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('schoolPeople.shared.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p class="text-xs text-slate-500">{{ t('schoolPeople.shared.form.accountStatusHint') }}</p>
+        </div>
       </div>
 
       <div class="pt-4 flex justify-end gap-3">
@@ -127,5 +149,12 @@ const onSubmit = handleSubmit((formValues) => {
         </Button>
       </div>
     </form>
+
+    <DetailEmptyState
+      v-else
+      :icon="UsersRound"
+      :title="t('schoolPeople.supervisors.form.notFoundTitle')"
+      :description="t('schoolPeople.supervisors.form.notFoundDescription')"
+    />
   </div>
 </template>

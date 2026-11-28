@@ -29,8 +29,8 @@ const trendTotals = computed(() =>
 );
 
 const headerActions = computed<DashboardAction[]>(() => [
-  { label: t('menu.items.reportAttendances'), icon: ClipboardList, to: '/dashboard/school/reports/attendances', visible: authStore.hasPermission('rekap-attendances:read') },
-  { label: t('menu.items.reportDailyReports'), icon: BookOpenCheck, to: '/dashboard/school/reports/daily-reports', visible: authStore.hasPermission('rekap-daily-reports:read') },
+  { label: t('menu.items.reportAttendances'), icon: ClipboardList, to: '/dashboard/school/reports/attendances', visible: authStore.hasRoleType('School') && authStore.hasPermission('rekap-attendances:read') },
+  { label: t('menu.items.reportDailyReports'), icon: BookOpenCheck, to: '/dashboard/school/reports/daily-reports', visible: authStore.hasRoleType('School') && authStore.hasPermission('rekap-daily-reports:read') },
 ]);
 
 const kpis = computed<KpiItem[]>(() => [

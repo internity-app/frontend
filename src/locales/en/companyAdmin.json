@@ -1,8 +1,8 @@
 {
   "certificates": {
     "status": {
-      "Draft": "Draft (Not Yet Signed)",
-      "Active": "Active (Signed)",
+      "Draft": "Draft",
+      "Active": "Active",
       "Revoked": "Revoked"
     },
     "index": {
@@ -36,9 +36,11 @@
     "upload": {
       "title": "Upload Industry Certificate",
       "description": "Select an internship student, then upload the company's certificate in PDF format. Each student can only have one industry certificate.",
+      "placementStatus": "Placement Status",
       "placementLabel": "Student / Internship Placement",
       "selectStudent": "Select Student",
       "mainBranch": "Main Location",
+      "placementOption": "{student} - {branch}",
       "fileLabel": "Certificate File (PDF)",
       "fileHint": "PDF format, maximum size 5 MB.",
       "numberLabel": "Certificate Number",
@@ -122,7 +124,8 @@
       "emptyTitle": "Select a student to view the schedule calendar",
       "emptyDescription": "Search and select a student in the filter above to display their monthly work schedule.",
       "selectedStudent": "Selected student",
-      "placementNumber": "Placement #{id}"
+      "placementNumber": "Placement #{id}",
+      "placementOption": "{student} ({period})"
     },
     "override": {
       "title": "Student Schedule Override",
@@ -211,7 +214,9 @@
     },
     "edit": {
       "title": "Edit Industry Internship Supervisor",
-      "subtitle": "Update account data and supervised locations."
+      "subtitle": "Update account data and supervised locations.",
+      "notFoundTitle": "Supervisor not found",
+      "notFoundDescription": "This supervisor is not available or has been deleted."
     },
     "form": {
       "accountInfo": "Account Information",
@@ -228,7 +233,7 @@
       "passwordEditHint": "Leave blank if you do not want to change the password.",
       "position": "Position (Optional)",
       "positionPlaceholder": "Example: Production Supervisor",
-      "phone": "Phone Number",
+      "phone": "Phone Number (Optional)",
       "phonePlaceholder": "08xxxxxxxxxx",
       "branchesTitle": "Supervised Locations",
       "loadingBranches": "Loading locations...",
@@ -246,7 +251,6 @@
         "emailMax": "Email must be at most 100 characters",
         "passwordTooLong": "Password is too long",
         "positionMax": "Position must be at most 100 characters",
-        "phoneRequired": "Phone number is required",
         "phoneMax": "Phone number must be at most 30 characters",
         "branchMin": "Select at least 1 location",
         "companyRequired": "Company is required",

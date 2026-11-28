@@ -12,6 +12,7 @@ import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
@@ -31,11 +32,13 @@ const canDelete = computed(() => authStore.hasPermission('school-work-schedules:
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const debouncedSearch = useDebounce(search, 400);
-watch(debouncedSearch, resetPage);
+const status = ref<'all' | 'active' | 'inactive'>('all');
+watch([debouncedSearch, status], resetPage);
 
 const queryFilters = computed<SchoolWorkScheduleFilters>(() => {
   const f: SchoolWorkScheduleFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
+  if (status.value !== 'all') f.is_active = status.value === 'active';
   return f;
 });
 
@@ -43,10 +46,11 @@ const { data, isLoading } = useSchoolWorkSchedulesQuery(queryFilters);
 const { mutate: deleteSchedule, isPending: isDeleting } = useDeleteSchoolWorkScheduleMutation();
 const items = computed<SchoolWorkSchedule[]>(() => data.value?.data?.data ?? []);
 
-const hasActiveFilters = computed(() => search.value.trim() !== '');
+const hasActiveFilters = computed(() => search.value.trim() !== '' || status.value !== 'all');
 
 const handleResetFilters = () => {
   search.value = '';
+  status.value = 'all';
   resetPage();
 };
 
@@ -75,7 +79,17 @@ const handleDelete = (schedule: SchoolWorkSchedule) => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" @update:model-value="resetPage" />
+          <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" />
+          <Select v-model="status">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('companyOps.shared.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('companyOps.shared.allStatuses') }}</SelectItem>
+              <SelectItem value="active">{{ t('companyOps.shared.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('companyOps.shared.inactive') }}</SelectItem>
+            </SelectContent>
+          </Select>
         </FilterContainer>
       </div>
 
@@ -117,7 +131,7 @@ const handleDelete = (schedule: SchoolWorkSchedule) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ row.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive') }}
                   </Badge>
                 </TableCell>

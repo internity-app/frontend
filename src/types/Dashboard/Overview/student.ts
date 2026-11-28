@@ -41,7 +41,7 @@ export interface TodayAttendance {
   schedule_date: string;
   placement_type: string | null;
   work_schedule: TodayWorkSchedule | null;
-  attendance: { attendance_status: string } | null;
+  attendance: { attendance_status: string; check_in_at: string | null; check_out_at: string | null } | null;
 }
 
 export interface StudentSnapshot {

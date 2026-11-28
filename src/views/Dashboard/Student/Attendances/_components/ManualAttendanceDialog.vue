@@ -139,7 +139,7 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div class="space-y-2">
           <Label>{{ t('studentAttendance.attendances.manualDialog.date') }}</Label>
-          <DateInput v-model="values.date" :max="todayString" class="w-full" />
+          <DateInput v-model="values.date" class="w-full" />
           <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.manualDialog.dateHint') }}</p>
         </div>
 

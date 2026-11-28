@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Badge } from '@/components/ui/badge';
 import AssessmentScoreNode from '@/components/shared/assessment/AssessmentScoreNode.vue';
 import { editableLeafIds, sideScore, type ScoreMap } from '@/lib/domain/assessment';
-import { getScoreVariant } from '@/lib/display';
+import { formatScore, getScoreVariant } from '@/lib/display';
 import type { AssessmentComponent, AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const props = defineProps<{
@@ -14,6 +14,8 @@ const props = defineProps<{
   stored: ScoreMap;
   showOriginal?: boolean;
   originals?: ScoreMap;
+  lockedIds?: number[];
+  summary?: { school: number | null; company: number | null; total: number | null };
 }>();
 
 const emit = defineEmits<{
@@ -22,7 +24,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const editableIds = computed(() => new Set(editableLeafIds(props.components, props.editableSides)));
+const editableIds = computed(() => new Set(
+  editableLeafIds(props.components, props.editableSides).filter((id) => !props.lockedIds?.includes(id))
+));
 
 const effective = computed<ScoreMap>(() => {
   const result: ScoreMap = { ...props.stored };
@@ -32,12 +36,10 @@ const effective = computed<ScoreMap>(() => {
   return result;
 });
 
-const formatScore = (value: number | null | undefined) => (value === null || value === undefined ? '-' : value.toFixed(2));
-
-const totalScore = computed(() => sideScore(props.components, effective.value));
+const totalScore = computed(() => (props.summary ? props.summary.total : sideScore(props.components, effective.value)));
 const sideScores = computed(() => (['school', 'company'] as AssessorSide[])
   .filter((side) => props.components.some((component) => component.assessor === side))
-  .map((side) => ({ side, score: sideScore(props.components, effective.value, side) })));
+  .map((side) => ({ side, score: props.summary ? props.summary[side] : sideScore(props.components, effective.value, side) })));
 </script>
 
 <template>

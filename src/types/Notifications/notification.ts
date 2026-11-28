@@ -25,8 +25,21 @@ export interface BulkDeleteNotificationsPayload {
   clear_read?: boolean;
 }
 
+export const NOTIFICATION_TYPES = [
+  'Attendance',
+  'AttendanceReminder',
+  'DailyReport',
+  'DailyReportReminder',
+  'Leave',
+  'Announcement',
+  'Chat',
+  'General',
+] as const;
+
 export interface NotificationFilters {
   page?: number;
   per_page?: number;
   is_read?: boolean;
+  type?: string;
+  search?: string;
 }

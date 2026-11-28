@@ -8,6 +8,7 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useBulkSelection } from '@/composables/Common/useBulkSelection';
 import { confirmThen } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import BulkActionBar from '@/components/shared/BulkActionBar.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
@@ -15,7 +16,6 @@ import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/shared/PlacementFilter.vue';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
-import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -26,14 +26,15 @@ import {
 } from '@/components/ui/table';
 import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import { useDeleteStudentDailyReportMutation, useExportStudentDailyReportsPdfMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
+import { useExportDailyReportsMutation, useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
+import type { ReportExportFormat } from '@/types/api';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
-import ExportDailyReportDialog from '@/views/Dashboard/School/Reports/DailyReports/_components/ExportDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
 } from '@/lib/display';
-import { BookOpen, Download, FileDown, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
+import { BookOpen, FileDown, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportExportPdfParams, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
@@ -51,7 +52,6 @@ const canVerify = computed(() => authStore.hasPermission('validate-daily-reports
 
 const canExport = computed(() => authStore.hasPermission('daily-reports:read'));
 const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('daily-reports:export'));
-const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -64,7 +64,9 @@ const startDate = ref('');
 const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentJournal.dailyReports.index.dateRangeError')));
+watch(isDateRangeValid, (valid) => {
+  if (!valid) toast.error(t('studentJournal.dailyReports.index.dateRangeError'));
+});
 
 const queryFilters = computed<DailyReportFilters>(() => {
   const f: DailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -102,6 +104,11 @@ const pdfParams = computed<DailyReportExportPdfParams>(() => {
 });
 
 const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
+const { mutate: exportReports, isPending: isExporting } = useExportDailyReportsMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  exportReports({ ...exportFilters.value, format });
+};
 const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentDailyReportsPdfMutation();
 
 const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
@@ -182,11 +189,7 @@ const handleDelete = (report: DailyReport) => {
   }, () => deleteReport(report.id));
 };
 
-const { options: completedPlacements } = canReadPlacementOptions.value
-  ? useOwnActivePlacementsQuery(['Completed'])
-  : { options: computed<ActivePlacementOption[]>(() => []) };
-const isLocked = (report: DailyReport) =>
-  report.report_status === 'Approved' || completedPlacements.value.some((option) => option.placementId === report.internship_placement_id);
+const isLocked = (report: DailyReport) => report.report_status === 'Approved';
 
 const isOwnReport = (report: DailyReport) => !!report.nis && report.nis === authStore.user?.profile?.nis;
 const canModify = (report: DailyReport) =>
@@ -210,9 +213,7 @@ const canModify = (report: DailyReport) =>
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}
           </Button>
-          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
-            <Download class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.export') }}
-          </Button>
+          <ExportFormatMenu v-if="canExport" :label="t('studentJournal.dailyReports.index.export')" :loading="isExporting" @select="handleExport" />
           <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
             <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
             <FileDown v-else class="w-4 h-4" />
@@ -268,9 +269,6 @@ const canModify = (report: DailyReport) =>
             <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
             <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 
@@ -281,7 +279,7 @@ const canModify = (report: DailyReport) =>
               <TableHead v-if="canVerify" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -305,7 +303,7 @@ const canModify = (report: DailyReport) =>
                   <input
                     v-if="isSelectableReport(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -362,7 +360,7 @@ const canModify = (report: DailyReport) =>
                       :title="t('studentJournal.dailyReports.index.actions.verify')"
                       @click="openVerify(row)"
                     >
-                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                      <CheckCircle class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canUpdate && canModify(row)"
@@ -417,6 +415,5 @@ const canModify = (report: DailyReport) =>
       :title="t('ui.bulk.verifyResultTitle')"
       :result="bulkResult"
     />
-    <ExportDailyReportDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
   </div>
 </template>

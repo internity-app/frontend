@@ -8,6 +8,7 @@ import type { ReportExportFormat } from '@/types/api';
 defineProps<{
   label: string;
   loading?: boolean;
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -22,7 +23,7 @@ const FORMATS: ReportExportFormat[] = ['xlsx', 'pdf'];
 <template>
   <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
-      <Button type="button" variant="gradientTeal" :disabled="loading">
+      <Button type="button" variant="gradientTeal" :disabled="loading || disabled">
         <Loader2 v-if="loading" class="w-4 h-4 animate-spin" />
         <Download v-else class="w-4 h-4" />
         {{ label }}

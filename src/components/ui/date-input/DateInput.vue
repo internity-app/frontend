@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs } from 'vue';
+import { computed, ref, useAttrs, watch } from 'vue';
 import type { HTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -22,6 +22,7 @@ import {
   PopoverRoot,
   PopoverTrigger,
 } from 'reka-ui';
+import { CalendarDateTime } from '@internationalized/date';
 import type { DateValue } from '@internationalized/date';
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
@@ -76,8 +77,29 @@ const handleCalendarPick = (picked: DateValue | undefined) => {
   if (!picked) return;
   const next = props.withTime ? mergeDateWithTime(picked, value.value) : picked;
   emit('update:modelValue', formatDateInput(next, props.withTime));
-  isCalendarOpen.value = false;
+  if (!props.withTime) isCalendarOpen.value = false;
 };
+
+const padTime = (unit: number) => String(unit).padStart(2, '0');
+const hours = Array.from({ length: 24 }, (_, hour) => hour);
+const minutes = Array.from({ length: 60 }, (_, minute) => minute);
+const hourValue = computed(() => (value.value && 'hour' in value.value ? value.value.hour : 0));
+const minuteValue = computed(() => (value.value && 'minute' in value.value ? value.value.minute : 0));
+
+const handleTimeChange = (hour: number, minute: number) => {
+  if (!value.value) return;
+  const { year, month, day } = value.value;
+  emit('update:modelValue', formatDateInput(new CalendarDateTime(year, month, day, hour, minute), true));
+};
+
+const timePanel = ref<HTMLElement | null>(null);
+
+watch(timePanel, (panel) => {
+  panel?.querySelectorAll<HTMLElement>('[data-time-list]').forEach((list) => {
+    const selected = list.querySelector<HTMLElement>('[data-selected]');
+    if (selected) list.scrollTop = selected.offsetTop - (list.clientHeight - selected.clientHeight) / 2;
+  });
+}, { flush: 'post' });
 
 const handleFocusOut = (event: FocusEvent) => {
   const root = event.currentTarget;
@@ -118,7 +140,7 @@ const handleFocusOut = (event: FocusEvent) => {
           :part="item.part"
           :class="item.part === 'literal'
             ? 'px-0.5 text-slate-400'
-            : 'rounded px-0.5 outline-none focus:bg-slate-100 data-placeholder:text-slate-400'"
+            : 'rounded px-0.5 outline-none focus:bg-teal-internity focus:text-white focus:data-placeholder:text-white data-placeholder:text-slate-400'"
         >
           {{ item.value }}
         </DateFieldInput>
@@ -179,6 +201,48 @@ const handleFocusOut = (event: FocusEvent) => {
               </CalendarGridBody>
             </CalendarGrid>
           </CalendarRoot>
+
+          <div v-if="withTime" ref="timePanel" class="mt-3 space-y-3 border-t border-slate-100 pt-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-500">{{ t('ui.dateInput.hour') }}</p>
+                <div data-time-list class="relative flex max-h-32 flex-col gap-0.5 overflow-y-auto rounded-md border border-slate-200 p-1">
+                  <button
+                    v-for="hour in hours"
+                    :key="hour"
+                    type="button"
+                    :disabled="!value"
+                    :data-selected="hour === hourValue ? '' : undefined"
+                    :aria-pressed="hour === hourValue"
+                    class="cursor-pointer rounded px-2 py-1 text-sm hover:bg-slate-100 data-selected:bg-navy-internity data-selected:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    @click="handleTimeChange(hour, minuteValue)"
+                  >
+                    {{ padTime(hour) }}
+                  </button>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-500">{{ t('ui.dateInput.minute') }}</p>
+                <div data-time-list class="relative flex max-h-32 flex-col gap-0.5 overflow-y-auto rounded-md border border-slate-200 p-1">
+                  <button
+                    v-for="minute in minutes"
+                    :key="minute"
+                    type="button"
+                    :disabled="!value"
+                    :data-selected="minute === minuteValue ? '' : undefined"
+                    :aria-pressed="minute === minuteValue"
+                    class="cursor-pointer rounded px-2 py-1 text-sm hover:bg-slate-100 data-selected:bg-navy-internity data-selected:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    @click="handleTimeChange(hourValue, minute)"
+                  >
+                    {{ padTime(minute) }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <Button type="button" size="sm" variant="navy" class="w-full" @click="isCalendarOpen = false">
+              {{ t('ui.dateInput.done') }}
+            </Button>
+          </div>
         </PopoverContent>
       </PopoverPortal>
     </PopoverRoot>

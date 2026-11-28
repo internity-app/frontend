@@ -66,7 +66,7 @@ const typeSummary = computed(() =>
           <CircleCheck class="size-3" />
           {{ t('schoolFeedback.feedbacks.fill.index.filledBefore') }}
         </Badge>
-        <Badge v-else variant="secondary">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
+        <Badge v-else variant="warningSoft">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
       </template>
     </div>
 

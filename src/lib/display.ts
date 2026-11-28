@@ -48,14 +48,30 @@ const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
 };
 
 export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>
-  ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'secondary';
+  ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'outline';
 
 export const getRoleTypeLabel = (roleType: string | null | undefined): string => {
   const key = `common.roleType.${roleType?.toLowerCase() ?? ''}`;
   return i18n.global.te(key) ? i18n.global.t(key) : roleType ?? '-';
 };
 
-export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => {
+export const getAttendanceLabel = (section: string, value: string): string => {
+  const key = `studentAttendance.attendances.${section}.${value}`;
+  return i18n.global.te(key) ? i18n.global.t(key) : value;
+};
+
+export const getCoachingCategoryLabel = (value: string): string => {
+  const key = `schoolFeedback.coachingMonitoring.category.${value}`;
+  return i18n.global.te(key) ? i18n.global.t(key) : value;
+};
+
+export const getGuardianRelationshipLabel =(relationship: string | null | undefined): string => {
+  if (!relationship) return '-';
+  const key = `schoolPeople.guardians.relationship.${relationship}`;
+  return i18n.global.te(key) ? i18n.global.t(key) : relationship;
+};
+
+export const getPlacementStatusVariant =(status: PlacementStatus): BadgeVariants['variant'] => {
   switch (status) {
     case 'Active': return 'success';
     case 'Pending': return 'warning';
@@ -63,7 +79,7 @@ export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariant
     case 'Cancelled': return 'destructive';
     case 'Dropped': return 'destructive';
     case 'Draft':
-    default: return 'secondary';
+    default: return 'navyOutline';
   }
 };
 
@@ -88,8 +104,6 @@ export const getPlacementLocation = (placement: Placement): { title: string; sub
         title: placement.school_name || t('schoolPlacement.placements.location.schoolTitle'),
         subtitle: t('schoolPlacement.placements.location.schoolSubtitle')
       };
-    default:
-      return { title: placement.company?.name || '-', subtitle: '' };
   }
 };
 
@@ -150,17 +164,16 @@ export const COACHING_MONITORING_CATEGORY_BADGE: Record<CoachingMonitoringCatego
   Pengantaran: { variant: 'success', icon: LogIn },
   Monitoring: { variant: 'teal', icon: Eye },
   Pembinaan: { variant: 'navy', icon: Users },
-  Penjemputan: { variant: 'success', icon: LogOut },
+  Penjemputan: { variant: 'warning', icon: LogOut },
 };
 
 export const getDailyReportStatusVariant = (status: DailyReportStatus | null): BadgeVariants['variant'] => {
   switch (status) {
     case 'Approved': return 'success';
     case 'Submitted': return 'warning';
-    case 'Revision': return 'warning';
+    case 'Revision': return 'tealOutline';
     case 'Rejected': return 'destructive';
-    case 'Draft':
-    default: return 'secondary';
+    default: return 'navyOutline';
   }
 };
 

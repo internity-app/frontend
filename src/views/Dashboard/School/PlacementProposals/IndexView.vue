@@ -50,6 +50,7 @@ const queryFilters = computed(() => {
   if (filters.value.company_id) f.company_id = filters.value.company_id;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
+  if (filters.value.sent_to_company) f.sent_to_company = true;
   return f;
 });
 
@@ -63,11 +64,12 @@ const hasActiveFilters = computed(() => (
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
   filters.value.status !== undefined ||
   filters.value.company_id !== undefined ||
-  filters.value.major_id !== undefined
+  filters.value.major_id !== undefined ||
+  !!filters.value.sent_to_company
 ));
 
 const handleResetFilters = () => {
-  filters.value = { search: '', status: undefined, company_id: undefined, major_id: undefined, internship_period_id: undefined };
+  filters.value = { search: '', status: undefined, company_id: undefined, major_id: undefined, internship_period_id: undefined, sent_to_company: undefined };
   academicYearId.value = undefined;
   resetPagination();
 };
@@ -119,6 +121,19 @@ const dispositionCount = (row: PlacementProposal, status: string) =>
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allStatuses') }}</SelectItem>
               <SelectItem v-for="st in PROPOSAL_STATUS_OPTIONS" :key="st" :value="st">{{ statusLabel(st) }}</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            :model-value="filters.sent_to_company ? 'sent' : 'all'"
+            @update:model-value="(v) => { filters.sent_to_company = v === 'sent' ? true : undefined; resetPage(); }"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPlacement.proposals.index.allSentStates')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.proposals.index.allSentStates') }}</SelectItem>
+              <SelectItem value="sent">{{ t('schoolPlacement.proposals.index.sentToCompany') }}</SelectItem>
             </SelectContent>
           </Select>
 

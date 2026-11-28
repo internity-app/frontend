@@ -36,7 +36,9 @@
   },
   "edit": {
     "title": "Ubah Asuransi Kesehatan",
-    "subtitle": "Perbarui data asuransi kesehatan Anda."
+    "subtitle": "Perbarui data asuransi kesehatan Anda.",
+    "notFoundTitle": "Asuransi tidak ditemukan",
+    "notFoundDescription": "Data asuransi ini tidak tersedia atau sudah dihapus."
   },
   "form": {
     "detailsTitle": "Data Asuransi",

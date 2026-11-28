@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { componentScore, type ScoreMap } from '@/lib/domain/assessment';
-import { getScoreVariant } from '@/lib/display';
+import { formatScore, getScoreVariant } from '@/lib/display';
 import { ASSESSOR_SIDE_VARIANTS, type AssessmentComponent } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 defineProps<{
@@ -24,7 +24,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const formatScore = (value: number | null | undefined) => (value === null || value === undefined ? '-' : value.toFixed(2));
 const handleInput = (componentId: number, value: string | number) => {
   emit('updateScore', componentId, value === '' ? undefined : Number(value));
 };
@@ -39,7 +38,7 @@ const handleInput = (componentId: number, value: string | number) => {
       </div>
       <div class="flex items-center gap-2">
         <Badge v-if="depth === 1" :variant="ASSESSOR_SIDE_VARIANTS[component.assessor]">{{ t(`assessment.assessor.${component.assessor}`) }}</Badge>
-        <Badge v-if="component.children.length > 0" variant="secondary">
+        <Badge v-if="component.children.length > 0" variant="navyOutline">
           {{ t('assessment.score.componentScore', { score: formatScore(componentScore(component, effective)) }) }}
         </Badge>
       </div>

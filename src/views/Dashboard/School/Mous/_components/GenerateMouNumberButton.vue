@@ -6,6 +6,11 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { useGenerateLetterNumberMutation } from '@/hooks/School/LetterNumbering/letterNumbering.mutations';
 import { Hash, Loader2 } from '@lucide/vue';
 
+const props = defineProps<{
+  referenceDate?: string | null;
+  disabled?: boolean;
+}>();
+
 const emit = defineEmits<{
   (e: 'generated', letterNumber: string): void;
 }>();
@@ -18,13 +23,13 @@ const canGenerate = computed(() => authStore.hasPermission('letter-numbering-for
 
 const { mutate, isPending } = useGenerateLetterNumberMutation();
 
-const generate = () => mutate({ document_type: 'mou' }, {
+const generate = () => mutate({ document_type: 'mou', reference_date: props.referenceDate || undefined }, {
   onSuccess: (res) => emit('generated', res.data.letter_number),
 });
 </script>
 
 <template>
-  <Button v-if="canGenerate" type="button" variant="outline" :disabled="isPending" @click="generate">
+  <Button v-if="canGenerate" type="button" variant="outline" :disabled="isPending || disabled" @click="generate">
     <Loader2 v-if="isPending" class="w-4 h-4 animate-spin" />
     <Hash v-else class="w-4 h-4" />
     {{ t('schoolMous.form.generateNumber') }}

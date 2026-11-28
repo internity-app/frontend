@@ -40,7 +40,10 @@ const student = computed(() => placement.value?.student ?? null);
 const signatures = computed(() => props.certificate.digital_signatures ?? []);
 const fileUrl = computed(() => resolveStorageUrl(props.certificate.file?.file_path));
 const typeLabel = computed(() => translateOrRaw(`studentServices.certificates.type.${props.certificate.type}`, props.certificate.type));
-const statusLabel = computed(() => translateOrRaw(`studentServices.certificates.status.${props.certificate.status}`, props.certificate.status));
+const statusLabel = computed(() => {
+  const namespace = isSchool.value ? 'studentServices.certificates.status' : 'companyAdmin.certificates.status';
+  return translateOrRaw(`${namespace}.${props.certificate.status}`, props.certificate.status);
+});
 const studentName = computed(() => props.certificate.student_name || student.value?.user?.full_name || null);
 const placementText = computed(() => [placement.value?.company?.name, placement.value?.company_branch?.name].filter(Boolean).join(' - '));
 const hasScore = computed(() => isSchool.value && props.certificate.final_score !== null);

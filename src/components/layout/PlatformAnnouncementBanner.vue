@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, type Component } from 'vue';
+import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useIntervalFn } from '@vueuse/core';
 import { formatDateTime } from '@/lib/date';
 import { Info, Megaphone, TriangleAlert, Wrench, X, ExternalLink, RefreshCw, LogOut, Siren } from '@lucide/vue';
 import { useActivePlatformAnnouncementQuery } from '@/hooks/Platform/Announcements/platformAnnouncement.queries';
@@ -11,29 +10,17 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlatformAnnouncementSeverity, PlatformAnnouncementType } from '@/types/Platform/Announcements/platformAnnouncement';
 
-const REFRESH_INTERVAL_MS = 60 * 1000;
-
 const { t } = useI18n();
-const dismissedAnnouncementId = ref<number | null>(null);
 
 const { data, refetch, isFetching } = useActivePlatformAnnouncementQuery();
 const { mutate: markAsRead, isPending: isMarking } = useMarkPlatformAnnouncementReadMutation();
 const { mutate: logout, isPending: isLoggingOut } = useLogoutMutation();
 
-useIntervalFn(() => {
-  void refetch();
-}, REFRESH_INTERVAL_MS);
-
 const announcement = computed(() => data.value?.data ?? null);
 
 const isBlockingForUser = computed(() => !!announcement.value?.is_blocking_for_user);
 
-const isDismissed = computed(() => {
-  if (!announcement.value) return true;
-  return announcement.value.is_read || announcement.value.id === dismissedAnnouncementId.value;
-});
-
-const showBanner = computed(() => !!announcement.value && !isBlockingForUser.value && !isDismissed.value);
+const showBanner = computed(() => !!announcement.value && !isBlockingForUser.value && !announcement.value.is_read);
 
 const typeLabel = (type: PlatformAnnouncementType) => t(`layout.announcementBanner.types.${type}`);
 
@@ -49,10 +36,10 @@ const SEVERITY_ICONS: Record<PlatformAnnouncementSeverity, Component> = {
   critical: TriangleAlert,
 };
 
-const SEVERITY_THEMES: Record<PlatformAnnouncementSeverity, { container: string; icon: string }> = {
-  info: { container: 'bg-blue-50 border-blue-200 text-blue-900', icon: 'text-blue-600' },
-  warning: { container: 'bg-amber-50 border-amber-200 text-amber-900', icon: 'text-amber-600' },
-  critical: { container: 'bg-red-50 border-red-200 text-red-900', icon: 'text-red-600' },
+const SEVERITY_THEMES: Record<PlatformAnnouncementSeverity, { box: string; tile: string }> = {
+  info: { box: 'border-sky-200 bg-sky-50 text-sky-900', tile: 'bg-sky-100 text-sky-600' },
+  warning: { box: 'border-amber-200 bg-amber-50 text-amber-900', tile: 'bg-amber-100 text-amber-600' },
+  critical: { box: 'border-red-200 bg-red-50 text-red-900', tile: 'bg-red-100 text-red-600' },
 };
 
 const theme = computed(() => SEVERITY_THEMES[announcement.value?.severity ?? 'info']);
@@ -65,10 +52,7 @@ const periodText = computed(() => {
 });
 
 const handleDismiss = () => {
-  if (announcement.value) {
-    dismissedAnnouncementId.value = announcement.value.id;
-    markAsRead(announcement.value.id);
-  }
+  if (announcement.value) markAsRead(announcement.value.id);
 };
 </script>
 
@@ -81,8 +65,8 @@ const handleDismiss = () => {
     aria-labelledby="platform-announcement-title"
   >
     <div class="w-full max-w-lg rounded-3xl bg-white p-8 text-center shadow-2xl space-y-5">
-      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full" :class="theme.container">
-        <component :is="typeIcon" class="h-8 w-8" :class="theme.icon" />
+      <div class="mx-auto flex size-16 items-center justify-center rounded-full" :class="theme.tile">
+        <component :is="typeIcon" class="size-8" />
       </div>
       <div class="space-y-2">
         <Badge variant="outline">{{ typeLabel(announcement.type) }}</Badge>
@@ -112,33 +96,35 @@ const handleDismiss = () => {
 
   <div
     v-else-if="announcement && showBanner"
-    class="border-b px-4 py-3 sm:px-6"
-    :class="theme.container"
+    class="px-4 pt-4"
     :role="announcement.severity === 'critical' ? 'alert' : 'status'"
   >
-    <div class="flex items-start gap-3">
-      <component :is="severityIcon" class="mt-0.5 h-5 w-5 shrink-0" :class="theme.icon" />
+    <div class="flex items-start gap-3 rounded-2xl border p-4 shadow-sm md:gap-4 md:px-5" :class="theme.box">
+      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl" :class="theme.tile">
+        <component :is="severityIcon" class="size-5" />
+      </span>
 
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1 space-y-1">
         <div class="flex flex-wrap items-center gap-2">
-          <p class="text-sm font-bold">{{ announcement.title }}</p>
-          <Badge variant="outline">{{ typeLabel(announcement.type) }}</Badge>
+          <p class="text-sm font-bold md:text-base">{{ announcement.title }}</p>
+          <Badge variant="outline" class="bg-white/70">{{ typeLabel(announcement.type) }}</Badge>
           <Badge v-if="announcement.is_blocking" variant="destructive">{{ t('layout.announcementBanner.blocking') }}</Badge>
         </div>
-        <p class="mt-0.5 text-sm whitespace-pre-line">{{ announcement.message }}</p>
-        <p v-if="periodText" class="mt-1 text-xs opacity-80">{{ periodText }}</p>
+        <p class="text-sm whitespace-pre-line opacity-90">{{ announcement.message }}</p>
+        <p v-if="periodText" class="text-xs opacity-70">{{ periodText }}</p>
+        <div v-if="announcement.action_url" class="pt-1">
+          <Button as-child size="sm" variant="outline" class="bg-white/70">
+            <a :href="announcement.action_url" target="_blank" rel="noopener noreferrer">
+              <ExternalLink class="w-4 h-4" />
+              {{ announcement.action_label || t('layout.announcementBanner.readMore') }}
+            </a>
+          </Button>
+        </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
-        <Button v-if="announcement.action_url" as-child size="sm" variant="outline">
-          <a :href="announcement.action_url" target="_blank" rel="noopener noreferrer">
-            {{ announcement.action_label || t('layout.announcementBanner.readMore') }}
-          </a>
-        </Button>
-        <Button size="icon" variant="ghost" :title="t('layout.announcementBanner.close')" :disabled="isMarking" @click="handleDismiss">
-          <X class="w-4 h-4" />
-        </Button>
-      </div>
+      <Button size="icon" variant="ghost" class="shrink-0" :title="t('layout.announcementBanner.close')" :aria-label="t('layout.announcementBanner.close')" :disabled="isMarking" @click="handleDismiss">
+        <X class="w-4 h-4" />
+      </Button>
     </div>
   </div>
 </template>

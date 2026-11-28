@@ -13,7 +13,7 @@ const router = useRouter();
 
 const authStore = useAuthStore();
 
-const canFill = computed(() => authStore.hasPermission('feedbacks:read'));
+const canFill = computed(() => authStore.hasPermission('feedback-responses:create'));
 
 const { data, isLoading } = useFillableFeedbacksQuery();
 const rows = computed(() => data.value?.data ?? []);
@@ -28,7 +28,7 @@ const rows = computed(() => data.value?.data ?? []);
     />
 
     <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="rows.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">

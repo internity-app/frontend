@@ -344,7 +344,7 @@ const router = createRouter({
           path: 'school/placement-proposals',
           name: 'school.placement-proposals',
           component: () => import('@/views/Dashboard/School/PlacementProposals/IndexView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School'] }
+          meta: { permission: ['placements:create', 'placements:scope-school'], permissionAll: ['placements:read'], roleType: ['School'] }
         },
         {
           path: 'school/placement-proposals/create',
@@ -362,7 +362,7 @@ const router = createRouter({
           path: 'school/placement-proposals/:id',
           name: 'school.placement-proposals.detail',
           component: () => import('@/views/Dashboard/School/PlacementProposals/DetailView.vue'),
-          meta: { permission: 'placements:read', roleType: ['School'] }
+          meta: { permission: ['placements:create', 'placements:scope-school'], permissionAll: ['placements:read'], roleType: ['School'] }
         },
         {
           path: 'school/health-insurances',
@@ -482,13 +482,13 @@ const router = createRouter({
           path: 'school/feedbacks/fill',
           name: 'school.feedbacks.fill',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'] }
+          meta: { permission: 'feedbacks:read', permissionAll: ['feedbacks:read', 'feedback-responses:create'], roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/fill/:id',
           name: 'school.feedbacks.fill.form',
           component: () => import('@/views/Dashboard/School/Feedbacks/Fill/FillView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'] }
+          meta: { permission: 'feedbacks:read', permissionAll: ['feedbacks:read', 'feedback-responses:create'], roleType: ['School'] }
         },
         {
           path: 'school/feedbacks/:id',
@@ -563,7 +563,7 @@ const router = createRouter({
           meta: { permission: 'company-branches:create', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/branches/:id/edit',
+          path: 'company/branches/:id(\\d+)/edit',
           name: 'company.branches.edit',
           component: () => import('@/views/Dashboard/Company/Branches/EditView.vue'),
           meta: { permission: 'company-branches:update', roleType: ['Company', 'School'] }
@@ -581,7 +581,7 @@ const router = createRouter({
           meta: { permission: 'work-schedules:create', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/work-schedules/:id/edit',
+          path: 'company/work-schedules/:id(\\d+)/edit',
           name: 'company.work-schedules.edit',
           component: () => import('@/views/Dashboard/Company/WorkSchedules/EditView.vue'),
           meta: { permission: 'work-schedules:update', roleType: ['Company', 'School'] }
@@ -599,7 +599,7 @@ const router = createRouter({
           meta: { permission: 'schedules-override:create', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/calendar-overrides/:id/edit',
+          path: 'company/calendar-overrides/:id(\\d+)/edit',
           name: 'company.calendar-overrides.edit',
           component: () => import('@/views/Dashboard/Company/CalendarOverrides/EditView.vue'),
           meta: { permission: 'schedules-override:update', roleType: ['Company', 'School'] }
@@ -623,7 +623,7 @@ const router = createRouter({
           meta: { permission: 'mentor-allocations:read', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/allocations/:id/edit',
+          path: 'company/allocations/:id(\\d+)/edit',
           name: 'company.allocations.edit',
           component: () => import('@/views/Dashboard/Company/Allocations/UpdateView.vue'),
           meta: { permission: 'mentor-allocations:update', roleType: ['Company', 'School'] }
@@ -641,10 +641,10 @@ const router = createRouter({
           meta: { permission: 'industry-assessments:create', roleType: ['Company'] }
         },
         {
-          path: 'company/assessments/:id',
+          path: 'company/assessments/:id(\\d+)',
           name: 'company.assessments.detail',
           component: () => import('@/views/Dashboard/Company/Assessments/DetailView.vue'),
-          meta: { permission: 'industry-assessments:read', roleType: ['Company'] }
+          meta: { permission: 'industry-assessments:read', roleType: ['Company', 'School'] }
         },
 
         {
@@ -660,19 +660,19 @@ const router = createRouter({
           meta: { permission: 'company-questionnaires:create', roleType: ['Company'] }
         },
         {
-          path: 'company/questionnaires/:id',
+          path: 'company/questionnaires/:id(\\d+)',
           name: 'company.questionnaires.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/DetailView.vue'),
           meta: { permission: 'company-questionnaires:read', roleType: ['Company'] }
         },
         {
-          path: 'company/questionnaires/:id/responses/:responseId',
+          path: 'company/questionnaires/:id(\\d+)/responses/:responseId(\\d+)',
           name: 'company.questionnaires.responses.detail',
           component: () => import('@/views/Dashboard/Company/Questionnaires/ResponseDetailView.vue'),
           meta: { permission: 'company-questionnaires:read', roleType: ['Company'] }
         },
         {
-          path: 'company/questionnaires/:id/edit',
+          path: 'company/questionnaires/:id(\\d+)/edit',
           name: 'company.questionnaires.edit',
           component: () => import('@/views/Dashboard/Company/Questionnaires/EditView.vue'),
           meta: { permission: 'company-questionnaires:update', roleType: ['Company'] }
@@ -685,7 +685,7 @@ const router = createRouter({
           meta: { permission: 'feedbacks:read', roleType: ['Company'] }
         },
         {
-          path: 'company/feedback-responses/:id/fill',
+          path: 'company/feedback-responses/:id(\\d+)/fill',
           name: 'company.feedback-responses.fill',
           component: () => import('@/views/Dashboard/Company/FeedbackResponses/FillView.vue'),
           meta: { permission: 'feedbacks:read', roleType: ['Company'] }
@@ -716,10 +716,10 @@ const router = createRouter({
           meta: { permission: 'daily-reports:read' }
         },
         {
-          path: 'student/daily-reports/:id/edit',
+          path: 'student/daily-reports/:id(\\d+)/edit',
           name: 'student.daily-reports.edit',
           component: () => import('@/views/Dashboard/Student/DailyReports/EditView.vue'),
-          meta: { permission: 'daily-reports:update' }
+          meta: { permission: 'daily-reports:update', roleType: ['Student'] }
         },
         {
           path: 'student/leaves',
@@ -731,7 +731,7 @@ const router = createRouter({
           path: 'student/leaves/create',
           name: 'student.leaves.create',
           component: () => import('@/views/Dashboard/Student/Leaves/CreateView.vue'),
-          meta: { permission: 'leaves:create', roleType: ['Student', 'Guardian', 'School', 'Company'] }
+          meta: { permission: 'leaves:create', roleType: ['Student', 'Guardian'] }
         },
         {
           path: 'student/leaves/:id(\\d+)',
@@ -740,7 +740,7 @@ const router = createRouter({
           meta: { permission: 'leaves:read' }
         },
         {
-          path: 'student/leaves/:id/edit',
+          path: 'student/leaves/:id(\\d+)/edit',
           name: 'student.leaves.edit',
           component: () => import('@/views/Dashboard/Student/Leaves/EditView.vue'),
           meta: { permission: 'leaves:update' }
@@ -806,7 +806,7 @@ const router = createRouter({
           meta: { permission: 'feedbacks:read', roleType: ['Student', 'Guardian'] }
         },
         {
-          path: 'student/feedbacks/:id/fill',
+          path: 'student/feedbacks/:id(\\d+)/fill',
           name: 'student.feedbacks.fill',
           component: () => import('@/views/Dashboard/Student/Feedbacks/FillView.vue'),
           meta: { permission: 'feedbacks:read', roleType: ['Student', 'Guardian'] }
@@ -817,7 +817,7 @@ const router = createRouter({
           redirect: { name: 'student.feedbacks', query: { tab: 'questionnaires' } }
         },
         {
-          path: 'student/questionnaires/:id/fill',
+          path: 'student/questionnaires/:id(\\d+)/fill',
           name: 'student.questionnaires.fill',
           component: () => import('@/views/Dashboard/Student/Questionnaires/FillView.vue'),
           meta: { permission: 'company-questionnaires:read', roleType: ['Student'] }
@@ -891,7 +891,7 @@ const router = createRouter({
           meta: { permission: 'company-staffs:create', roleType: ['Company', 'School'] }
         },
         {
-          path: 'company/supervisors/:id/edit',
+          path: 'company/supervisors/:id(\\d+)/edit',
           name: 'company.supervisors.edit',
           component: () => import('@/views/Dashboard/Company/Supervisors/EditView.vue'),
           meta: { permission: 'company-staffs:update', roleType: ['Company', 'School'] }
@@ -913,7 +913,7 @@ const router = createRouter({
           path: 'company/certificates/:id(\\d+)',
           name: 'company.certificates.detail',
           component: () => import('@/views/Dashboard/Company/Certificates/DetailView.vue'),
-          meta: { permission: 'industry-certificates:read', roleType: ['Company'] }
+          meta: { permission: 'industry-certificates:read', roleType: ['Company', 'School'] }
         },
         {
           path: 'company/mous',
@@ -975,49 +975,49 @@ const router = createRouter({
           path: 'system/file-trash',
           name: 'system.file-trash.index',
           component: () => import('@/views/Dashboard/System/FileTrash/IndexView.vue'),
-          meta: { permission: 'file-trash:read' }
+          meta: { permission: 'file-trash:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/security',
           name: 'system.security',
           component: () => import('@/views/Dashboard/System/Security/IndexView.vue'),
-          meta: { permission: 'audit-logs:read' }
+          meta: { permission: 'audit-logs:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/users',
           name: 'system.users.index',
           component: () => import('@/views/Dashboard/System/Users/IndexView.vue'),
-          meta: { permission: ['school-users:read', 'rbac:read', 'companies:read'] }
+          meta: { permission: ['school-users:read', 'rbac:read', 'companies:read'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/users/create',
           name: 'system.users.create',
           component: () => import('@/views/Dashboard/System/Users/CreateView.vue'),
-          meta: { permission: ['school-users:create', 'rbac:create', 'companies:create'] }
+          meta: { permission: ['school-users:create', 'rbac:create', 'companies:create'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/users/:id/edit',
           name: 'system.users.edit',
           component: () => import('@/views/Dashboard/System/Users/EditView.vue'),
-          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'] }
+          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/roles',
           name: 'system.roles.index',
           component: () => import('@/views/Dashboard/System/Roles/IndexView.vue'),
-          meta: { permission: 'rbac:read' }
+          meta: { permission: 'rbac:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/roles/create',
           name: 'system.roles.create',
           component: () => import('@/views/Dashboard/System/Roles/CreateView.vue'),
-          meta: { permission: 'rbac:create' }
+          meta: { permission: 'rbac:create', roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/roles/:id/permissions',
           name: 'system.roles.permissions',
           component: () => import('@/views/Dashboard/System/Roles/SyncPermissionsView.vue'),
-          meta: { permission: 'rbac:read' }
+          meta: { permission: 'rbac:read', roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/settings',
@@ -1036,7 +1036,7 @@ const router = createRouter({
           component: () => import('@/views/Dashboard/AppFeedbacks/CreateView.vue'),
         },
         {
-          path: 'app-feedbacks/:id',
+          path: 'app-feedbacks/:id(\\d+)',
           name: 'app-feedbacks.detail',
           component: () => import('@/views/Dashboard/AppFeedbacks/DetailView.vue'),
         },
@@ -1044,85 +1044,85 @@ const router = createRouter({
           path: 'platform/app-feedbacks',
           name: 'platform.app-feedbacks.index',
           component: () => import('@/views/Dashboard/Platform/AppFeedbacks/IndexView.vue'),
-          meta: { permission: 'platform-app-feedbacks:read' }
+          meta: { permission: 'platform-app-feedbacks:read', roleType: ['Admin'] }
         },
         {
           path: 'platform/app-feedbacks/:id',
           name: 'platform.app-feedbacks.detail',
           component: () => import('@/views/Dashboard/Platform/AppFeedbacks/DetailView.vue'),
-          meta: { permission: 'platform-app-feedbacks:read' }
+          meta: { permission: 'platform-app-feedbacks:read', roleType: ['Admin'] }
         },
         {
           path: 'platform/announcements',
           name: 'platform.announcements.index',
           component: () => import('@/views/Dashboard/Platform/Announcements/IndexView.vue'),
-          meta: { permission: 'platform-announcements:read' }
+          meta: { permission: 'platform-announcements:read', roleType: ['Admin'] }
         },
         {
           path: 'platform/announcements/create',
           name: 'platform.announcements.create',
           component: () => import('@/views/Dashboard/Platform/Announcements/CreateView.vue'),
-          meta: { permission: 'platform-announcements:create' }
+          meta: { permission: 'platform-announcements:create', roleType: ['Admin'] }
         },
         {
           path: 'platform/announcements/:id/edit',
           name: 'platform.announcements.edit',
           component: () => import('@/views/Dashboard/Platform/Announcements/EditView.vue'),
-          meta: { permission: 'platform-announcements:update' }
+          meta: { permission: 'platform-announcements:update', roleType: ['Admin'] }
         },
         {
           path: 'platform/app-versions',
           name: 'platform.app-versions',
           component: () => import('@/views/Dashboard/Platform/AppVersions/IndexView.vue'),
-          meta: { permission: 'app-versions:read' }
+          meta: { permission: 'app-versions:read', roleType: ['Admin'] }
         },
         {
           path: 'platform/app-versions/create',
           name: 'platform.app-versions.create',
           component: () => import('@/views/Dashboard/Platform/AppVersions/CreateView.vue'),
-          meta: { permission: 'app-versions:create' }
+          meta: { permission: 'app-versions:create', roleType: ['Admin'] }
         },
         {
           path: 'platform/app-versions/:id/edit',
           name: 'platform.app-versions.edit',
           component: () => import('@/views/Dashboard/Platform/AppVersions/EditView.vue'),
-          meta: { permission: 'app-versions:update' }
+          meta: { permission: 'app-versions:update', roleType: ['Admin'] }
         },
         {
           path: 'platform/schools/create',
           name: 'platform.schools.create',
           component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateSchoolView.vue'),
-          meta: { permission: 'platform-schools:create' }
+          meta: { permission: 'platform-schools:create', roleType: ['Admin'] }
         },
         {
           path: 'platform/companies/create',
           name: 'platform.companies.create',
           component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateCompanyView.vue'),
-          meta: { permission: 'platform-companies:create' }
+          meta: { permission: 'platform-companies:create', roleType: ['Admin'] }
         },
         {
           path: 'platform/legal-documents',
           name: 'platform.legal-documents.index',
           component: () => import('@/views/Dashboard/Platform/LegalDocuments/IndexView.vue'),
-          meta: { permission: 'legal-documents:read' }
+          meta: { permission: 'legal-documents:read', roleType: ['Admin'] }
         },
         {
           path: 'platform/legal-documents/create',
           name: 'platform.legal-documents.create',
           component: () => import('@/views/Dashboard/Platform/LegalDocuments/CreateView.vue'),
-          meta: { permission: 'legal-documents:create' }
+          meta: { permission: 'legal-documents:create', roleType: ['Admin'] }
         },
         {
           path: 'platform/legal-documents/:id/edit',
           name: 'platform.legal-documents.edit',
           component: () => import('@/views/Dashboard/Platform/LegalDocuments/EditView.vue'),
-          meta: { permission: 'legal-documents:update' }
+          meta: { permission: 'legal-documents:update', roleType: ['Admin'] }
         },
         {
           path: 'platform/settings',
           name: 'platform.settings.index',
           component: () => import('@/views/Dashboard/Platform/Settings/IndexView.vue'),
-          meta: { permission: 'platform-settings:read' }
+          meta: { permission: 'platform-settings:read', roleType: ['Admin'] }
         },
         {
           path: 'exports',

@@ -29,6 +29,7 @@ import { useRouter } from 'vue-router';
 import { Award, Plus, Trash2, PenLine, Download, Eye, Ban } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
 import { resolveStorageUrl } from '@/lib/file';
+import { formatScore } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
@@ -69,7 +70,7 @@ const { mutate: exportCertificates, isPending: isExporting } = useExportCertific
 
 const handleExport = (format: ReportExportFormat) => {
   const { page, per_page, ...activeFilters } = queryFilters.value;
-  exportCertificates({ ...activeFilters, format });
+  exportCertificates({ ...activeFilters, format, type: 'School' });
 };
 const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
 const { mutate: signCertificate, isPending: isSigning } = useSignCertificateMutation();
@@ -109,8 +110,9 @@ const handleBulkSign = () => {
   if (selectedIds.value.length === 0) return;
   confirmThen({
     title: t('schoolPlacement.certificates.bulk.signConfirm.title'),
-    message: t('schoolPlacement.certificates.bulk.signConfirm.message', { count: selectedIds.value.length })
-  }, () => bulkSign({ certificate_ids: selectedIds.value }, {
+    message: t('schoolPlacement.certificates.bulk.signConfirm.message', { count: selectedIds.value.length }),
+    variant: 'navy'
+  },() => bulkSign({ certificate_ids: selectedIds.value }, {
     onSuccess: (res) => {
       selection.clear();
       if (res.data.skipped.length > 0) {
@@ -141,7 +143,8 @@ const handleSign = (certificate: Certificate) => {
     title: t('schoolPlacement.certificates.index.signConfirm.title'),
     message: t('schoolPlacement.certificates.index.signConfirm.message', {
       name: certificate.student_name ?? t('schoolPlacement.certificates.index.studentFallback')
-    })
+    }),
+    variant: 'navy'
   }, () => signCertificate(certificate.id));
 };
 
@@ -224,7 +227,7 @@ const getStatusLabel = (status: CertificateStatus) => {
               <TableHead v-if="canSign" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isBulkSigning"
@@ -248,7 +251,7 @@ const getStatusLabel = (status: CertificateStatus) => {
                   <input
                     v-if="isSelectable(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="isBulkSigning || !selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -289,12 +292,12 @@ const getStatusLabel = (status: CertificateStatus) => {
                 </TableCell>
                 <TableCell>
                   <div class="flex flex-col">
-                    <span class="text-sm font-bold text-navy-internity">{{ row.final_score !== null ? row.final_score.toFixed(1) : '-' }}</span>
+                    <span class="text-sm font-bold text-navy-internity">{{ formatScore(row.final_score) }}</span>
                     <span class="text-xs text-slate-500">{{ row.predicate || '-' }}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'secondary'">{{ getStatusLabel(row.status) }}</Badge>
+                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'outline'">{{ getStatusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <div class="flex gap-2">
@@ -323,7 +326,7 @@ const getStatusLabel = (status: CertificateStatus) => {
                       :disabled="isSigning"
                       @click="handleSign(row)"
                     >
-                      <PenLine class="w-4 h-4 text-teal-600" />
+                      <PenLine class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canDelete && row.status === 'Active'"

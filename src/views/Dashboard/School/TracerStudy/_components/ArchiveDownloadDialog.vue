@@ -96,7 +96,7 @@ watch(() => props.open, (isOpen) => {
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
-          <Archive class="w-5 h-5 text-teal-600" />
+          <Archive class="w-5 h-5 text-teal-internity" />
           {{ t('schoolPeople.tracerStudy.archive.title') }}
         </DialogTitle>
         <DialogDescription>
@@ -115,7 +115,7 @@ watch(() => props.open, (isOpen) => {
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select :model-value="toModel(values.major_id)" @update:model-value="onMajorChange">
+          <Select v-if="authStore.hasPermission('classes:read')" :model-value="toModel(values.major_id)" @update:model-value="onMajorChange">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.archive.major')" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPeople.tracerStudy.archive.allMajors') }}</SelectItem>

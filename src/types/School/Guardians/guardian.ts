@@ -1,3 +1,5 @@
+export const GUARDIAN_RELATIONSHIP_OPTIONS = ['Ayah', 'Ibu', 'Wali'] as const;
+
 export interface Guardian {
   id: number;
   user_id: number;

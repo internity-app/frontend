@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, watchEffect } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -21,7 +21,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from '@lucide/vue';
-import { useSchoolCategoriesQuery, useCategoryDetailQuery } from '@/hooks/School/Categories/category.queries';
+import { useSchoolCategoriesQuery } from '@/hooks/School/Categories/category.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import {
@@ -42,7 +42,7 @@ const canUpdate = computed(() => authStore.hasPermission('categories:update'));
 const canDelete = computed(() => authStore.hasPermission('categories:delete'));
 const editingId = ref<number | null>(null);
 
-const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
 const selectedMajor = ref<number | null>(null);
 const selectedCompany = ref<number | null>(null);
@@ -107,43 +107,30 @@ const openCreate = () => {
 
 const openEdit = (item: Category) => {
   editingId.value = item.id;
-  isPrefilled.value = false;
+  resetForm({ values: { name: item.name, description: item.description ?? '' } });
   isModalOpen.value = true;
 };
-
-const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useCategoryDetailQuery(editingId);
-const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
-watchEffect(() => {
-  const item = detailData.value?.data;
-  if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== editingId.value) return;
-  resetForm({ values: { name: item.name, description: item.description ?? '' } });
-  isPrefilled.value = true;
-});
 
 const handleDelete = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('schoolAcademic.categories.index.confirmDelete') }, () => deleteMutation.mutate(id));
 };
 
-const onModalSubmit = handleSubmit(async (formValues) => {
-  try {
-    if (editingId.value) {
-      await updateMutation.mutateAsync({
-        id: editingId.value,
-        payload: {
-          name: formValues.name,
-          description: formValues.description?.trim() || null,
-        }
-      });
-    } else {
-      await createMutation.mutateAsync({
-        name: formValues.name,
-        description: formValues.description?.trim() || undefined,
-      });
-    }
-    isModalOpen.value = false;
-  } catch (error) {
+const closeModal = () => {
+  isModalOpen.value = false;
+};
+
+const onModalSubmit = handleSubmit((formValues) => {
+  if (editingId.value) {
+    updateMutation.mutate(
+      { id: editingId.value, payload: { name: formValues.name, description: formValues.description?.trim() || null } },
+      { onSuccess: closeModal },
+    );
+    return;
   }
+  createMutation.mutate(
+    { name: formValues.name, description: formValues.description?.trim() || undefined },
+    { onSuccess: closeModal },
+  );
 });
 </script>
 
@@ -248,6 +235,7 @@ const onModalSubmit = handleSubmit(async (formValues) => {
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
       />
     </div>
 
@@ -260,8 +248,7 @@ const onModalSubmit = handleSubmit(async (formValues) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
-        <form v-else @submit.prevent="onModalSubmit" class="space-y-4">
+        <form @submit.prevent="onModalSubmit" class="space-y-4">
           <div class="space-y-1.5">
             <label class="text-sm font-medium">{{ t('schoolAcademic.categories.index.form.name') }} <span class="text-red-500">*</span></label>
             <Input :model-value="values.name" @update:model-value="(val) => (values.name = String(val ?? ''))" :placeholder="t('schoolAcademic.categories.index.form.namePlaceholder')" />

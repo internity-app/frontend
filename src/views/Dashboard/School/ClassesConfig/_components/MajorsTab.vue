@@ -43,7 +43,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
@@ -110,14 +110,18 @@ const openCreate = () => {
 };
 
 const openEdit = (item: Major) => {
+  if (editingId.value === item.id && isDetailError.value) refetchDetail();
   editingId.value = item.id;
   isPrefilled.value = false;
   isModalOpen.value = true;
 };
 
 const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useMajorDetailQuery(editingId);
+const { data: detailData, isFetching: isFetchingDetail, isError: isDetailError, refetch: refetchDetail } = useMajorDetailQuery(editingId);
 const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
+watch(() => isDetailError.value && !isFetchingDetail.value, (failed) => {
+  if (failed && isLoadingDetail.value) isModalOpen.value = false;
+});
 watchEffect(() => {
   const item = detailData.value?.data;
   if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== editingId.value) return;
@@ -254,6 +258,7 @@ const handleDelete = (id: number) => {
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
       />
     </div>
 
@@ -266,7 +271,7 @@ const handleDelete = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
+        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-internity" /></div>
         <form v-else @submit.prevent="handleSubmit" class="space-y-4">
           <InfoNote v-if="!isLoadingSkillPrograms && skillProgramOptions.length === 0" variant="warning">
             <div class="flex flex-col gap-2 items-start">

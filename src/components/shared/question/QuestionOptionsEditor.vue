@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Plus, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { optionLetter } from '@/lib/domain/question';
 
 const MIN_OPTIONS = 2;
 
@@ -23,8 +24,6 @@ const rows = computed<string[]>(() => {
   return [...current, ...Array<string>(padding).fill('')];
 });
 
-const letter = (index: number) => String.fromCharCode(65 + (index % 26));
-
 const updateAt = (index: number, value: string | number) => {
   const next = [...rows.value];
   next[index] = String(value);
@@ -42,11 +41,11 @@ const removeAt = (index: number) => {
   <div class="space-y-2">
     <div v-for="(option, index) in rows" :key="index" class="flex items-center gap-2">
       <span class="flex items-center justify-center w-8 h-8 shrink-0 rounded-full border border-slate-300 bg-slate-50 text-xs font-bold text-slate-600">
-        {{ letter(index) }}
+        {{ optionLetter(index) }}
       </span>
       <Input
         :model-value="option"
-        :placeholder="t('ui.question.optionPlaceholder', { letter: letter(index) })"
+        :placeholder="t('ui.question.optionPlaceholder', { letter: optionLetter(index) })"
         class="w-full"
         @update:model-value="(val) => updateAt(index, val)"
       />

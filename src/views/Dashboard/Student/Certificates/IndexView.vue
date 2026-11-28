@@ -32,7 +32,7 @@ const total = computed(() => data.value?.data?.meta?.total ?? 0);
     />
 
     <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="certificates.length === 0" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white py-16 px-6 text-center shadow-sm">

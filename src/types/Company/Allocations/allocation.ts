@@ -1,7 +1,5 @@
 import type { Placement, PlacementStatus } from '@/types/School/Placements/placement';
 
-export const ALLOCATION_STATUS_OPTIONS: PlacementStatus[] = ['Pending', 'Active', 'Cancelled'];
-
 export interface Allocation extends Placement {
   default_work_schedule: {
     id: number;

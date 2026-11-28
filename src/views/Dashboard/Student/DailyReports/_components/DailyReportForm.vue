@@ -122,7 +122,6 @@ watch(
 
 const onSubmit = handleSubmit((formValues) => {
   const payload: UpdateDailyReportPayload = {
-    report_date: formValues.report_date,
     start_time: formValues.start_time || null,
     end_time: formValues.end_time || null,
     work_description: formValues.work_description.trim(),
@@ -134,14 +133,15 @@ const onSubmit = handleSubmit((formValues) => {
   if (formValues.attachments.length > 0) payload.attachments = formValues.attachments;
 
   if (isEdit.value) {
+    if (formValues.report_date !== props.report?.report_date) payload.report_date = formValues.report_date;
     emit('update', payload);
     return;
   }
 
-  if (!payload.report_date || !payload.work_description) return;
+  if (!payload.work_description) return;
   emit('create', {
     ...payload,
-    report_date: payload.report_date,
+    report_date: formValues.report_date,
     work_description: payload.work_description,
     internship_placement_id: showPlacementPicker.value ? formValues.internship_placement_id : undefined,
   });

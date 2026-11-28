@@ -36,3 +36,8 @@ export const formatClock = (value: string | null | undefined, fallback: string =
 
 export const toLocalDate = (date: Date = new Date()): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+export const toLocalDatetime = (value: string): string => {
+  const d = new Date(value);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};

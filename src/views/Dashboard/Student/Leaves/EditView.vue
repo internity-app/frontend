@@ -3,6 +3,7 @@ import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import LeaveForm from './_components/LeaveForm.vue';
 import { useStudentLeaveDetailQuery } from '@/hooks/Student/Leaves/leave.queries';
 import { useUpdateStudentLeaveMutation } from '@/hooks/Student/Leaves/leave.mutations';
@@ -45,16 +46,23 @@ const handleUpdate = (payload: UpdateLeavePayload) => {
       :icon="FilePen"
     />
 
-    <div v-if="isLoading || !detailData?.data || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading || isLocked" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <LeaveForm
-      v-else
+      v-else-if="detailData?.data"
       :key="detailData.data.id"
       :leave="detailData.data"
       :is-pending="isPending"
       @update="handleUpdate"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="FilePen"
+      :title="t('studentServices.leaves.detail.notFoundTitle')"
+      :description="t('studentServices.leaves.detail.notFoundDescription')"
     />
   </div>
 </template>

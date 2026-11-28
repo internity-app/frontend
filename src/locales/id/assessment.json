@@ -51,7 +51,7 @@
   },
   "notice": {
     "loading": "Memuat template penilaian...",
-    "periodNotEnded": "Penilaian baru dapat diisi mulai 14 hari sebelum masa PKL siswa berakhir.",
+    "periodNotEnded": "Masa pengisian penilaian untuk siswa ini belum dibuka. Penilaian baru dapat diisi menjelang masa PKL berakhir sesuai pengaturan sekolah.",
     "locked": "Sertifikat siswa ini sudah ditandatangani, jadi nilai tidak bisa dikirim atau diubah lagi.",
     "noTemplate": "Belum ada template penilaian yang cocok untuk siswa ini. Minta sekolah membuat template untuk periode PKL tersebut.",
     "sideDoneSchool": "Nilai jurusan untuk template ini sudah dikirim. Gunakan koreksi nilai bila ada yang perlu diubah.",
@@ -61,6 +61,7 @@
   "form": {
     "placement": "Penempatan siswa",
     "placementPlaceholder": "Cari dan pilih penempatan",
+    "placementStatus": "Status penempatan",
     "template": "Template penilaian",
     "templatePlaceholder": "Pilih template penilaian",
     "componentsTitle": "Nilai untuk template {name}",
@@ -80,6 +81,7 @@
       "subtitle": "Daftar penilaian siswa beserta nilai jurusan, nilai perusahaan, dan nilai akhirnya.",
       "create": "Beri Penilaian",
       "searchPlaceholder": "Cari nama atau NIS siswa",
+      "templateFilter": "Template penilaian",
       "correct": "Koreksi nilai"
     },
     "create": {
@@ -90,7 +92,9 @@
       "title": "Koreksi Nilai",
       "subtitle": "Ubah nilai jurusan atau koreksi nilai dari perusahaan.",
       "hint": "Nilai jurusan langsung diganti. Nilai dari perusahaan tidak diubah; koreksi Anda disimpan terpisah dan tidak terlihat oleh perusahaan.",
-      "submit": "Simpan Koreksi"
+      "submit": "Simpan Koreksi",
+      "notFoundTitle": "Penilaian tidak ditemukan",
+      "notFoundDescription": "Penilaian mungkin sudah tidak ada atau Anda tidak memiliki akses."
     }
   },
   "company": {
@@ -98,12 +102,17 @@
       "title": "Penilaian Siswa",
       "subtitle": "Daftar penilaian yang sudah Anda kirim untuk siswa PKL.",
       "create": "Beri Penilaian",
-      "searchPlaceholder": "Cari nama atau NIS siswa"
+      "searchPlaceholder": "Cari nama atau NIS siswa",
+      "templateFilter": "Template penilaian",
+      "allTemplates": "Semua template"
     },
     "create": {
       "title": "Beri Penilaian",
       "subtitle": "Pilih siswa, lalu isi nilai untuk komponen milik perusahaan.",
-      "onceOnly": "Penilaian hanya bisa dikirim satu kali dan tidak dapat diubah setelahnya."
+      "onceOnly": "Penilaian hanya bisa dikirim satu kali dan tidak dapat diubah setelahnya.",
+      "placementOption": "{student} - {company}",
+      "confirmTitle": "Kirim penilaian siswa?",
+      "confirmMessage": "Penilaian perusahaan bersifat final dan tidak dapat diubah lagi setelah dikirim."
     },
     "detail": {
       "title": "Detail Penilaian",

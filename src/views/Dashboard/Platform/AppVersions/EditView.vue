@@ -38,7 +38,7 @@ const handleUpdate = (payload: UpdateAppVersionPayload) => {
     />
 
     <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="!version" class="p-12 text-center text-sm text-slate-500 bg-white rounded-md border shadow-sm">

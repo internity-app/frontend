@@ -107,16 +107,17 @@ const { handleSubmit, values } = useZodForm<PlacementFormValues>({
 const canReadFormOptions = computed(() => useAuthStore().hasPermission('placements:create'));
 const studentSearch = ref('');
 const supervisorSearch = ref('');
+const companySearch = ref('');
 const optionParams = computed(() => ({
   student_search: studentSearch.value || undefined,
   supervisor_search: supervisorSearch.value || undefined,
+  company_search: companySearch.value || undefined,
 }));
 const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = canReadFormOptions.value
   ? usePlacementFormOptionsQuery(undefined, optionParams)
   : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
-const selectedType = computed(() => PLACEMENT_TYPE_OPTIONS.find(o => o.value === values.placement_type));
 
 const companyIdRef = computed(() => (isIndustry.value && values.company_id ? values.company_id : 0));
 const { data: companyDetail, isFetching: isLoadingCompany } = useAuthStore().hasPermission('companies:read')
@@ -173,24 +174,23 @@ watch([workScheduleOptions, isIndustry], ([options, industry]) => {
   }
 }, { immediate: true });
 
-const { data: recommendedData, isFetching: isLoadingRecommended } = useAuthStore().hasPermission('placements:read')
+const { data: recommendedData } = useAuthStore().hasPermission('placements:read')
   ? useRecommendedCompaniesQuery(studentMajorId)
-  : { data: ref(undefined), isFetching: ref(false) };
-
-const companyPlaceholder = computed(() => {
-  if (!studentMajorId.value) return t('schoolPlacement.placements.form.companyStudentFirst');
-  if (isLoadingRecommended.value) return t('common.state.loading');
-  return companyOptions.value.length === 0
-    ? t('schoolPlacement.placements.form.companyEmpty')
-    : t('schoolPlacement.placements.form.companyPlaceholder');
-});
+  : { data: ref(undefined) };
 
 const companyOptions = computed(() => {
-  const list = (recommendedData.value?.data ?? []).map(o => ({ id: o.id, name: o.name }));
-  const current = props.placement?.company;
-  if (current && !list.some(o => o.id === current.id)) list.unshift({ id: current.id, name: current.name });
-  return list;
+  const recommended = (recommendedData.value?.data ?? []).map(o => ({
+    value: o.id,
+    label: `${o.name} · ${t('schoolPlacement.placements.form.recommended')}`,
+  }));
+  const recommendedIds = new Set(recommended.map(o => o.value));
+  const others = (formOptions.value?.data?.companies ?? [])
+    .filter(o => !recommendedIds.has(o.id))
+    .map(o => ({ value: o.id, label: o.name }));
+  return [...recommended, ...others];
 });
+
+const companyLabel = ref(props.placement?.company?.name ?? '');
 
 const branchOptions = computed(() => {
   const list = (companyDetail.value?.data?.branches ?? []).map(b => ({ id: b.id, name: b.name }));
@@ -221,18 +221,12 @@ const onTypeChange = (val: unknown) => {
   }
 };
 
-const onCompanyChange = (val: unknown) => {
-  values.company_id = Number(val);
+const onCompanyChange = (val: string | number | null) => {
+  values.company_id = val === null ? null : Number(val);
+  companyLabel.value = companyOptions.value.find(o => o.value === val)?.label ?? '';
   values.company_branch_id = null;
   values.company_supervisor_id = null;
 };
-
-watch(() => values.company_id, (id) => {
-  if (!id) {
-    values.company_branch_id = null;
-    values.company_supervisor_id = null;
-  }
-});
 
 const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
   const industry = formValues.placement_type === 'Industry';
@@ -245,9 +239,10 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     company_id: industry ? formValues.company_id ?? null : null,
     company_branch_id: industry ? formValues.company_branch_id ?? null : null,
     company_supervisor_id: industry ? formValues.company_supervisor_id ?? null : null,
-    default_work_schedule_id: industry ? null : formValues.default_work_schedule_id ?? null,
     notes: formValues.notes || null,
   };
+  if (!industry) basePayload.default_work_schedule_id = formValues.default_work_schedule_id ?? null;
+  else if (props.placement?.placement_type === 'School') basePayload.default_work_schedule_id = null;
   const targetStatus = status ?? formValues.status;
   if (targetStatus) basePayload.status = targetStatus;
   if (isEdit.value) {
@@ -263,7 +258,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
 
 <template>
   <div v-if="isLoadingOptions" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-    <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
   </div>
 
   <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="submitForm(isDraftMode ? 'Pending' : undefined)">
@@ -280,7 +275,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
               </SelectItem>
             </SelectContent>
           </Select>
-          <p v-if="selectedType" class="text-xs text-slate-500">{{ t(`schoolPlacement.placements.type.${selectedType.value}.description`) }}</p>
         </div>
 
         <div class="space-y-2">
@@ -323,7 +317,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
               </SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.workScheduleHint') }}</p>
         </div>
 
         <div v-if="!isDraftMode" class="space-y-2">
@@ -337,7 +330,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
               <SelectItem v-for="st in statusOptions" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
             </SelectContent>
           </Select>
-          <p class="text-xs text-slate-500">{{ t('schoolPlacement.placements.form.statusHint') }}</p>
         </div>
       </div>
     </div>
@@ -347,18 +339,15 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2 md:col-span-2">
           <Label>{{ t('schoolPlacement.placements.form.company') }}</Label>
-          <Select
-            :model-value="toStr(values.company_id)"
-            :disabled="!studentMajorId && !values.company_id"
+          <AsyncSelect
+            v-model:search="companySearch"
+            :model-value="values.company_id || null"
+            :options="companyOptions"
+            :selected-label="companyLabel"
+            :loading="isFetchingOptions"
+            :placeholder="t('schoolPlacement.placements.form.companyPlaceholder')"
             @update:model-value="onCompanyChange"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="companyPlaceholder" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in companyOptions" :key="opt.id" :value="String(opt.id)">
-                {{ opt.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          />
         </div>
 
         <div class="space-y-2">
@@ -416,7 +405,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     </div>
 
     <div class="pt-6 flex flex-col gap-3 border-t border-slate-100 md:flex-row md:items-center md:justify-end">
-      <p v-if="isDraftMode" class="text-xs text-slate-500 md:mr-auto">{{ t('schoolPlacement.placements.form.statusHintCreate') }}</p>
       <Button type="button" variant="outline" @click="router.push('/dashboard/school/placements')">
         <X class="w-4 h-4 " />
         {{ t('schoolPlacement.placements.form.cancel') }}

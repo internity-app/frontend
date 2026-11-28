@@ -53,8 +53,8 @@
   },
   "fileTrash": {
     "title": "Sampah File",
-    "subtitle": "Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi 30 hari berakhir.",
-    "retentionTitle": "Masa Retensi 30 Hari",
+    "subtitle": "Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi berakhir.",
+    "retentionTitleGeneric": "Masa Retensi File",
     "retentionDescription": "Semua file yang berada di tempat sampah ini hanya akan disimpan sementara. Anda dapat memulihkannya sebelum indikator sisa waktu habis. Melewati batas tersebut, data akan hilang selamanya dari server.",
     "searchPlaceholder": "Cari nama file...",
     "allCategories": "Semua Kategori",
@@ -86,9 +86,7 @@
     "restore": "Pulihkan File",
     "forceDelete": "Hapus Permanen",
     "confirmRestore": "Anda yakin ingin memulihkan file ini?",
-    "confirmForceDelete": "PERINGATAN: Aksi ini akan menghapus file secara permanen dari server dan tidak dapat dibatalkan. Lanjutkan?",
-    "bytes": "Bytes"
-  },
+    "confirmForceDelete": "PERINGATAN: Aksi ini akan menghapus file secara permanen dari server dan tidak dapat dibatalkan. Lanjutkan?"  },
   "roles": {
     "type": {
       "admin": "Admin",
@@ -149,11 +147,14 @@
       "auditLogs": "Jejak Audit Database",
       "loginHistories": "Riwayat Login Pengguna"
     },
+    "allUsers": "Semua Pengguna",
     "audit": {
       "searchPlaceholder": "Cari nama/username user, aksi, tabel, atau IP...",
       "startDate": "Tanggal Mulai",
       "endDate": "Tanggal Akhir",
       "dateRangeError": "Tanggal akhir tidak boleh lebih awal dari tanggal mulai",
+      "allActions": "Semua Aksi",
+      "tablePlaceholder": "Nama tabel, misal m_users",
       "export": "Ekspor Log Aktivitas",
       "columns": {
         "user": "Pengguna",
@@ -177,13 +178,10 @@
       "searchPlaceholder": "Cari email pengguna...",
       "columns": {
         "user": "Pengguna",
-        "loginTime": "Waktu Login",
-        "sessionStatus": "Status Sesi"
+        "loginTime": "Waktu Login"
       },
       "userNotFound": "User tidak ditemukan",
       "unknownUser": "User Tidak Diketahui",
-      "finished": "Selesai",
-      "active": "Aktif",
       "detailTitle": "Detail Sesi Login",
       "detailDescription": "Informasi lengkap mengenai rekaman aktivitas login pengguna.",
       "logoutTime": "Waktu Logout",
@@ -241,8 +239,8 @@
       "passwordPlaceholder": "Minimal 8 karakter",
       "passwordOptional": "Kata Sandi (Opsional)",
       "passwordOptionalPlaceholder": "Kosongkan jika tidak ingin mengubah sandi",
-      "mainRole": "Peran Utama",
-      "mainRolePlaceholder": "Pilih Peran Pengguna",
+      "roles": "Peran",
+      "rolesHint": "Bisa pilih lebih dari satu peran asalkan tipenya sama. Memilih peran dengan tipe lain akan mengganti pilihan sebelumnya.",
       "nis": "NIS",
       "nip": "NIP",
       "class": "Kelas",

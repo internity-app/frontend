@@ -6,7 +6,7 @@ export const ALUMNI_CAREER_STATUS_VARIANTS: Record<AlumniCareerStatus, BadgeVari
   Employed: 'success',
   HigherEducation: 'teal',
   Entrepreneur: 'navy',
-  Other: 'secondary',
+  Other: 'outline',
 };
 
 export const CAREER_STATUS_OPTIONS: AlumniCareerStatus[] = ['Employed', 'HigherEducation', 'Entrepreneur', 'Other'];

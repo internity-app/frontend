@@ -187,7 +187,7 @@ const handleRole = (member: ChatRoomMember) => {
 const handleTransfer = (member: ChatRoomMember) => {
   const roomId = props.roomId;
   if (!roomId) return;
-  confirmThen({ title: t('chats.roomInfo.transferTitle'), message: t('chats.roomInfo.transferMessage', { name: member.full_name }) }, () => transferOwnership({ roomId, newOwnerId: member.id }));
+  confirmThen({ title: t('chats.roomInfo.transferTitle'), message: t('chats.roomInfo.transferMessage', { name: member.full_name }), variant: 'navy' }, () => transferOwnership({ roomId, newOwnerId: member.id }));
 };
 
 const isAddOpen = ref(false);
@@ -340,7 +340,7 @@ watch(
             <div class="flex items-center gap-2">
               <div class="relative flex-1">
                 <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
-                <Input v-model="addSearch" :placeholder="t('chats.roomInfo.searchContacts')" class="pl-9" />
+                <Input v-model="addSearch" maxlength="100" :placeholder="t('chats.roomInfo.searchContacts')" class="pl-9" />
               </div>
               <Button type="button" variant="ghost" size="icon-sm" @click="closeAdd"><X class="size-4" /></Button>
             </div>
@@ -405,7 +405,7 @@ watch(
                 <Crown />
               </Button>
               <Button
-                v-if="permissions?.can_kick_members && isOtherMember(member)"
+                v-if="permissions?.can_kick_members && isOtherMember(member) && member.id !== room.created_by && (room.is_creator || !member.is_admin)"
                 type="button"
                 variant="destructive"
                 size="icon-xs"

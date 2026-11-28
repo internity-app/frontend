@@ -14,6 +14,7 @@
     "allMajors": "All Majors",
     "allClasses": "All Classes",
     "company": "Company",
+    "branch": "Branch",
     "searchStudentNis": "Search student name or student ID...",
     "status": "Status"
   },
@@ -87,13 +88,6 @@
         "student_name_desc": "Student Name (Z-A)",
         "nis_asc": "Lowest Student ID"
       },
-      "export": {
-        "title": "Export Assessment Report",
-        "description": "The score summary will be exported using the currently active filters and processed in the background.",
-        "fileFormat": "File Format",
-        "formatRequired": "Format is required",
-        "formatInvalid": "Invalid format"
-      },
       "detail": {
         "noAssessment": "No assessment yet.",
         "notFoundTitle": "Assessment not found",
@@ -133,12 +127,6 @@
       "description": "Description",
       "verified": "Verified"
     },
-    "export": {
-      "title": "Export Daily Journal Summary",
-      "description": "The exported data follows the currently active filters. The process runs in the background and the file can be downloaded once it is ready.",
-      "fileFormat": "File Format",
-      "formatRequired": "Export format is required"
-    },
     "detail": {
       "title": "Daily Journal Details",
       "nis": "Student ID {nis}",
@@ -149,7 +137,6 @@
       "obstacles": "Obstacles",
       "solutions": "Solutions",
       "verification": "Verification",
-      "notVerified": "Not Verified",
       "verifiedBy": "Verified by:",
       "time": "Time: {time}",
       "supervisorNote": "Supervisor Notes"

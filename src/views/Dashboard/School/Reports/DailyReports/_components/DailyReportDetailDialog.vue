@@ -30,7 +30,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
     <DialogContent class="sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
-          <BookOpen class="w-5 h-5 text-teal-600" />
+          <BookOpen class="w-5 h-5 text-teal-internity" />
           {{ t('schoolReports.dailyReports.detail.title') }}
         </DialogTitle>
         <DialogDescription>
@@ -97,9 +97,7 @@ const statusLabel = (status: DailyReportStatus | null): string => {
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2">
           <div class="flex items-center gap-2">
             <p class="text-xs font-bold text-slate-500">{{ t('schoolReports.dailyReports.detail.verification') }}</p>
-            <Badge :variant="report.verified_by ? 'success' : 'warning'">
-              {{ report.verified_by ? t('schoolReports.dailyReports.verified') : t('schoolReports.dailyReports.detail.notVerified') }}
-            </Badge>
+            <Badge :variant="getDailyReportStatusVariant(report.report_status)">{{ statusLabel(report.report_status) }}</Badge>
           </div>
           <template v-if="report.verified_by">
             <p class="text-slate-700">{{ t('schoolReports.dailyReports.detail.verifiedBy') }} <span class="font-semibold">{{ report.verifier?.full_name || '-' }}</span></p>

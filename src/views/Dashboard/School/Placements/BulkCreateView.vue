@@ -94,10 +94,11 @@ watch(formOptions, (options) => {
   if (activePeriod) values.internship_period_id = activePeriod.id;
 }, { immediate: true });
 
-const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map((o) => ({
-  value: o.id,
-  label: o.name || '-',
-})));
+const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
+  .map((o) => ({
+    value: o.id,
+    label: o.name || '-',
+  })));
 const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
 const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map((o) => ({
   value: o.id,
@@ -156,7 +157,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
     />
 
     <div v-if="isLoadingOptions" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <form v-else class="space-y-6" @submit.prevent="submitForm('Pending')">

@@ -8,104 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ClipboardPaste, Copy, CopyPlus, ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
+import { ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
 import { toast } from '@/lib/toast';
 import {
   CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_IMAGE_EXTENSIONS, CERTIFICATE_IMAGE_MAX_SIZE, CERTIFICATE_LEGACY_FONT_FAMILIES,
   CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
-
-type SnapAxis = 'x' | 'y';
-
-interface SnapBox {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-interface SnapGuide {
-  axis: SnapAxis;
-  position: number;
-}
-
-interface SnapGap {
-  axis: SnapAxis;
-  from: number;
-  to: number;
-  cross: number;
-}
-
-interface SnapResult {
-  dx: number;
-  dy: number;
-  guides: SnapGuide[];
-  gaps: SnapGap[];
-}
-
-const EPSILON = 0.5;
-const startOf = (box: SnapBox, axis: SnapAxis) => (axis === 'x' ? box.left : box.top);
-const sizeOf = (box: SnapBox, axis: SnapAxis) => (axis === 'x' ? box.width : box.height);
-const endOf = (box: SnapBox, axis: SnapAxis) => startOf(box, axis) + sizeOf(box, axis);
-const crossOf = (axis: SnapAxis): SnapAxis => (axis === 'x' ? 'y' : 'x');
-const linesOf = (box: SnapBox, axis: SnapAxis) => [startOf(box, axis), startOf(box, axis) + sizeOf(box, axis) / 2, endOf(box, axis)];
-const overlaps = (a: SnapBox, b: SnapBox, axis: SnapAxis) => startOf(a, axis) < endOf(b, axis) && startOf(b, axis) < endOf(a, axis);
-
-const neighbours = (moving: SnapBox, others: SnapBox[], axis: SnapAxis) => {
-  const line = others.filter((box) => overlaps(moving, box, crossOf(axis)));
-  const before = line.filter((box) => endOf(box, axis) <= startOf(moving, axis));
-  const after = line.filter((box) => startOf(box, axis) >= endOf(moving, axis));
-  return {
-    prev: before.length > 0 ? before.reduce((a, b) => (endOf(b, axis) > endOf(a, axis) ? b : a)) : null,
-    next: after.length > 0 ? after.reduce((a, b) => (startOf(b, axis) < startOf(a, axis) ? b : a)) : null,
-  };
-};
-
-const targetsOf = (others: SnapBox[], canvasSize: number, axis: SnapAxis) => [0, canvasSize / 2, canvasSize, ...others.flatMap((box) => linesOf(box, axis))];
-
-const snapAxis = (moving: SnapBox, others: SnapBox[], canvasSize: number, axis: SnapAxis, threshold: number) => {
-  const best = { delta: null as number | null };
-  const consider = (delta: number) => {
-    if (Math.abs(delta) <= threshold && (best.delta === null || Math.abs(delta) < Math.abs(best.delta))) best.delta = delta;
-  };
-
-  const targets = targetsOf(others, canvasSize, axis);
-  linesOf(moving, axis).forEach((line) => targets.forEach((target) => consider(target - line)));
-
-  const { prev, next } = neighbours(moving, others, axis);
-  if (prev && next) consider(((startOf(next, axis) - endOf(moving, axis)) - (startOf(moving, axis) - endOf(prev, axis))) / 2);
-
-  return best.delta ?? 0;
-};
-
-const computeSnap = (moving: SnapBox, others: SnapBox[], canvas: { width: number; height: number }, threshold: number): SnapResult => {
-  const dx = snapAxis(moving, others, canvas.width, 'x', threshold);
-  const dy = snapAxis(moving, others, canvas.height, 'y', threshold);
-  const snapped: SnapBox = { ...moving, left: moving.left + dx, top: moving.top + dy };
-
-  const guides: SnapGuide[] = [];
-  const gaps: SnapGap[] = [];
-
-  (['x', 'y'] as const).forEach((axis) => {
-    const targets = targetsOf(others, axis === 'x' ? canvas.width : canvas.height, axis);
-    linesOf(snapped, axis).forEach((line) => {
-      if (targets.some((target) => Math.abs(target - line) < EPSILON) && !guides.some((guide) => guide.axis === axis && Math.abs(guide.position - line) < EPSILON)) {
-        guides.push({ axis, position: line });
-      }
-    });
-
-    const { prev, next } = neighbours(snapped, others, axis);
-    if (!prev || !next) return;
-    const gapBefore = startOf(snapped, axis) - endOf(prev, axis);
-    const gapAfter = startOf(next, axis) - endOf(snapped, axis);
-    if (Math.abs(gapBefore - gapAfter) >= EPSILON) return;
-    const cross = startOf(snapped, crossOf(axis)) + sizeOf(snapped, crossOf(axis)) / 2;
-    gaps.push({ axis, from: endOf(prev, axis), to: startOf(snapped, axis), cross }, { axis, from: endOf(snapped, axis), to: startOf(next, axis), cross });
-  });
-
-  return { dx, dy, guides, gaps };
-};
 
 const props = defineProps<{
   canvasWidth: number;
@@ -167,65 +76,30 @@ const toCanvasPoint = (event: PointerEvent) => {
   };
 };
 
-const measure = (node: Element): SnapBox => {
+const measureWidth = (node: Element) => {
   const canvasRect = (canvas.value as HTMLElement).getBoundingClientRect();
-  const rect = node.getBoundingClientRect();
-  const ratio = props.canvasWidth / canvasRect.width;
-  return { left: (rect.left - canvasRect.left) * ratio, top: (rect.top - canvasRect.top) * ratio, width: rect.width * ratio, height: rect.height * ratio };
+  return node.getBoundingClientRect().width * (props.canvasWidth / canvasRect.width);
 };
 
-const SNAP_DISTANCE_PX = 6;
-const guides = ref<SnapGuide[]>([]);
-const gaps = ref<SnapGap[]>([]);
-const hud = ref<{ left: number; top: number; text: string } | null>(null);
-
-interface DragState {
-  origin: { x: number; y: number };
-  grab: { x: number; y: number };
-  box: SnapBox;
-  others: SnapBox[];
-}
-let drag: DragState | null = null;
+let drag: { x: number; y: number } | null = null;
 
 const onPointerDown = (event: PointerEvent, index: number) => {
   selected.value = index;
   if (!canvas.value) return;
   const point = toCanvasPoint(event);
   const element = elements.value[index];
-  const target = event.currentTarget as HTMLElement;
-  drag = {
-    origin: { x: element.x, y: element.y },
-    grab: { x: element.x - point.x, y: element.y - point.y },
-    box: measure(target),
-    others: Array.from(canvas.value.querySelectorAll('[data-element-index]')).filter((node) => node !== target).map(measure),
-  };
-  target.setPointerCapture(event.pointerId);
+  drag = { x: element.x - point.x, y: element.y - point.y };
+  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 };
 
 const onPointerMove = (event: PointerEvent, index: number) => {
   if (!drag || !(event.currentTarget as HTMLElement).hasPointerCapture(event.pointerId) || !canvas.value) return;
   const point = toCanvasPoint(event);
-  let x = clamp(point.x + drag.grab.x, props.canvasWidth);
-  let y = clamp(point.y + drag.grab.y, props.canvasHeight);
-
-  if (event.altKey || scale.value === 0) {
-    guides.value = [];
-    gaps.value = [];
-  } else {
-    const moving = { ...drag.box, left: drag.box.left + x - drag.origin.x, top: drag.box.top + y - drag.origin.y };
-    const snap = computeSnap(moving, drag.others, { width: props.canvasWidth, height: props.canvasHeight }, SNAP_DISTANCE_PX / scale.value);
-    x = clamp(x + snap.dx, props.canvasWidth);
-    y = clamp(y + snap.dy, props.canvasHeight);
-    guides.value = snap.guides;
-    gaps.value = snap.gaps;
-  }
-  update(index, { x, y });
+  update(index, { x: clamp(point.x + drag.x, props.canvasWidth), y: clamp(point.y + drag.y, props.canvasHeight) });
 };
 
 const endDrag = () => {
   drag = null;
-  guides.value = [];
-  gaps.value = [];
 };
 
 const MIN_ELEMENT_SIZE = 10;
@@ -238,7 +112,7 @@ const RADIANS_TO_DEGREES = 180 / Math.PI;
 interface ResizeState {
   index: number;
   startX: number;
-  box: SnapBox;
+  width: number;
   fontSize: number;
   object: { width: number; height: number };
 }
@@ -251,7 +125,7 @@ const onResizeDown = (event: PointerEvent, index: number) => {
   resize = {
     index,
     startX: toCanvasPoint(event).x,
-    box: measure(target.parentElement as HTMLElement),
+    width: measureWidth(target.parentElement as HTMLElement),
     fontSize: element.font_size ?? CERTIFICATE_DEFAULTS.font_size,
     object: { width: element.width ?? CERTIFICATE_DEFAULTS.object_size, height: element.height ?? CERTIFICATE_DEFAULTS.object_size },
   };
@@ -260,111 +134,50 @@ const onResizeDown = (event: PointerEvent, index: number) => {
 
 const onResizeMove = (event: PointerEvent) => {
   if (!resize || !canvas.value) return;
-  const { index, startX, box, fontSize, object } = resize;
-  const ratio = Math.max(0.1, (box.width + toCanvasPoint(event).x - startX) / (box.width || 1));
+  const { index, startX, width, fontSize, object } = resize;
+  const ratio = Math.max(0.1, (width + toCanvasPoint(event).x - startX) / (width || 1));
 
   if (kindOf(elements.value[index]) !== 'text') {
-    const width = Math.max(MIN_ELEMENT_SIZE, Math.round(object.width * ratio));
-    const height = Math.max(MIN_ELEMENT_SIZE, Math.round(object.height * ratio));
-    update(index, { width, height });
-    hud.value = { left: box.left, top: box.top + box.height * ratio, text: t('schoolCertificateTemplates.editor.hudQr', { width, height }) };
+    update(index, {
+      width: Math.max(MIN_ELEMENT_SIZE, Math.round(object.width * ratio)),
+      height: Math.max(MIN_ELEMENT_SIZE, Math.round(object.height * ratio)),
+    });
     return;
   }
 
-  const size = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(fontSize * ratio)));
-  const effectiveRatio = size / fontSize;
-  update(index, { font_size: size });
-  hud.value = {
-    left: box.left,
-    top: box.top + box.height * effectiveRatio,
-    text: t('schoolCertificateTemplates.editor.hudText', { width: Math.round(box.width * effectiveRatio), height: Math.round(box.height * effectiveRatio), size }),
-  };
+  update(index, { font_size: Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(fontSize * ratio))) });
 };
 
 const endResize = () => {
   resize = null;
-  hud.value = null;
 };
 
 interface RotateState {
   index: number;
   centerX: number;
   centerY: number;
-  box: SnapBox;
 }
 let rotating: RotateState | null = null;
 
 const onRotateDown = (event: PointerEvent, index: number) => {
   if (!canvas.value) return;
   const target = event.currentTarget as HTMLElement;
-  const parent = target.parentElement as HTMLElement;
-  const rect = parent.getBoundingClientRect();
-  rotating = { index, centerX: rect.left + rect.width / 2, centerY: rect.top + rect.height / 2, box: measure(parent) };
+  const rect = (target.parentElement as HTMLElement).getBoundingClientRect();
+  rotating = { index, centerX: rect.left + rect.width / 2, centerY: rect.top + rect.height / 2 };
   target.setPointerCapture(event.pointerId);
 };
 
 const onRotateMove = (event: PointerEvent) => {
   if (!rotating) return;
-  const { index, centerX, centerY, box } = rotating;
+  const { index, centerX, centerY } = rotating;
   let degrees = Math.atan2(event.clientY - centerY, event.clientX - centerX) * RADIANS_TO_DEGREES + 90;
   if (degrees > 180) degrees -= 360;
   if (event.shiftKey) degrees = Math.round(degrees / ROTATION_STEP) * ROTATION_STEP;
-  const rotation = Math.round(degrees);
-  update(index, { rotation });
-  hud.value = { left: box.left, top: box.top + box.height, text: `${rotation}°` };
+  update(index, { rotation: Math.round(degrees) });
 };
 
 const endRotate = () => {
   rotating = null;
-  hud.value = null;
-};
-
-const clipboard = ref<LayoutElement | null>(null);
-const COPY_OFFSET = 20;
-
-const insertCopy = (source: LayoutElement) => {
-  const copy = { ...source, x: clamp(source.x + COPY_OFFSET, props.canvasWidth), y: clamp(source.y + COPY_OFFSET, props.canvasHeight) };
-  const next = [...elements.value, copy];
-  elements.value = next;
-  selected.value = next.length - 1;
-  return copy;
-};
-
-const copyElement = (index: number) => {
-  clipboard.value = { ...elements.value[index] };
-};
-
-const pasteElement = () => {
-  if (clipboard.value) clipboard.value = insertCopy(clipboard.value);
-};
-
-const duplicateElement = (index: number) => {
-  insertCopy(elements.value[index]);
-};
-
-const NUDGE: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-
-const onKeyDown = (event: KeyboardEvent, index: number) => {
-  if (event.ctrlKey || event.metaKey) {
-    const shortcuts: Record<string, () => void> = { c: () => copyElement(index), v: pasteElement, d: () => duplicateElement(index) };
-    const run = shortcuts[event.key.toLowerCase()];
-    if (!run) return;
-    event.preventDefault();
-    run();
-    return;
-  }
-  if (event.key === 'Delete') {
-    if (elements.value.length > 1) removeElement(index);
-    return;
-  }
-  const direction = NUDGE[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  const step = event.shiftKey ? 10 : 1;
-  update(index, {
-    x: clamp(elements.value[index].x + direction[0] * step, props.canvasWidth),
-    y: clamp(elements.value[index].y + direction[1] * step, props.canvasHeight),
-  });
 };
 
 const fieldLabel = (field: string) => t(`schoolCertificateTemplates.fields.${field}`);
@@ -496,12 +309,10 @@ const qrStyle = (element: LayoutElement) => ({
           class="absolute cursor-grab touch-none break-words outline outline-1 outline-dashed focus:outline-2 focus:outline-solid focus:outline-teal-600 active:cursor-grabbing before:absolute before:-inset-2"
           :class="selected === index ? 'z-10 bg-teal-100/40 outline-2 outline-solid outline-teal-600' : 'outline-slate-400'"
           :style="elementStyle(element)"
-          :data-element-index="index"
           @pointerdown="onPointerDown($event, index)"
           @pointermove="onPointerMove($event, index)"
           @pointerup="endDrag"
           @pointercancel="endDrag"
-          @keydown="onKeyDown($event, index)"
         >
           <span v-if="kindOf(element) === 'qr_code'" class="flex items-center justify-center bg-white text-slate-700" :style="qrStyle(element)">
             <QrCode class="w-3/4 h-3/4" />
@@ -531,32 +342,6 @@ const qrStyle = (element: LayoutElement) => ({
             </span>
           </template>
         </div>
-
-        <div
-          v-for="guide in guides"
-          :key="`guide-${guide.axis}-${guide.position}`"
-          class="pointer-events-none absolute z-20 bg-violet-500"
-          :class="guide.axis === 'x' ? 'inset-y-0 w-px' : 'inset-x-0 h-px'"
-          :style="guide.axis === 'x' ? { left: `${(guide.position / canvasWidth) * 100}%` } : { top: `${(guide.position / canvasHeight) * 100}%` }"
-        />
-        <div
-          v-for="gap in gaps"
-          :key="`gap-${gap.axis}-${gap.from}`"
-          class="pointer-events-none absolute z-20 bg-fuchsia-500"
-          :class="gap.axis === 'x' ? 'h-px' : 'w-px'"
-          :style="gap.axis === 'x'
-            ? { left: `${(gap.from / canvasWidth) * 100}%`, width: `${((gap.to - gap.from) / canvasWidth) * 100}%`, top: `${(gap.cross / canvasHeight) * 100}%` }
-            : { top: `${(gap.from / canvasHeight) * 100}%`, height: `${((gap.to - gap.from) / canvasHeight) * 100}%`, left: `${(gap.cross / canvasWidth) * 100}%` }"
-        >
-          <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-fuchsia-500 px-1 text-xs font-semibold text-white">{{ Math.round(gap.to - gap.from) }}</span>
-        </div>
-        <p
-          v-if="hud"
-          class="pointer-events-none absolute z-30 translate-y-2 whitespace-nowrap rounded-md bg-slate-800 px-2 py-1 text-xs text-white"
-          :style="{ left: `${(hud.left / canvasWidth) * 100}%`, top: `${(hud.top / canvasHeight) * 100}%` }"
-        >
-          {{ hud.text }}
-        </p>
       </div>
     </div>
 
@@ -581,20 +366,9 @@ const qrStyle = (element: LayoutElement) => ({
       <div v-if="current" :key="selected" class="space-y-4 rounded-md border border-teal-600 p-4">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-semibold text-navy-internity">{{ t('schoolCertificateTemplates.editor.element', { number: selected + 1 }) }}</h4>
-          <div class="flex gap-2">
-            <Button type="button" variant="outline" size="icon" :title="label('copy')" @click="copyElement(selected)">
-              <Copy class="w-4 h-4" />
-            </Button>
-            <Button type="button" variant="outline" size="icon" :disabled="!clipboard" :title="label('paste')" @click="pasteElement">
-              <ClipboardPaste class="w-4 h-4" />
-            </Button>
-            <Button type="button" variant="outline" size="icon" :title="label('duplicate')" @click="duplicateElement(selected)">
-              <CopyPlus class="w-4 h-4" />
-            </Button>
-            <Button type="button" variant="destructive" size="icon" :disabled="elements.length <= 1" :title="label('removeElement')" @click="removeElement(selected)">
-              <Trash2 class="w-4 h-4" />
-            </Button>
-          </div>
+          <Button type="button" variant="destructive" size="icon" :disabled="elements.length <= 1" :title="label('removeElement')" @click="removeElement(selected)">
+            <Trash2 class="w-4 h-4" />
+          </Button>
         </div>
 
         <div class="grid grid-cols-2 gap-4">

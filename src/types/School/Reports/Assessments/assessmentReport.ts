@@ -6,7 +6,7 @@ import type { PlacementAssessment } from '@/types/School/Assessments/assessment'
 export type AssessmentEvaluationStatus = 'all' | 'completed' | 'pending_school' | 'pending_company' | 'ungraded';
 
 export const ASSESSMENT_EVALUATION_VARIANTS: Record<AssessmentEvaluationStatus, BadgeVariants['variant']> = {
-  all: 'secondary',
+  all: 'outline',
   completed: 'success',
   pending_school: 'warning',
   pending_company: 'warning',
@@ -37,11 +37,6 @@ export const ASSESSMENT_SORT_OPTIONS: AssessmentReportSortBy[] = [
   'student_name_asc',
   'student_name_desc',
   'nis_asc',
-];
-
-export const ASSESSMENT_EXPORT_FORMAT_OPTIONS: Array<{ value: ReportExportFormat; label: string }> = [
-  { value: 'xlsx', label: 'Excel (.xlsx)' },
-  { value: 'pdf', label: 'PDF' },
 ];
 
 export interface AssessmentReportFilters {

@@ -70,6 +70,8 @@ const openErrorLog = (id: number) => {
   isErrorModalOpen.value = true;
 };
 
+const hasLog = (row: ImportBatch) => row.failed_count > 0 || row.skipped_count > 0;
+
 const canCancelRow = (row: ImportBatch) => canCancel.value && (row.status === 'pending' || row.status === 'processing');
 </script>
 
@@ -142,13 +144,16 @@ const canCancelRow = (row: ImportBatch) => canCancel.value && (row.status === 'p
                     <span v-if="row.failed_count > 0" class="font-bold text-red-600">
                       {{ t('schoolAcademic.imports.index.rowFailed', { count: row.failed_count }) }}
                     </span>
+                    <span v-if="row.skipped_count > 0" class="font-medium text-amber-600">
+                      {{ t('schoolAcademic.imports.index.rowSkipped', { count: row.skipped_count }) }}
+                    </span>
                   </div>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm text-slate-600">{{ formatDateTime(row.created_at) }}</span>
                 </TableCell>
                 <TableCell>
-                  <div v-if="canCancelRow(row) || row.failed_count > 0" class="flex gap-2">
+                  <div v-if="canCancelRow(row) || hasLog(row)" class="flex gap-2">
                     <Button
                       v-if="canCancelRow(row)"
                       variant="destructive"
@@ -160,7 +165,7 @@ const canCancelRow = (row: ImportBatch) => canCancel.value && (row.status === 'p
                       <Ban class="w-4 h-4" />
                     </Button>
                     <Button
-                      v-if="row.failed_count > 0"
+                      v-if="hasLog(row)"
                       variant="outline"
                       size="icon"
                       :title="t('schoolAcademic.imports.index.viewLog')"

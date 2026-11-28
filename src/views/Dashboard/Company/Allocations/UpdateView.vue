@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import AllocationForm from './_components/AllocationForm.vue';
 import AdditionalLocationsSection from './_components/AdditionalLocationsSection.vue';
 import { useAllocationDetailQuery } from '@/hooks/Company/Allocations/allocation.queries';
@@ -36,11 +37,11 @@ const handleSubmit = (payload: AllocationPayload) => {
       :icon="UserCheck"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <template v-else>
+    <template v-else-if="detailData?.data">
       <AllocationForm
         :key="detailData.data.id"
         :allocation="detailData.data"
@@ -53,5 +54,12 @@ const handleSubmit = (payload: AllocationPayload) => {
         :status="detailData.data.status"
       />
     </template>
+
+    <DetailEmptyState
+      v-else
+      :icon="UserCheck"
+      :title="t('companyOps.allocations.update.notFoundTitle')"
+      :description="t('companyOps.allocations.update.notFoundDescription')"
+    />
   </div>
 </template>

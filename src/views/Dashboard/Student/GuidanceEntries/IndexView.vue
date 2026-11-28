@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import InfoNote from '@/components/shared/InfoNote.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import { formatDateLong } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -45,7 +46,9 @@ const signedFilter = ref<SignedFilter>('all');
 const placementId = ref<number | undefined>(undefined);
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('guidanceJournal.filters.dateRangeError')));
+watch(isDateRangeValid, (valid) => {
+  if (!valid) toast.error(t('guidanceJournal.filters.dateRangeError'));
+});
 
 const queryFilters = computed<GuidanceEntryFilters>(() => {
   const f: GuidanceEntryFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -89,6 +92,14 @@ const handleResetFilters = () => {
 
 const showTitleDialog = ref(false);
 
+const withPlacement = (action: () => void) => {
+  if (showPlacementFilter.value && !placementId.value) {
+    toast.error(t('guidanceJournal.form.validation.placementRequired'));
+    return;
+  }
+  action();
+};
+
 const handleDelete = (entry: GuidanceEntry) => {
   confirmThen({
     title: t('guidanceJournal.student.index.deleteTitle'),
@@ -109,10 +120,10 @@ const handleDelete = (entry: GuidanceEntry) => {
         <Button v-if="canCreate && !isJournalSigned" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
           <Plus class="w-4 h-4" /> {{ t('guidanceJournal.student.index.create') }}
         </Button>
-        <Button v-if="canEditTitle && !isJournalSigned" variant="outline" @click="showTitleDialog = true">
+        <Button v-if="canEditTitle && !isJournalSigned" variant="outline" @click="withPlacement(() => { showTitleDialog = true; })">
           <Type class="w-4 h-4" /> {{ t('guidanceJournal.student.index.editTitle') }}
         </Button>
-        <Button variant="gradientTeal" :disabled="isExporting" @click="exportPdf(placementId)">
+        <Button variant="gradientTeal" :disabled="isExporting" @click="withPlacement(() => exportPdf(placementId))">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
           {{ t('guidanceJournal.student.index.downloadPdf') }}
@@ -157,10 +168,6 @@ const handleDelete = (entry: GuidanceEntry) => {
             <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
             <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 

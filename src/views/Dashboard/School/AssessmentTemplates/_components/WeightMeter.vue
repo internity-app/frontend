@@ -35,7 +35,7 @@ const hint = computed(() => {
     <div class="flex items-center justify-between gap-3 text-xs">
       <span class="font-medium text-slate-600">{{ label }}</span>
       <span class="flex items-center gap-1 font-bold" :class="textClass">
-        <CheckCircle2 v-if="complete" class="w-3.5 h-3.5 animate-in zoom-in duration-300" />
+        <CheckCircle2 v-if="complete" class="w-3.5 h-3.5" />
         {{ total }} / 100% · {{ hint }}
       </span>
     </div>
@@ -47,7 +47,7 @@ const hint = computed(() => {
       aria-valuemax="100"
       :aria-valuenow="percent"
     >
-      <div class="h-full rounded-full transition-all duration-700 ease-out motion-reduce:transition-none" :class="barClass" :style="{ width: `${percent}%` }" />
+      <div class="h-full rounded-full" :class="barClass" :style="{ width: `${percent}%` }" />
     </div>
   </div>
 </template>

@@ -63,7 +63,7 @@ const branchOptions = computed(() =>
     .map((branch) => ({
       value: branch.id,
       label: !authStore.isCompanyUser && branch.company?.name
-        ? `${branch.name} — ${branch.company.name}`
+        ? t('companyOps.shared.branchWithCompany', { branch: branch.name, company: branch.company.name })
         : branch.name,
     })),
 );
@@ -139,7 +139,7 @@ const handleRemove = (location: PlacementAttendanceLocation) => {
     </InfoNote>
 
     <div v-if="isLoading" class="flex justify-center py-6">
-      <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+      <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
     </div>
 
     <p v-else-if="locations.length === 0" class="text-sm text-slate-500 py-2">

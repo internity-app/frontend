@@ -12,10 +12,11 @@ import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import { getScoreVariant } from '@/lib/display';
+import { formatScore, getScoreVariant } from '@/lib/display';
 import { useCompanyAssessmentsQuery, useCompanyAssessmentFilterOptionsQuery } from '@/hooks/Company/Assessments/assessment.queries';
 import { ClipboardCheck, Plus, Eye } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
@@ -30,7 +31,8 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, re
 
 const filters = ref<CompanyAssessmentFilters>({
   search: '',
-  internship_period_id: undefined
+  internship_period_id: undefined,
+  assessment_template_id: undefined,
 });
 const academicYearId = ref<number | undefined>(undefined);
 
@@ -41,6 +43,7 @@ const queryFilters = computed(() => {
   const f: CompanyAssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
+  if (filters.value.assessment_template_id) f.assessment_template_id = filters.value.assessment_template_id;
   return f;
 });
 
@@ -48,10 +51,35 @@ const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 const items = computed<PlacementAssessment[]>(() => data.value?.data?.data ?? []);
 
-const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
+const templateOptions = computed(() => {
+  const list = filterOptions.value?.data?.assessment_templates ?? [];
+  return filters.value.internship_period_id
+    ? list.filter((tpl) => tpl.internship_period_id === filters.value.internship_period_id)
+    : list;
+});
+
+const handlePeriodChange = () => {
+  if (
+    filters.value.assessment_template_id
+    && !templateOptions.value.some((tpl) => tpl.id === filters.value.assessment_template_id)
+  ) {
+    filters.value.assessment_template_id = undefined;
+  }
+  resetPage();
+};
+
+const handleTemplateChange = (value: unknown) => {
+  filters.value.assessment_template_id = value === 'all' ? undefined : Number(value);
+  resetPage();
+};
+
+const hasActiveFilters = computed(() =>
+  (filters.value.search ?? '').trim() !== ''
+  || filters.value.assessment_template_id !== undefined
+);
 
 const handleResetFilters = () => {
-  filters.value = { search: '', internship_period_id: undefined };
+  filters.value = { search: '', internship_period_id: undefined, assessment_template_id: undefined };
   academicYearId.value = undefined;
   resetPagination();
 };
@@ -79,8 +107,24 @@ const handleResetFilters = () => {
             :periods="filterOptions?.data?.internship_periods || []"
             v-model:academic-year-id="academicYearId"
             v-model:period-id="filters.internship_period_id"
-            @update:period-id="resetPage"
+            @update:period-id="handlePeriodChange"
           />
+
+          <Select
+            v-if="templateOptions.length"
+            :model-value="filters.assessment_template_id ? String(filters.assessment_template_id) : 'all'"
+            @update:model-value="handleTemplateChange"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('assessment.company.index.templateFilter')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('assessment.company.index.allTemplates') }}</SelectItem>
+              <SelectItem v-for="tpl in templateOptions" :key="tpl.id" :value="String(tpl.id)">
+                {{ tpl.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
 
           <Input
             v-model="filters.search"
@@ -116,7 +160,7 @@ const handleResetFilters = () => {
                 </TableCell>
                 <TableCell>
                   <Badge :variant="getScoreVariant(row.company_score)">
-                    {{ row.company_score === null ? '-' : row.company_score.toFixed(2) }}
+                    {{ formatScore(row.company_score) }}
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -125,7 +169,6 @@ const handleResetFilters = () => {
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="authStore.isCompanyUser"
                       variant="outline"
                       size="icon"
                       :title="t('assessment.common.viewDetail')"

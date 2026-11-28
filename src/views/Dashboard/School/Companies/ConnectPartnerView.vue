@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
-import { Link, Search, Building2, Loader2, Save, X, Info } from '@lucide/vue';
+import { Link, Search, Building2, Loader2, Save, X } from '@lucide/vue';
 
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -87,24 +87,22 @@ const handleSelectCompany = (company: Company) => {
   });
 };
 
-const onSubmit = handleSubmit(async (formValues) => {
+const onSubmit = handleSubmit((formValues) => {
   if (!selectedCompany.value) return;
-  
-  try {
-    await connectMutation.mutateAsync({
-      id: selectedCompany.value.id,
-      payload: {
-        partnership_status: formValues.partnership_status ?? null,
-        student_quota: formValues.student_quota ?? null,
-        mou_number: formValues.mou_number?.trim() || null,
-        mou_starts_at: formValues.mou_starts_at || null,
-        mou_ends_at: formValues.mou_ends_at || null,
-        notes: formValues.notes?.trim() || null,
-      }
-    });
-    router.push({ name: 'school.companies' });
-  } catch (error) {
-  }
+
+  connectMutation.mutate({
+    id: selectedCompany.value.id,
+    payload: {
+      partnership_status: formValues.partnership_status ?? null,
+      student_quota: formValues.student_quota ?? null,
+      mou_number: formValues.mou_number?.trim() || null,
+      mou_starts_at: formValues.mou_starts_at || null,
+      mou_ends_at: formValues.mou_ends_at || null,
+      notes: formValues.notes?.trim() || null,
+    }
+  }, {
+    onSuccess: () => router.push({ name: 'school.companies' }),
+  });
 });
 </script>
 
@@ -116,16 +114,6 @@ const onSubmit = handleSubmit(async (formValues) => {
       back-url="/dashboard/school/companies"
       :icon="Link"
     />
-
-    <div class="bg-teal-internity/5 border border-teal-internity/20 rounded-lg p-4 flex items-start gap-3">
-      <Info :size="18" class="text-teal-internity mt-0.5 shrink-0" />
-      <div class="text-xs text-navy-internity leading-relaxed">
-        <span class="font-bold">{{ t('schoolPlacement.companies.connect.infoTitle') }}</span>
-        <i18n-t keypath="schoolPlacement.companies.connect.infoBody" tag="span" scope="global">
-          <template #button><b>{{ t('schoolPlacement.companies.connect.infoButton') }}</b></template>
-        </i18n-t>
-      </div>
-    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm flex flex-col h-full">

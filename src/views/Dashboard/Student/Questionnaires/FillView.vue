@@ -3,6 +3,8 @@ import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
+import { toast } from '@/lib/toast';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/shared/question/QuestionAnswerForm.vue';
 import { useStudentQuestionnaireDetailQuery } from '@/hooks/Student/Questionnaires/questionnaire.queries';
 import { useSubmitStudentQuestionnaireMutation, useUpdateStudentQuestionnaireMutation } from '@/hooks/Student/Questionnaires/questionnaire.mutations';
@@ -54,7 +56,10 @@ const handleCancel = () => {
 };
 
 const handleSubmit = (answers: AnswerPayload[]) => {
-  if (!placementId.value) return;
+  if (!placementId.value) {
+    toast.error(t('studentServices.questionnaires.fill.placementRequired'));
+    return;
+  }
   const payload = { company_questionnaire_id: questionnaireId.value, internship_placement_id: placementId.value, answers };
   if (isEditing.value) {
     updateQuestionnaire(payload, {
@@ -78,9 +83,16 @@ const handleSubmit = (answers: AnswerPayload[]) => {
       :icon="ClipboardList"
     />
 
-    <div v-if="isLoading || !questionnaire" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
+
+    <DetailEmptyState
+      v-else-if="!questionnaire"
+      :icon="ClipboardList"
+      :title="t('studentServices.questionnaires.fill.notFoundTitle')"
+      :description="t('studentServices.questionnaires.fill.notFoundDescription')"
+    />
 
     <template v-else>
       <SubmittedNotice
@@ -100,6 +112,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
         :is-pending="isPending"
         :submit-label="isEditing ? t('ui.question.saveChanges') : t('studentServices.questionnaires.fill.submit')"
         :can-submit="canSubmit"
+        require-any-answer
         @submit="handleSubmit"
         @cancel="handleCancel"
       />

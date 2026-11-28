@@ -33,15 +33,17 @@ const auth = useAuthStore();
 const isEdit = computed(() => !!props.user);
 const isSelf = computed(() => props.user?.id === auth.user?.id);
 const profile = props.user?.profile;
-const initialRoleId = props.user?.role_ids[0];
+const initialRoleIds = [...(props.user?.role_ids ?? [])].sort((a, b) => a - b);
 const initialMajorId = profile?.head_of_major_ids?.[0] ?? null;
 const initialBranchIds = [...(profile?.company_branch_ids ?? [])].sort((a, b) => a - b);
 
 const roleOptions = computed<UserRoleOption[]>(() => {
-  const options: UserRoleOption[] = (props.formOptions?.roles ?? []).filter((r) => r.role_type !== 'guardian' || r.id === initialRoleId);
-  if (initialRoleId && props.user && !options.some((r) => r.id === initialRoleId)) {
-    options.push({ id: initialRoleId, name: props.user.roles[0] ?? '', role_type: props.user.role_type ?? '' });
-  }
+  const options: UserRoleOption[] = (props.formOptions?.roles ?? []).filter((r) => r.role_type !== 'guardian' || initialRoleIds.includes(r.id));
+  props.user?.role_ids.forEach((id, index) => {
+    if (!options.some((r) => r.id === id)) {
+      options.push({ id, name: props.user?.roles[index] ?? '', role_type: props.user?.role_type ?? '' });
+    }
+  });
   return options;
 });
 
@@ -55,11 +57,7 @@ const formSchema = computed(() => z.object({
   password: isEdit.value
     ? z.string().min(8, t('system.users.validation.passwordMin')).optional().or(z.literal(''))
     : z.string().min(1, t('system.users.validation.passwordRequired')).min(8, t('system.users.validation.passwordMin')),
-  role_id: z.number({
-    error: (issue) => (issue.input === undefined
-      ? t('system.users.validation.roleRequired')
-      : t('system.users.validation.roleRequired')),
-  }),
+  role_ids: z.array(z.number()).min(1, t('system.users.validation.roleRequired')),
   nis: z.string().max(50, t('system.users.validation.nisMax')).optional().nullable(),
   nip: z.string().max(50, t('system.users.validation.nipMax')).optional().nullable(),
   class_id: z.number().optional().nullable(),
@@ -77,7 +75,7 @@ const form = useZodForm({
     email: props.user?.email ?? '',
     phone_number: props.user?.phone_number ?? '',
     password: '',
-    role_id: initialRoleId,
+    role_ids: initialRoleIds,
     nis: profile?.nis ?? null,
     nip: profile?.nip ?? null,
     class_id: profile?.class_id ?? null,
@@ -88,7 +86,16 @@ const form = useZodForm({
   },
 });
 
-const selectedRoleType = computed(() => roleOf(form.values.role_id)?.role_type ?? null);
+const selectedRoleType = computed(() => roleOf(form.values.role_ids[0])?.role_type ?? null);
+
+const toggleRole = (role: UserRoleOption) => {
+  const current = form.values.role_ids;
+  if (current.includes(role.id)) {
+    form.values.role_ids = current.filter((id) => id !== role.id);
+  } else {
+    form.values.role_ids = role.role_type === selectedRoleType.value ? [...current, role.id] : [role.id];
+  }
+};
 const isStudent = computed(() => selectedRoleType.value === 'student');
 const isSchool = computed(() => selectedRoleType.value === 'school');
 const isCompany = computed(() => selectedRoleType.value === 'company');
@@ -114,7 +121,8 @@ const toggleBranch = (id: number) => {
   form.values.company_branch_ids = current.includes(id) ? current.filter((b) => b !== id) : [...current, id];
 };
 
-watch(() => form.values.role_id, () => {
+watch(selectedRoleType, (roleType, previousRoleType) => {
+  if (!roleType || !previousRoleType) return;
   form.setValues({
     nis: profile?.nis ?? null,
     nip: profile?.nip ?? null,
@@ -142,7 +150,7 @@ const onSubmit = form.handleSubmit((values) => {
       email: values.email,
       password: values.password ?? '',
       phone_number: values.phone_number || undefined,
-      role_ids: [values.role_id],
+      role_ids: values.role_ids,
     };
     if (isStudent.value) {
       payload.nis = nis ?? undefined;
@@ -160,14 +168,14 @@ const onSubmit = form.handleSubmit((values) => {
     return;
   }
 
-  const roleChanged = values.role_id !== initialRoleId;
+  const roleChanged = [...values.role_ids].sort((a, b) => a - b).join(',') !== initialRoleIds.join(',');
   const payload: UpdateUserPayload = {
     username: values.username,
     full_name: values.full_name,
     email: values.email,
     phone_number: values.phone_number || null,
   };
-  if (roleChanged) payload.role_ids = [values.role_id];
+  if (roleChanged) payload.role_ids = values.role_ids;
   if (values.password) payload.password = values.password;
 
   if (isStudent.value) {
@@ -226,17 +234,22 @@ const onSubmit = form.handleSubmit((values) => {
       <h3 class="text-sm font-bold text-navy-internity uppercase tracking-wider border-b pb-2">{{ t('system.users.form.roleAssignment') }}</h3>
 
       <div class="space-y-2">
-        <Label>{{ t('system.users.form.mainRole') }} <span class="text-red-500">*</span></Label>
-        <Select :model-value="form.values.role_id?.toString()" @update:model-value="(val) => { form.values.role_id = parseInt(val as string); }">
-          <SelectTrigger>
-            <SelectValue :placeholder="t('system.users.form.mainRolePlaceholder')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="role in roleOptions" :key="role.id" :value="role.id.toString()">
-              {{ role.name }} ({{ role.role_type }})
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <Label>{{ t('system.users.form.roles') }} <span class="text-red-500">*</span></Label>
+        <p class="text-xs text-slate-500">{{ t('system.users.form.rolesHint') }}</p>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            v-for="role in roleOptions"
+            :key="role.id"
+            type="button"
+            size="sm"
+            :variant="form.values.role_ids.includes(role.id) ? 'navy' : 'outline'"
+            :aria-pressed="form.values.role_ids.includes(role.id)"
+            @click="toggleRole(role)"
+          >
+            <Check v-if="form.values.role_ids.includes(role.id)" class="w-4 h-4" />
+            {{ role.name }} ({{ role.role_type }})
+          </Button>
+        </div>
       </div>
 
       <div v-if="isRoleTypeChanged" class="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">

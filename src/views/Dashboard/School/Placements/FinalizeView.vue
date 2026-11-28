@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -12,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
@@ -28,8 +27,7 @@ import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlac
 import { useAuthStore } from '@/lib/stores/auth';
 import type { BulkResult } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
-import { FINALIZABLE_STATUS_OPTIONS } from '@/types/School/Placements/placement';
-import type { Placement, PlacementFilters, PlacementStatus } from '@/types/School/Placements/placement';
+import type { Placement, PlacementFilters } from '@/types/School/Placements/placement';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -40,13 +38,10 @@ const canFinalize = computed(() =>
   authStore.hasPermission('placements:update')
 );
 
-const DEFAULT_STATUS: PlacementStatus = 'Active';
-
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const filters = ref<PlacementFilters>({
   search: '',
-  status: DEFAULT_STATUS,
   company_id: undefined,
   internship_period_id: undefined,
   school_supervisor_id: undefined,
@@ -58,9 +53,8 @@ const academicYearId = ref<number | undefined>(undefined);
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
 const queryFilters = computed(() => {
-  const f: PlacementFilters = { page: pageIndex.value, per_page: perPage.value };
+  const f: PlacementFilters = { page: pageIndex.value, per_page: perPage.value, status: 'Active' };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (filters.value.status) f.status = filters.value.status;
   if (filters.value.company_id) f.company_id = filters.value.company_id;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
   if (filters.value.school_supervisor_id) f.school_supervisor_id = filters.value.school_supervisor_id;
@@ -98,6 +92,7 @@ const isSelectable = (placement: Placement) => placement.status === 'Active';
 
 const selection = useBulkSelection();
 const { selectedIds } = selection;
+watch(queryFilters, selection.clear);
 const selectableIds = computed(() => placements.value.filter(isSelectable).map((placement) => placement.id));
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
@@ -107,7 +102,6 @@ const showResult = ref(false);
 const hasActiveFilters = computed(() => {
   return (
     (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
-    filters.value.status !== DEFAULT_STATUS ||
     filters.value.company_id !== undefined ||
     filters.value.school_supervisor_id !== undefined ||
     filters.value.major_id !== undefined ||
@@ -118,7 +112,6 @@ const hasActiveFilters = computed(() => {
 const handleResetFilters = () => {
   filters.value = {
     search: '',
-    status: DEFAULT_STATUS,
     company_id: undefined,
     internship_period_id: undefined,
     school_supervisor_id: undefined,
@@ -222,21 +215,6 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
             @update:model-value="resetPage"
           />
 
-          <Select
-            :model-value="filters.status ?? 'all'"
-            @update:model-value="(v) => { filters.status = v === 'all' ? undefined : String(v); resetPage(); }"
-          >
-            <SelectTrigger>
-              <SelectValue :placeholder="t('schoolPlacement.placements.finalize.statusPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.finalize.allStatuses') }}</SelectItem>
-              <SelectItem v-for="st in FINALIZABLE_STATUS_OPTIONS" :key="st" :value="st">
-                {{ getPlacementStatusLabel(st) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-
           <PlacementOptionSelect
             v-model="filters.company_id"
             kind="company"
@@ -280,7 +258,7 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
               <TableHead class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isProcessing"
@@ -303,7 +281,7 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
                   <input
                     v-if="isSelectable(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="isProcessing || !selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -349,7 +327,7 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
                       :disabled="isProcessing"
                       @click="handleFinalizeOne(row)"
                     >
-                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                      <CheckCircle class="w-4 h-4 text-teal-internity" />
                     </Button>
                   </div>
                 </TableCell>

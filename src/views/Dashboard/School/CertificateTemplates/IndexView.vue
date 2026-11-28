@@ -62,7 +62,7 @@ const handleDelete = (id: number) => {
 };
 
 const handleActivate = (id: number) => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('schoolCertificateTemplates.index.activateMessage') }, () => activateTemplate(id));
+  confirmThen({ title: t('ui.confirm.title'), message: t('schoolCertificateTemplates.index.activateMessage'), confirmText: t('schoolCertificateTemplates.index.activate'), variant: 'navy' }, () => activateTemplate(id));
 };
 </script>
 
@@ -128,7 +128,7 @@ const handleActivate = (id: number) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ t(`schoolCertificateTemplates.status.${row.is_active ? 'active' : 'inactive'}`) }}
                   </Badge>
                 </TableCell>
@@ -143,7 +143,7 @@ const handleActivate = (id: number) => {
                       :title="t('schoolCertificateTemplates.index.activate')"
                       @click="handleActivate(row.id)"
                     >
-                      <CheckCircle2 class="w-4 h-4 text-teal-600" />
+                      <CheckCircle2 class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
                       v-if="canCreate"

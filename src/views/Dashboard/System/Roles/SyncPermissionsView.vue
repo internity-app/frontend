@@ -5,8 +5,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from '@lucide/vue';
-import { usePermissionsCatalogQuery, useRolePermissionsQuery, useRolesQuery } from '@/hooks/System/Roles/role.queries';
-import { useRoleAccess } from '@/composables/Common/useRoleAccess';
+import { usePermissionsCatalogQuery, useRolePermissionsQuery } from '@/hooks/System/Roles/role.queries';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';
 import { useAuthStore } from '@/lib/stores/auth';
 
@@ -16,14 +15,6 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('rbac:update'));
 const roleId = route.params.id as string;
-const { canSyncRole } = useRoleAccess();
-
-const { data: rolesData } = useRolesQuery();
-watch(rolesData, (roles) => {
-  const role = roles?.data?.find((item) => String(item.id) === roleId);
-  if (role && !canSyncRole(role)) router.replace({ name: 'system.roles.index' });
-}, { immediate: true });
-
 const { data: catalogData, isLoading: isLoadingCatalog } = usePermissionsCatalogQuery();
 const { data: rolePermData, isLoading: isLoadingRolePerm } = useRolePermissionsQuery(roleId);
 const { mutate: syncPermissions, isPending: isSyncing } = useSyncRolePermissionsMutation();

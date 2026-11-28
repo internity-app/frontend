@@ -7,6 +7,7 @@
       "allSchools": "All schools",
       "view": "View details"
     },
+    "periodRange": "{start} - {end}",
     "columns": {
       "no": "No",
       "mou": "MoU",
@@ -157,6 +158,8 @@
       "notOpen": "This proposal cannot be answered in its current status.",
       "accept": "Accept",
       "reject": "Reject",
+      "acceptAll": "Accept All",
+      "rejectAll": "Reject All",
       "notes": "Notes (optional)",
       "notesPlaceholder": "Add a note for this student",
       "replyLetter": "Reply letter (optional)",

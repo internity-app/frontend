@@ -21,6 +21,7 @@ import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { useSchoolCategoriesListQuery } from '@/hooks/School/Categories/category.queries';
+import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useDeleteCompanyMutation, useExportCompaniesMutation } from '@/hooks/School/Companies/company.mutations';
 import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { Badge } from '@/components/ui/badge';
@@ -44,6 +45,7 @@ const search = ref('');
 const filterStatus = ref<PartnershipStatus | 'all'>('all');
 const filterCategory = ref<string>('all');
 const filterMapping = ref<'all' | 'mapped' | 'unmapped'>('all');
+const filterMajor = ref<string>('all');
 const isMajorHead = computed(() => (authStore.user?.profile?.head_of_major_ids?.length ?? 0) > 0);
 const defaultScope = isMajorHead.value ? 'majors' : 'all';
 const filterScope = ref<'majors' | 'all'>(defaultScope);
@@ -54,18 +56,24 @@ const canReadCategories = authStore.hasPermission('categories:read');
 const { data: categoriesData } = canReadCategories ? useSchoolCategoriesListQuery() : { data: ref(undefined) };
 const categoryOptions = computed(() => categoriesData.value?.data?.data ?? []);
 
+const canReadMajors = authStore.hasPermission('classes:read');
+const { data: majorsData } = canReadMajors ? useSchoolMajorsListQuery() : { data: ref(undefined) };
+const majorOptions = computed(() => majorsData.value?.data?.data ?? []);
+
 const queryFilters = computed(() => {
   const f: CompanyFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filterStatus.value !== 'all') f.partnership_status = filterStatus.value;
   if (filterCategory.value !== 'all') f.category_id = Number(filterCategory.value);
   if (filterMapping.value !== 'all') f.has_categories = filterMapping.value === 'mapped';
+  if (filterMajor.value !== 'all') f.major_id = Number(filterMajor.value);
   if (filterScope.value === 'all') f.scope = 'all';
   return f;
 });
 
 const hasActiveFilters = computed(() =>
-  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterMapping.value !== 'all' || filterScope.value !== defaultScope
+  search.value.trim() !== '' || filterStatus.value !== 'all' || filterCategory.value !== 'all' || filterMapping.value !== 'all'
+    || filterMajor.value !== 'all' || filterScope.value !== defaultScope
 );
 
 const handleResetFilters = () => {
@@ -73,7 +81,13 @@ const handleResetFilters = () => {
   filterStatus.value = 'all';
   filterCategory.value = 'all';
   filterMapping.value = 'all';
+  filterMajor.value = 'all';
   filterScope.value = defaultScope;
+  resetPage();
+};
+
+const handleMajorChange = (value: unknown) => {
+  filterMajor.value = String(value);
   resetPage();
 };
 
@@ -131,17 +145,6 @@ const getPartnershipLabel = (status: PartnershipStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const getQuotaPercent = (row: Company) => {
-  if (row.student_quota === null || row.student_quota <= 0) return 0;
-  return Math.min(100, Math.round((row.active_placements_count / row.student_quota) * 100));
-};
-
-const isQuotaFull = (row: Company) => row.student_quota !== null && row.student_quota > 0 && row.active_placements_count >= row.student_quota;
-
-const getQuotaBarColor = (row: Company) => {
-  if (isQuotaFull(row)) return 'bg-red-500';
-  return getQuotaPercent(row) >= 75 ? 'bg-amber-500' : 'bg-teal-internity';
-};
 </script>
 
 <template>
@@ -191,6 +194,17 @@ const getQuotaBarColor = (row: Company) => {
               <SelectItem value="all">{{ t('schoolPlacement.companies.index.allCategories') }}</SelectItem>
               <SelectItem v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
                 {{ category.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="canReadMajors" :model-value="filterMajor" @update:model-value="handleMajorChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPlacement.companies.index.allMajors')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPlacement.companies.index.allMajors') }}</SelectItem>
+              <SelectItem v-for="major in majorOptions" :key="major.id" :value="String(major.id)">
+                {{ major.name }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -245,7 +259,7 @@ const getQuotaBarColor = (row: Company) => {
                       :href="normalizeUrl(row.website)"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="flex items-center gap-1 text-xs text-teal-600 hover:underline"
+                      class="flex items-center gap-1 text-xs text-teal-internity hover:underline"
                     >
                       <Globe class="w-3 h-3" /> {{ row.website }}
                     </a>
@@ -291,14 +305,9 @@ const getQuotaBarColor = (row: Company) => {
                     <span class="text-sm text-slate-600">{{ t('schoolPlacement.companies.index.activeStudents', { count: row.active_placements_count }) }}</span>
                     <span class="text-xs text-slate-400">{{ t('schoolPlacement.companies.index.quotaUnlimited') }}</span>
                   </div>
-                  <div v-else class="flex flex-col gap-1">
-                    <div class="flex items-center gap-2">
-                      <span class="text-sm font-semibold text-slate-700">{{ row.active_placements_count }} / {{ row.student_quota }}</span>
-                      <Badge v-if="isQuotaFull(row)" variant="destructive">{{ t('schoolPlacement.companies.index.full') }}</Badge>
-                    </div>
-                    <div class="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                      <div class="h-full rounded-full" :class="getQuotaBarColor(row)" :style="{ width: `${getQuotaPercent(row)}%` }"></div>
-                    </div>
+                  <div v-else class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-slate-700">{{ row.active_placements_count }} / {{ row.student_quota }}</span>
+                    <Badge v-if="row.available_quota === 0" variant="destructive">{{ t('schoolPlacement.companies.index.full') }}</Badge>
                   </div>
                 </TableCell>
                 <TableCell>

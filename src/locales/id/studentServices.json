@@ -125,7 +125,13 @@
         "attachmentSize": "Ukuran lampiran {name} maksimal 5 MB",
         "attachmentCount": "Lampiran maksimal {max} berkas",
         "studentRequired": "Anak wajib dipilih",
-        "placementRequired": "Penempatan wajib dipilih"
+        "placementRequired": "Penempatan wajib dipilih",
+        "endDateBeforeStart": "Tanggal selesai tidak boleh sebelum tanggal mulai",
+        "startTimeRequired": "Jam mulai wajib diisi",
+        "endTimeRequired": "Jam selesai wajib diisi",
+        "targetWorkDateRequired": "Tanggal kerja pengganti wajib diisi",
+        "exchangeHolidayDateRequired": "Tanggal libur yang ditukar wajib diisi",
+        "exchangeHolidayDateDifferent": "Tanggal libur yang ditukar harus berbeda dari tanggal kerja pengganti"
       }
     },
     "verify": {
@@ -265,6 +271,8 @@
       "subtitle": "Isi survei dari sekolah untuk membantu meningkatkan kualitas pelaksanaan PKL.",
       "noPlacement": "Belum ada penempatan PKL aktif, sehingga survei belum dapat diisi.",
       "selectStudent": "Pilih siswa",
+      "placementOption": "{student} - {company}",
+      "placementOptionWithPeriod": "{student} - {company} ({period})",
       "hubTitle": "Survei & Kuesioner",
       "hubSubtitle": "Isi survei dari sekolah dan kuesioner dari perusahaan tempat Anda menjalani PKL.",
       "tabs": {
@@ -277,7 +285,10 @@
       "fallbackTitle": "Isi Survei",
       "subtitle": "Jawaban Anda membantu sekolah meningkatkan kualitas pelaksanaan PKL.",
       "alreadySubmitted": "Anda sudah mengisi survei ini. Jawaban ditampilkan hanya-baca.",
-      "submit": "Kirim Survei"
+      "submit": "Kirim Survei",
+      "placementRequired": "Penempatan wajib dipilih sebelum mengirim survei.",
+      "notFoundTitle": "Survei tidak ditemukan",
+      "notFoundDescription": "Survei ini tidak tersedia atau sudah tidak aktif."
     }
   },
   "questionnaires": {
@@ -290,7 +301,10 @@
       "fallbackTitle": "Isi Kuesioner",
       "subtitle": "Jawaban Anda membantu perusahaan menilai dan meningkatkan pengalaman PKL.",
       "alreadySubmitted": "Anda sudah mengisi kuesioner ini. Jawaban ditampilkan hanya-baca.",
-      "submit": "Kirim Kuesioner"
+      "submit": "Kirim Kuesioner",
+      "placementRequired": "Penempatan wajib dipilih sebelum mengirim kuesioner.",
+      "notFoundTitle": "Kuesioner tidak ditemukan",
+      "notFoundDescription": "Kuesioner ini tidak tersedia atau sudah tidak aktif."
     }
   }
 }

@@ -11,7 +11,6 @@ export const useStudentMonthlyScheduleQuery = (params: Ref<StudentMonthlySchedul
     queryKey: ['student-schedules', 'monthly', params],
     queryFn: () => StudentOwnScheduleService.getMonthlySchedule(params.value),
     enabled: () => (enabled ? enabled.value : true),
-    placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

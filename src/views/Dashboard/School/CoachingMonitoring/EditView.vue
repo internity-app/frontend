@@ -37,11 +37,11 @@ const onUpdate = (payload: CoachingMonitoringUpdatePayload) => {
     />
 
     <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="isError || !detailData?.data" class="flex flex-col items-center gap-3 p-12 bg-white rounded-md border shadow-sm text-center">
-      <AlertCircle class="w-8 h-8 text-red-500" />
+      <AlertCircle class="w-8 h-8 text-destructive" />
       <p class="text-sm text-slate-600">{{ t('schoolFeedback.coachingMonitoring.edit.loadError') }}</p>
       <Button variant="outline" @click="router.push({ name: 'school.coaching-monitoring' })">{{ t('schoolFeedback.common.backToList') }}</Button>
     </div>

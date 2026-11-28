@@ -29,7 +29,7 @@ const statusLabel = (status: string) => (te(`publicVerification.status.${status}
 
     <main class="container mx-auto max-w-3xl px-4 py-12">
       <div v-if="isLoading" class="flex justify-center p-12">
-        <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+        <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
       </div>
 
       <div v-else-if="certificate" class="space-y-6">
@@ -37,7 +37,7 @@ const statusLabel = (status: string) => (te(`publicVerification.status.${status}
           class="flex items-center gap-4 rounded-md border p-4"
           :class="certificate.is_valid ? 'border-teal-600 bg-teal-50' : 'border-red-300 bg-red-50'"
         >
-          <ShieldCheck v-if="certificate.is_valid" class="w-10 h-10 text-teal-600" />
+          <ShieldCheck v-if="certificate.is_valid" class="w-10 h-10 text-teal-internity" />
           <ShieldAlert v-else class="w-10 h-10 text-red-600" />
           <div>
             <p class="text-lg font-bold" :class="certificate.is_valid ? 'text-teal-700' : 'text-red-700'">

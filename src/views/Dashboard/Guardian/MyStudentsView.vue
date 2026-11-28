@@ -2,20 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/shared/PageHeader.vue';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { useMyStudentsQuery } from '@/hooks/Guardian/myStudent.queries';
 import { GraduationCap, Loader2, Mail, Phone, School, Users } from '@lucide/vue';
-import type { StudentStatus } from '@/types/School/Students/student';
+import { STUDENT_STATUS_VARIANTS } from '@/types/School/Students/student';
 
 const { t } = useI18n();
 const { data, isLoading } = useMyStudentsQuery();
 const students = computed(() => data.value?.data ?? []);
 
-const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
-  Active: 'success',
-  Alumni: 'secondary',
-  Inactive: 'destructive'
-};
 </script>
 
 <template>
@@ -27,7 +22,7 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
     />
 
     <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="students.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -49,7 +44,7 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
               <span class="text-slate-600">{{ student.student_number || '-' }}</span>
             </p>
           </div>
-          <Badge v-if="student.status" :variant="STATUS_BADGE_VARIANTS[student.status]" class="shrink-0">
+          <Badge v-if="student.status" :variant="STUDENT_STATUS_VARIANTS[student.status]" class="shrink-0">
             {{ t(`guardian.status.${student.status}`) }}
           </Badge>
         </div>

@@ -10,8 +10,6 @@ export type TourRoleKey =
   | 'guardian'
   | 'student';
 
-export type TourRoleType = 'school' | 'company' | 'student' | 'guardian';
-
 export type TourSide = 'top' | 'right' | 'bottom' | 'left';
 export type TourAlign = 'start' | 'center' | 'end';
 

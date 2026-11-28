@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -19,8 +19,6 @@ const tabs = computed(() => [
 
 const searchByTab = reactive<Record<SecurityTab, string>>({ audit_logs: '', login_histories: '' });
 
-const visited = reactive<Record<SecurityTab, boolean>>({ audit_logs: false, login_histories: false });
-watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 
 const isAuditTab = computed(() => activeTab.value === 'audit_logs');
 const pageTitle = computed(() => (isAuditTab.value ? t('system.security.title') : t('system.security.tabs.loginHistories')));
@@ -39,11 +37,7 @@ const pageTitle = computed(() => (isAuditTab.value ? t('system.security.title') 
       <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
     </div>
 
-    <div v-if="visited.audit_logs" v-show="isAuditTab" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <AuditLogsTab v-model:search="searchByTab.audit_logs" />
-    </div>
-    <div v-if="visited.login_histories" v-show="!isAuditTab" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <LoginHistoriesTab v-model:search="searchByTab.login_histories" />
-    </div>
+    <AuditLogsTab v-if="isAuditTab" v-model:search="searchByTab.audit_logs" />
+    <LoginHistoriesTab v-else v-model:search="searchByTab.login_histories" />
   </div>
 </template>

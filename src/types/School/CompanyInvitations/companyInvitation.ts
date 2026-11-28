@@ -4,7 +4,6 @@ export const COMPANY_INVITATION_STATUS_OPTIONS: Array<{ value: CompanyInvitation
   { value: 'Pending' },
   { value: 'Sent' },
   { value: 'Accepted' },
-  { value: 'Expired' },
   { value: 'Cancelled' },
 ];
 
@@ -19,7 +18,6 @@ export interface CompanyInvitation {
   sent_at: string | null;
   accepted_at: string | null;
   expires_at: string | null;
-  is_expired: boolean;
   created_at: string | null;
 }
 

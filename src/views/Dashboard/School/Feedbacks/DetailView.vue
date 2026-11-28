@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
@@ -19,7 +20,6 @@ import {
 } from '@/components/ui/table';
 import QuestionDistributionChart from '@/components/shared/question/QuestionDistributionChart.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +30,6 @@ import {
   useFeedbackResponsesQuery,
 } from '@/hooks/School/Feedbacks/feedback.queries';
 import { useExportFeedbackResponsesMutation } from '@/hooks/School/Feedbacks/feedback.mutations';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -68,9 +67,12 @@ const filters = ref<FeedbackResponseFilters>({
   major_id: undefined,
 });
 
+const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
+watch(debouncedSearch, resetPage);
+
 const baseFilters = computed(() => {
   const f: FeedbackResponseFilters = { school_feedback_id: feedbackId.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.class_id) f.class_id = filters.value.class_id;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   return f;
@@ -84,15 +86,6 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
 
 const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
 const responses = computed<FeedbackResponse[]>(() => responsesData.value?.data?.data ?? []);
-const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
-
-const periodOptions = computed(() => {
-  const periods = filterOptions.value?.data?.internship_periods ?? [];
-  const current = feedback.value?.internship_period;
-  if (periods.length || !current) return periods;
-  return [{ id: current.id, academic_year_id: 0, name: current.name, start_date: '', end_date: '', is_active: false }];
-});
-const lockedAcademicYearId = computed(() => periodOptions.value.find((period) => period.id === feedback.value?.internship_period_id)?.academic_year_id || undefined);
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
@@ -158,7 +151,7 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
 
     <DetailHero v-else-if="feedback" :title="feedback.title" :icon="ClipboardList">
       <template #badges>
-        <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
+        <Badge :variant="feedback.is_active ? 'success' : 'outline'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
         <Badge variant="tealSoft">{{ targetRoleLabel(feedback.target_role) }}</Badge>
       </template>
       <template #meta>
@@ -249,18 +242,9 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
       <div>
         <div class="border-b border-slate-100 p-5 md:p-6">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <AcademicPeriodFilter
-            :academic-years="filterOptions?.data?.academic_years || []"
-            :periods="periodOptions"
-            :academic-year-id="lockedAcademicYearId"
-            :period-id="feedback?.internship_period_id"
-            disabled
-          />
-
           <Input
             v-model="filters.search"
             :placeholder="t('schoolFeedback.feedbacks.detail.searchPlaceholder')"
-            @update:model-value="resetPage"
           />
 
           <AsyncSelect

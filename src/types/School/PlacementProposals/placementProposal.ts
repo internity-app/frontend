@@ -5,7 +5,7 @@ export type ProposalStatus = 'Submitted' | 'Received' | 'Rejected' | 'Processed'
 export type ProposalDispositionStatus = 'Pending' | 'Accepted' | 'Rejected';
 export type ProposalDecision = Exclude<ProposalDispositionStatus, 'Pending'>;
 
-export const PROPOSAL_STATUS_OPTIONS: ProposalStatus[] = ['Submitted', 'Received', 'Rejected', 'Processed', 'Cancelled'];
+export const PROPOSAL_STATUS_OPTIONS: ProposalStatus[] = ['Submitted', 'Received', 'Rejected', 'Processed'];
 
 export const PROPOSAL_STATUS_VARIANTS: Record<ProposalStatus, BadgeVariants['variant']> = {
   Submitted: 'warning',
@@ -75,6 +75,7 @@ export interface PlacementProposalFilters {
   company_id?: number;
   internship_period_id?: number;
   major_id?: number;
+  sent_to_company?: boolean;
 }
 
 export interface CreatePlacementProposalPayload {
@@ -90,6 +91,7 @@ export interface CreatePlacementProposalPayload {
 
 export interface BulkPlacementProposalMapping {
   company_id: number;
+  company_branch_id?: number | null;
   major_id?: number | null;
   notes?: string | null;
   student_ids: number[];

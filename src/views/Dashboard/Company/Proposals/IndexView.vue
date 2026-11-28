@@ -13,9 +13,10 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { useCompanyProposalsQuery } from '@/hooks/Company/Proposals/proposal.queries';
-import { PROPOSAL_STATUS_OPTIONS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
+import { PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import { FileText, Eye } from '@lucide/vue';
 import type { ProposalStatus, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
+import { COMPANY_PROPOSAL_STATUS_OPTIONS } from '@/types/Company/Proposals/proposal';
 import type { CompanyProposal, CompanyProposalFilters } from '@/types/Company/Proposals/proposal';
 
 const { t } = useI18n();
@@ -93,7 +94,7 @@ const countUnanswered = (list: ProposalStudent[]) => list.filter((s) => !isAnswe
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('companyPortal.proposals.index.allStatuses') }}</SelectItem>
-              <SelectItem v-for="option in PROPOSAL_STATUS_OPTIONS" :key="option" :value="option">{{ statusLabel(option) }}</SelectItem>
+              <SelectItem v-for="option in COMPANY_PROPOSAL_STATUS_OPTIONS" :key="option" :value="option">{{ statusLabel(option) }}</SelectItem>
             </SelectContent>
           </Select>
         </FilterContainer>

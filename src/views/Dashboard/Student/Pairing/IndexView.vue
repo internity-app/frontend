@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useIntervalFn, useTimeoutFn } from '@vueuse/core';
+import { useTimeoutFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateTime } from '@/lib/date';
+import { getGuardianRelationshipLabel } from '@/lib/display';
 import { confirmDialog } from '@/lib/confirm';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import QrCode from '@/components/shared/QrCode.vue';
@@ -30,8 +31,6 @@ const isStudent = computed(() => authStore.hasRoleType('Student'));
 const { data: tokenData, isLoading: isLoadingToken } = useActivePairingTokenQuery(isStudent);
 const { data: guardiansData, isLoading: isLoadingGuardians } = useConnectedGuardiansQuery(isStudent);
 
-const now = ref(Date.now());
-useIntervalFn(() => { now.value = Date.now(); }, 60_000);
 const { mutate: generateToken, isPending: isGenerating } = useGeneratePairingTokenMutation();
 
 const token = computed(() => tokenData.value?.data ?? null);
@@ -43,19 +42,9 @@ const pairingLink = computed(() => {
   return `${window.location.origin}${href}`;
 });
 
-const expiresText = computed(() => {
-  if (!token.value) return '';
-  const expires = new Date(token.value.expires_at);
-  const diffMs = expires.getTime() - now.value;
-  if (diffMs <= 0) return t('studentAttendance.pairing.expired');
-  const days = Math.floor(diffMs / (24 * 60 * 60 * 1000));
-  const hours = Math.floor((diffMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
-  const remaining = days > 0
-    ? t('studentAttendance.pairing.remainingDaysHours', { days, hours })
-    : t('studentAttendance.pairing.remainingHours', { hours: Math.max(hours, 0) });
-  const date = formatDateTime(token.value.expires_at);
-  return t('studentAttendance.pairing.validUntil', { date, remaining });
-});
+const expiresText = computed(() => (token.value
+  ? t('studentAttendance.pairing.validUntil', { date: formatDateTime(token.value.expires_at) })
+  : ''));
 
 const copied = ref<'code' | 'link' | null>(null);
 const { start: resetCopied } = useTimeoutFn(() => { copied.value = null; }, 2000, { immediate: false });
@@ -119,7 +108,7 @@ const handleGenerate = async () => {
         </div>
 
         <div v-if="isLoadingToken" class="flex justify-center py-10">
-          <Loader2 class="w-7 h-7 animate-spin text-teal-600" />
+          <Loader2 class="w-7 h-7 animate-spin text-teal-internity" />
         </div>
 
         <template v-else-if="token">
@@ -183,7 +172,7 @@ const handleGenerate = async () => {
         <h2 class="text-lg font-bold text-navy-internity">{{ t('studentAttendance.pairing.connectedGuardians') }}</h2>
 
         <div v-if="isLoadingGuardians" class="flex justify-center py-10">
-          <Loader2 class="w-7 h-7 animate-spin text-teal-600" />
+          <Loader2 class="w-7 h-7 animate-spin text-teal-internity" />
         </div>
 
         <p v-else-if="guardians.length === 0" class="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
@@ -194,8 +183,8 @@ const handleGenerate = async () => {
           <li v-for="guardian in guardians" :key="guardian.id" class="space-y-1 rounded-xl border border-slate-200 p-4">
             <div class="flex items-center gap-2">
               <UserRound class="w-4 h-4 text-teal-internity" />
-              <span class="font-bold text-navy-internity">{{ guardian.full_name || '-' }}</span>
-              <Badge v-if="guardian.relationship" variant="secondary" class="ml-auto">{{ guardian.relationship }}</Badge>
+              <span class="font-bold text-navy-internity">{{ guardian.full_name }}</span>
+              <Badge v-if="guardian.relationship" variant="tealOutline" class="ml-auto">{{ getGuardianRelationshipLabel(guardian.relationship) }}</Badge>
             </div>
             <p v-if="guardian.email" class="flex items-center gap-2 text-xs text-slate-500"><Mail class="w-3.5 h-3.5" /> {{ guardian.email }}</p>
             <p v-if="guardian.phone_number" class="flex items-center gap-2 text-xs text-slate-500"><Phone class="w-3.5 h-3.5" /> {{ guardian.phone_number }}</p>

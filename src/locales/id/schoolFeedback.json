@@ -5,7 +5,6 @@
     "edit": "Edit",
     "delete": "Hapus",
     "cancel": "Batal",
-    "back": "Kembali",
     "backToList": "Kembali ke Daftar",
     "active": "Aktif",
     "inactive": "Nonaktif",
@@ -24,13 +23,6 @@
       "Essay": "Esai",
       "Options": "Pilihan",
       "Scale": "Skala 1-5"
-    },
-    "scale": {
-      "1": "1 - Sangat Kurang",
-      "2": "2 - Kurang",
-      "3": "3 - Cukup",
-      "4": "4 - Baik",
-      "5": "5 - Sangat Baik"
     },
     "index": {
       "title": "Survei & Feedback",
@@ -163,18 +155,16 @@
       },
       "form": {
         "defaultTitle": "Isi Survei",
+        "placementStatus": "Status penempatan",
+        "notFoundTitle": "Survei tidak dapat dibuka",
+        "notFoundDescription": "Survei mungkin sudah nonaktif, tidak ditemukan, atau tidak ditujukan untuk Anda.",
         "subtitle": "Pilih siswa PKL binaan Anda lalu isi pertanyaan evaluasi berikut.",
         "studentPlaceholder": "Pilih Siswa (Penempatan)",
         "loadingStudents": "Memuat daftar siswa...",
         "noStudents": "Tidak ada siswa PKL aktif yang Anda bimbing.",
         "selectFirst": "Pilih siswa terlebih dahulu untuk menampilkan pertanyaan survei.",
         "submittedNotice": "Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.",
-        "answerPlaceholder": "Tuliskan masukan dan evaluasi Anda...",
         "submit": "Kirim Survei"
-      },
-      "validation": {
-        "answerRequired": "Pertanyaan ini wajib diisi",
-        "atLeastOne": "Isi minimal satu jawaban"
       }
     }
   },
@@ -221,6 +211,7 @@
       "content": "Catatan",
       "followUp": "Tindak Lanjut",
       "noFollowUp": "Belum ada tindak lanjut.",
+      "loadError": "Dokumentasi siswa PKL gagal dimuat atau tidak ditemukan.",
       "photos": "Foto ({count})",
       "noPhotos": "Tidak ada foto terlampir."
     },
@@ -305,6 +296,8 @@
       "title": "Ubah Pengumuman",
       "subtitle": "Ubah data pengumuman atau lowongan yang sudah ada.",
       "submit": "Simpan Perubahan",
+      "notFoundTitle": "Pengumuman tidak ditemukan",
+      "notFoundDescription": "Pengumuman mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "newAttachment": "Lampiran Berkas Baru (Opsional)",
       "currentFiles": "Lampiran saat ini",
       "replaceNotice": "Memilih berkas baru akan menggantikan semua lampiran ini."

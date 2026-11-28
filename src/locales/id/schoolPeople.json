@@ -31,7 +31,9 @@
       "phonePlaceholder": "08123456789...",
       "password": "Kata Sandi",
       "passwordPlaceholder": "Minimal 8 karakter...",
-      "newPasswordOptional": "Kata Sandi Baru (Opsional)"
+      "newPasswordOptional": "Kata Sandi Baru (Opsional)",
+      "accountStatus": "Status Akun",
+      "accountStatusHint": "Akun nonaktif tidak bisa masuk, dan sesi yang sedang berjalan langsung diakhiri."
     },
     "validation": {
       "usernameRequired": "Username wajib diisi",
@@ -55,6 +57,10 @@
       "add": "Tambah Siswa",
       "searchPlaceholder": "Cari nama atau NIS...",
       "allStatuses": "Semua Status",
+      "placementPlaceholder": "Penempatan",
+      "allPlacements": "Semua Penempatan",
+      "withActivePlacement": "Sedang PKL",
+      "withoutActivePlacement": "Belum Ada Penempatan Aktif",
       "columns": {
         "name": "Nama Siswa"
       },
@@ -80,9 +86,6 @@
       "class": "Kelas",
       "classOptional": "Kelas (Opsional)",
       "classPlaceholder": "Pilih Kelas",
-      "guardian": "Wali Murid Utama (Opsional)",
-      "guardianHint": "Wali lain dapat ditautkan dari halaman Wali Murid (maks. 5 wali per siswa).",
-      "guardianPlaceholder": "Pilih Wali Murid",
       "statusOptional": "Status (Opsional)",
       "statusPlaceholder": "Pilih Status",
       "validation": {
@@ -129,6 +132,12 @@
     }
   },
   "guardians": {
+    "relationship": {
+      "Ayah": "Ayah",
+      "Ibu": "Ibu",
+      "Wali": "Wali Lainnya",
+      "Saudara": "Saudara"
+    },
     "index": {
       "title": "Manajemen Wali Murid",
       "subtitle": "Kelola data wali, kontak, dan tautan ke siswa.",
@@ -155,9 +164,6 @@
       "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
       "relationshipOptional": "Hubungan (Opsional)",
       "relationshipPlaceholder": "Pilih Hubungan",
-      "relationshipFather": "Ayah",
-      "relationshipMother": "Ibu",
-      "relationshipOther": "Wali Lainnya",
       "addressOptional": "Alamat Lengkap (Opsional)",
       "addressPlaceholder": "Masukkan alamat lengkap...",
       "activeAccount": "Akun aktif (Opsional)",
@@ -252,7 +258,6 @@
       "searchPlaceholder": "Cari nama atau NIP...",
       "rolePlaceholder": "Peran Akun",
       "allRoles": "Semua Akun",
-      "withRole": "Sudah Punya Peran",
       "withoutRole": "Belum Punya Peran",
       "selectAll": "Pilih semua pembimbing di halaman ini",
       "assignRoles": "Tetapkan Peran",
@@ -308,6 +313,8 @@
       "nipPlaceholder": "Masukkan NIP...",
       "fullNamePlaceholder": "Masukkan nama lengkap beserta gelar...",
       "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
+      "notFoundTitle": "Data pembimbing tidak ditemukan",
+      "notFoundDescription": "Pembimbing mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "validation": {
         "nipRequired": "NIP wajib diisi",
         "nipMax": "NIP maksimal 50 karakter"
@@ -400,6 +407,7 @@
     },
     "summary": {
       "loading": "Memuat ringkasan...",
+      "unavailable": "Ringkasan belum bisa ditampilkan. Muat ulang halaman untuk mencoba lagi.",
       "title": "Ringkasan Tracer Study",
       "subtitle": "Rekap status karier alumni berdasarkan tahun ajaran terpilih.",
       "respondents": "{count} responden",
@@ -413,7 +421,7 @@
     },
     "archive": {
       "title": "Unduh Arsip Alumni",
-      "description": "Unduh sertifikat PKL alumni dalam satu file ZIP. Kosongkan filter untuk mengunduh semua alumni.",
+      "description": "Unduh sertifikat dan laporan PKL alumni dalam satu file ZIP. Kosongkan filter untuk mengunduh semua alumni.",
       "major": "Jurusan",
       "allMajors": "Semua Jurusan",
       "class": "Kelas",

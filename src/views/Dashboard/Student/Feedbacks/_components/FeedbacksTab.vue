@@ -18,7 +18,10 @@ const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthSto
   ? useOwnPlacementOptionsQuery(['Active', 'Completed'])
   : { options: computed(() => []), isLoading: ref(false) };
 const selectedPlacementId = ref<number | undefined>(undefined);
-const placementId = computed(() => selectedPlacementId.value ?? placementOptions.value[0]?.placementId);
+const defaultPlacement = computed(() =>
+  placementOptions.value.find((option) => option.status === 'Active') ?? placementOptions.value[placementOptions.value.length - 1]
+);
+const placementId = computed(() => selectedPlacementId.value ?? defaultPlacement.value?.placementId);
 
 const { data, isLoading } = useStudentFeedbacksQuery(placementId, computed(() => !isLoadingPlacements.value));
 const rows = computed(() => data.value?.data ?? []);
@@ -26,10 +29,11 @@ const rows = computed(() => data.value?.data ?? []);
 const hasActiveFilters = computed(() => selectedPlacementId.value !== undefined);
 
 const openFill = (feedback: Feedback) => {
+  const matched = placementOptions.value.find((option) => option.periodId === feedback.internship_period_id)?.placementId ?? placementId.value;
   router.push({
     name: 'student.feedbacks.fill',
     params: { id: feedback.id },
-    query: placementId.value ? { placement: String(placementId.value) } : undefined,
+    query: matched ? { placement: String(matched) } : undefined,
   });
 };
 </script>
@@ -52,14 +56,16 @@ const openFill = (feedback: Feedback) => {
         <SelectTrigger><SelectValue :placeholder="t('studentServices.feedbacks.index.selectStudent')" /></SelectTrigger>
         <SelectContent>
           <SelectItem v-for="opt in placementOptions" :key="opt.placementId" :value="String(opt.placementId)">
-            {{ opt.studentName }} - {{ opt.companyName }}<template v-if="opt.periodName"> ({{ opt.periodName }})</template>
+            {{ opt.periodName
+              ? t('studentServices.feedbacks.index.placementOptionWithPeriod', { student: opt.studentName, company: opt.companyName, period: opt.periodName })
+              : t('studentServices.feedbacks.index.placementOption', { student: opt.studentName, company: opt.companyName }) }}
           </SelectItem>
         </SelectContent>
       </Select>
     </FilterContainer>
 
     <div v-if="isLoading" class="flex justify-center rounded-md border bg-white p-12 shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="rows.length === 0" class="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-white p-10 text-center">

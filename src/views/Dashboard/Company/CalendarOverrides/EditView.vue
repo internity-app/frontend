@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import CalendarOverrideForm from './_components/CalendarOverrideForm.vue';
 import { useCalendarOverrideDetailQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
 import { useUpdateCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
@@ -35,16 +36,23 @@ const handleSubmit = (payload: CalendarOverridePayload) => {
       :icon="CalendarOff"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <CalendarOverrideForm
-      v-else
+      v-else-if="detailData?.data"
       :key="detailData.data.id"
       :override="detailData.data"
       :is-pending="isPending"
       @submit="handleSubmit"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="CalendarOff"
+      :title="t('companyOps.calendarOverrides.edit.notFoundTitle')"
+      :description="t('companyOps.calendarOverrides.edit.notFoundDescription')"
     />
   </div>
 </template>

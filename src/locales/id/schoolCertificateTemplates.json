@@ -51,12 +51,7 @@
   },
   "editor": {
     "title": "Tata letak",
-    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Garis ungu muncul saat isian sejajar dengan tengah atau tepi desain dan isian lain, garis magenta menunjukkan jarak yang sama. Tahan Alt untuk menggeser tanpa garis bantu. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran, dan tarik bulatan di atas isian untuk memutarnya. Tombol panah menggeser 1 piksel (Shift untuk 10 piksel). Ctrl+C, Ctrl+V, dan Ctrl+D untuk salin, tempel, dan duplikat. Tombol Delete untuk menghapus.",
-    "copy": "Salin isian",
-    "paste": "Tempel isian",
-    "duplicate": "Duplikat isian",
-    "hudQr": "Lebar {width} × Tinggi {height}",
-    "hudText": "Lebar {width} × Tinggi {height} · Huruf {size}",
+    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran, dan tarik bulatan di atas isian untuk memutarnya.",
     "defaultOption": "Bawaan ({value})",
     "groups": {
       "content": "Isi",
@@ -72,7 +67,6 @@
     "image": {
       "file": "File gambar",
       "hint": "PNG atau JPG, maksimal 10 MB. Gambar dicetak utuh di dalam kotak ukuran di bawah.",
-      "selected": "Dipilih",
       "saved": "Memakai gambar yang sudah tersimpan. Pilih file baru untuk menggantinya.",
       "formatError": "Format gambar harus PNG atau JPG.",
       "sizeError": "Ukuran gambar maksimal 10 MB."

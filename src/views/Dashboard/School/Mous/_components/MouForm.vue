@@ -98,7 +98,12 @@ const onSubmit = handleSubmit((formValues) => {
         <Label>{{ t('schoolMous.form.mouNumber') }}</Label>
         <div class="flex gap-2">
           <Input v-model="values.mou_number" :placeholder="t('schoolMous.form.mouNumberPlaceholder')" />
-          <GenerateMouNumberButton v-if="!mou" @generated="(number) => { values.mou_number = number; }" />
+          <GenerateMouNumberButton
+            v-if="!mou"
+            :reference-date="values.starts_at"
+            :disabled="!!values.mou_number?.trim()"
+            @generated="(number) => { values.mou_number = number; }"
+          />
         </div>
       </div>
 

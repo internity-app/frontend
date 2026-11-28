@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
+import { toast } from '@/lib/toast';
 import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -50,6 +51,10 @@ const dateRangeSchema = computed(() => z
 const dateRangeError = computed(() => {
   const result = dateRangeSchema.value.safeParse({ start: startDate.value, end: endDate.value });
   return result.success ? '' : result.error.issues[0]?.message ?? '';
+});
+
+watch(dateRangeError, (message) => {
+  if (message) toast.error(message);
 });
 
 const hasActiveFilters = computed(() =>
@@ -106,9 +111,5 @@ const handleReset = () => {
       <label class="text-xs font-medium text-slate-600" for="company-report-end-date">{{ t('companyAdmin.reports.filters.endDate') }}</label>
       <DateInput id="company-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="emit('change')" />
     </div>
-
-    <template #messages>
-      <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-    </template>
   </FilterContainer>
 </template>

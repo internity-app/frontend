@@ -76,7 +76,7 @@ const handleRevokeConfirm = (reason: string) => {
 
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
-const statuses = computed(() => filterOptions.value?.data?.statuses ?? []);
+const statuses = computed(() => (filterOptions.value?.data?.statuses ?? []).filter((st) => st.value !== 'Draft'));
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' || status.value !== undefined
@@ -190,12 +190,11 @@ const handleOpenFile = (certificate: Certificate) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'secondary'">{{ statusLabel(row.status) }}</Badge>
+                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="authStore.isCompanyUser"
                       variant="outline"
                       size="icon"
                       :title="t('companyAdmin.certificates.index.actions.detail')"

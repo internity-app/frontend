@@ -23,6 +23,8 @@ import {
 const props = defineProps<{
   open: boolean;
   companyId?: number;
+  status?: string;
+  schoolSupervisorId?: number;
 }>();
 
 const emit = defineEmits<{
@@ -80,6 +82,8 @@ const handleSubmit = () => {
   if (classId.value) params.class_id = classId.value;
   if (majorId.value) params.major_id = majorId.value;
   if (props.companyId) params.company_id = props.companyId;
+  if (props.status) params.status = props.status;
+  if (props.schoolSupervisorId) params.school_supervisor_id = props.schoolSupervisorId;
   exportPlacements(params, { onSuccess: close });
 };
 </script>
@@ -89,7 +93,7 @@ const handleSubmit = () => {
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
-          <FileDown class="w-5 h-5 text-teal-600" />
+          <FileDown class="w-5 h-5 text-teal-internity" />
           {{ t('schoolPlacement.placements.export.title') }}
         </DialogTitle>
         <DialogDescription>

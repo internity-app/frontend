@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import InfoNote from '@/components/shared/InfoNote.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -125,7 +124,7 @@ const onSubmit = handleSubmit((formValues) => {
     is_force_update: formValues.is_force_update,
     is_active: formValues.is_active,
   };
-  if (formValues.released_at) payload.released_at = new Date(formValues.released_at).toISOString();
+  if (formValues.released_at) payload.released_at = formValues.released_at;
 
   emit('create', payload);
 });
@@ -134,10 +133,7 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
-      <div>
-        <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.identity.title') }}</h3>
-        <InfoNote v-if="isEdit" class="mt-3">{{ t('platform.appVersions.form.identity.lockedHint') }}</InfoNote>
-      </div>
+      <h3 class="text-lg font-bold text-navy-internity">{{ t('platform.appVersions.form.identity.title') }}</h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2">
@@ -170,7 +166,6 @@ const onSubmit = handleSubmit((formValues) => {
             :placeholder="t('platform.appVersions.form.buildNumberPlaceholder')"
             @update:model-value="(val) => (values.build_number = toNumber(val))"
           />
-          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.buildNumberHint') }}</p>
         </div>
 
         <div class="space-y-2">
@@ -184,13 +179,11 @@ const onSubmit = handleSubmit((formValues) => {
             :placeholder="t('platform.appVersions.form.minBuildPlaceholder')"
             @update:model-value="(val) => (values.min_supported_build_number = toNumber(val))"
           />
-          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.minBuildHint') }}</p>
         </div>
 
         <div v-if="!isEdit" class="space-y-2 md:col-span-2">
           <Label>{{ t('platform.appVersions.form.releasedAtLabel') }}</Label>
           <DateInput v-model="values.released_at" with-time class="w-full" />
-          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.releasedAtHint') }}</p>
         </div>
       </div>
     </div>
@@ -212,7 +205,6 @@ const onSubmit = handleSubmit((formValues) => {
           :add-label="t('platform.appVersions.form.changelogAdd')"
           @update:model-value="(items) => (values.changelog = items)"
         />
-        <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.changelogHint') }}</p>
       </div>
 
       <div class="space-y-2">
@@ -260,7 +252,6 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="space-y-2 md:col-span-2">
           <Label>{{ t('platform.appVersions.form.control.blacklistLabel') }}</Label>
           <Input v-model="values.blacklisted_text" class="w-full" :placeholder="t('platform.appVersions.form.control.blacklistPlaceholder')" />
-          <p class="text-xs text-slate-500">{{ t('platform.appVersions.form.control.blacklistHint') }}</p>
         </div>
       </div>
     </div>

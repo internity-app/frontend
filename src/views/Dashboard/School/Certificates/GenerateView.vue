@@ -14,13 +14,19 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useAssessmentReportQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
+import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
+import type { MajorFilters } from '@/types/School/Majors/major';
 import { useGenerateCertificateMutation, useBulkGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
 import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
-import { getPlacementStatusLabel, getScoreVariant } from '@/lib/display';
+import { formatScore, getPlacementStatusLabel, getScoreVariant } from '@/lib/display';
 import { Award, FilePlus2, Loader2 } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
@@ -43,12 +49,48 @@ const templateChoice = ref(USE_ACTIVE_TEMPLATE);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
 
+const academicYearId = ref<number | undefined>(undefined);
+const periodId = ref<number | undefined>(undefined);
+const majorId = ref<number | null>(null);
+const classId = ref<number | null>(null);
+
 const queryFilters = computed<AssessmentReportFilters>(() => {
   const f: AssessmentReportFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (statusFilter.value) f.status = statusFilter.value;
+  if (periodId.value) f.internship_period_id = periodId.value;
+  if (majorId.value) f.major_id = majorId.value;
+  if (classId.value) f.class_id = classId.value;
   return f;
 });
+
+const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
+
+const canReadClasses = authStore.hasPermission('classes:read');
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
+const classSearch = ref('');
+const classFilters = computed<Record<string, string | number>>(() => {
+  const f: Record<string, string | number> = { per_page: 20 };
+  if (majorId.value) f.major_id = majorId.value;
+  if (classSearch.value) f.search = classSearch.value;
+  return f;
+});
+const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+
+const handleMajorChange = (value: string | number | null) => {
+  majorId.value = value === null ? null : Number(value);
+  classId.value = null;
+  resetPage();
+};
+
+const handleClassChange = (value: string | number | null) => {
+  classId.value = value === null ? null : Number(value);
+  resetPage();
+};
 
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
 
@@ -77,13 +119,22 @@ const selectableIds = computed<number[]>(() =>
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 
-const hasActiveFilters = computed(() => search.value.trim() !== '' || statusFilter.value !== DEFAULT_STATUS);
+const hasActiveFilters = computed(() =>
+  search.value.trim() !== ''
+  || statusFilter.value !== DEFAULT_STATUS
+  || !!majorId.value
+  || !!classId.value
+);
 
 watch(debouncedSearch, resetPage);
 
 const handleResetFilters = () => {
   search.value = '';
   statusFilter.value = DEFAULT_STATUS;
+  academicYearId.value = undefined;
+  periodId.value = undefined;
+  majorId.value = null;
+  classId.value = null;
   resetPage();
 };
 
@@ -178,6 +229,34 @@ const onSubmit = () => {
               </SelectItem>
             </SelectContent>
           </Select>
+          <AcademicPeriodFilter
+            v-if="filterOptions"
+            :academic-years="filterOptions?.data?.academic_years || []"
+            :periods="filterOptions?.data?.internship_periods || []"
+            v-model:academic-year-id="academicYearId"
+            v-model:period-id="periodId"
+            @update:period-id="resetPage"
+          />
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="majorSearch"
+            :model-value="majorId"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolPeople.shared.major')"
+            clearable
+            @update:model-value="handleMajorChange"
+          />
+          <AsyncSelect
+            v-if="canReadClasses"
+            v-model:search="classSearch"
+            :model-value="classId"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolPeople.shared.class')"
+            clearable
+            @update:model-value="handleClassChange"
+          />
         </FilterContainer>
       </div>
 
@@ -188,7 +267,7 @@ const onSubmit = () => {
               <TableHead class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isPending"
@@ -209,7 +288,7 @@ const onSubmit = () => {
                   <input
                     v-if="row.id !== null && isSelectable(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="isPending || !selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -240,12 +319,12 @@ const onSubmit = () => {
                 </TableCell>
                 <TableCell>
                   <div class="flex flex-col">
-                    <span class="text-sm font-bold text-navy-internity">{{ row.final_score !== null ? row.final_score.toFixed(1) : '-' }}</span>
+                    <span class="text-sm font-bold text-navy-internity">{{ formatScore(row.final_score) }}</span>
                     <span class="text-xs text-slate-500">{{ row.predicate || '-' }}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_complete ? getScoreVariant(row.final_score) : 'secondary'">
+                  <Badge :variant="row.is_complete ? getScoreVariant(row.final_score) : 'warningSoft'">
                     {{ t(row.is_complete ? 'schoolPlacement.certificates.generate.assessmentComplete' : 'schoolPlacement.certificates.generate.assessmentIncomplete') }}
                   </Badge>
                 </TableCell>

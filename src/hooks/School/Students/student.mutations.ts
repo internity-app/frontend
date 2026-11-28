@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { StudentService } from '@/services/School/Students/student.service';
 import { saveDownloadedFile } from '@/lib/file';
-import type { StudentExportParams, StudentPayload } from '@/types/School/Students/student';
+import type { StudentExportParams, StudentPayload, UpdateStudentPayload } from '@/types/School/Students/student';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -44,7 +44,7 @@ export const useUpdateStudentMutation = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Partial<StudentPayload> }) => 
+    mutationFn: ({ id, payload }: { id: number; payload: UpdateStudentPayload }) => 
       StudentService.updateStudent(id, payload),
     onSuccess: (res) => {
       toast.success(res.message);

@@ -40,12 +40,16 @@ const policyText = (value: string, field: 'label' | 'description') => {
 
 const isEdit = computed(() => !!props.branch);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
+const canLoadCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 
 const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const companyFilters = computed<CompanyFilters>(() => ({
+  per_page: 20,
+  partnership_status: 'Active',
+  search: companySearch.value || undefined,
+}));
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canLoadCompanies);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? [])
-  .filter((c) => c.partnership_status === 'Active')
   .map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => z.object({
@@ -135,7 +139,7 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.branches.form.info') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-if="needsCompanyField" class="space-y-2 md:col-span-2">
-          <Label>{{ t('companyOps.shared.company') }}</Label>
+          <Label>{{ t('companyOps.shared.company') }} <span class="text-red-500">*</span></Label>
           <AsyncSelect
             v-model:search="companySearch"
             :model-value="values.company_id ?? null"
@@ -148,7 +152,7 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('companyOps.branches.form.name') }}</Label>
+          <Label>{{ t('companyOps.branches.form.name') }} <span class="text-red-500">*</span></Label>
           <Input v-model="values.name" :placeholder="t('companyOps.branches.form.namePlaceholder')" class="w-full" />
         </div>
 
@@ -158,7 +162,7 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('companyOps.branches.form.holidayPolicy') }}</Label>
+          <Label>{{ t('companyOps.branches.form.holidayPolicy') }} <span class="text-red-500">*</span></Label>
           <Select
             :model-value="values.holiday_policy"
             @update:model-value="(val) => (values.holiday_policy = String(val) as HolidayPolicy)"

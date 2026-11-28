@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -11,10 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries';
-import { useAuthStore } from '@/lib/stores/auth';
 import { useBulkVerifyAttendanceMutation, useVerifyAttendanceMutation } from '@/hooks/Student/Attendances/attendance.mutations';
-import { CheckCheck, Loader2, TriangleAlert, X } from '@lucide/vue';
+import { CheckCheck, Loader2, X } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { Attendance, AttendanceVerificationStatus } from '@/types/Student/Attendances/attendance';
 import { formatDateWithWeekday } from '@/lib/date';
@@ -42,11 +39,7 @@ const decisions = computed<Array<{ value: AttendanceVerificationStatus; label: s
 const needsCheckout = computed(() => !!props.attendance?.check_in_at && !props.attendance?.check_out_at);
 
 const schema = computed(() => z.object({
-  verification_status: z.enum(['Approved', 'Rejected'], {
-    error: (issue) => (issue.input === undefined
-      ? t('studentAttendance.attendances.verifyDialog.validation.decisionRequired')
-      : t('studentAttendance.attendances.verifyDialog.validation.decisionRequired')),
-  }),
+  verification_status: z.enum(['Approved', 'Rejected'], { message: t('studentAttendance.attendances.verifyDialog.validation.decisionRequired') }),
   is_overtime: z.enum(['yes', 'no']),
   check_out_time: z.string().regex(/^(\d{2}:\d{2})?$/, t('studentAttendance.attendances.verifyDialog.validation.timeInvalid')),
   notes: z.string().max(2000, t('studentAttendance.attendances.verifyDialog.validation.notesMax')),
@@ -71,10 +64,6 @@ const { handleSubmit, resetForm, values } = useZodForm<VerifyFormValues>({
   schema,
   initialValues: { verification_status: undefined, is_overtime: 'no', check_out_time: '', notes: '' },
 });
-
-const canReadSignature = useAuthStore().hasPermission('auth:read');
-const { data: signatureUrl } = canReadSignature ? useMasterSignatureQuery() : { data: ref(undefined) };
-const missingSignature = computed(() => canReadSignature && values.verification_status === 'Approved' && !signatureUrl.value);
 
 const { mutate: verifyAttendance, isPending: isVerifying } = useVerifyAttendanceMutation();
 const { mutate: bulkVerify, isPending: isBulkVerifying } = useBulkVerifyAttendanceMutation();
@@ -159,14 +148,6 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <template v-if="values.verification_status === 'Approved'">
-          <div v-if="missingSignature" class="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            <TriangleAlert class="w-4 h-4 mt-0.5 shrink-0" />
-            <p>
-              {{ t('studentAttendance.attendances.verifyDialog.missingSignature') }}
-              <RouterLink :to="{ name: 'settings' }" class="font-semibold underline">{{ t('studentAttendance.attendances.verifyDialog.setSignature') }}</RouterLink>
-            </p>
-          </div>
-
           <div v-if="!isBulk && needsCheckout" class="space-y-2">
             <Label>
               {{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}

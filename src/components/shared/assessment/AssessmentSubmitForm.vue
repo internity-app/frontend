@@ -99,7 +99,7 @@ const onSubmit = handleSubmit((formValues) => {
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
     <div v-if="loading" class="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-lg">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600 mb-2" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity mb-2" />
       <p class="text-sm text-slate-500">{{ t('assessment.notice.loading') }}</p>
     </div>
 

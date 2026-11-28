@@ -15,8 +15,19 @@
   "confirmTitle": "Konfirmasi",
   "confirmDelete": "Apakah Anda yakin ingin menghapus notifikasi ini?",
   "confirmBulkDelete": "Apakah Anda yakin ingin menghapus {count} notifikasi yang dipilih?",
-  "showing": "Menampilkan {from} - {to} dari {total}",
-  "previous": "Sebelumnya",
-  "next": "Selanjutnya",
+  "clearRead": "Hapus yang Sudah Dibaca",
+  "confirmClearRead": "Hapus semua notifikasi yang sudah dibaca? Notifikasi yang belum dibaca tidak ikut terhapus.",
+  "searchPlaceholder": "Cari judul atau isi notifikasi...",
+  "allTypes": "Semua Jenis",
+  "types": {
+    "Attendance": "Presensi",
+    "AttendanceReminder": "Pengingat Presensi",
+    "DailyReport": "Jurnal Harian",
+    "DailyReportReminder": "Pengingat Jurnal Harian",
+    "Leave": "Izin",
+    "Announcement": "Pengumuman",
+    "Chat": "Chat",
+    "General": "Umum"
+  },
   "openModule": "Buka Modul"
 }

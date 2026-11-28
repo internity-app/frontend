@@ -18,8 +18,13 @@ export interface AuditLog {
   created_at: string;
 }
 
+export const AUDIT_ACTIONS = ['created', 'updated', 'deleted'] as const;
+
 export interface AuditLogFilters {
   search?: string;
+  action?: string;
+  table_name?: string;
+  user_id?: number;
   start_date?: string;
   end_date?: string;
   page?: number;

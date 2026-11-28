@@ -77,6 +77,7 @@ export interface CertificateFilters {
 
 export interface CertificateExportParams extends Omit<CertificateFilters, 'page' | 'per_page' | 'internship_placement_id'> {
   format: ReportExportFormat;
+  type: 'School';
 }
 
 export interface BulkGenerateCertificatePayload {

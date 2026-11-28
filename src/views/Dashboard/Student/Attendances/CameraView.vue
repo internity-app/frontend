@@ -14,53 +14,13 @@ import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.
 import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import { isMobileDevice } from '@/lib/domain/device';
 import { formatClock } from '@/lib/date';
-import { useIntervalFn, useNow } from '@vueuse/core';
-import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert, CheckCircle2 } from '@lucide/vue';
+import { getAttendanceLabel } from '@/lib/display';
+import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert } from '@lucide/vue';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
-const EARTH_RADIUS_METER = 6371000;
-
-const toRadians = (degree: number) => (degree * Math.PI) / 180;
-
-const distanceInMeters = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
-  const dLat = toRadians(lat2 - lat1);
-  const dLng = toRadians(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_METER * Math.asin(Math.sqrt(a));
-};
-
-interface CircleArea {
-  name: string;
-  latitude: number;
-  longitude: number;
-  radius_meter: number;
-}
-
-interface NearestAreaResult<T extends CircleArea> {
-  area: T;
-  distance: number;
-  isInside: boolean;
-}
-
-const findNearestArea = <T extends CircleArea>(latitude: number, longitude: number, areas: T[]): NearestAreaResult<T> | null => {
-  let nearest: NearestAreaResult<T> | null = null;
-  for (const area of areas) {
-    const distance = distanceInMeters(latitude, longitude, area.latitude, area.longitude);
-    if (!nearest || distance < nearest.distance) {
-      nearest = { area, distance, isInside: distance <= area.radius_meter };
-    }
-  }
-  return nearest;
-};
-
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
-
-const locationLabel = (value: string): string => {
-  const key = `studentAttendance.attendances.location.${value}`;
-  return te(key) ? t(key) : value;
-};
 const router = useRouter();
 const isMobile = isMobileDevice();
 
@@ -114,46 +74,14 @@ const pageTitle = computed(() => {
   return isCheckedIn.value ? t('studentAttendance.attendances.camera.checkOutTitle') : t('studentAttendance.attendances.camera.checkInTitle');
 });
 
-const nearest = computed(() => {
-  if (!captured.value || !today.value || locationType.value !== 'Office') return null;
-  const usesGeofence = today.value.placement_type === 'Industry' || today.value.placement_type === 'School';
-  if (!usesGeofence) return null;
-  return findNearestArea(captured.value.latitude, captured.value.longitude, today.value.geofences);
-});
-
-const OVERTIME_GRACE_MS = 30 * 60 * 1000;
-
-const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) });
-
-const parseLocal = (date: string, time: string) => {
-  const [hour, minute] = time.slice(0, 5).split(':').map(Number);
-  const [year, month, day] = date.split('-').map(Number);
-  return new Date(year, month - 1, day, hour, minute);
-};
-
-const shiftEnd = computed<Date | null>(() => {
-  const schedule = today.value?.work_schedule;
-  if (!schedule || !today.value) return null;
-  const start = schedule.work_start_time.slice(0, 5);
-  const end = schedule.work_end_time.slice(0, 5);
-  const checkIn = attendance.value?.check_in_at ? new Date(attendance.value.check_in_at) : null;
-  if (end <= start && checkIn) {
-    const sameDay = parseLocal(`${checkIn.getFullYear()}-${checkIn.getMonth() + 1}-${checkIn.getDate()}`, end);
-    if (sameDay <= checkIn) sameDay.setDate(sameDay.getDate() + 1);
-    return sameDay;
+const canDeclareOvertime = computed(() => isCheckedIn.value && !isOvertimeSession.value);
+const notesRequired = computed(() => !!captured.value?.isMockLocation);
+const notesHint = computed(() => {
+  if (notesRequired.value) return t('studentAttendance.attendances.camera.notesRequiredMock');
+  if (canDeclareOvertime.value && today.value?.work_schedule) {
+    return t('studentAttendance.attendances.camera.notesEarlyHint', { time: formatClock(today.value.work_schedule.work_end_time) });
   }
-  return parseLocal(today.value.schedule_date, end);
-});
-
-const isRegularCheckOut = computed(() => isCheckedIn.value && !isOvertimeSession.value);
-const isEarlyLeave = computed(() => isRegularCheckOut.value && !!shiftEnd.value && now.value < shiftEnd.value);
-const canDeclareOvertime = computed(() => isRegularCheckOut.value && !!shiftEnd.value && now.value.getTime() > shiftEnd.value.getTime() + OVERTIME_GRACE_MS);
-const isMockLocation = computed(() => !!captured.value?.isMockLocation);
-const notesRequired = computed(() => isCheckedIn.value && (isEarlyLeave.value || isMockLocation.value));
-const notesRequiredHint = computed(() => {
-  if (!notesRequired.value) return null;
-  if (isMockLocation.value) return t('studentAttendance.attendances.camera.notesRequiredMock');
-  return t('studentAttendance.attendances.camera.notesRequiredEarly', { time: formatClock(today.value?.work_schedule?.work_end_time) });
+  return null;
 });
 
 const schema = computed(() => z.object({
@@ -207,7 +135,7 @@ const onSubmit = handleSubmit((formValues) => {
   <div class="space-y-6 w-full">
     <SubpageHeader
       :title="pageTitle"
-      :subtitle="t('studentAttendance.attendances.camera.subtitle', { location: locationLabel(locationType) })"
+      :subtitle="t('studentAttendance.attendances.camera.subtitle', { location: getAttendanceLabel('location', locationType) })"
       backUrl="/dashboard/student/attendances/today"
       :icon="Camera"
     />
@@ -215,7 +143,7 @@ const onSubmit = handleSubmit((formValues) => {
     <MobileOnlyNotice v-if="!isMobile" />
 
     <div v-else-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <section v-else-if="!captured" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -231,11 +159,6 @@ const onSubmit = handleSubmit((formValues) => {
         <span class="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-600">
           <MapPin class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.camera.gpsAccuracy', { meters: Math.round(captured.accuracy) }) }}
         </span>
-        <span v-if="nearest" class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="nearest.isInside ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
-          <CheckCircle2 v-if="nearest.isInside" class="w-3.5 h-3.5" />
-          <TriangleAlert v-else class="w-3.5 h-3.5" />
-          {{ t(nearest.isInside ? 'studentAttendance.attendances.camera.insideRadiusOf' : 'studentAttendance.attendances.camera.outsideRadiusOf', { area: nearest.area.name, meters: Math.round(nearest.distance) }) }}
-        </span>
       </div>
 
       <div class="space-y-2">
@@ -243,9 +166,9 @@ const onSubmit = handleSubmit((formValues) => {
           {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
           <span v-if="notesRequired" class="text-red-500">*</span>
         </Label>
-        <p v-if="notesRequiredHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p v-if="notesHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
           <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-          {{ notesRequiredHint }}
+          {{ notesHint }}
         </p>
         <Textarea v-model="values.notes" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
         <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</p>
@@ -256,7 +179,7 @@ const onSubmit = handleSubmit((formValues) => {
           <input
             id="is_overtime_declared"
             type="checkbox"
-            class="mt-1 size-4 accent-teal-600"
+            class="mt-1 size-4 accent-teal-internity"
             :checked="values.is_overtime_declared"
             :disabled="isSubmitting"
             @change="values.is_overtime_declared = ($event.target as HTMLInputElement).checked"

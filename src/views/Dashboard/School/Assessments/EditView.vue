@@ -10,6 +10,7 @@ import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScor
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { DetailEmptyState } from '@/components/ui/detail';
 import { useAssessmentDetailQuery, useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { useCorrectAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { editableLeafIds, type ScoreMap } from '@/lib/domain/assessment';
@@ -40,6 +41,7 @@ const requiredIds = computed(() => {
 });
 
 const scoreRows = computed(() => new Map((detail.value?.scores ?? []).map((row) => [row.component_id, row])));
+const unscoredCompanyIds = computed(() => leafIds.value.filter((id) => !requiredIds.value.has(id) && !scoreRows.value.has(id)));
 const initialScore = (id: number): number | undefined => {
   const row = scoreRows.value.get(id);
   if (!row) return undefined;
@@ -92,7 +94,7 @@ const { mutate: correctAssessment, isPending } = useCorrectAssessmentMutation();
 
 const onSubmit = handleSubmit((formValues) => {
   const scores = formValues.scores
-    .filter((item): item is { component_id: number; score: number } => item.score !== undefined && item.score !== initialScore(item.component_id))
+    .filter((item): item is { component_id: number; score: number } => item.score !== undefined)
     .map((item) => ({ component_id: item.component_id, score: item.score }));
 
   correctAssessment({
@@ -119,7 +121,7 @@ const hasChanges = computed(() =>
     />
 
     <div v-if="isLoading" class="flex items-center justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <form v-else-if="detail" class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
@@ -137,6 +139,7 @@ const hasChanges = computed(() =>
         :editable-sides="isLocked ? [] : sides"
         :entered="entered"
         :stored="stored"
+        :locked-ids="unscoredCompanyIds"
         show-original
         @update-score="updateScore"
       />
@@ -158,5 +161,12 @@ const hasChanges = computed(() =>
         </Button>
       </div>
     </form>
+
+    <DetailEmptyState
+      v-else
+      :icon="ClipboardCheck"
+      :title="t('assessment.school.edit.notFoundTitle')"
+      :description="t('assessment.school.edit.notFoundDescription')"
+    />
   </div>
 </template>

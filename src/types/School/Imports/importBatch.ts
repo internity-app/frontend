@@ -8,7 +8,7 @@ export const IMPORT_BATCH_STATUS_VARIANTS: Record<ImportBatchStatus, BadgeVarian
   processing: 'teal',
   completed: 'success',
   failed: 'destructive',
-  cancelled: 'secondary',
+  cancelled: 'outline',
 };
 
 export type ImportRowData = Record<string, string | number | null>;

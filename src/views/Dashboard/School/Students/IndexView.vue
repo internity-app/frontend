@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
+import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -8,7 +9,7 @@ import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
@@ -22,7 +23,7 @@ import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.querie
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
 import { Users, Plus, Edit, Upload, Eye, Trash2 } from '@lucide/vue';
-import { STUDENT_STATUS_OPTIONS } from '@/types/School/Students/student';
+import { STUDENT_STATUS_OPTIONS, STUDENT_STATUS_VARIANTS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
 import type { ReportExportFormat } from '@/types/api';
 import type { MajorFilters } from '@/types/School/Majors/major';
@@ -42,12 +43,17 @@ const filters = ref<StudentFilters>({
   search: ''
 });
 
+const debouncedSearch = useDebounce(toRef(() => filters.value.search ?? ''), 400);
+
+watch(debouncedSearch, resetPage);
+
 const queryFilters = computed<StudentFilters>(() => {
   const f: StudentFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.class_id) f.class_id = filters.value.class_id;
   if (filters.value.status) f.status = filters.value.status;
+  if (filters.value.has_active_placement !== undefined) f.has_active_placement = filters.value.has_active_placement;
   return f;
 });
 
@@ -80,7 +86,8 @@ const hasActiveFilters = computed(() => {
     (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
     !!filters.value.major_id ||
     !!filters.value.class_id ||
-    !!filters.value.status
+    !!filters.value.status ||
+    filters.value.has_active_placement !== undefined
   );
 });
 
@@ -105,6 +112,11 @@ const handleStatusChange = (value: unknown) => {
   resetPage();
 };
 
+const handlePlacementChange = (value: unknown) => {
+  filters.value.has_active_placement = value === 'with' ? true : value === 'without' ? false : undefined;
+  resetPage();
+};
+
 const handleEdit = (id: number) => {
   router.push({ name: 'school.students.edit', params: { id } });
 };
@@ -124,11 +136,6 @@ const handleDelete = (student: Student) => {
 
 const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.${status}`);
 
-const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
-  Active: 'success',
-  Alumni: 'secondary',
-  Inactive: 'destructive'
-};
 </script>
 
 <template>
@@ -157,7 +164,6 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
           <Input
             v-model="filters.search"
             :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
-            @update:model-value="resetPage"
           />
 
           <AsyncSelect
@@ -196,6 +202,20 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
               </SelectItem>
             </SelectContent>
           </Select>
+
+          <Select
+            :model-value="filters.has_active_placement === undefined ? 'all' : filters.has_active_placement ? 'with' : 'without'"
+            @update:model-value="handlePlacementChange"
+          >
+            <SelectTrigger>
+              <SelectValue :placeholder="t('schoolPeople.students.index.placementPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPeople.students.index.allPlacements') }}</SelectItem>
+              <SelectItem value="with">{{ t('schoolPeople.students.index.withActivePlacement') }}</SelectItem>
+              <SelectItem value="without">{{ t('schoolPeople.students.index.withoutActivePlacement') }}</SelectItem>
+            </SelectContent>
+          </Select>
         </FilterContainer>
       </div>
 
@@ -232,7 +252,7 @@ const STATUS_BADGE_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
                   <span class="text-sm">{{ row.class?.major?.name || '-' }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge v-if="row.status" :variant="STATUS_BADGE_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                  <Badge v-if="row.status" :variant="STUDENT_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
                   <span v-else class="text-sm">-</span>
                 </TableCell>
                 <TableCell>

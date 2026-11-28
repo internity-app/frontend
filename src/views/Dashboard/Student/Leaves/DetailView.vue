@@ -92,7 +92,7 @@ const approvalSteps = computed<DetailStep[]>(() => {
       title: t('studentServices.leaves.detail.companyApproval'),
       description: companyRequired.value ? statusLabel(current.company_approval_status) : t('studentServices.leaves.notRequired'),
       meta: companyRequired.value && current.company_verified_at ? formatDateTimeShort(current.company_verified_at) : null,
-      status: companyRequired.value ? STEP_STATUS[current.company_approval_status] : 'pending',
+      status: companyRequired.value ? STEP_STATUS[current.company_approval_status] : 'done',
     },
   ];
 });

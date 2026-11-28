@@ -16,8 +16,12 @@ import {
 } from '@/components/ui/table';
 import { Eye, Activity, Download, Loader2 } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
-import { useAuditLogsQuery, useAuditLogDetailQuery } from '@/hooks/System/AuditLogs/auditLog.queries';
+import { toast } from '@/lib/toast';
+import { useAuditLogsQuery } from '@/hooks/System/AuditLogs/auditLog.queries';
 import { useExportAuditLogsMutation } from '@/hooks/System/AuditLogs/auditLog.mutations';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import UserFilterSelect from './UserFilterSelect.vue';
+import { AUDIT_ACTIONS } from '@/types/System/AuditLogs/auditLog';
 import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLog';
 
 const { t, te } = useI18n();
@@ -38,15 +42,27 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } =
 
 const authStore = useAuthStore();
 const canExport = computed(() => authStore.hasPermission('audit-logs:export'));
+const canFilterUser = ['school-users:read', 'rbac:read', 'companies:read'].some(authStore.hasPermission);
 
+const action = ref('all');
+const tableName = ref('');
+const userId = ref<number | null>(null);
 const startDate = ref('');
 const endDate = ref('');
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('system.security.audit.dateRangeError')));
+
+watch(isDateRangeValid, (isValid) => {
+  if (isValid) return;
+  toast.error(t('system.security.audit.dateRangeError'));
+  endDate.value = '';
+});
 
 const queryFilters = computed<AuditLogFilters>(() => {
   const f: AuditLogFilters = { page: pageIndex.value, per_page: perPage.value };
   if (search.value) f.search = search.value;
+  if (action.value !== 'all') f.action = action.value;
+  if (tableName.value.trim()) f.table_name = tableName.value.trim();
+  if (userId.value) f.user_id = userId.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -63,23 +79,25 @@ const handleExport = () => {
   exportAuditLogs(activeFilters);
 };
 
-const hasActiveFilters = computed(() => search.value.trim() !== '' || startDate.value !== '' || endDate.value !== '');
+const hasActiveFilters = computed(() => search.value.trim() !== '' || action.value !== 'all' || tableName.value.trim() !== ''
+  || userId.value !== null || startDate.value !== '' || endDate.value !== '');
 
 const handleResetFilters = () => {
   search.value = '';
+  action.value = 'all';
+  tableName.value = '';
+  userId.value = null;
   startDate.value = '';
   endDate.value = '';
 };
 
-watch([search, startDate, endDate], resetPage);
+watch([search, action, tableName, userId, startDate, endDate], resetPage);
 
 const isModalOpen = ref(false);
-const selectedLogId = ref<number | null>(null);
+const selectedLog = ref<AuditLog | null>(null);
 
-const { data: detailData, isLoading: isDetailLoading } = useAuditLogDetailQuery(selectedLogId);
-
-const openDetail = (id: number) => {
-  selectedLogId.value = id;
+const openDetail = (log: AuditLog) => {
+  selectedLog.value = log;
   isModalOpen.value = true;
 };
 </script>
@@ -90,6 +108,17 @@ const openDetail = (id: number) => {
       <div class="mb-4 space-y-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <SearchInput v-model="search" :placeholder="t('system.security.audit.searchPlaceholder')" />
+          <Select v-model="action">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('system.security.audit.allActions')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('system.security.audit.allActions') }}</SelectItem>
+              <SelectItem v-for="item in AUDIT_ACTIONS" :key="item" :value="item">{{ actionLabel(item) }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <SearchInput v-model="tableName" :placeholder="t('system.security.audit.tablePlaceholder')" />
+          <UserFilterSelect v-if="canFilterUser" v-model="userId" />
           <div>
             <label class="text-xs font-medium text-slate-600" for="audit-start-date">{{ t('system.security.audit.startDate') }}</label>
             <DateInput id="audit-start-date" v-model="startDate" />
@@ -98,9 +127,6 @@ const openDetail = (id: number) => {
             <label class="text-xs font-medium text-slate-600" for="audit-end-date">{{ t('system.security.audit.endDate') }}</label>
             <DateInput id="audit-end-date" v-model="endDate" :min="startDate || undefined" />
           </div>
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
         <div v-if="canExport" class="flex justify-end">
           <Button type="button" variant="gradientTeal" :disabled="isExporting" @click="handleExport">
@@ -151,7 +177,7 @@ const openDetail = (id: number) => {
                     size="icon-sm"
                     :title="t('system.common.detail')"
                     :aria-label="t('system.common.detail')"
-                    @click="openDetail(row.id)"
+                    @click="openDetail(row)"
                   >
                     <Eye class="w-4 h-4 text-slate-600" />
                   </Button>
@@ -188,41 +214,38 @@ const openDetail = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isDetailLoading" class="flex justify-center py-8">
-          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity"></div>
-        </div>
-        <div v-else-if="detailData?.data" class="space-y-6">
+        <div v-if="selectedLog" class="space-y-6">
           <div class="grid grid-cols-1 gap-4 bg-slate-50 p-4 rounded-md border border-slate-100 sm:grid-cols-2">
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.columns.action') }}</p>
-              <Badge variant="outline" class="uppercase">{{ detailData.data.action }}</Badge>
+              <Badge variant="outline" class="uppercase">{{ selectedLog.action }}</Badge>
             </div>
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.tableRecord') }}</p>
-              <p class="text-sm font-mono text-navy-internity font-semibold">{{ detailData.data.table_name }} (#{{ detailData.data.record_id }})</p>
+              <p class="text-sm font-mono text-navy-internity font-semibold">{{ selectedLog.table_name }} (#{{ selectedLog.record_id }})</p>
             </div>
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.columns.user') }}</p>
-              <p class="text-sm text-slate-800">{{ detailData.data.user ? detailData.data.user.full_name : t('system.common.systemGuest') }}</p>
+              <p class="text-sm text-slate-800">{{ selectedLog.user ? selectedLog.user.full_name : t('system.common.systemGuest') }}</p>
             </div>
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.ipAndTime') }}</p>
-              <p class="text-sm text-slate-800">{{ detailData.data.ip_address }} &bull; {{ formatDateTime(detailData.data.created_at) }}</p>
+              <p class="text-sm text-slate-800">{{ selectedLog.ip_address }} &bull; {{ formatDateTime(selectedLog.created_at) }}</p>
             </div>
             <div class="col-span-2">
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.common.userAgent') }}</p>
-              <p class="text-xs text-slate-600 truncate bg-white p-2 rounded border" :title="detailData.data.user_agent">{{ detailData.data.user_agent }}</p>
+              <p class="text-xs text-slate-600 truncate bg-white p-2 rounded border" :title="selectedLog.user_agent">{{ selectedLog.user_agent }}</p>
             </div>
           </div>
 
           <div class="space-y-4">
-            <div v-if="detailData.data.old_value">
+            <div v-if="selectedLog.old_value">
               <p class="text-xs text-slate-500 uppercase font-semibold mb-2">{{ t('system.security.audit.oldValue') }}</p>
-              <pre class="bg-slate-900 text-slate-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(detailData.data.old_value, null, 2) }}</pre>
+              <pre class="bg-slate-900 text-slate-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(selectedLog.old_value, null, 2) }}</pre>
             </div>
-            <div v-if="detailData.data.new_value">
+            <div v-if="selectedLog.new_value">
               <p class="text-xs text-slate-500 uppercase font-semibold mb-2">{{ t('system.security.audit.newValue') }}</p>
-              <pre class="bg-teal-950 text-teal-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(detailData.data.new_value, null, 2) }}</pre>
+              <pre class="bg-teal-950 text-teal-50 p-4 rounded-md text-xs overflow-x-auto">{{ JSON.stringify(selectedLog.new_value, null, 2) }}</pre>
             </div>
           </div>
         </div>

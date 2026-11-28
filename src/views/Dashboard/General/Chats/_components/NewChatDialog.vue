@@ -144,7 +144,7 @@ const handleCreateGroup = form.handleSubmit((values) => {
 
       <div class="relative">
         <Search class="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-slate-400" />
-        <Input v-model="searchInput" :placeholder="t('chats.newChat.searchContacts')" class="pl-9" />
+        <Input v-model="searchInput" maxlength="100" :placeholder="t('chats.newChat.searchContacts')" class="pl-9" />
       </div>
 
       <div class="max-h-64 space-y-1 overflow-y-auto">

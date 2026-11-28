@@ -131,7 +131,7 @@ const handleDelete = (id: number) => {
                   <span class="font-medium">{{ row.name }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{{ typeLabel(row.document_type) }}</Badge>
+                  <Badge variant="navyOutline">{{ typeLabel(row.document_type) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <code class="text-xs">{{ row.format_pattern }}</code>
@@ -140,7 +140,7 @@ const handleDelete = (id: number) => {
                 <TableCell>{{ row.current_counter }}</TableCell>
                 <TableCell>{{ row.last_issued_date ? formatDate(row.last_issued_date) : '-' }}</TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
+                  <Badge :variant="row.is_active ? 'success' : 'outline'">
                     {{ t(`schoolLetterNumbering.status.${row.is_active ? 'active' : 'inactive'}`) }}
                   </Badge>
                 </TableCell>

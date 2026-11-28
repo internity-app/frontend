@@ -51,7 +51,7 @@
   },
   "notice": {
     "loading": "Loading assessment templates...",
-    "periodNotEnded": "Assessments open starting 14 days before this student's internship period ends.",
+    "periodNotEnded": "The assessment window for this student is not open yet. Assessments open near the end of the internship period based on the school's setting.",
     "locked": "This student's certificate has already been signed, so scores can no longer be submitted or changed.",
     "noTemplate": "No assessment template matches this student yet. Ask the school to create a template for that internship period.",
     "sideDoneSchool": "The major's score for this template has already been submitted. Use score correction if anything needs to change.",
@@ -61,6 +61,7 @@
   "form": {
     "placement": "Student placement",
     "placementPlaceholder": "Search and select a placement",
+    "placementStatus": "Placement status",
     "template": "Assessment template",
     "templatePlaceholder": "Select an assessment template",
     "componentsTitle": "Scores for template {name}",
@@ -80,6 +81,7 @@
       "subtitle": "Student assessments with their major score, company score, and final score.",
       "create": "Add Assessment",
       "searchPlaceholder": "Search student name or ID",
+      "templateFilter": "Assessment template",
       "correct": "Correct scores"
     },
     "create": {
@@ -90,7 +92,9 @@
       "title": "Correct Scores",
       "subtitle": "Change the major's scores or correct the company's scores.",
       "hint": "The major's scores are replaced directly. The company's original scores stay unchanged; your corrections are saved separately and the company cannot see them.",
-      "submit": "Save Corrections"
+      "submit": "Save Corrections",
+      "notFoundTitle": "Assessment not found",
+      "notFoundDescription": "The assessment may no longer exist, or you do not have access."
     }
   },
   "company": {
@@ -98,12 +102,17 @@
       "title": "Student Assessments",
       "subtitle": "Assessments you have already submitted for internship students.",
       "create": "Add Assessment",
-      "searchPlaceholder": "Search student name or ID"
+      "searchPlaceholder": "Search student name or ID",
+      "templateFilter": "Assessment template",
+      "allTemplates": "All templates"
     },
     "create": {
       "title": "Add Assessment",
       "subtitle": "Select a student, then fill in the scores for the company's components.",
-      "onceOnly": "An assessment can be submitted only once and cannot be changed afterwards."
+      "onceOnly": "An assessment can be submitted only once and cannot be changed afterwards.",
+      "placementOption": "{student} - {company}",
+      "confirmTitle": "Submit student assessment?",
+      "confirmMessage": "Company assessments are final and cannot be changed once submitted."
     },
     "detail": {
       "title": "Assessment Details",

@@ -43,7 +43,7 @@ const schoolOptionFilters = ref<PartnershipFilters>({ per_page: 100 });
 const { data: partnershipsData } = usePartnershipsQuery(schoolOptionFilters, canReadPartnerships);
 const schools = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => p.school));
 
-const schoolName = (mou: CompanyMou) => mou.school?.name ?? '-';
+const schoolName = (mou: CompanyMou) => mou.school?.name ?? schools.value.find((school) => school.id === mou.school_id)?.name ?? '-';
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
 
 const hasActiveFilters = computed(() => schoolId.value !== null);
@@ -109,7 +109,7 @@ const handleResetFilters = () => {
                   <Badge :variant="MOU_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
-                  <span class="text-sm text-slate-600">{{ formatDate(row.starts_at) }} - {{ formatDate(row.ends_at) }}</span>
+                  <span class="text-sm text-slate-600">{{ t('companyPortal.mous.periodRange', { start: formatDate(row.starts_at), end: formatDate(row.ends_at) }) }}</span>
                 </TableCell>
                 <TableCell>
                   <Button

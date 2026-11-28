@@ -87,7 +87,7 @@ const openDownloadUrl = (url: string) => {
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Select
             :model-value="platform ?? 'all'"
-            @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); resetPage(); }"
+            @update:model-value="(v) => { platform = v === 'all' ? undefined : (String(v) as AppVersionPlatform); }"
           >
             <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.platform')" /></SelectTrigger>
             <SelectContent>
@@ -97,7 +97,7 @@ const openDownloadUrl = (url: string) => {
           </Select>
           <Select
             :model-value="status"
-            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; resetPage(); }"
+            @update:model-value="(v) => { status = String(v) as 'all' | 'active' | 'inactive'; }"
           >
             <SelectTrigger><SelectValue :placeholder="t('platform.appVersions.index.columns.status')" /></SelectTrigger>
             <SelectContent>

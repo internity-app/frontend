@@ -52,7 +52,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
     />
 
     <div v-if="isLoadingProfile" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <template v-else-if="profile">
@@ -121,7 +121,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         </div>
 
         <div v-if="isLoadingTracer" class="flex justify-center py-6">
-          <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+          <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
         </div>
         <TracerStudyForm
           v-else
@@ -139,7 +139,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         </h2>
 
         <div v-if="isLoadingCertificates" class="flex justify-center p-8">
-          <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+          <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
         </div>
         <p v-else-if="certificates.length === 0" class="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
           {{ t('studentServices.alumni.index.noCertificates') }}

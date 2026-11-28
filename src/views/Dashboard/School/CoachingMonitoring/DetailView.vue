@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, Edit, FileText, ImageOff, Loader2, MessageSquareText } from '@lucide/vue';
+import { AlertCircle, Edit, ImageOff, Loader2, MessageSquareText } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import { formatDateTimeShort } from '@/lib/date';
 import { formatFileSize } from '@/lib/file';
@@ -12,10 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCoachingMonitoringDetailQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
-import { COACHING_MONITORING_CATEGORY_BADGE } from '@/lib/display';
+import { COACHING_MONITORING_CATEGORY_BADGE, getCoachingCategoryLabel } from '@/lib/display';
 import type { CoachingMonitoringAttachment } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -29,11 +29,6 @@ const record = computed(() => data.value?.data ?? null);
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
 const badge = computed(() => (record.value ? COACHING_MONITORING_CATEGORY_BADGE[record.value.category] : undefined));
-const categoryLabel = computed(() => {
-  const category = record.value?.category ?? '';
-  const key = `schoolFeedback.coachingMonitoring.category.${category}`;
-  return te(key) ? t(key) : category;
-});
 
 const facts = computed(() => {
   const current = record.value;
@@ -48,19 +43,14 @@ const facts = computed(() => {
 });
 
 const attachments = computed(() => record.value?.attachments ?? []);
-const imageAttachments = computed(() => attachments.value.filter((item) => isImage(item)));
-
-function isImage(attachment: CoachingMonitoringAttachment): boolean {
-  return !attachment.mime_type || attachment.mime_type.startsWith('image/');
-}
 
 const attachmentName = (attachment: CoachingMonitoringAttachment) =>
   attachment.file_name || t('schoolFeedback.coachingMonitoring.index.photoAlt');
 
 const openPhoto = (attachment: CoachingMonitoringAttachment) => {
   showPreview(
-    imageAttachments.value.map((item) => ({ url: item.file_path, title: attachmentName(item) })),
-    imageAttachments.value.findIndex((item) => item.id === attachment.id),
+    attachments.value.map((item) => ({ url: item.file_path, title: attachmentName(item) })),
+    attachments.value.findIndex((item) => item.id === attachment.id),
   );
 };
 </script>
@@ -85,8 +75,8 @@ const openPhoto = (attachment: CoachingMonitoringAttachment) => {
     </div>
 
     <div v-else-if="isError || !record" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-      <AlertCircle class="size-8 text-red-500" />
-      <p class="text-sm text-slate-600">{{ t('schoolFeedback.coachingMonitoring.edit.loadError') }}</p>
+      <AlertCircle class="size-8 text-destructive" />
+      <p class="text-sm text-slate-600">{{ t('schoolFeedback.coachingMonitoring.detail.loadError') }}</p>
       <Button variant="outline" @click="router.push({ name: 'school.coaching-monitoring' })">{{ t('schoolFeedback.common.backToList') }}</Button>
     </div>
 
@@ -97,7 +87,7 @@ const openPhoto = (attachment: CoachingMonitoringAttachment) => {
             <h3 class="text-base font-bold text-navy-internity">{{ t('schoolFeedback.coachingMonitoring.detail.content') }}</h3>
             <Badge :variant="badge?.variant ?? 'outline'" class="gap-1.5 px-2.5 py-1">
               <component :is="badge.icon" v-if="badge" class="size-3.5" />
-              {{ categoryLabel }}
+              {{ getCoachingCategoryLabel(record.category) }}
             </Badge>
           </div>
           <p class="whitespace-pre-line break-words text-sm leading-relaxed text-slate-700">{{ record.content }}</p>
@@ -118,31 +108,19 @@ const openPhoto = (attachment: CoachingMonitoringAttachment) => {
           </div>
 
           <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <template v-for="attachment in attachments" :key="attachment.id">
-              <button
-                v-if="isImage(attachment)"
-                type="button"
-                class="group cursor-zoom-in space-y-1.5 text-left"
-                :aria-label="attachmentName(attachment)"
-                @click="openPhoto(attachment)"
-              >
-                <span class="block aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-50 group-hover:border-teal-internity">
-                  <img :src="attachment.file_path" :alt="attachmentName(attachment)" class="size-full object-cover" />
-                </span>
-                <span class="block truncate text-xs text-slate-500">{{ attachmentName(attachment) }} · {{ formatFileSize(attachment.file_size) }}</span>
-              </button>
-
-              <a
-                v-else
-                :href="attachment.file_path"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 text-center text-xs text-slate-500 hover:border-teal-internity"
-              >
-                <FileText class="size-6 text-teal-internity" />
-                <span class="line-clamp-2">{{ attachmentName(attachment) }}</span>
-              </a>
-            </template>
+            <button
+              v-for="attachment in attachments"
+              :key="attachment.id"
+              type="button"
+              class="group cursor-zoom-in space-y-1.5 text-left"
+              :aria-label="attachmentName(attachment)"
+              @click="openPhoto(attachment)"
+            >
+              <span class="block aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-50 group-hover:border-teal-internity">
+                <img :src="attachment.file_path" :alt="attachmentName(attachment)" class="size-full object-cover" />
+              </span>
+              <span class="block truncate text-xs text-slate-500">{{ attachmentName(attachment) }} · {{ formatFileSize(attachment.file_size) }}</span>
+            </button>
           </div>
         </section>
       </div>

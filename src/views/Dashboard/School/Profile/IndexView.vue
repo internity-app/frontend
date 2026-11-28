@@ -126,7 +126,6 @@ const onSubmit = handleSubmit((formValues) => {
 
     <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
 
-    <!-- Tab 1: Profil & Lokasi Sekolah -->
     <div v-show="activeTab === 'profile'" class="space-y-6">
       <div v-if="isLoading" class="flex justify-center py-12">
         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-internity"></div>
@@ -200,7 +199,6 @@ const onSubmit = handleSubmit((formValues) => {
       </form>
     </div>
 
-    <!-- Tab 2: Aturan Operasional PKL -->
     <div v-show="activeTab === 'settings'">
       <SettingsPanel
         scope="school"

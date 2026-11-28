@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatClock } from '@/lib/date';
+import { formatClock, formatDate, formatTime } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Overview/student';
 import { Building2, ClipboardList, Clock, Activity, FileCheck2, AlertCircle, CalendarClock, CalendarOff, UserCheck, Camera, BookOpen } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -32,7 +32,7 @@ const headerActions = computed<DashboardAction[]>(() => [
     label: t('menu.items.attendanceToday'),
     icon: Camera,
     to: '/dashboard/student/attendances/today',
-    visible: authStore.hasPermission('attendances:create') && authStore.hasPermission('attendances:read'),
+    visible: authStore.hasRoleType('Student') && authStore.hasPermission('attendances:create') && authStore.hasPermission('attendances:read'),
   },
   { label: t('menu.items.dailyReports'), icon: BookOpen, to: '/dashboard/student/daily-reports', visible: authStore.hasPermission('daily-reports:read') },
 ]);
@@ -161,11 +161,11 @@ const journalChartOption = computed(() => {
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.startDate') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ shownPlacement.start_date }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ formatDate(shownPlacement.start_date) }}</div>
           </div>
           <div>
             <div class="text-xs text-slate-400 font-semibold mb-1">{{ t('dashboard.student.endDate') }}</div>
-            <div class="text-sm font-bold text-slate-700">{{ shownPlacement.end_date }}</div>
+            <div class="text-sm font-bold text-slate-700">{{ formatDate(shownPlacement.end_date) }}</div>
           </div>
         </div>
         <div v-else class="text-sm font-medium text-amber-700 bg-amber-50 p-4 rounded-xl flex items-center gap-2">
@@ -177,7 +177,7 @@ const journalChartOption = computed(() => {
           <div class="text-xs text-slate-400 font-semibold">{{ t('dashboard.student.otherPlacements') }}</div>
           <div v-for="item in otherPlacements" :key="item.id" class="text-sm text-slate-700">
             <span class="font-bold">{{ item.name }}</span>
-            <span class="text-slate-500"> - {{ item.location }} ({{ item.start_date }} - {{ item.end_date }})</span>
+            <span class="text-slate-500"> - {{ item.location }} ({{ formatDate(item.start_date) }} - {{ formatDate(item.end_date) }})</span>
           </div>
         </div>
       </div>
@@ -192,11 +192,11 @@ const journalChartOption = computed(() => {
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.checkIn') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ formatClock(data.today_attendance.work_schedule?.work_start_time) }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ formatTime(data.today_attendance.attendance?.check_in_at) || '-' }}</span>
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.checkOut') }}</span>
-            <span class="text-sm font-bold text-slate-700">{{ formatClock(data.today_attendance.work_schedule?.work_end_time) }}</span>
+            <span class="text-sm font-bold text-slate-700">{{ formatTime(data.today_attendance.attendance?.check_out_at) || '-' }}</span>
           </div>
           <div class="flex justify-between items-center pb-3 border-b border-slate-100">
             <span class="text-sm text-slate-500 font-medium">{{ t('dashboard.student.lateTolerance') }}</span>

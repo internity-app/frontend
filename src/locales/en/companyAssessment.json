@@ -45,7 +45,7 @@
       "reportError": "The answer summary could not be loaded.",
       "noQuestions": "This questionnaire has no questions yet.",
       "answersCount": "{count} answers",
-      "average": "Average:",
+      "average": "Average: {value} / 5",
       "essayHint": "Essay answers are read per student using View Answers in the respondents list.",
       "respondentsTitle": "Respondents",
       "searchPlaceholder": "Search student name or number...",
@@ -97,6 +97,7 @@
       "questionsTitle": "List of Questions (Optional)",
       "addQuestion": "Add Question",
       "noQuestions": "No questions yet. Questions can be added now or later.",
+      "questionsLocked": "This questionnaire already has responses, so its questions cannot be changed. The title and status can still be updated.",
       "questionNumber": "Question {number}",
       "removeQuestion": "Remove question",
       "questionText": "Question Text",
@@ -123,18 +124,6 @@
     }
   },
   "feedbackResponses": {
-    "questionType": {
-      "Essay": "Essay",
-      "Options": "Multiple Choice",
-      "Scale": "Scale 1-5"
-    },
-    "scale": {
-      "1": "1 - Very Poor",
-      "2": "2 - Poor",
-      "3": "3 - Fair",
-      "4": "4 - Good",
-      "5": "5 - Excellent"
-    },
     "index": {
       "title": "Fill Survey",
       "subtitle": "Active surveys you need to fill in as an Industry Internship Supervisor.",
@@ -149,11 +138,11 @@
       "loadingStudents": "Loading student list...",
       "studentHint": "The survey can only be submitted for students you supervise; other students will be rejected by the system.",
       "submittedNotice": "You have already filled in this survey for the selected student. Answers are shown read-only.",
-      "answerPlaceholder": "Write your feedback and evaluation...",
-      "submit": "Submit Survey"
+      "submit": "Submit Survey",
+      "notFoundTitle": "Survey not found",
+      "notFoundDescription": "This survey is not available or is no longer active."
     },
     "validation": {
-      "answerRequired": "This question is required",
       "studentRequired": "Student is required"
     }
   }

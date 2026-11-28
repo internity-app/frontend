@@ -95,7 +95,7 @@ const handleResetFilters = () => {
     <template v-else>
       <DetailHero :title="questionnaire.title" :icon="ClipboardList">
         <template #badges>
-          <Badge :variant="questionnaire.is_active ? 'success' : 'secondary'">
+          <Badge :variant="questionnaire.is_active ? 'success' : 'outline'">
             {{ questionnaire.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
           </Badge>
         </template>
@@ -140,9 +140,11 @@ const handleResetFilters = () => {
             </div>
             <p class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.answersCount', { count: item.total_responses }) }}</p>
 
-            <p v-if="item.type === 'Scale'" class="text-sm text-slate-700">
-              {{ t('companyAssessment.questionnaires.detail.average') }} <span class="font-bold text-teal-internity">{{ item.summary.average ?? 0 }}</span> / 5
-            </p>
+            <i18n-t v-if="item.type === 'Scale'" keypath="companyAssessment.questionnaires.detail.average" tag="p" class="text-sm text-slate-700">
+              <template #value>
+                <span class="font-bold text-teal-internity">{{ item.summary.average ?? 0 }}</span>
+              </template>
+            </i18n-t>
 
             <QuestionDistribution v-if="item.type !== 'Essay'" :distribution="item.summary.distribution" :total="item.total_responses" />
 
@@ -200,7 +202,7 @@ const handleResetFilters = () => {
                     <span class="text-sm text-slate-700">{{ row.student.class_name || '-' }}</span>
                   </TableCell>
                   <TableCell>
-                    <Badge :variant="row.status === 'answered' ? 'success' : 'secondary'">
+                    <Badge :variant="row.status === 'answered' ? 'success' : 'outline'">
                       {{ t(`companyAssessment.questionnaires.detail.status.${row.status}`) }}
                     </Badge>
                   </TableCell>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { toast } from '@/lib/toast';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -27,7 +28,6 @@ const emit = defineEmits<{
 }>();
 
 const selectedFile = ref<File | null>(null);
-const fileError = ref<string | null>(null);
 const batchId = ref<number | null>(null);
 
 const { mutate: importStudents, isPending } = useImportStudentMutation();
@@ -47,7 +47,6 @@ const { handleSubmit, resetForm, values } = useZodForm({
 
 const handleReset = () => {
   selectedFile.value = null;
-  fileError.value = null;
   batchId.value = null;
   resetForm();
 };
@@ -69,7 +68,7 @@ const submitImport = handleSubmit((formValues) => {
 
 const handleUpload = () => {
   if (!selectedFile.value) {
-    fileError.value = t('ui.importFile.required');
+    toast.error(t('ui.importFile.required'));
     return;
   }
   submitImport();
@@ -110,7 +109,7 @@ const handleUpload = () => {
 
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.students.import.step2') }}</Label>
-          <ImportFileField v-model="selectedFile" v-model:error="fileError" :disabled="isPending" />
+          <ImportFileField v-model="selectedFile" :disabled="isPending" />
         </div>
 
         <ImportPasswordField v-model="values.initial_password" :disabled="isPending" />

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useAuthStore } from '@/lib/stores/auth';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +29,7 @@ const props = defineProps<{
   isPending: boolean;
   submitLabel: string;
   omitUnchangedQuestions?: boolean;
+  lockQuestions?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -100,7 +102,7 @@ const { handleSubmit, resetForm, values } = useZodForm({
     company_id: null as number | null,
     title: '',
     is_active: true,
-    questions: [emptyQuestion()],
+    questions: [] as QuestionFormValue[],
   },
 });
 
@@ -123,13 +125,12 @@ watch(
   () => props.initial,
   (questionnaire) => {
     if (!questionnaire) return;
-    const questions = toFormQuestions(questionnaire);
     resetForm({
       values: {
         company_id: questionnaire.company_id,
         title: questionnaire.title,
         is_active: questionnaire.is_active,
-        questions: questions.length ? questions : [emptyQuestion()],
+        questions: toFormQuestions(questionnaire),
       },
     });
   },
@@ -149,6 +150,10 @@ const onSubmit = handleSubmit((formValues) => {
 
   const initialQuestions = props.initial ? toFormQuestions(props.initial).map(toQuestionPayload) : null;
   const unchanged = initialQuestions !== null && JSON.stringify(initialQuestions) === JSON.stringify(questions);
+  if (props.lockQuestions) {
+    emit('submit', payload);
+    return;
+  }
   if (questions.length > 0 && !(props.omitUnchangedQuestions && unchanged)) {
     payload.questions = questions;
   } else if (questions.length === 0 && initialQuestions !== null && initialQuestions.length > 0) {
@@ -202,17 +207,25 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="flex items-center justify-between gap-4">
         <h3 class="text-lg font-bold text-navy-internity">{{ t('companyAssessment.questionnaires.form.questionsTitle') }}</h3>
-        <Button type="button" variant="outline" @click="values.questions.push(emptyQuestion())">
+        <Button v-if="!lockQuestions" type="button" variant="outline" @click="values.questions.push(emptyQuestion())">
           <Plus class="w-4 h-4 mr-2" /> {{ t('companyAssessment.questionnaires.form.addQuestion') }}
         </Button>
       </div>
 
-      <p v-if="values.questions.length === 0" class="text-sm text-slate-500 text-center py-4 border rounded-md">
+      <template v-if="lockQuestions">
+        <InfoNote variant="warning">{{ t('companyAssessment.questionnaires.form.questionsLocked') }}</InfoNote>
+        <div v-for="(question, index) in values.questions" :key="index" class="rounded-md border border-slate-200 p-4 space-y-1">
+          <p class="text-xs font-bold text-slate-500">{{ t('companyAssessment.questionnaires.form.questionNumber', { number: index + 1 }) }}</p>
+          <p class="text-sm text-slate-700">{{ question.question_text }}</p>
+        </div>
+      </template>
+
+      <p v-else-if="values.questions.length === 0" class="text-sm text-slate-500 text-center py-4 border rounded-md">
         {{ t('companyAssessment.questionnaires.form.noQuestions') }}
       </p>
 
       <div
-        v-for="(question, index) in values.questions"
+        v-for="(question, index) in (lockQuestions ? [] : values.questions)"
         :key="index"
         class="rounded-md border border-slate-200 p-4 space-y-4"
       >

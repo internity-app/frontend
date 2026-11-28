@@ -5,7 +5,6 @@
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
-    "back": "Back",
     "backToList": "Back to List",
     "active": "Active",
     "inactive": "Inactive",
@@ -24,13 +23,6 @@
       "Essay": "Essay",
       "Options": "Multiple Choice",
       "Scale": "Scale 1-5"
-    },
-    "scale": {
-      "1": "1 - Very Poor",
-      "2": "2 - Poor",
-      "3": "3 - Fair",
-      "4": "4 - Good",
-      "5": "5 - Very Good"
     },
     "index": {
       "title": "Surveys & Feedback",
@@ -163,18 +155,16 @@
       },
       "form": {
         "defaultTitle": "Fill Survey",
+        "placementStatus": "Placement status",
+        "notFoundTitle": "Survey cannot be opened",
+        "notFoundDescription": "The survey may be inactive, missing, or not meant for you.",
         "subtitle": "Select the internship student you supervise, then answer the evaluation questions below.",
         "studentPlaceholder": "Select Student (Placement)",
         "loadingStudents": "Loading student list...",
         "noStudents": "You have no active internship students under your supervision.",
         "selectFirst": "Select a student first to display the survey questions.",
         "submittedNotice": "You have already filled in this survey for the selected student. Answers are shown as read-only.",
-        "answerPlaceholder": "Write your feedback and evaluation...",
         "submit": "Submit Survey"
-      },
-      "validation": {
-        "answerRequired": "This question is required",
-        "atLeastOne": "Provide at least one answer"
       }
     }
   },
@@ -221,6 +211,7 @@
       "content": "Notes",
       "followUp": "Follow-up",
       "noFollowUp": "No follow-up yet.",
+      "loadError": "The internship student documentation failed to load or was not found.",
       "photos": "Photos ({count})",
       "noPhotos": "No photos attached."
     },
@@ -305,6 +296,8 @@
       "title": "Edit Announcement",
       "subtitle": "Edit an existing announcement or vacancy.",
       "submit": "Save Changes",
+      "notFoundTitle": "Announcement not found",
+      "notFoundDescription": "The announcement may have been deleted, or you do not have access.",
       "newAttachment": "New File Attachment (Optional)",
       "currentFiles": "Current attachments",
       "replaceNotice": "Selecting new files will replace all of these attachments."

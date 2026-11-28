@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
-import { getInitials } from '@/lib/display';
+import { getGuardianRelationshipLabel, getInitials } from '@/lib/display';
 import {
   DetailEmptyState,
   DetailField,
@@ -89,7 +89,7 @@ const handleDetach = (student: GuardianStudent) => {
           <Badge :variant="guardian.is_active ? 'success' : 'destructive'">{{ accountStatusText }}</Badge>
         </template>
         <template #meta>
-          <DetailMetaItem :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship" :icon="Heart" />
+          <DetailMetaItem :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship ? getGuardianRelationshipLabel(guardian.relationship) : null" :icon="Heart" />
           <DetailMetaItem :label="t('schoolPeople.shared.phone')" :value="guardian.phone_number" :icon="Phone" />
           <DetailMetaItem :label="t('schoolPeople.guardians.detail.linkedStudents')" :value="students.length" :icon="Users" />
           <DetailMetaItem :label="t('schoolPeople.guardians.detail.accountStatus')" :value="accountStatusText" :icon="ShieldCheck" />
@@ -106,7 +106,7 @@ const handleDetach = (student: GuardianStudent) => {
             <DetailField :label="t('schoolPeople.shared.form.username')" :value="guardian.username" />
             <DetailField :label="t('schoolPeople.shared.form.email')" :value="guardian.email" />
             <DetailField :label="t('schoolPeople.shared.phone')" :value="guardian.phone_number" />
-            <DetailField :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship" />
+            <DetailField :label="t('schoolPeople.shared.relationship')" :value="guardian.relationship ? getGuardianRelationshipLabel(guardian.relationship) : null" />
             <DetailField :label="t('schoolPeople.guardians.detail.address')" :value="guardian.address" :icon="MapPin" full />
           </DetailFieldGrid>
         </DetailSection>

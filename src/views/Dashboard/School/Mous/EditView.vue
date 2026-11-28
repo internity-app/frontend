@@ -3,6 +3,7 @@ import { computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import MouForm from './_components/MouForm.vue';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
 import { useUpdateMouMutation } from '@/hooks/School/Mous/mou.mutations';
@@ -37,10 +38,17 @@ const onSubmit = (payload: MouPayload) => {
       :icon="FileSignature"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <MouForm v-else :mou="detailData.data" :is-pending="isPending" @submit="onSubmit" />
+    <MouForm v-else-if="detailData?.data" :mou="detailData.data" :is-pending="isPending" @submit="onSubmit" />
+
+    <DetailEmptyState
+      v-else
+      :icon="FileSignature"
+      :title="t('schoolMous.detail.notFoundTitle')"
+      :description="t('schoolMous.detail.notFoundDescription')"
+    />
   </div>
 </template>

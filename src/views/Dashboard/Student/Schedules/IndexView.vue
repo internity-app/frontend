@@ -58,7 +58,7 @@ const totalWorkingDays = computed(() => data.value?.data?.total_working_days ?? 
 
 const showStudentPicker = computed(() => isGuardian.value && students.value.length > 1);
 const hasNoStudents = computed(() => isGuardian.value && !isLoadingStudents.value && students.value.length === 0);
-const isCalendarLoading = computed(() => isLoading.value || (isGuardian.value && isLoadingStudents.value));
+const isCalendarLoading = computed(() => isLoading.value || isLoadingPlacements.value || (isGuardian.value && isLoadingStudents.value));
 
 const subtitle = computed(() => (isGuardian.value
   ? t('studentAttendance.schedules.subtitleGuardian')

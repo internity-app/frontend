@@ -54,9 +54,7 @@ const statusLabel = (status: ExportStatus) => {
   return te(key) ? t(key) : status;
 };
 
-const isExpired = (batch: ExportBatch) => !!batch.expires_at && new Date(batch.expires_at).getTime() < Date.now();
-
-const canDownload = (batch: ExportBatch) => batch.status === 'completed' && !isExpired(batch);
+const canDownload = (batch: ExportBatch) => batch.status === 'completed';
 </script>
 
 <template>
@@ -124,7 +122,7 @@ const canDownload = (batch: ExportBatch) => batch.status === 'completed' && !isE
                   <span class="text-sm text-slate-600">{{ formatDateTime(row.created_at) }}</span>
                 </TableCell>
                 <TableCell>
-                  <span :class="isExpired(row) ? 'text-sm text-red-600' : 'text-sm text-slate-600'">
+                  <span class="text-sm text-slate-600">
                     {{ formatDateTime(row.expires_at) || '-' }}
                   </span>
                 </TableCell>
@@ -137,7 +135,7 @@ const canDownload = (batch: ExportBatch) => batch.status === 'completed' && !isE
                     :disabled="!canDownload(row) || isDownloading"
                     @click="downloadExport(row.id)"
                   >
-                    <Download class="w-4 h-4 text-teal-600" />
+                    <Download class="w-4 h-4 text-teal-internity" />
                   </Button>
                 </TableCell>
               </TableRow>

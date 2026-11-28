@@ -41,9 +41,7 @@ const typeLabel = (type: HealthInsuranceType) => {
 
 const schema = computed(() => z.object({
   insurance_type: z.enum(HEALTH_INSURANCE_TYPE_OPTIONS as [HealthInsuranceType, ...HealthInsuranceType[]], {
-    error: (issue) => (issue.input === undefined
-      ? t('healthInsurance.form.validation.insuranceTypeRequired')
-      : t('healthInsurance.form.validation.insuranceTypeRequired')),
+    error: t('healthInsurance.form.validation.insuranceTypeRequired'),
   }),
   provider_name: z.string().trim().max(HEALTH_INSURANCE_PROVIDER_MAX, t('healthInsurance.form.validation.providerNameMax', { max: HEALTH_INSURANCE_PROVIDER_MAX })).optional(),
   card_number: z.string({ error: t('healthInsurance.form.validation.cardNumberRequired') })

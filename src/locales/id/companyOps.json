@@ -5,13 +5,15 @@
     "status": "Status",
     "active": "Aktif",
     "inactive": "Nonaktif",
+    "allStatuses": "Semua Status",
     "edit": "Edit",
     "saveData": "Simpan Data",
     "branch": "Lokasi",
     "company": "Perusahaan",
     "selectBranch": "Pilih Lokasi",
     "locationRadius": "Lokasi & Radius",
-    "daysCount": "{count} hari"
+    "daysCount": "{count} hari",
+    "branchWithCompany": "{branch} - {company}"
   },
   "allocations": {
     "index": {
@@ -34,7 +36,9 @@
     },
     "update": {
       "title": "Alokasi Pembimbing",
-      "subtitle": "Tetapkan pembimbing industri PKL, lokasi penempatan, dan jadwal kerja siswa."
+      "subtitle": "Tetapkan pembimbing industri PKL, lokasi penempatan, dan jadwal kerja siswa.",
+      "notFoundTitle": "Alokasi penempatan tidak ditemukan",
+      "notFoundDescription": "Data penempatan ini tidak tersedia atau Anda tidak memiliki akses untuk mengubahnya."
     },
     "form": {
       "studentInfo": "Informasi Siswa",
@@ -64,6 +68,7 @@
         "branchRequired": "Lokasi wajib dipilih",
         "supervisorRequired": "Pembimbing industri PKL wajib dipilih",
         "scheduleRequired": "Jadwal kerja wajib dipilih",
+        "reasonRequired": "Alasan perubahan status wajib diisi",
         "reasonMax": "Alasan maksimal 255 karakter"
       }
     },
@@ -87,6 +92,7 @@
       "add": "Tambah Lokasi",
       "searchPlaceholder": "Cari nama lokasi, alamat, atau perusahaan...",
       "notSet": "Belum diatur",
+      "radiusMeters": "{radius} m",
       "deleteTitle": "Hapus Lokasi",
       "deleteMessage": "Hapus lokasi {name}? Lokasi yang masih memiliki jadwal kerja atau penempatan tidak dapat dihapus."
     },
@@ -116,7 +122,9 @@
     },
     "edit": {
       "title": "Edit Lokasi Penempatan PKL",
-      "subtitle": "Perbarui informasi lokasi, koordinat, dan radius geofence."
+      "subtitle": "Perbarui informasi lokasi, koordinat, dan radius geofence.",
+      "notFoundTitle": "Lokasi tidak ditemukan",
+      "notFoundDescription": "Data lokasi ini tidak tersedia atau Anda tidak memiliki akses untuk mengubahnya."
     },
     "form": {
       "info": "Informasi Lokasi",
@@ -180,7 +188,9 @@
     },
     "edit": {
       "title": "Edit Jadwal Kerja",
-      "subtitle": "Perbarui jam kerja, batas terlambat, dan hari kerja."
+      "subtitle": "Perbarui jam kerja, batas terlambat, dan hari kerja.",
+      "notFoundTitle": "Jadwal kerja tidak ditemukan",
+      "notFoundDescription": "Jadwal kerja ini tidak tersedia atau sudah dihapus."
     },
     "form": {
       "info": "Informasi Jadwal",
@@ -213,6 +223,7 @@
       "add": "Tambah Pengecualian",
       "typePlaceholder": "Tipe",
       "allTypes": "Semua Tipe",
+      "dateRangeFormat": "{start} - {end}",
       "deleteTitle": "Hapus Pengecualian Kalender",
       "deleteMessage": "Hapus pengecualian kalender lokasi {branch} untuk periode {range}?"
     },
@@ -237,7 +248,9 @@
     },
     "edit": {
       "title": "Edit Pengecualian Kalender",
-      "subtitle": "Perbarui lokasi, rentang tanggal, atau tipe pengecualian."
+      "subtitle": "Perbarui lokasi, rentang tanggal, atau tipe pengecualian.",
+      "notFoundTitle": "Pengecualian kalender tidak ditemukan",
+      "notFoundDescription": "Data pengecualian kalender ini tidak tersedia atau Anda tidak memiliki akses untuk mengubahnya."
     },
     "form": {
       "info": "Informasi Pengecualian",
@@ -247,6 +260,8 @@
       "typePlaceholder": "Pilih tipe",
       "notes": "Catatan (Opsional)",
       "notesPlaceholder": "Contoh: Cuti bersama Idul Fitri",
+      "pastHolidayConfirmTitle": "Simpan hari libur pada tanggal yang sudah berjalan?",
+      "pastHolidayConfirmMessage": "Menyimpan hari libur pada hari ini atau tanggal yang sudah lewat akan menyesuaikan catatan presensi siswa di lokasi tersebut secara permanen.",
       "validation": {
         "branchRequired": "Lokasi wajib dipilih",
         "startRequired": "Tanggal mulai wajib diisi",

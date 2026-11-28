@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
+import { usePagination } from '@/composables/Common/usePagination';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
@@ -9,7 +10,7 @@ import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import {
-  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,21 +21,18 @@ import { useDeleteCoachingMonitoringMutation } from '@/hooks/School/CoachingMoni
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { MessageSquareText, Plus, Edit, Eye, Trash2, Images } from '@lucide/vue';
 import { confirmThen } from '@/lib/confirm';
-import { COACHING_MONITORING_CATEGORY_BADGE } from '@/lib/display';
+import { COACHING_MONITORING_CATEGORY_BADGE, getCoachingCategoryLabel } from '@/lib/display';
 import type { CoachingMonitoring, CoachingMonitoringFilters } from '@/types/School/CoachingMonitoring/coachingMonitoring';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
-
-const categoryLabel = (value: string, fallback?: string) =>
-  te(`schoolFeedback.coachingMonitoring.category.${value}`) ? t(`schoolFeedback.coachingMonitoring.category.${value}`) : (fallback ?? value);
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('coaching-monitoring:create'));
 const canUpdate = computed(() => authStore.hasPermission('coaching-monitoring:update'));
 const canDelete = computed(() => authStore.hasPermission('coaching-monitoring:delete'));
 
-const COACHING_MONITORING_LIMIT = 100;
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const NOTE_CELL_CLASS = 'min-w-48 max-w-xs md:max-w-sm text-sm whitespace-normal wrap-break-word line-clamp-3';
 
@@ -48,8 +46,10 @@ const academicYearId = ref<number | undefined>(undefined);
 
 const debouncedSearch = useDebounce(computed(() => filters.value.search ?? ''), 400);
 
+watch([debouncedSearch, () => filters.value.category, () => filters.value.internship_period_id], resetPage);
+
 const queryFilters = computed(() => {
-  const f: CoachingMonitoringFilters = { per_page: COACHING_MONITORING_LIMIT };
+  const f: CoachingMonitoringFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.category) f.category = filters.value.category;
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
@@ -73,6 +73,7 @@ const hasActiveFilters = computed(() => {
 const handleResetFilters = () => {
   filters.value = { search: '', category: undefined, internship_period_id: undefined };
   academicYearId.value = undefined;
+  resetPagination();
 };
 
 const handleEdit = (id: number) => {
@@ -135,7 +136,7 @@ const openPhotos = (record: CoachingMonitoring) => {
             <SelectContent>
               <SelectItem value="all">{{ t('schoolFeedback.coachingMonitoring.index.allCategories') }}</SelectItem>
               <SelectItem v-for="cat in filterOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-                {{ categoryLabel(cat.value, cat.label) }}
+                {{ getCoachingCategoryLabel(cat.value) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -158,7 +159,7 @@ const openPhotos = (record: CoachingMonitoring) => {
           <TableBody>
             <template v-if="rows.length">
               <TableRow v-for="(row, idx) in rows" :key="row.id">
-                <TableCell class="text-center">{{ idx + 1 }}</TableCell>
+                <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
                 <TableCell>
                   <div class="flex flex-col">
                     <span class="font-bold text-navy-internity">{{ row.student_name || '-' }}</span>
@@ -172,7 +173,7 @@ const openPhotos = (record: CoachingMonitoring) => {
                       v-if="COACHING_MONITORING_CATEGORY_BADGE[row.category]"
                       class="w-3.5 h-3.5"
                     />
-                    {{ categoryLabel(row.category) }}
+                    {{ getCoachingCategoryLabel(row.category) }}
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -231,6 +232,18 @@ const openPhotos = (record: CoachingMonitoring) => {
           </TableBody>
         </Table>
       </div>
+
+      <TablePagination
+        :page-index="pageIndex"
+        :page-count="data?.data?.meta?.last_page || 1"
+        :total-data="data?.data?.meta?.total"
+        :per-page="perPage"
+        :is-loading="isLoading"
+        :can-previous-page="pageIndex > 1"
+        :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
+        @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
+      />
     </div>
 
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />

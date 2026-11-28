@@ -15,19 +15,38 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
+import FilterContainer from '@/components/shared/FilterContainer.vue';
+import SearchInput from '@/components/shared/SearchInput.vue';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TablePagination } from '@/components/ui/table';
+import { useDebounce } from '@vueuse/core';
+import { NOTIFICATION_TYPES } from '@/types/Notifications/notification';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
 const activeTab = useTabQuery<'all' | 'unread'>(() => ['all', 'unread']);
-const { pageIndex: currentPage, perPage, resetPage, handlePageChange: setPage } = usePagination();
+const { pageIndex: currentPage, perPage, resetPage, handlePageChange: setPage, handlePerPageChange: setPerPage } = usePagination();
+
+const search = ref('');
+const debouncedSearch = useDebounce(search, 400);
+const type = ref('all');
 
 const filters = computed(() => ({
   page: currentPage.value,
   per_page: perPage.value,
   is_read: activeTab.value === 'unread' ? false : undefined,
+  type: type.value === 'all' ? undefined : type.value,
+  search: debouncedSearch.value.trim() || undefined,
 }));
+
+const hasActiveFilters = computed(() => search.value.trim() !== '' || type.value !== 'all');
+const handleResetFilters = () => {
+  search.value = '';
+  type.value = 'all';
+};
+const typeLabel = (value: string) => (te(`notifications.types.${value}`) ? t(`notifications.types.${value}`) : value);
 
 const { data: notificationsData, isLoading, isFetching } = useNotificationsQuery(filters);
 const notifications = computed(() => notificationsData.value?.data?.data || []);
@@ -40,7 +59,7 @@ const tabs = computed(() => [
   { key: 'unread' as const, label: t('notifications.tabs.unread'), icon: BellDot },
 ]);
 
-watch(activeTab, () => {
+watch([activeTab, debouncedSearch, type], () => {
   resetPage();
   selectedIds.value = [];
 });
@@ -93,8 +112,20 @@ const handleBulkDelete = () => {
   });
 };
 
+const handleClearRead = () => {
+  confirmThen({ title: t('notifications.confirmTitle'), message: t('notifications.confirmClearRead') }, () => {
+    bulkDelete({ clear_read: true });
+    selectedIds.value = [];
+  });
+};
+
 const handlePageChange = (newPage: number) => {
   setPage(newPage);
+  selectedIds.value = [];
+};
+
+const handlePerPageChange = (value: number) => {
+  setPerPage(value);
   selectedIds.value = [];
 };
 
@@ -106,7 +137,7 @@ const formatDate = (dateStr: string | null) => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-in fade-in duration-200">
+  <div class="space-y-6">
     <PageHeader
       :title="t('notifications.title')"
       :subtitle="t('notifications.subtitle')"
@@ -128,9 +159,28 @@ const formatDate = (dateStr: string | null) => {
             {{ t('notifications.delete') }}
           </Button>
         </div>
+        <Button v-else-if="canUpdate" variant="outline" size="sm" @click="handleClearRead" :disabled="isBulkDeleting" class="gap-1.5">
+          <Trash2 :size="14" />
+          {{ t('notifications.clearRead') }}
+        </Button>
       </div>
 
-      <div :key="activeTab" class="p-0 animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
+      <div class="p-5 border-b border-slate-100">
+        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
+          <SearchInput v-model="search" :placeholder="t('notifications.searchPlaceholder')" />
+          <Select v-model="type">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('notifications.allTypes')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('notifications.allTypes') }}</SelectItem>
+              <SelectItem v-for="item in NOTIFICATION_TYPES" :key="item" :value="item">{{ typeLabel(item) }}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterContainer>
+      </div>
+
+      <div class="p-0">
         <div v-if="isLoading" class="flex flex-col items-center justify-center py-12 text-slate-500">
           <Loader2 :size="32" class="animate-spin mb-4 text-teal-internity" />
           <p class="text-sm font-medium">{{ t('notifications.loading') }}</p>
@@ -164,7 +214,7 @@ const formatDate = (dateStr: string | null) => {
             @click="navigateToTarget(notif)"
             :class="[
               'p-4 flex gap-4 transition-all hover:bg-slate-50/90 cursor-pointer group select-none',
-              notif.is_read ? 'bg-white' : 'bg-slate-50/80 border-l-4 border-l-teal-internity'
+              notif.is_read ? 'bg-white' : 'bg-slate-50/80'
             ]"
           >
             <div v-if="canUpdate" class="pt-1 shrink-0" @click.stop>
@@ -178,9 +228,14 @@ const formatDate = (dateStr: string | null) => {
             
             <div class="flex-1 min-w-0">
               <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 mb-1.5">
-                <h4 :class="['text-sm sm:text-base font-bold line-clamp-1 group-hover:text-teal-internity transition-colors', notif.is_read ? 'text-slate-700' : 'text-navy-internity']">
-                  {{ notif.title }}
-                </h4>
+                <div class="flex min-w-0 items-center gap-2">
+                  <span v-if="!notif.is_read" class="size-2 shrink-0 rounded-full bg-teal-internity">
+                    <span class="sr-only">{{ t('notifications.tabs.unread') }}</span>
+                  </span>
+                  <h4 :class="['text-sm sm:text-base font-bold line-clamp-1 group-hover:text-teal-internity transition-colors', notif.is_read ? 'text-slate-700' : 'text-navy-internity']">
+                    {{ notif.title }}
+                  </h4>
+                </div>
                 <Badge variant="outline" class="whitespace-nowrap self-start">
                   {{ formatDate(notif.created_at) }}
                 </Badge>
@@ -205,7 +260,7 @@ const formatDate = (dateStr: string | null) => {
               </div>
 
               <div class="flex items-center justify-between">
-                <div v-if="canUpdate" class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
+                <div v-if="canUpdate" class="flex items-center gap-2" @click.stop>
                   <Button 
                     v-if="!notif.is_read" 
                     variant="outline"
@@ -222,7 +277,7 @@ const formatDate = (dateStr: string | null) => {
                     {{ t('notifications.delete') }}
                   </Button>
                 </div>
-                <div class="text-xs font-semibold text-teal-internity opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 ml-auto">
+                <div class="text-xs font-semibold text-teal-internity flex items-center gap-1 ml-auto">
                   <span>{{ t('notifications.openModule') }}</span>
                   <ChevronRight :size="14" />
                 </div>
@@ -232,30 +287,18 @@ const formatDate = (dateStr: string | null) => {
         </div>
       </div>
       
-      <div v-if="meta && meta.last_page > 1" class="p-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
-        <i18n-t keypath="notifications.showing" tag="span" scope="global" class="text-sm font-medium text-slate-500">
-          <template #from><span class="text-navy-internity font-bold">{{ meta.from }}</span></template>
-          <template #to><span class="text-navy-internity font-bold">{{ meta.to }}</span></template>
-          <template #total><span class="text-navy-internity font-bold">{{ meta.total }}</span></template>
-        </i18n-t>
-        <div class="flex gap-1">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            :disabled="currentPage === 1 || isFetching"
-            @click="handlePageChange(currentPage - 1)"
-          >
-            {{ t('notifications.previous') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            :disabled="currentPage === meta.last_page || isFetching"
-            @click="handlePageChange(currentPage + 1)"
-          >
-            {{ t('notifications.next') }}
-          </Button>
-        </div>
+      <div class="px-5 pb-4">
+        <TablePagination
+          :page-index="currentPage"
+          :page-count="meta?.last_page || 1"
+          :total-data="meta?.total"
+          :per-page="perPage"
+          :is-loading="isLoading"
+          :can-previous-page="currentPage > 1"
+          :can-next-page="currentPage < (meta?.last_page || 1)"
+          @update:page-index="handlePageChange"
+          @update:per-page="handlePerPageChange"
+        />
       </div>
     </div>
   </div>

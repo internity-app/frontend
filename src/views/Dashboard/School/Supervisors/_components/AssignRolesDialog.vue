@@ -52,7 +52,8 @@ const onSubmit = handleSubmit((formValues) => {
   confirmThen({
     title: t('schoolPeople.supervisors.assignRoles.confirm.title'),
     message: t('schoolPeople.supervisors.assignRoles.confirm.message', { count: props.userIds.length }),
-  }, () => assignRoles(
+    variant: 'navy',
+  },() => assignRoles(
     { user_ids: props.userIds, role_ids: formValues.role_ids },
     {
       onSuccess: (res) => {
@@ -76,7 +77,7 @@ const onSubmit = handleSubmit((formValues) => {
 
       <form id="assign-roles-form" class="space-y-3" @submit.prevent="onSubmit">
         <div v-if="isLoadingRoles" class="flex justify-center p-6">
-          <Loader2 class="w-6 h-6 animate-spin text-teal-600" />
+          <Loader2 class="w-6 h-6 animate-spin text-teal-internity" />
         </div>
         <p v-else-if="roles.length === 0" class="rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           {{ t('schoolPeople.supervisors.assignRoles.empty') }}
@@ -91,7 +92,7 @@ const onSubmit = handleSubmit((formValues) => {
             >
               <input
                 type="checkbox"
-                class="size-4 accent-teal-600 cursor-pointer"
+                class="size-4 accent-teal-internity cursor-pointer"
                 :checked="values.role_ids?.includes(role.id)"
                 @change="toggleRole(role.id)"
               />

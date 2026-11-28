@@ -12,10 +12,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
-import { useCoachingMonitoringFilterOptionsQuery } from '@/hooks/School/CoachingMonitoring/coachingMonitoring.queries';
 import { usePlacementsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/lib/stores/auth';
-import { getPlacementLocation } from '@/lib/display';
+import { getCoachingCategoryLabel, getPlacementLocation } from '@/lib/display';
 import { formatFileSize } from '@/lib/file';
 import { Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
@@ -41,12 +40,9 @@ const emit = defineEmits<{
   (e: 'update', payload: CoachingMonitoringUpdatePayload): void;
 }>();
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const isEdit = computed(() => !!props.record);
-
-const categoryLabel = (value: string, fallback?: string) =>
-  te(`schoolFeedback.coachingMonitoring.category.${value}`) ? t(`schoolFeedback.coachingMonitoring.category.${value}`) : (fallback ?? value);
 
 const schema = computed(() => z.object({
   internship_placement_id: z.number().optional(),
@@ -92,9 +88,6 @@ const { handleSubmit, values } = useZodForm<CoachingMonitoringFormValues>({
 });
 
 const authStore = useAuthStore();
-const { data: formOptions, isLoading: isLoadingOptions } = authStore.hasPermission('coaching-monitoring:read')
-  ? useCoachingMonitoringFilterOptionsQuery()
-  : { data: ref(undefined), isLoading: ref(false) };
 
 const placementSearch = ref('');
 const placementFilters = computed<PlacementFilters>(() => ({ per_page: 20, status: 'Active', search: placementSearch.value || undefined }));
@@ -152,8 +145,8 @@ const onSubmit = handleSubmit((formValues) => {
         >
           <SelectTrigger><SelectValue :placeholder="t('schoolFeedback.coachingMonitoring.form.categoryPlaceholder')" /></SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="cat in formOptions?.data?.categories || []" :key="cat.value" :value="cat.value">
-              {{ categoryLabel(cat.value, cat.label) }}
+            <SelectItem v-for="cat in COACHING_MONITORING_CATEGORIES" :key="cat" :value="cat">
+              {{ getCoachingCategoryLabel(cat) }}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -208,8 +201,8 @@ const onSubmit = handleSubmit((formValues) => {
         <X class="w-4 h-4" />
         {{ t('schoolFeedback.common.cancel') }}
       </Button>
-      <Button type="submit" variant="navy" :disabled="isPending || isLoadingOptions">
-        <Loader2 v-if="isPending || isLoadingOptions" class="w-4 h-4 mr-2 animate-spin" />
+      <Button type="submit" variant="navy" :disabled="isPending">
+        <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
         <Save v-else class="w-4 h-4" />
         {{ isEdit ? t('schoolFeedback.coachingMonitoring.edit.submit') : t('schoolFeedback.coachingMonitoring.create.submit') }}
       </Button>

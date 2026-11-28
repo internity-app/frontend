@@ -129,4 +129,4 @@ export const resolveFcmToken = async (): Promise<string | null> => {
   return cachedFcmToken;
 };
 
-export { app, messaging, getToken, onMessage };
+export { messaging, getToken, onMessage };

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, watch, watchEffect } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -21,7 +22,7 @@ import {
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import { useAppFeedbacksQuery, useAppFeedbackDetailQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
+import { useAppFeedbacksQuery } from '@/hooks/Platform/AppFeedbacks/appFeedback.queries';
 import { useUpdateAppFeedbackStatusMutation } from '@/hooks/Platform/AppFeedbacks/appFeedback.mutations';
 import { MessageSquare, Eye, Send, Save, Loader2 } from '@lucide/vue';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
@@ -43,9 +44,11 @@ const filters = ref<{ search?: string; status?: string; category?: string; clien
   client_type: 'all',
 });
 
+const debouncedSearch = useDebounce(computed(() => filters.value.search?.trim() ?? ''), 400);
+
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
-  if (filters.value.search) f.search = filters.value.search;
+  if (debouncedSearch.value) f.search = debouncedSearch.value;
   if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.category && filters.value.category !== 'all') f.category = filters.value.category;
   if (filters.value.client_type && filters.value.client_type !== 'all') f.client_type = filters.value.client_type;
@@ -79,7 +82,7 @@ const selectedFeedback = ref<AppFeedback | null>(null);
 
 const formSchema = computed(() => z.object({
   status: z.enum(['pending', 'in_investigation', 'resolved', 'rejected'], { error: t('platform.appFeedbacks.index.statusRequired') }),
-  admin_notes: z.string().optional(),
+  admin_notes: z.string().max(5000, t('platform.appFeedbacks.index.adminNotesMax')).optional(),
 }));
 
 const form = useZodForm({
@@ -92,21 +95,9 @@ const form = useZodForm({
 
 const openResponseModal = (feedback: AppFeedback) => {
   selectedFeedback.value = feedback;
-  selectedId.value = feedback.id;
-  isPrefilled.value = false;
+  form.resetForm({ values: { status: feedback.status, admin_notes: feedback.admin_notes || '' } });
   isResponseModalOpen.value = true;
 };
-
-const selectedId = ref<number | null>(null);
-const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useAppFeedbackDetailQuery(selectedId);
-const isLoadingDetail = computed(() => selectedId.value !== null && !isPrefilled.value);
-watchEffect(() => {
-  const item = detailData.value?.data;
-  if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== selectedId.value) return;
-  form.resetForm({ values: { status: item.status as AppFeedbackStatus, admin_notes: item.admin_notes || '' } });
-  isPrefilled.value = true;
-});
 
 const onModalSubmit = form.handleSubmit((values) => {
   if (!selectedFeedback.value) return;
@@ -244,8 +235,7 @@ const onModalSubmit = form.handleSubmit((values) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
-        <form v-else @submit.prevent="onModalSubmit" class="space-y-4 py-4">
+        <form @submit.prevent="onModalSubmit" class="space-y-4 py-4">
           <div class="space-y-2">
             <Label>{{ t('platform.appFeedbacks.index.dialog.statusLabel') }}</Label>
             <Select
@@ -270,6 +260,7 @@ const onModalSubmit = form.handleSubmit((values) => {
               v-model="form.values.admin_notes"
               :placeholder="t('platform.appFeedbacks.index.dialog.notesPlaceholder')"
               rows="4"
+              maxlength="5000"
             />
           </div>
 

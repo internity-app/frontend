@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -16,9 +16,6 @@ const tabs = computed(() => [
   { key: 'academic_years' as const, label: t('schoolAcademic.academic.index.tabs.academicYears'), icon: CalendarDays },
   { key: 'internship_periods' as const, label: t('schoolAcademic.academic.index.tabs.internshipPeriods'), icon: Clock },
 ]);
-
-const visited = reactive<Record<AcademicTab, boolean>>({ academic_years: false, internship_periods: false });
-watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 </script>
 
 <template>
@@ -33,11 +30,7 @@ watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
       <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
     </div>
 
-    <div v-if="visited.academic_years" v-show="activeTab === 'academic_years'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <AcademicYearsTab />
-    </div>
-    <div v-if="visited.internship_periods" v-show="activeTab === 'internship_periods'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <InternshipPeriodsTab />
-    </div>
+    <AcademicYearsTab v-if="activeTab === 'academic_years'" />
+    <InternshipPeriodsTab v-else />
   </div>
 </template>

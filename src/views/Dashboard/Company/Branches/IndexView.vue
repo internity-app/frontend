@@ -32,7 +32,7 @@ const canDelete = computed(() => authStore.canManageCompanySettings && authStore
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -154,7 +154,7 @@ const getHolidayPolicyLabel = (policy: string | null | undefined) => {
                     :href="mapsUrl(row)"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex items-center gap-1 text-xs text-teal-600 hover:underline"
+                    class="flex items-center gap-1 text-xs text-teal-internity hover:underline"
                   >
                     <MapPin class="w-3 h-3" />
                     {{ Number(row.latitude).toFixed(5) }}, {{ Number(row.longitude).toFixed(5) }}
@@ -162,7 +162,7 @@ const getHolidayPolicyLabel = (policy: string | null | undefined) => {
                   </a>
                 </TableCell>
                 <TableCell>
-                  <span class="text-sm text-slate-700">{{ row.geofence_radius ? `${row.geofence_radius} m` : '-' }}</span>
+                  <span class="text-sm text-slate-700">{{ row.geofence_radius ? t('companyOps.branches.index.radiusMeters', { radius: row.geofence_radius }) : '-' }}</span>
                 </TableCell>
                 <TableCell>
                   <Badge v-if="getHolidayPolicyLabel(row.holiday_policy)" variant="outline">

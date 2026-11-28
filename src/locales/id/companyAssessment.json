@@ -45,7 +45,7 @@
       "reportError": "Ringkasan jawaban tidak dapat dimuat.",
       "noQuestions": "Kuesioner ini belum memiliki pertanyaan.",
       "answersCount": "{count} jawaban",
-      "average": "Rata-rata:",
+      "average": "Rata-rata: {value} / 5",
       "essayHint": "Jawaban esai dibaca per siswa lewat tombol Lihat Jawaban di daftar responden.",
       "respondentsTitle": "Daftar Responden",
       "searchPlaceholder": "Cari nama atau NISN siswa...",
@@ -97,6 +97,7 @@
       "questionsTitle": "Daftar Pertanyaan (Opsional)",
       "addQuestion": "Tambah Pertanyaan",
       "noQuestions": "Belum ada pertanyaan. Pertanyaan dapat ditambahkan sekarang atau nanti.",
+      "questionsLocked": "Kuesioner ini sudah memiliki jawaban, sehingga pertanyaan tidak dapat diubah. Judul dan status masih bisa diperbarui.",
       "questionNumber": "Pertanyaan {number}",
       "removeQuestion": "Hapus pertanyaan",
       "questionText": "Teks Pertanyaan",
@@ -123,18 +124,6 @@
     }
   },
   "feedbackResponses": {
-    "questionType": {
-      "Essay": "Esai",
-      "Options": "Pilihan",
-      "Scale": "Skala 1-5"
-    },
-    "scale": {
-      "1": "1 - Sangat Kurang",
-      "2": "2 - Kurang",
-      "3": "3 - Cukup",
-      "4": "4 - Baik",
-      "5": "5 - Sangat Baik"
-    },
     "index": {
       "title": "Isi Survei",
       "subtitle": "Survei aktif yang perlu Anda isi sebagai Pembimbing Industri PKL.",
@@ -149,11 +138,11 @@
       "loadingStudents": "Memuat daftar siswa...",
       "studentHint": "Survei hanya dapat dikirim untuk siswa yang Anda bimbing; siswa lain akan ditolak oleh sistem.",
       "submittedNotice": "Anda sudah mengisi survei ini untuk siswa yang dipilih. Jawaban ditampilkan hanya-baca.",
-      "answerPlaceholder": "Tuliskan masukan dan evaluasi Anda...",
-      "submit": "Kirim Survei"
+      "submit": "Kirim Survei",
+      "notFoundTitle": "Survei tidak ditemukan",
+      "notFoundDescription": "Survei ini tidak tersedia atau sudah tidak aktif."
     },
     "validation": {
-      "answerRequired": "Pertanyaan ini wajib diisi",
       "studentRequired": "Siswa wajib dipilih"
     }
   }

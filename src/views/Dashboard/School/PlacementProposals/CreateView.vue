@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -91,32 +92,25 @@ const changeCompany = (val: string | number | null) => {
 interface PickedStudent {
   id: number;
   label: string;
-  majorId: number | null;
 }
 
 const pickedStudents = ref<PickedStudent[]>([]);
 const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
   .filter((o) => !values.student_ids.includes(o.id))
-  .filter((o) => !values.major_id || o.major_id === values.major_id)
   .map((o) => ({
     value: o.id,
     label: o.name || '-',
-    majorId: o.major_id,
   })));
 
 const addStudent = (val: string | number | null) => {
   const picked = studentOptions.value.find((o) => o.value === val);
   if (!picked) return;
-  pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '', majorId: picked.majorId }];
+  pickedStudents.value = [...pickedStudents.value, { id: Number(picked.value), label: picked.label ?? '' }];
   values.student_ids = pickedStudents.value.map((s) => s.id);
 };
 
 const changeMajor = (val: unknown) => {
-  const majorId = val === NONE ? null : Number(val);
-  values.major_id = majorId;
-  if (majorId === null) return;
-  pickedStudents.value = pickedStudents.value.filter((s) => s.majorId === majorId);
-  values.student_ids = pickedStudents.value.map((s) => s.id);
+  values.major_id = val === NONE ? null : Number(val);
 };
 
 const removeStudent = (id: number) => {
@@ -125,23 +119,20 @@ const removeStudent = (id: number) => {
 };
 
 const letterFile = ref<File | null>(null);
-const letterError = ref<string | null>(null);
 
 const onLetterPicked = (file: File | null) => {
   if (!file) {
     letterFile.value = null;
-    letterError.value = null;
     return;
   }
   if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterInvalidFormat');
+    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
     return;
   }
   if (file.size > MAX_LETTER_SIZE) {
-    letterError.value = t('schoolPlacement.proposals.detail.letterTooLarge');
+    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
     return;
   }
-  letterError.value = null;
   letterFile.value = file;
 };
 
@@ -172,7 +163,7 @@ const onSubmit = handleSubmit((formValues) => {
     />
 
     <div v-if="isLoadingOptions" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
@@ -265,7 +256,6 @@ const onSubmit = handleSubmit((formValues) => {
             :max-files="1"
             @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
           />
-          <p v-if="letterError" class="text-sm text-destructive">{{ letterError }}</p>
         </div>
 
         <div class="space-y-2 md:col-span-2">

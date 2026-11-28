@@ -53,7 +53,7 @@ const getClientLabel = (client: string): string => (te(`feedback.client.${client
 
     <template v-else-if="feedbackData?.data">
       <DetailHero
-        :title="feedbackData.data.title"
+        :title="feedbackData.data.title ?? t('feedback.untitled')"
         :subtitle="t('feedback.detail.sentAt', { date: formatDateLong(feedbackData.data.created_at) })"
         :icon="MessageSquare"
       >

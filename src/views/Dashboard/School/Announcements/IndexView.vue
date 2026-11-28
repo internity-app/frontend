@@ -30,6 +30,8 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('announcements:create'));
 const canUpdate = computed(() => authStore.hasPermission('announcements:update'));
 const canDelete = computed(() => authStore.hasPermission('announcements:delete'));
+const canManageRow = (row: SchoolAnnouncement) =>
+  authStore.hasPermission('announcements:scope-school') || row.creator?.id === authStore.user?.id;
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -46,7 +48,7 @@ const statusLabel = (status: AnnouncementStatus) => t(`schoolFeedback.announceme
 const STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
   published: 'success',
   scheduled: 'warning',
-  expired: 'secondary',
+  expired: 'outline',
 };
 
 const queryFilters = computed(() => {
@@ -155,7 +157,7 @@ const handleDelete = (id: number) => {
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="canUpdate"
+                      v-if="canUpdate && canManageRow(row)"
                       variant="outline"
                       size="icon"
                       :title="t('schoolFeedback.common.edit')"
@@ -164,7 +166,7 @@ const handleDelete = (id: number) => {
                       <Edit class="w-4 h-4 text-amber-600" />
                     </Button>
                     <Button
-                      v-if="canDelete"
+                      v-if="canDelete && canManageRow(row)"
                       variant="destructive"
                       size="icon"
                       :title="t('schoolFeedback.common.delete')"

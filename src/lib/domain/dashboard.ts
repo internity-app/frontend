@@ -31,4 +31,4 @@ export const trendDayLabel = (day: string, t: Translate, te: HasTranslation): st
 };
 
 export const attendanceStatusVariant = (status?: string | null): BadgeVariants['variant'] =>
-  status ? ATTENDANCE_STATUS_VARIANTS[status as AttendanceStatus] ?? 'secondary' : 'warning';
+  status ? ATTENDANCE_STATUS_VARIANTS[status as AttendanceStatus] ?? 'outline' : 'warning';

@@ -31,7 +31,9 @@
       "phonePlaceholder": "08123456789...",
       "password": "Password",
       "passwordPlaceholder": "At least 8 characters...",
-      "newPasswordOptional": "New Password (Optional)"
+      "newPasswordOptional": "New Password (Optional)",
+      "accountStatus": "Account Status",
+      "accountStatusHint": "Inactive accounts cannot sign in, and any active sessions end right away."
     },
     "validation": {
       "usernameRequired": "Username is required",
@@ -55,6 +57,10 @@
       "add": "Add Student",
       "searchPlaceholder": "Search by name or student ID...",
       "allStatuses": "All Statuses",
+      "placementPlaceholder": "Placement",
+      "allPlacements": "All Placements",
+      "withActivePlacement": "Currently Interning",
+      "withoutActivePlacement": "No Active Placement",
       "columns": {
         "name": "Student Name"
       },
@@ -80,9 +86,6 @@
       "class": "Class",
       "classOptional": "Class (Optional)",
       "classPlaceholder": "Select Class",
-      "guardian": "Primary Guardian (Optional)",
-      "guardianHint": "Other guardians can be linked from the Guardians page (max. 5 guardians per student).",
-      "guardianPlaceholder": "Select Guardian",
       "statusOptional": "Status (Optional)",
       "statusPlaceholder": "Select Status",
       "validation": {
@@ -129,6 +132,12 @@
     }
   },
   "guardians": {
+    "relationship": {
+      "Ayah": "Father",
+      "Ibu": "Mother",
+      "Wali": "Other Guardian",
+      "Saudara": "Sibling"
+    },
     "index": {
       "title": "Guardian Management",
       "subtitle": "Manage guardian data, contacts, and links to students.",
@@ -155,9 +164,6 @@
       "passwordKeepPlaceholder": "Leave blank to keep unchanged...",
       "relationshipOptional": "Relationship (Optional)",
       "relationshipPlaceholder": "Select Relationship",
-      "relationshipFather": "Father",
-      "relationshipMother": "Mother",
-      "relationshipOther": "Other Guardian",
       "addressOptional": "Full Address (Optional)",
       "addressPlaceholder": "Enter full address...",
       "activeAccount": "Active account (Optional)",
@@ -252,7 +258,6 @@
       "searchPlaceholder": "Search by name or employee ID...",
       "rolePlaceholder": "Account Role",
       "allRoles": "All Accounts",
-      "withRole": "Has a Role",
       "withoutRole": "No Role Yet",
       "selectAll": "Select all supervisors on this page",
       "assignRoles": "Assign Roles",
@@ -308,6 +313,8 @@
       "nipPlaceholder": "Enter employee ID...",
       "fullNamePlaceholder": "Enter full name with titles...",
       "passwordKeepPlaceholder": "Leave blank to keep unchanged...",
+      "notFoundTitle": "Supervisor not found",
+      "notFoundDescription": "The supervisor may have been deleted, or you do not have access.",
       "validation": {
         "nipRequired": "Employee ID is required",
         "nipMax": "Employee ID must be at most 50 characters"
@@ -400,6 +407,7 @@
     },
     "summary": {
       "loading": "Loading summary...",
+      "unavailable": "The summary cannot be shown yet. Reload the page to try again.",
       "title": "Tracer Study Summary",
       "subtitle": "Recap of alumni career status for the selected academic year.",
       "respondents": "{count} respondents",
@@ -413,7 +421,7 @@
     },
     "archive": {
       "title": "Download Alumni Archive",
-      "description": "Download alumni internship certificates in a single ZIP file. Leave the filters empty to download all alumni.",
+      "description": "Download alumni internship certificates and reports in a single ZIP file. Leave the filters empty to download all alumni.",
       "major": "Major",
       "allMajors": "All Majors",
       "class": "Class",

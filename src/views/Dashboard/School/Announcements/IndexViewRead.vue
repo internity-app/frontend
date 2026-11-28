@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate, formatDateTimeShort } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -26,6 +27,18 @@ const openDetail = (id: number) => {
   selectedAnnouncementId.value = id;
   isDialogOpen.value = true;
 };
+
+const route = useRoute();
+const router = useRouter();
+
+watch(() => route.query.id, (id) => {
+  const announcementId = Number(Array.isArray(id) ? id[0] : id);
+  if (announcementId > 0) openDetail(announcementId);
+}, { immediate: true });
+
+watch(isDialogOpen, (open) => {
+  if (!open && route.query.id) router.replace({ query: {} });
+});
 </script>
 
 <template>
@@ -37,7 +50,7 @@ const openDetail = (id: number) => {
     />
 
     <div v-if="isLoading" class="flex justify-center p-12">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="!data?.data || data.data.data.length === 0" class="flex flex-col items-center justify-center p-12 text-slate-500 bg-white rounded-md border border-slate-200">
@@ -76,7 +89,7 @@ const openDetail = (id: number) => {
             <User class="w-3 h-3 mr-1" />
             {{ announcement.creator?.full_name || t('common.roleType.admin') }}
           </div>
-          <div v-if="announcement.attachments.length > 0" class="flex items-center text-teal-600">
+          <div v-if="announcement.attachments.length > 0" class="flex items-center text-teal-internity">
             <Download class="w-3 h-3 mr-1" /> {{ t('schoolFeedback.announcements.board.attachment') }}
           </div>
         </CardFooter>
@@ -116,7 +129,7 @@ const openDetail = (id: number) => {
         <DialogTitle class="sr-only">{{ t('schoolFeedback.announcements.board.detailTitle') }}</DialogTitle>
         <DialogDescription class="sr-only">{{ t('schoolFeedback.announcements.board.detailDescription') }}</DialogDescription>
         <div v-if="isLoadingDetail" class="flex justify-center p-12">
-          <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+          <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
         </div>
         
         <div v-else-if="detailData?.data">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -18,9 +18,6 @@ const tabs = computed(() => [
   { key: 'majors' as const, label: t('schoolAcademic.classesConfig.index.tabs.majors'), icon: BookOpen },
   { key: 'classes' as const, label: t('schoolAcademic.classesConfig.index.tabs.classes'), icon: Users },
 ]);
-
-const visited = reactive<Record<ClassesConfigTab, boolean>>({ skill_programs: false, majors: false, classes: false });
-watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
 </script>
 
 <template>
@@ -35,14 +32,8 @@ watch(activeTab, (tab) => { visited[tab] = true; }, { immediate: true });
       <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
     </div>
 
-    <div v-if="visited.skill_programs" v-show="activeTab === 'skill_programs'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <SkillProgramsTab />
-    </div>
-    <div v-if="visited.majors" v-show="activeTab === 'majors'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <MajorsTab @go-to-skill-programs="activeTab = 'skill_programs'" />
-    </div>
-    <div v-if="visited.classes" v-show="activeTab === 'classes'" class="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">
-      <ClassesTab />
-    </div>
+    <SkillProgramsTab v-if="activeTab === 'skill_programs'" />
+    <MajorsTab v-else-if="activeTab === 'majors'" @go-to-skill-programs="activeTab = 'skill_programs'" />
+    <ClassesTab v-else />
   </div>
 </template>

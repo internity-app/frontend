@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { confirmThen } from '@/lib/confirm';
-import { ref, computed, toRef, watch, watchEffect } from 'vue';
+import { ref, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -20,7 +20,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X } from '@lucide/vue';
-import { useAcademicYearsQuery, useAcademicYearDetailQuery } from '@/hooks/School/Academic/academic.queries';
+import { useAcademicYearsQuery } from '@/hooks/School/Academic/academic.queries';
 import {
   useCreateAcademicYearMutation,
   useUpdateAcademicYearMutation,
@@ -30,7 +30,7 @@ import type { AcademicYear, CreateAcademicYearPayload } from '@/types/School/Aca
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const { pageIndex, perPage, resetPage, handlePageChange } = usePagination();
+const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
 const canCreate = computed(() => authStore.hasPermission('academic-years:create'));
 const canUpdate = computed(() => authStore.hasPermission('academic-years:update'));
@@ -79,19 +79,9 @@ const openCreate = () => {
 
 const openEdit = (item: AcademicYear) => {
   editingId.value = item.id;
-  isPrefilled.value = false;
+  resetForm({ values: { name: item.name, is_active: item.is_active } });
   isModalOpen.value = true;
 };
-
-const isPrefilled = ref(false);
-const { data: detailData, isFetching: isFetchingDetail } = useAcademicYearDetailQuery(editingId);
-const isLoadingDetail = computed(() => editingId.value !== null && !isPrefilled.value);
-watchEffect(() => {
-  const item = detailData.value?.data;
-  if (isPrefilled.value || isFetchingDetail.value || !item || item.id !== editingId.value) return;
-  resetForm({ values: { name: item.name, is_active: item.is_active } });
-  isPrefilled.value = true;
-});
 
 const handleSubmit = submitForm((formValues) => {
   const payload: CreateAcademicYearPayload = {
@@ -194,6 +184,7 @@ const handleDelete = (id: number) => {
         :can-previous-page="pageIndex > 1"
         :can-next-page="pageIndex < (data?.data?.meta?.last_page || 1)"
         @update:page-index="handlePageChange"
+        @update:per-page="handlePerPageChange"
       />
     </div>
 
@@ -206,8 +197,7 @@ const handleDelete = (id: number) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div v-if="isLoadingDetail" class="flex justify-center py-8"><Loader2 class="w-6 h-6 animate-spin text-teal-600" /></div>
-        <form v-else @submit.prevent="handleSubmit" class="space-y-4">
+        <form @submit.prevent="handleSubmit" class="space-y-4">
           <div class="space-y-2">
             <Label for="ay-name">{{ t('schoolAcademic.academic.years.form.name') }} <span class="text-red-500">*</span></Label>
             <Input id="ay-name" :model-value="values.name" @update:model-value="(val) => (values.name = String(val ?? ''))" :placeholder="t('schoolAcademic.academic.years.form.namePlaceholder')" />

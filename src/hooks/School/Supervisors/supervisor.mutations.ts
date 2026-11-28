@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { SupervisorService } from '@/services/School/Supervisors/supervisor.service';
 import { saveDownloadedFile } from '@/lib/file';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
-import type { SupervisorPayload } from '@/types/School/Supervisors/supervisor';
+import type { SupervisorPayload, UpdateSupervisorPayload } from '@/types/School/Supervisors/supervisor';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -26,7 +26,7 @@ export const useUpdateSupervisorMutation = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: Partial<SupervisorPayload> }) => 
+    mutationFn: ({ id, payload }: { id: number; payload: UpdateSupervisorPayload }) => 
       SupervisorService.updateSupervisor(id, payload),
     onSuccess: (res) => {
       toast.success(res.message);

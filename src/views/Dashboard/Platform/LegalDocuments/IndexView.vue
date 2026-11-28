@@ -46,7 +46,7 @@ const handleView = (doc: LegalDocument) => {
 const handlePublishFromModal = () => {
   const doc = selectedDocument.value;
   if (!doc) return;
-  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') }, () => {
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish'), confirmText: t('platform.legalDocuments.index.publish'), variant: 'navy' }, () => {
     publishDocument(doc.id);
     isDetailOpen.value = false;
   });
@@ -86,7 +86,7 @@ const handleResetFilters = () => {
 };
 
 const handlePublish = (id: number) => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish') }, () => publishDocument(id));
+  confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish'), confirmText: t('platform.legalDocuments.index.publish'), variant: 'navy' }, () => publishDocument(id));
 };
 
 const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.${type}`) ? t(`platform.legalDocuments.type.${type}`) : type);

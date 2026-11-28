@@ -25,7 +25,6 @@ const emit = defineEmits<{
 }>();
 
 const targetPhone = ref('');
-const phoneError = ref('');
 const result = ref<PairingShareUrlResult | null>(null);
 
 const { mutate: generateUrl, isPending } = useGeneratePairingShareUrlMutation();
@@ -33,7 +32,6 @@ const { mutate: generateUrl, isPending } = useGeneratePairingShareUrlMutation();
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     targetPhone.value = '';
-    phoneError.value = '';
     result.value = null;
   }
 });
@@ -42,10 +40,9 @@ const handleGenerate = () => {
   if (!props.studentId) return;
   const phone = targetPhone.value.trim();
   if (phone.length > 30) {
-    phoneError.value = t('schoolPeople.guardians.share.phoneMax');
+    toast.error(t('schoolPeople.guardians.share.phoneMax'));
     return;
   }
-  phoneError.value = '';
 
   generateUrl({ studentId: props.studentId, payload: { target_phone: phone || null } }, {
     onSuccess: (res) => {
@@ -83,9 +80,7 @@ const openWhatsapp = () => {
       <div class="space-y-4">
         <div class="space-y-2">
           <Label for="target-phone">{{ t('schoolPeople.guardians.share.phoneLabel') }}</Label>
-          <Input id="target-phone" v-model="targetPhone" :placeholder="t('schoolPeople.guardians.share.phonePlaceholder')" class="w-full" />
-          <p v-if="phoneError" class="text-sm font-medium text-destructive">{{ phoneError }}</p>
-        </div>
+          <Input id="target-phone" v-model="targetPhone" :placeholder="t('schoolPeople.guardians.share.phonePlaceholder')" class="w-full" />        </div>
 
         <div v-if="result" class="space-y-3 rounded-md border bg-slate-50 p-4">
           <div class="space-y-1">

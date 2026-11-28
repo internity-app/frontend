@@ -1,8 +1,8 @@
 {
   "certificates": {
     "status": {
-      "Draft": "Draf (Belum Ditandatangani)",
-      "Active": "Aktif (Sudah Ditandatangani)",
+      "Draft": "Draf",
+      "Active": "Aktif",
       "Revoked": "Dicabut"
     },
     "index": {
@@ -36,9 +36,11 @@
     "upload": {
       "title": "Unggah Sertifikat Industri",
       "description": "Pilih siswa PKL lalu unggah sertifikat dari perusahaan dalam format PDF. Satu siswa hanya dapat memiliki satu sertifikat industri.",
+      "placementStatus": "Status Penempatan",
       "placementLabel": "Siswa / Penempatan PKL",
       "selectStudent": "Pilih Siswa",
       "mainBranch": "Lokasi Utama",
+      "placementOption": "{student} - {branch}",
       "fileLabel": "Berkas Sertifikat (PDF)",
       "fileHint": "Format PDF, ukuran maksimal 5 MB.",
       "numberLabel": "Nomor Sertifikat",
@@ -122,7 +124,8 @@
       "emptyTitle": "Pilih siswa untuk melihat kalender jadwal",
       "emptyDescription": "Cari dan pilih siswa pada filter di atas untuk menampilkan jadwal kerja bulanannya.",
       "selectedStudent": "Siswa terpilih",
-      "placementNumber": "Penempatan #{id}"
+      "placementNumber": "Penempatan #{id}",
+      "placementOption": "{student} ({period})"
     },
     "override": {
       "title": "Override Jadwal Siswa",
@@ -211,7 +214,9 @@
     },
     "edit": {
       "title": "Edit Pembimbing Industri PKL",
-      "subtitle": "Perbarui data akun dan lokasi penempatan yang dibimbing."
+      "subtitle": "Perbarui data akun dan lokasi penempatan yang dibimbing.",
+      "notFoundTitle": "Pembimbing tidak ditemukan",
+      "notFoundDescription": "Data pembimbing ini tidak tersedia atau sudah dihapus."
     },
     "form": {
       "accountInfo": "Informasi Akun",
@@ -228,7 +233,7 @@
       "passwordEditHint": "Kosongkan jika tidak ingin mengubah password.",
       "position": "Jabatan (Opsional)",
       "positionPlaceholder": "Contoh: Supervisor Produksi",
-      "phone": "Nomor Telepon",
+      "phone": "Nomor Telepon (Opsional)",
       "phonePlaceholder": "08xxxxxxxxxx",
       "branchesTitle": "Lokasi yang Dibimbing",
       "loadingBranches": "Memuat lokasi...",
@@ -246,7 +251,6 @@
         "emailMax": "Email maksimal 100 karakter",
         "passwordTooLong": "Password terlalu panjang",
         "positionMax": "Jabatan maksimal 100 karakter",
-        "phoneRequired": "Nomor telepon wajib diisi",
         "phoneMax": "Nomor telepon maksimal 30 karakter",
         "branchMin": "Pilih minimal 1 lokasi",
         "companyRequired": "Perusahaan wajib dipilih",

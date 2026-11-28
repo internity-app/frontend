@@ -98,6 +98,7 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
             :entered="{}"
             :stored="storedScores(assessment.scores)"
             :originals="originalScores(assessment.scores)"
+            :summary="{ school: assessment.school_score, company: assessment.company_score, total: assessment.total_score }"
           />
           <DetailCallout v-if="assessment.school_notes" variant="info">
             {{ t('schoolReports.reports.assessments.detail.schoolNotes', { notes: assessment.school_notes }) }}

@@ -248,12 +248,12 @@
       "predicatePlaceholder": "Example: A, B+, Highly Competent...",
       "minScore": "Minimum Score",
       "maxScore": "Maximum Score",
+      "maxScoreHint": "Use 2 decimals so it connects to the next rule, for example 59.99 if the next rule starts at 60.",
       "description": "Description (Optional)",
       "descriptionPlaceholder": "Additional explanation of the predicate..."
     },
     "validation": {
       "predicateRequired": "Predicate is required",
-      "predicateRequiredExample": "Predicate is required (e.g. A, B, Very Good)",
       "predicateMax": "Predicate must be at most 50 characters",
       "minScoreRequired": "Minimum score is required",
       "minScoreNumber": "Minimum score must be a number",
@@ -316,6 +316,7 @@
       "rowTotal": "Total: {count} rows",
       "rowSuccess": "Success: {count}",
       "rowFailed": "Failed: {count}",
+      "rowSkipped": "Skipped: {count}",
       "viewLog": "View Log",
       "cancel": "Cancel Import",
       "cancelConfirm": {

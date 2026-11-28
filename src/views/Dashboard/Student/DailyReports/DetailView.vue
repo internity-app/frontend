@@ -80,13 +80,12 @@ const steps = computed<DetailStep[]>(() => {
   const item = report.value;
   if (!item) return [];
   const status = item.report_status;
-  const isDraft = !status || status === 'Draft';
   return [
     {
       key: 'submitted',
       title: t('studentJournal.dailyReports.detail.steps.submitted'),
-      description: isDraft ? t('studentJournal.dailyReports.status.Draft') : formatDateTime(item.created_at),
-      status: isDraft ? 'current' : 'done',
+      description: formatDateTime(item.created_at),
+      status: 'done',
     },
     {
       key: 'verification',
@@ -95,7 +94,7 @@ const steps = computed<DetailStep[]>(() => {
         ? `${t('studentJournal.dailyReports.detail.verifiedBy')} ${item.verifier?.full_name || '-'}`
         : t('studentJournal.dailyReports.detail.notVerified'),
       meta: item.verified_by ? t('studentJournal.dailyReports.detail.verifiedAt', { time: formatDateTime(item.verified_at) || '-' }) : null,
-      status: status === 'Approved' ? 'done' : status === 'Rejected' ? 'rejected' : isDraft ? 'pending' : 'current',
+      status: status === 'Approved' ? 'done' : status === 'Rejected' ? 'rejected' : 'current',
     },
   ];
 });

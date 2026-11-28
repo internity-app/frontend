@@ -4,6 +4,14 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/lib/stores/auth';
+import { toast } from '@/lib/toast';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
+import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
+import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
+import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import type { MajorFilters } from '@/types/School/Majors/major';
+import type { BranchFilters } from '@/types/Company/Branches/branch';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -29,7 +37,7 @@ import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
 import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
-import { LOCATION_BADGE } from '@/lib/display';
+import { LOCATION_BADGE, getAttendanceLabel } from '@/lib/display';
 import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
 import {
   ATTENDANCE_STATUS_VARIANTS,
@@ -39,13 +47,8 @@ import type { Attendance, AttendanceExportPdfParams, AttendanceFilterOptionsPara
 import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 import type { BulkResult } from '@/types/api';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
-
-const labelOf = (section: string, value: string): string => {
-  const key = `studentAttendance.attendances.${section}.${value}`;
-  return te(key) ? t(key) : value;
-};
 const authStore = useAuthStore();
 
 const isStudent = computed(() => authStore.hasRoleType('Student'));
@@ -58,7 +61,7 @@ const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
 
-const canExport = computed(() => authStore.hasPermission('attendances:read'));
+const canExport = computed(() => !isStudent.value && authStore.hasPermission('attendances:read'));
 const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('attendances:export'));
 const showExport = ref(false);
 
@@ -70,15 +73,66 @@ const periodId = ref<number | undefined>(undefined);
 const placementId = ref<number | undefined>(undefined);
 const startDate = ref('');
 const endDate = ref('');
+const majorId = ref<number | undefined>(undefined);
+const classId = ref<number | undefined>(undefined);
+const companyId = ref<number | undefined>(undefined);
+const branchId = ref<number | undefined>(undefined);
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
-const dateRangeError = computed(() => (isDateRangeValid.value ? '' : t('studentAttendance.attendances.index.dateRangeError')));
+watch(isDateRangeValid, (valid) => {
+  if (!valid) toast.error(t('studentAttendance.attendances.index.dateRangeError'));
+});
+
+const isCompanyUser = computed(() => authStore.isCompanyUser);
+const canFilterClass = computed(() => !isStudent.value && !isCompanyUser.value && authStore.hasPermission('classes:read'));
+const canFilterCompany = computed(() => !isStudent.value && !isCompanyUser.value && authStore.hasPermission('placements:read'));
+const canFilterBranch = computed(() => isCompanyUser.value && authStore.hasPermission('company-branches:read'));
+
+const majorSearch = ref('');
+const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
+const { data: majorsData, isFetching: isFetchingMajors } = canFilterClass.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
+const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
+
+const classSearch = ref('');
+const classFilters = computed<Record<string, string | number>>(() => {
+  const f: Record<string, string | number> = { per_page: 20 };
+  if (majorId.value) f.major_id = majorId.value;
+  if (classSearch.value) f.search = classSearch.value;
+  return f;
+});
+const { data: classesData, isFetching: isFetchingClasses } = canFilterClass.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
+const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+
+const branchSearch = ref('');
+const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
+const { data: branchesData, isFetching: isFetchingBranches } = canFilterBranch.value ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
+const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
+
+const handleMajorChange = (value: string | number | null) => {
+  majorId.value = value === null ? undefined : Number(value);
+  classId.value = undefined;
+  resetPage();
+};
+
+const handleClassChange = (value: string | number | null) => {
+  classId.value = value === null ? undefined : Number(value);
+  resetPage();
+};
+
+const handleBranchChange = (value: string | number | null) => {
+  branchId.value = value === null ? undefined : Number(value);
+  resetPage();
+};
 
 const queryFilters = computed<AttendanceFilters>(() => {
   const f: AttendanceFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (periodId.value) f.internship_period_id = periodId.value;
   if (placementId.value) f.internship_placement_id = placementId.value;
+  if (majorId.value) f.major_id = majorId.value;
+  if (classId.value) f.class_id = classId.value;
+  if (companyId.value) f.company_id = companyId.value;
+  if (branchId.value) f.company_branch_id = branchId.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -89,8 +143,10 @@ const queryFilters = computed<AttendanceFilters>(() => {
 const exportFilters = computed<AttendanceReportExportParams>(() => {
   const f: AttendanceReportExportParams = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (academicYearId.value) f.academic_year_id = academicYearId.value;
   if (periodId.value) f.internship_period_id = periodId.value;
+  if (majorId.value) f.major_id = majorId.value;
+  if (classId.value) f.class_id = classId.value;
+  if (companyId.value) f.company_id = companyId.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -123,6 +179,10 @@ const showPlacementFilter = computed(() => isStudent.value && placementOptions.v
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
   placementId.value !== undefined ||
+  majorId.value !== undefined ||
+  classId.value !== undefined ||
+  companyId.value !== undefined ||
+  branchId.value !== undefined ||
   startDate.value !== '' ||
   endDate.value !== ''
 );
@@ -134,6 +194,10 @@ const handleResetFilters = () => {
   academicYearId.value = undefined;
   periodId.value = undefined;
   placementId.value = undefined;
+  majorId.value = undefined;
+  classId.value = undefined;
+  companyId.value = undefined;
+  branchId.value = undefined;
   startDate.value = '';
   endDate.value = '';
   resetPage();
@@ -248,6 +312,48 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
           />
 
           <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
+
+          <AsyncSelect
+            v-if="canFilterClass"
+            v-model:search="majorSearch"
+            :model-value="majorId ?? null"
+            :options="majorOptions"
+            :loading="isFetchingMajors"
+            :placeholder="t('schoolReports.shared.major')"
+            clearable
+            @update:model-value="handleMajorChange"
+          />
+
+          <AsyncSelect
+            v-if="canFilterClass"
+            v-model:search="classSearch"
+            :model-value="classId ?? null"
+            :options="classOptions"
+            :loading="isFetchingClasses"
+            :placeholder="t('schoolReports.shared.class')"
+            clearable
+            @update:model-value="handleClassChange"
+          />
+
+          <PlacementOptionSelect
+            v-if="canFilterCompany"
+            v-model="companyId"
+            kind="company"
+            :placeholder="t('schoolReports.shared.company')"
+            @update:model-value="resetPage"
+          />
+
+          <AsyncSelect
+            v-if="canFilterBranch"
+            v-model:search="branchSearch"
+            :model-value="branchId ?? null"
+            :options="branchOptions"
+            :loading="isFetchingBranches"
+            :placeholder="t('studentAttendance.attendances.index.branchFilter')"
+            clearable
+            @update:model-value="handleBranchChange"
+          />
+
           <div>
             <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
             <DateInput id="attendance-history-start" v-model="startDate" @update:model-value="resetPage" />
@@ -256,9 +362,6 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
             <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
             <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
           </div>
-          <template #messages>
-            <p v-if="dateRangeError" class="text-xs text-red-600">{{ dateRangeError }}</p>
-          </template>
         </FilterContainer>
       </div>
 
@@ -269,7 +372,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
               <TableHead v-if="canValidate" class="w-10 text-center">
                 <input
                   type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                   :checked="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
@@ -294,7 +397,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                   <input
                     v-if="isSelectableAttendance(row)"
                     type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-600 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
                     @change="selection.toggle(row.id)"
@@ -320,7 +423,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                         class="gap-1.5 px-2.5 py-1"
                       >
                         <component :is="LOCATION_BADGE[row.attendance_location as AttendanceLocation].icon" class="w-3.5 h-3.5" />
-                        {{ labelOf('location', row.attendance_location as AttendanceLocation) }}
+                        {{ getAttendanceLabel('location', row.attendance_location as AttendanceLocation) }}
                       </Badge>
                       <Badge
                         v-if="row.distance_meter !== null && row.distance_meter !== undefined"
@@ -365,7 +468,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                 <TableCell>
                   <div class="flex flex-col items-start gap-1">
                     <Badge v-if="row.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[row.attendance_status]">
-                      {{ labelOf('status', row.attendance_status as string) }}
+                      {{ getAttendanceLabel('status', row.attendance_status as string) }}
                     </Badge>
                     <span v-else class="text-sm text-slate-400">-</span>
                     <span v-if="row.is_mock_location" class="flex items-center gap-1 text-xs font-semibold text-red-600">
@@ -376,11 +479,11 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                 <TableCell>
                   <div class="flex flex-col items-start gap-1">
                     <Badge v-if="row.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[row.verification_status]">
-                      {{ labelOf('verification', row.verification_status as string) }}
+                      {{ getAttendanceLabel('verification', row.verification_status as string) }}
                     </Badge>
                     <span v-else class="text-sm text-slate-400">-</span>
                     <Badge v-if="row.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
-                    <Badge v-if="row.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+                    <Badge v-if="row.session_type === 'Overtime'" variant="tealOutline">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
                     <Badge v-if="row.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
                   </div>
                 </TableCell>
@@ -401,7 +504,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                       :title="t('studentAttendance.attendances.index.validate')"
                       @click="openVerify(row)"
                     >
-                      <CheckCircle class="w-4 h-4 text-teal-600" />
+                      <CheckCircle class="w-4 h-4 text-teal-internity" />
                     </Button>
                   </div>
                 </TableCell>

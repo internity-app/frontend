@@ -12,22 +12,20 @@ import { useTodayAttendanceQuery } from '@/hooks/Student/Attendances/attendance.
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isMobileDevice, requestMotionPermission } from '@/lib/domain/device';
-import { Building2, CalendarClock, Camera, Clock, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from '@lucide/vue';
+import { toast } from '@/lib/toast';
+import { Building2, CalendarClock, Camera, History, Laptop, Loader2, LogIn, LogOut, MapPin, TriangleAlert, Trees } from '@lucide/vue';
 import {
   ATTENDANCE_LOCATION_OPTIONS,
   ATTENDANCE_STATUS_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 import { formatClock, formatDateWithWeekday, formatTime } from '@/lib/date';
+import { getAttendanceLabel } from '@/lib/display';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
-const labelOf = (section: string, value: string): string => {
-  const key = `studentAttendance.attendances.${section}.${value}`;
-  return te(key) ? t(key) : value;
-};
 const isMobile = isMobileDevice();
 
 const { options: placementOptions, isLoading: isLoadingPlacements } = useAuthStore().hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []), isLoading: ref(false) };
@@ -48,16 +46,14 @@ const LOCATION_ICONS = { Office: Building2, Field: Trees, Remote: Laptop } as co
 const selectedLocation = ref<AttendanceLocation>('Office');
 const currentLocation = computed<AttendanceLocation>(() => attendance.value?.attendance_location ?? selectedLocation.value);
 
-const motionError = ref('');
 const isPreparing = ref(false);
 
 const startAttendance = async (extraQuery: Record<string, string> = {}) => {
-  motionError.value = '';
   isPreparing.value = true;
   const permission = await requestMotionPermission();
   isPreparing.value = false;
   if (permission === 'denied') {
-    motionError.value = t('studentAttendance.attendances.today.motionDenied');
+    toast.error(t('studentAttendance.attendances.today.motionDenied'));
     return;
   }
   router.push({ name: 'student.attendances.camera', query: { location: currentLocation.value, internship_placement_id: placementId.value, ...extraQuery } });
@@ -81,7 +77,7 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
     <MobileOnlyNotice v-if="!isMobile" />
 
     <div v-else-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <div v-else-if="!today" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
@@ -102,14 +98,9 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
       </section>
 
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <CalendarClock class="w-5 h-5 text-teal-internity" />
-            <h2 class="text-lg font-bold text-navy-internity">{{ formatDateWithWeekday(today.schedule_date, 'long') }}</h2>
-          </div>
-          <Badge v-if="isCheckedOut" variant="success">{{ t('studentAttendance.attendances.today.done') }}</Badge>
-          <Badge v-else-if="isCheckedIn" variant="navy">{{ t('studentAttendance.attendances.today.working') }}</Badge>
-          <Badge v-else variant="warning">{{ t('studentAttendance.attendances.today.notCheckedIn') }}</Badge>
+        <div class="flex items-center gap-2">
+          <CalendarClock class="w-5 h-5 text-teal-internity" />
+          <h2 class="text-lg font-bold text-navy-internity">{{ formatDateWithWeekday(today.schedule_date, 'long') }}</h2>
         </div>
 
         <div class="grid grid-cols-3 gap-3 text-center">
@@ -135,7 +126,7 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
               <p class="font-mono font-bold text-navy-internity">{{ formatTime(attendance.check_in_at) || '-' }}</p>
             </div>
             <Badge :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]" class="ml-auto">
-              {{ labelOf('status', attendance.attendance_status) }}
+              {{ getAttendanceLabel('status', attendance.attendance_status) }}
             </Badge>
           </div>
           <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -145,7 +136,7 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
               <p class="font-mono font-bold text-navy-internity">{{ isCheckedOut ? (formatTime(attendance.check_out_at) || '-') : t('studentAttendance.attendances.today.notYet') }}</p>
             </div>
             <span class="ml-auto flex items-center gap-1 text-xs text-slate-500">
-              <MapPin class="w-3.5 h-3.5" /> {{ labelOf('location', attendance.attendance_location) }}
+              <MapPin class="w-3.5 h-3.5" /> {{ getAttendanceLabel('location', attendance.attendance_location) }}
             </span>
           </div>
         </div>
@@ -181,22 +172,14 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
               <div>
                 <p class="flex items-center gap-2 text-sm font-bold text-navy-internity">
                   <component :is="LOCATION_ICONS[option.value]" class="w-4 h-4 text-teal-internity" />
-                  {{ labelOf('location', option.value) }}
+                  {{ getAttendanceLabel('location', option.value) }}
                 </p>
-                <p class="text-xs text-slate-500">{{ labelOf('locationDescription', option.value) }}</p>
+                <p class="text-xs text-slate-500">{{ getAttendanceLabel('locationDescription', option.value) }}</p>
               </div>
             </label>
           </RadioGroup>
           <p v-if="isCheckedIn" class="text-xs text-slate-500">{{ t('studentAttendance.attendances.today.checkOutLocationHint') }}</p>
         </div>
-
-        <ul class="space-y-1 rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
-          <li class="flex items-center gap-2"><Clock class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipLight') }}</li>
-          <li class="flex items-center gap-2"><Camera class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipInstruction') }}</li>
-          <li class="flex items-center gap-2"><MapPin class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.today.tipGps') }}</li>
-        </ul>
-
-        <p v-if="motionError" class="text-sm text-red-600">{{ motionError }}</p>
 
         <Button variant="navy" size="lg" class="w-full" :disabled="isPreparing" @click="startAttendance()">
           <Loader2 v-if="isPreparing" class="w-5 h-5 animate-spin" />

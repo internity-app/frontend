@@ -259,7 +259,7 @@ const onSubmit = handleSubmit((formValues) => {
           <p class="text-xs text-slate-500">{{ t(`assessment.templates.form.modeHint.${values.assessor_mode}`) }}</p>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-2 md:col-span-2">
           <Label>{{ t('assessment.templates.form.description') }}</Label>
           <Textarea v-model="values.description" rows="2" :placeholder="t('assessment.templates.form.descriptionPlaceholder')" />
         </div>

@@ -31,4 +31,7 @@ export interface SupervisorPayload {
   password?: string;
 }
 
-export type UpdateSupervisorPayload = Partial<SupervisorPayload>;
+export type UpdateSupervisorPayload = Partial<Omit<SupervisorPayload, 'email'>> & {
+  email?: string | null;
+  is_active?: boolean;
+};

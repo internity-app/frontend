@@ -3,6 +3,8 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/lib/toast';
+import { formatFileSize } from '@/lib/file';
 import { FileSpreadsheet, UploadCloud, X } from '@lucide/vue';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -16,13 +18,11 @@ const buildImportFileSchema = () => z
 
 const props = defineProps<{
   modelValue: File | null;
-  error?: string | null;
   disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: File | null): void;
-  (e: 'update:error', value: string | null): void;
 }>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -33,10 +33,9 @@ const pick = (file: File | undefined) => {
   const result = buildImportFileSchema().safeParse(file);
   if (!result.success) {
     emit('update:modelValue', null);
-    emit('update:error', result.error.issues[0]?.message ?? t('ui.importFile.invalid'));
+    toast.error(result.error.issues[0]?.message ?? t('ui.importFile.invalid'));
     return;
   }
-  emit('update:error', null);
   emit('update:modelValue', file);
 };
 
@@ -54,11 +53,8 @@ const onDrop = (event: DragEvent) => {
 
 const clear = () => {
   emit('update:modelValue', null);
-  emit('update:error', null);
 };
 
-const formatSize = (bytes: number) =>
-  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 </script>
 
 <template>
@@ -74,7 +70,7 @@ const formatSize = (bytes: number) =>
       </div>
       <div class="min-w-0 flex-1">
         <p class="truncate text-sm font-semibold text-navy-internity">{{ modelValue.name }}</p>
-        <p class="text-xs text-slate-500">{{ formatSize(modelValue.size) }}</p>
+        <p class="text-xs text-slate-500">{{ formatFileSize(modelValue.size) }}</p>
       </div>
       <Button type="button" variant="ghost" size="icon" :disabled="disabled" :aria-label="t('ui.importFile.remove')" @click="clear">
         <X class="w-4 h-4" />
@@ -85,7 +81,7 @@ const formatSize = (bytes: number) =>
       v-else
       type="button"
       class="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-      :class="isDragging ? 'border-teal-internity bg-teal-50' : error ? 'border-red-300 bg-red-50' : 'border-slate-300 hover:bg-slate-50'"
+      :class="isDragging ? 'border-teal-internity bg-teal-50' : 'border-slate-300 hover:bg-slate-50'"
       :disabled="disabled"
       @click="fileInput?.click()"
       @dragover.prevent="isDragging = true"
@@ -98,7 +94,5 @@ const formatSize = (bytes: number) =>
       <span class="text-sm font-medium text-slate-700">{{ t('ui.importFile.drop') }}</span>
       <span class="text-xs text-slate-500">{{ t('ui.importFile.formats') }}</span>
     </button>
-
-    <p v-if="error" class="text-sm font-medium text-red-500">{{ error }}</p>
   </div>
 </template>

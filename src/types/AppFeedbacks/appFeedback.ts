@@ -29,7 +29,7 @@ export interface AppFeedback {
   user_id: number;
   client_type: ClientType;
   category: AppFeedbackCategory;
-  title: string;
+  title: string | null;
   description: string;
   status: AppFeedbackStatus;
   admin_notes?: string;
@@ -45,7 +45,7 @@ export interface AppFeedback {
 
 export interface StoreAppFeedbackPayload {
   category: AppFeedbackCategory;
-  title: string;
+  title?: string;
   description: string;
   client_type?: ClientType;
   attachments?: File[];

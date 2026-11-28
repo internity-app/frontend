@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
+import { toast } from '@/lib/toast';
 import QuestionAnswerForm, { type AnswerPayload } from '@/components/shared/question/QuestionAnswerForm.vue';
 import { useStudentFeedbackDetailQuery } from '@/hooks/Student/Feedbacks/feedback.queries';
 import { useSubmitStudentFeedbackMutation, useUpdateStudentFeedbackMutation } from '@/hooks/Student/Feedbacks/feedback.mutations';
@@ -25,9 +27,10 @@ const queryPlacement = computed(() => {
 
 const surveyPeriodId = ref<number | undefined>(undefined);
 const placementId = computed(() =>
-  queryPlacement.value
-  ?? placementOptions.value.find((option) => option.periodId === surveyPeriodId.value)?.placementId
-  ?? placementOptions.value[0]?.placementId
+  placementOptions.value.find((option) => option.periodId === surveyPeriodId.value)?.placementId
+  ?? queryPlacement.value
+  ?? placementOptions.value.find((option) => option.status === 'Active')?.placementId
+  ?? placementOptions.value[placementOptions.value.length - 1]?.placementId
 );
 
 const { data, isLoading } = useStudentFeedbackDetailQuery(feedbackId, placementId);
@@ -59,7 +62,10 @@ const handleCancel = () => {
 };
 
 const handleSubmit = (answers: AnswerPayload[]) => {
-  if (!placementId.value) return;
+  if (!placementId.value) {
+    toast.error(t('studentServices.feedbacks.fill.placementRequired'));
+    return;
+  }
   const payload = { school_feedback_id: feedbackId.value, internship_placement_id: placementId.value, answers };
   if (isEditing.value) {
     updateFeedback(payload, {
@@ -83,9 +89,16 @@ const handleSubmit = (answers: AnswerPayload[]) => {
       :icon="ClipboardCheck"
     />
 
-    <div v-if="isLoading || !feedback" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
+
+    <DetailEmptyState
+      v-else-if="!feedback"
+      :icon="ClipboardCheck"
+      :title="t('studentServices.feedbacks.fill.notFoundTitle')"
+      :description="t('studentServices.feedbacks.fill.notFoundDescription')"
+    />
 
     <template v-else>
       <SubmittedNotice

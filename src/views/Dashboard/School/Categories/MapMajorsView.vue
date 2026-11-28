@@ -115,22 +115,20 @@ const bulkResult = ref<BulkResult | null>(null);
 const showResult = ref(false);
 const goToCategories = () => router.push({ name: 'school.categories' });
 
-const onSubmit = handleSubmit(async (formValues) => {
+const onSubmit = handleSubmit((formValues) => {
   if (formValues.major_ids.length === 1) {
-    try {
-      await mapMajorMutation.mutateAsync({
-        majorId: formValues.major_ids[0],
-        payload: { category_ids: formValues.category_ids },
-      });
-      goToCategories();
-    } catch (error) {
-    }
+    mapMajorMutation.mutate(
+      { majorId: formValues.major_ids[0], payload: { category_ids: formValues.category_ids } },
+      { onSuccess: goToCategories },
+    );
     return;
   }
 
   confirmThen({
     title: t('schoolAcademic.categories.mapMajors.bulkConfirm.title'),
     message: t('schoolAcademic.categories.mapMajors.bulkConfirm.message', { count: formValues.major_ids.length }),
+    confirmText: t('schoolAcademic.categories.mapMajors.submit'),
+    variant: 'navy',
   }, () => bulkMapMutation.mutate(
     { major_ids: formValues.major_ids, category_ids: formValues.category_ids },
     {

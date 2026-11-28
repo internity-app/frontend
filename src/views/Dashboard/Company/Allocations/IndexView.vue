@@ -8,7 +8,6 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
-import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +22,7 @@ import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Co
 import { UserCheck, Edit } from '@lucide/vue';
 import type { Placement } from '@/types/School/Placements/placement';
 import type { CompanyFilters } from '@/types/School/Companies/company';
-import { ALLOCATION_STATUS_OPTIONS, type AllocationFilters, type AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
+import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -37,7 +36,7 @@ const canUpdate = computed(() =>
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
 const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -46,7 +45,6 @@ const debouncedSearch = useDebounce(search, 400);
 watch(debouncedSearch, resetPage);
 const status = ref<string | undefined>(undefined);
 const periodId = ref<number | undefined>(undefined);
-const academicYearId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
 
 const queryFilters = computed<AllocationFilters>(() => {
@@ -58,19 +56,37 @@ const queryFilters = computed<AllocationFilters>(() => {
   return f;
 });
 
-const optionsParams = computed<AllocationFilterOptionsParams>(() => companyId.value ? { company_id: companyId.value } : {});
+const optionsParams = ref<AllocationFilterOptionsParams>({});
+const { data: allocationOptions, isLoading: isLoadingOptions } = useAllocationFilterOptionsQuery(optionsParams);
 
-const { data: allocationData, isLoading } = useAllocationsQuery(queryFilters);
-const { data: allocationOptions } = useAllocationFilterOptionsQuery(optionsParams);
+const periodOptions = computed(() => allocationOptions.value?.data?.internship_periods ?? []);
+const defaultPeriod = computed(() =>
+  periodOptions.value.find((p) => p.is_active)
+  ?? [...periodOptions.value].sort((a, b) => (b.start_date ?? '').localeCompare(a.start_date ?? ''))[0]
+);
+
+watch(
+  [periodOptions, periodId],
+  () => {
+    if (periodId.value === undefined && defaultPeriod.value) {
+      periodId.value = defaultPeriod.value.id;
+    }
+  },
+  { immediate: true }
+);
+
+const allocationsEnabled = computed(
+  () => !isLoadingOptions.value && (periodOptions.value.length === 0 || periodId.value !== undefined)
+);
+const { data: allocationData, isLoading: isLoadingAllocations } = useAllocationsQuery(queryFilters, allocationsEnabled);
+const isLoading = computed(() => isLoadingAllocations.value || isLoadingOptions.value);
 
 const pageData = computed(() => allocationData.value?.data);
 const rows = computed<Placement[]>(() => pageData.value?.data ?? []);
 const lastPage = computed(() => pageData.value?.meta?.last_page || 1);
 
-const periodOptions = computed(() => allocationOptions.value?.data?.internship_periods ?? []);
 const statusOptions = computed(() =>
   (allocationOptions.value?.data?.statuses ?? [])
-    .filter((item) => ALLOCATION_STATUS_OPTIONS.includes(item.value))
     .map((item) => ({
       value: item.value,
       label: getPlacementStatusLabel(item.value),
@@ -80,14 +96,14 @@ const statusOptions = computed(() =>
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
   status.value !== undefined ||
-  companyId.value !== undefined
+  companyId.value !== undefined ||
+  (periodId.value !== undefined && defaultPeriod.value?.id !== periodId.value)
 );
 
 const handleResetFilters = () => {
   search.value = '';
   status.value = undefined;
   periodId.value = undefined;
-  academicYearId.value = undefined;
   companyId.value = undefined;
   resetPage();
 };
@@ -109,13 +125,20 @@ const handleCompanyChange = (value: unknown) => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <AcademicPeriodFilter
-            :academic-years="[]"
-            :periods="periodOptions"
-            v-model:academic-year-id="academicYearId"
-            v-model:period-id="periodId"
-            @update:period-id="resetPage"
-          />
+          <Select
+            v-if="periodOptions.length"
+            :model-value="periodId ? String(periodId) : undefined"
+            @update:model-value="(v) => { periodId = Number(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('ui.filters.period')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="p in periodOptions" :key="p.id" :value="String(p.id)">
+                {{ p.name }}{{ p.is_active ? ` ${t('ui.filters.active')}` : '' }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
 
           <Input
             v-model="search"

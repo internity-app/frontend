@@ -3,7 +3,7 @@ import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { DuplicateStrategy } from '@/types/School/Companies/company';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
-import type { Supervisor, SupervisorFilters, SupervisorPayload } from '@/types/School/Supervisors/supervisor';
+import type { Supervisor, SupervisorFilters, SupervisorPayload, UpdateSupervisorPayload } from '@/types/School/Supervisors/supervisor';
 
 export const SupervisorService = {
   getSupervisors: async (params?: SupervisorFilters) => {
@@ -21,7 +21,7 @@ export const SupervisorService = {
     return response.data;
   },
 
-  updateSupervisor: async (id: number, payload: Partial<SupervisorPayload>) => {
+  updateSupervisor: async (id: number, payload: UpdateSupervisorPayload) => {
     const response = await api.put<ApiResponse<Supervisor>>(`v1/school/supervisors/${id}`, payload);
     return response.data;
   },

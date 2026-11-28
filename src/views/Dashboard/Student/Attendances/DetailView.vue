@@ -27,7 +27,7 @@ import type { DetailStep } from '@/types/Common/detail';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import { formatDateTimeShort, formatDateWithWeekday, formatTime } from '@/lib/date';
-import { LOCATION_BADGE, getInitials } from '@/lib/display';
+import { LOCATION_BADGE, getAttendanceLabel, getInitials } from '@/lib/display';
 import {
   CalendarCheck,
   CircleAlert,
@@ -67,17 +67,13 @@ interface AttendanceSession {
   notes: string | null;
 }
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const mapsUrl = (latitude: string | number | null, longitude: string | number | null): string | null =>
   latitude !== null && longitude !== null && latitude !== '' && longitude !== ''
     ? `https://www.google.com/maps?q=${latitude},${longitude}`
     : null;
 const route = useRoute();
 
-const labelOf = (section: string, value: string): string => {
-  const key = `studentAttendance.attendances.${section}.${value}`;
-  return te(key) ? t(key) : value;
-};
 const authStore = useAuthStore();
 const canValidate = computed(() => authStore.hasPermission('validate-attendances:approve'));
 
@@ -184,7 +180,7 @@ const steps = computed<DetailStep[]>(() => {
     {
       key: 'verification',
       title: t('studentAttendance.attendances.detail.steps.verification'),
-      description: verification ? labelOf('verification', verification) : t('studentAttendance.attendances.detail.steps.notDone'),
+      description: verification ? getAttendanceLabel('verification', verification) : t('studentAttendance.attendances.detail.steps.notDone'),
       status: verification === 'Approved' ? 'done' : verification === 'Rejected' ? 'rejected' : verification ? 'current' : 'pending',
     },
   ];
@@ -199,7 +195,7 @@ const steps = computed<DetailStep[]>(() => {
       back-url="/dashboard/student/attendances"
       :icon="CalendarCheck"
     >
-      <template v-if="canValidate && attendance && !isVoidedLeave" #actions>
+      <template v-if="canValidate && attendance?.verification_status === 'Pending' && !isVoidedLeave" #actions>
         <Button variant="navy" @click="showVerifyDialog = true">
           <ShieldCheck class="w-4 h-4" />
           {{ t('studentAttendance.attendances.detail.validate') }}
@@ -213,10 +209,10 @@ const steps = computed<DetailStep[]>(() => {
       <DetailHero :title="studentName" :initials="getInitials(studentName)">
         <template #badges>
           <Badge v-if="attendance.attendance_status" :variant="ATTENDANCE_STATUS_VARIANTS[attendance.attendance_status]">
-            {{ labelOf('status', attendance.attendance_status) }}
+            {{ getAttendanceLabel('status', attendance.attendance_status) }}
           </Badge>
           <Badge v-if="attendance.verification_status" :variant="ATTENDANCE_VERIFICATION_VARIANTS[attendance.verification_status]">
-            {{ labelOf('verification', attendance.verification_status) }}
+            {{ getAttendanceLabel('verification', attendance.verification_status) }}
           </Badge>
           <Badge
             v-if="attendance.attendance_location && LOCATION_BADGE[attendance.attendance_location]"
@@ -224,14 +220,14 @@ const steps = computed<DetailStep[]>(() => {
             class="gap-1.5 px-2.5 py-1"
           >
             <component :is="LOCATION_BADGE[attendance.attendance_location].icon" class="w-3.5 h-3.5" />
-            {{ labelOf('location', attendance.attendance_location) }}
+            {{ getAttendanceLabel('location', attendance.attendance_location) }}
           </Badge>
           <Badge v-if="hasLocationCheck" :variant="attendance.is_inside_geofence ? 'success' : 'warning'" class="gap-1.5 px-2.5 py-1">
             <component :is="attendance.is_inside_geofence ? CircleCheck : CircleAlert" class="w-3.5 h-3.5" />
-            {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }} ({{ attendance.distance_meter }} m)
+            {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }} ({{ t('studentAttendance.attendances.detail.distanceValue', { value: attendance.distance_meter }) }})
           </Badge>
           <Badge v-if="attendance.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
-          <Badge v-if="attendance.session_type === 'Overtime'" variant="secondary">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+          <Badge v-if="attendance.session_type === 'Overtime'" variant="tealOutline">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
           <Badge v-if="attendance.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
           <Badge v-if="attendance.is_mock_location" variant="destructive">
             <TriangleAlert class="w-3 h-3" /> {{ t('studentAttendance.attendances.detail.fakeGpsIndication') }}
@@ -365,7 +361,7 @@ const steps = computed<DetailStep[]>(() => {
             :icon="Radar"
           >
             <DetailFieldGrid :columns="1">
-              <DetailField :label="t('studentAttendance.attendances.detail.distance')" :value="`${attendance.distance_meter} m`" />
+              <DetailField :label="t('studentAttendance.attendances.detail.distance')" :value="t('studentAttendance.attendances.detail.distanceValue', { value: attendance.distance_meter })" />
               <DetailField :label="t('studentAttendance.attendances.detail.geofenceResult')">
                 <Badge :variant="attendance.is_inside_geofence ? 'success' : 'warning'">
                   {{ attendance.is_inside_geofence ? t('studentAttendance.attendances.insideRadius') : t('studentAttendance.attendances.outsideRadius') }}

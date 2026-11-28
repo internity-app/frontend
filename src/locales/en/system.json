@@ -53,8 +53,8 @@
   },
   "fileTrash": {
     "title": "File Trash",
-    "subtitle": "Manage deleted files. Files are permanently destroyed automatically once the 30-day retention period ends.",
-    "retentionTitle": "30-Day Retention Period",
+    "subtitle": "Manage deleted files. Files are permanently destroyed automatically once the retention period ends.",
+    "retentionTitleGeneric": "File Retention Period",
     "retentionDescription": "All files in this trash are only kept temporarily. You can restore them before the remaining time indicator runs out. After that, the data will be permanently removed from the server.",
     "searchPlaceholder": "Search file name...",
     "allCategories": "All Categories",
@@ -86,9 +86,7 @@
     "restore": "Restore File",
     "forceDelete": "Delete Permanently",
     "confirmRestore": "Are you sure you want to restore this file?",
-    "confirmForceDelete": "WARNING: This action will permanently delete the file from the server and cannot be undone. Continue?",
-    "bytes": "Bytes"
-  },
+    "confirmForceDelete": "WARNING: This action will permanently delete the file from the server and cannot be undone. Continue?"  },
   "roles": {
     "type": {
       "admin": "Admin",
@@ -149,11 +147,14 @@
       "auditLogs": "Database Audit Trail",
       "loginHistories": "User Login History"
     },
+    "allUsers": "All Users",
     "audit": {
       "searchPlaceholder": "Search user name/username, action, table, or IP...",
       "startDate": "Start Date",
       "endDate": "End Date",
       "dateRangeError": "The end date cannot be earlier than the start date",
+      "allActions": "All Actions",
+      "tablePlaceholder": "Table name, e.g. m_users",
       "export": "Export Activity Log",
       "columns": {
         "user": "User",
@@ -177,13 +178,10 @@
       "searchPlaceholder": "Search user email...",
       "columns": {
         "user": "User",
-        "loginTime": "Login Time",
-        "sessionStatus": "Session Status"
+        "loginTime": "Login Time"
       },
       "userNotFound": "User not found",
       "unknownUser": "Unknown User",
-      "finished": "Ended",
-      "active": "Active",
       "detailTitle": "Login Session Detail",
       "detailDescription": "Complete information about this user login activity record.",
       "logoutTime": "Logout Time",
@@ -241,8 +239,8 @@
       "passwordPlaceholder": "At least 8 characters",
       "passwordOptional": "Password (Optional)",
       "passwordOptionalPlaceholder": "Leave blank to keep the current password",
-      "mainRole": "Primary Role",
-      "mainRolePlaceholder": "Select User Role",
+      "roles": "Roles",
+      "rolesHint": "You can pick more than one role as long as they share the same type. Picking a role of another type replaces the current selection.",
       "nis": "Student ID (NIS)",
       "nip": "Employee ID (NIP)",
       "class": "Class",

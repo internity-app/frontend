@@ -90,7 +90,10 @@
     "clear": "Bersihkan"
   },
   "dateInput": {
-    "openCalendar": "Buka kalender"
+    "openCalendar": "Buka kalender",
+    "hour": "Jam",
+    "minute": "Menit",
+    "done": "Selesai"
   },
   "download": {
     "interrupted": "Unduhan gagal atau terputus di tengah jalan. Silakan coba lagi."
@@ -198,6 +201,7 @@
       "empty": "Belum ada jawaban."
     },
     "required": "Pertanyaan ini wajib diisi",
+    "atLeastOne": "Isi minimal satu jawaban",
     "answered": "Terisi {answered} dari {total} pertanyaan",
     "answerPlaceholder": "Tuliskan jawaban Anda...",
     "cancel": "Batal",

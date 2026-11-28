@@ -1,4 +1,5 @@
 import type { ReportExportFormat } from '@/types/api';
+import type { BadgeVariants } from '@/components/ui/badge';
 
 export interface Student {
   id: number;
@@ -39,6 +40,12 @@ export type StudentStatus = 'Active' | 'Alumni' | 'Inactive';
 
 export const STUDENT_STATUS_OPTIONS: StudentStatus[] = ['Active', 'Alumni', 'Inactive'];
 
+export const STUDENT_STATUS_VARIANTS: Record<StudentStatus, BadgeVariants['variant']> = {
+  Active: 'success',
+  Alumni: 'teal',
+  Inactive: 'destructive',
+};
+
 export interface StudentFilters {
   page?: number;
   per_page?: number;
@@ -46,6 +53,7 @@ export interface StudentFilters {
   class_id?: number;
   major_id?: number;
   status?: StudentStatus;
+  has_active_placement?: boolean;
 }
 
 export interface StudentExportParams extends Omit<StudentFilters, 'page' | 'per_page'> {
@@ -59,9 +67,11 @@ export interface StudentPayload {
   phone_number?: string | null;
   password?: string;
   class_id: number;
-  guardian_id?: number | null;
   student_number: string;
   status?: StudentStatus | null;
 }
 
-export type UpdateStudentPayload = Partial<StudentPayload>;
+export type UpdateStudentPayload = Partial<Omit<StudentPayload, 'email'>> & {
+  email?: string | null;
+  is_active?: boolean;
+};

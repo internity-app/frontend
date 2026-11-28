@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
+import { DetailEmptyState } from '@/components/ui/detail';
 import HealthInsuranceForm from './_components/HealthInsuranceForm.vue';
 import { useStudentHealthInsuranceDetailQuery } from '@/hooks/Student/HealthInsurances/healthInsurance.queries';
 import { useUpdateStudentHealthInsuranceMutation } from '@/hooks/Student/HealthInsurances/healthInsurance.mutations';
@@ -35,16 +36,23 @@ const handleUpdate = (payload: HealthInsurancePayload) => {
       :icon="HeartPulse"
     />
 
-    <div v-if="isLoading || !detailData?.data" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-600" />
+    <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-md border shadow-sm">
+      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
     <HealthInsuranceForm
-      v-else
+      v-else-if="detailData?.data"
       :key="detailData.data.id"
       :insurance="detailData.data"
       :is-pending="isPending"
       @submit="handleUpdate"
+    />
+
+    <DetailEmptyState
+      v-else
+      :icon="HeartPulse"
+      :title="t('healthInsurance.edit.notFoundTitle')"
+      :description="t('healthInsurance.edit.notFoundDescription')"
     />
   </div>
 </template>

@@ -15,7 +15,6 @@ const { t } = useI18n();
 
 defineProps<{
   modelValue?: QuestionKind;
-  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -36,7 +35,6 @@ const onChange = (value: unknown) => {
 <template>
   <RadioGroup
     :model-value="modelValue"
-    :disabled="disabled"
     class="grid grid-cols-1 sm:grid-cols-3 gap-3"
     @update:model-value="onChange"
   >

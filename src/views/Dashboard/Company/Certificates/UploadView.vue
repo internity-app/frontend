@@ -10,8 +10,10 @@ import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificates/certificate.mutations';
+import { getPlacementStatusLabel } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Award, Loader2, Upload, X } from '@lucide/vue';
 import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
@@ -19,6 +21,10 @@ import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
 const { t } = useI18n();
 const router = useRouter();
+const authStore = useAuthStore();
+
+const ELIGIBLE_STATUSES = ['Active', 'Completed'] as const;
+const placementStatus = ref<(typeof ELIGIBLE_STATUSES)[number]>('Active');
 
 const schema = computed(() => z.object({
   internship_placement_id: z
@@ -32,7 +38,7 @@ const schema = computed(() => z.object({
     .max(100, t('companyAdmin.certificates.upload.validation.numberMax')),
   certificate_file: z
     .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') })
-    .refine((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'), t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
+    .refine((file) => file.type === 'application/pdf', t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
     .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
 }));
 
@@ -44,19 +50,30 @@ const { handleSubmit, values, setValues } = useZodForm({
 });
 
 const search = ref('');
-const placementFilters = computed<AllocationFilters>(() => ({ page: 1, per_page: 20, search: search.value.trim() || undefined }));
+const placementFilters = computed<AllocationFilters>(() => ({
+  page: 1,
+  per_page: 20,
+  status: placementStatus.value,
+  search: search.value.trim() || undefined,
+}));
 
-const { data: allocationsData, isFetching: isFetchingPlacements } = useAuthStore().hasPermission('mentor-allocations:read')
-  ? useAllocationsQuery(placementFilters)
-  : { data: ref(undefined), isFetching: ref(false) };
+const canReadAllocations = computed(() => authStore.hasPermission('mentor-allocations:read'));
+const { data: allocationsData, isFetching: isFetchingPlacements } = useAllocationsQuery(placementFilters, canReadAllocations);
 const { mutate: uploadCertificate, isPending } = useUploadCompanyCertificateMutation();
+
+const handlePlacementStatusChange = (value: unknown) => {
+  placementStatus.value = value === 'Completed' ? 'Completed' : 'Active';
+  setValues({ internship_placement_id: undefined });
+};
 
 const placementOptions = computed(() =>
   (allocationsData.value?.data?.data ?? [])
-    .filter((pl) => pl.status === 'Active' || pl.status === 'Completed')
     .map((pl) => ({
       value: pl.id,
-      label: `${pl.student?.full_name || '-'} - ${pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch')}`
+      label: t('companyAdmin.certificates.upload.placementOption', {
+        student: pl.student?.full_name || '-',
+        branch: pl.company_branch?.name || t('companyAdmin.certificates.upload.mainBranch'),
+      }),
     }))
 );
 
@@ -82,16 +99,32 @@ const onSubmit = handleSubmit((formValues) => {
 
     <form class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('companyAdmin.certificates.upload.placementLabel') }}</Label>
-          <AsyncSelect
-            v-model:search="search"
-            :model-value="values.internship_placement_id ?? null"
-            :options="placementOptions"
-            :loading="isFetchingPlacements"
-            :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
-            @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
-          />
+        <div class="grid grid-cols-1 gap-6 md:col-span-2 md:grid-cols-3">
+          <div class="space-y-2">
+            <Label>{{ t('companyAdmin.certificates.upload.placementStatus') }}</Label>
+            <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="st in ELIGIBLE_STATUSES" :key="st" :value="st">
+                  {{ getPlacementStatusLabel(st) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2 md:col-span-2">
+            <Label>{{ t('companyAdmin.certificates.upload.placementLabel') }}</Label>
+            <AsyncSelect
+              v-model:search="search"
+              :model-value="values.internship_placement_id ?? null"
+              :options="placementOptions"
+              :loading="isFetchingPlacements"
+              :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
+              @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
+            />
+          </div>
         </div>
 
         <div class="space-y-2">

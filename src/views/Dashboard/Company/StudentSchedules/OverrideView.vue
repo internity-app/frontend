@@ -69,7 +69,7 @@ interface OverrideFormValues {
   notes?: string | null;
 }
 
-const { handleSubmit, values, meta } = useZodForm<OverrideFormValues>({
+const { handleSubmit, values } = useZodForm<OverrideFormValues>({
   schema,
   initialValues: {
     schedule_date: initialDate,
@@ -92,12 +92,12 @@ const currentDay = computed<StudentScheduleDay | null>(() =>
   monthlyData.value?.data?.days.find(d => d.date === values.schedule_date) ?? null
 );
 
-watch(currentDay, (day) => {
-  if (!day || meta.value.dirty) return;
-  if (day.override_source === 'student' && day.work_schedule) {
-    values.work_schedule_id = day.work_schedule.id;
-    values.notes = day.notes;
-  }
+watch(() => currentDay.value?.date, () => {
+  const day = currentDay.value;
+  if (!day) return;
+  const hasOwnOverride = day.override_source === 'student' && !!day.work_schedule;
+  values.work_schedule_id = hasOwnOverride && day.work_schedule ? day.work_schedule.id : 0;
+  values.notes = hasOwnOverride ? day.notes : null;
 }, { immediate: true });
 
 const selectedScheduleLabel = computed(() =>
@@ -199,7 +199,7 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-2">
             <Label>{{ t('companyAdmin.studentSchedules.override.date') }}</Label>
-            <DateInput v-model="values.schedule_date" class="w-full" />
+            <DateInput v-model="values.schedule_date" :min="placement?.start_date ?? undefined" :max="placement?.end_date ?? undefined" class="w-full" />
           </div>
 
           <div class="space-y-2">

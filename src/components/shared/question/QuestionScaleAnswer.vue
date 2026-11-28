@@ -2,8 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Star } from '@lucide/vue';
-
-const SCALE_VALUES = ['1', '2', '3', '4', '5'];
+import { SCALE_VALUES } from '@/lib/domain/question';
 
 const { t } = useI18n();
 const scaleLabel = (value: string) => t(`ui.question.scale.${value}`);

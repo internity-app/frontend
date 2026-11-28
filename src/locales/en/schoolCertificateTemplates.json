@@ -51,12 +51,7 @@
   },
   "editor": {
     "title": "Layout",
-    "hint": "Click an item in the preview to select it, then drag it to the position you want. A purple line appears when the item lines up with the center or edges of the design and other items, and a magenta line shows equal spacing. Hold Alt to move without guide lines. Drag the small box at the bottom right corner to resize, and drag the circle above an item to rotate it. Arrow keys move it 1 pixel (Shift for 10 pixels). Ctrl+C, Ctrl+V, and Ctrl+D copy, paste, and duplicate. Press Delete to remove.",
-    "copy": "Copy item",
-    "paste": "Paste item",
-    "duplicate": "Duplicate item",
-    "hudQr": "Width {width} × Height {height}",
-    "hudText": "Width {width} × Height {height} · Font {size}",
+    "hint": "Click an item in the preview to select it, then drag it to the position you want. Drag the small box at the bottom right corner to resize, and drag the circle above an item to rotate it.",
     "defaultOption": "Default ({value})",
     "groups": {
       "content": "Content",
@@ -72,7 +67,6 @@
     "image": {
       "file": "Image file",
       "hint": "PNG or JPG, up to 10 MB. The whole image is printed inside the size box below.",
-      "selected": "Selected",
       "saved": "Using the saved image. Choose a new file to replace it.",
       "formatError": "The image must be PNG or JPG.",
       "sizeError": "The image must be 10 MB or smaller."

@@ -36,7 +36,9 @@
   },
   "edit": {
     "title": "Edit Health Insurance",
-    "subtitle": "Update your health insurance details."
+    "subtitle": "Update your health insurance details.",
+    "notFoundTitle": "Insurance not found",
+    "notFoundDescription": "This insurance record is not available or has been deleted."
   },
   "form": {
     "detailsTitle": "Insurance Details",

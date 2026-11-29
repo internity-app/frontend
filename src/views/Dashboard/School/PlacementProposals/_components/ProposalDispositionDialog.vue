@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { toast } from '@/lib/toast';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -13,11 +12,8 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useUpdateProposalDispositionMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/lib/stores/auth';
-import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Check, Loader2, X } from '@lucide/vue';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
-
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
   open: boolean;
@@ -57,30 +53,12 @@ const { handleSubmit, resetForm, values } = useZodForm<DispositionFormValues>({
 });
 
 const supervisorSearch = ref('');
-const replyLetter = ref<File | null>(null);
 
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   resetForm();
   supervisorSearch.value = '';
-  replyLetter.value = null;
 });
-
-const onReplyLetterPicked = (file: File | null) => {
-  if (!file) {
-    replyLetter.value = null;
-    return;
-  }
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    toast.error(t('schoolPlacement.proposals.disposition.replyLetterInvalidFormat'));
-    return;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    toast.error(t('schoolPlacement.proposals.disposition.replyLetterTooLarge'));
-    return;
-  }
-  replyLetter.value = file;
-};
 
 const optionsEnabled = computed(() => props.open && isAccept.value && authStore.hasPermission('placements:create'));
 const optionParams = computed(() => ({ supervisor_search: supervisorSearch.value || undefined }));
@@ -103,9 +81,8 @@ const onSubmit = handleSubmit((formValues) => {
         school_supervisor_id: formValues.school_supervisor_id,
         start_date: formValues.start_date || null,
         end_date: formValues.end_date || null,
-        reply_letter_file: replyLetter.value,
       }
-    : { status: props.decision, notes, reply_letter_file: replyLetter.value };
+    : { status: props.decision, notes };
 
   updateDisposition({ studentEntryId: props.entry.id, payload }, { onSuccess: () => emit('update:open', false) });
 });
@@ -158,17 +135,6 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('schoolPlacement.proposals.disposition.notes') }}</Label>
           <Textarea v-model="values.notes" rows="3" :placeholder="t('schoolPlacement.proposals.disposition.notesPlaceholder')" />
           <p v-if="!isAccept" class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.disposition.rejectHint') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('schoolPlacement.proposals.disposition.replyLetter') }}</Label>
-          <FileAttachmentPicker
-            :model-value="replyLetter ? [replyLetter] : []"
-            accept=".pdf,.jpg,.jpeg,.png"
-            :hint="t('schoolPlacement.proposals.disposition.replyLetterHint')"
-            :max-files="1"
-            @update:model-value="(files) => onReplyLetterPicked(files[0] ?? null)"
-          />
         </div>
       </form>
 

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/vue-query';
 import { AlumniPortalService } from '@/services/Student/Alumni/alumni.service';
+import type { MaybeRefOrGetter } from 'vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -17,10 +18,11 @@ export const useAlumniProfileQuery = () => {
   });
 };
 
-export const useAlumniCertificatesQuery = () => {
+export const useAlumniCertificatesQuery = (enabled?: MaybeRefOrGetter<boolean>) => {
   return useQuery({
     queryKey: ['student-alumni', 'certificates'],
     queryFn: () => AlumniPortalService.getCertificates(),
+    enabled,
     throwOnError: onQueryError,
   });
 };

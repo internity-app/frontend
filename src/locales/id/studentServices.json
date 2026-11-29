@@ -172,7 +172,12 @@
       "tracerSubtitle": "Setiap pengiriman disimpan sebagai riwayat. Kirim pembaruan bila kegiatan Anda berubah.",
       "lastFilled": "Terakhir diisi {date}:",
       "certificatesTitle": "Sertifikat PKL",
-      "noCertificates": "Belum ada sertifikat."
+      "certificatesSubtitle": "Sertifikat sekolah dan industri yang telah diterbitkan dari penempatan PKL Anda.",
+      "noCertificates": "Belum ada sertifikat.",
+      "tabs": {
+        "tracer": "Tracer Study",
+        "certificates": "Sertifikat PKL"
+      }
     },
     "form": {
       "yearlyHint": "Tracer study diisi sekali per tahun. Mengisi ulang di tahun {year} menggantikan jawaban Anda sebelumnya.",

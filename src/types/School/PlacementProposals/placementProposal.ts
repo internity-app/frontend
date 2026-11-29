@@ -109,5 +109,4 @@ export interface ProposalDispositionPayload {
   school_supervisor_id?: number | null;
   start_date?: string | null;
   end_date?: string | null;
-  reply_letter_file?: File | null;
 }

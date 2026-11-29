@@ -44,14 +44,14 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
   <div :class="['flex bg-slate-50', isFullHeightPage ? 'h-dvh' : 'min-h-screen']">
     <Sidebar :is-open="layoutStore.isSidebarOpen" @close="layoutStore.closeSidebar()" />
 
-    <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-      <div class="relative z-30 px-4 pt-4">
+    <main :class="['relative flex min-w-0 flex-1 flex-col', isFullHeightPage ? 'overflow-hidden' : 'overflow-x-clip']">
+      <div class="sticky top-0 z-30 bg-slate-50 px-4 pt-4 pb-2">
         <Topbar @toggle-sidebar="layoutStore.toggleSidebar()" />
       </div>
 
       <PlatformAnnouncementBanner v-if="!authStore.mustChangePassword" />
 
-      <div :class="['flex-1 px-4 pt-6 pb-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : 'overflow-auto']">
+      <div :class="['flex-1 px-4 pt-4 pb-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : '']">
         <CompanyLockedState v-if="isCompanyLocked" />
         <RequiredSetupGate v-else-if="isLocked && pending" :step="pending" />
         <RouterView v-else />

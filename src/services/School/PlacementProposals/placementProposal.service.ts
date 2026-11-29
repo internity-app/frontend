@@ -67,7 +67,6 @@ export const PlacementProposalService = {
     if (payload.school_supervisor_id) formData.append('school_supervisor_id', String(payload.school_supervisor_id));
     if (payload.start_date) formData.append('start_date', payload.start_date);
     if (payload.end_date) formData.append('end_date', payload.end_date);
-    if (payload.reply_letter_file) formData.append('reply_letter_file', payload.reply_letter_file);
     const response = await api.post<ApiResponse<ProposalStudent>>(`v1/school/placement-proposals/students/${studentEntryId}/disposition`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

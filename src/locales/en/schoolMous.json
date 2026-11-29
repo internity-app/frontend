@@ -79,7 +79,11 @@
     "startsAt": "Start date",
     "endsAt": "End date",
     "file": "MoU file (PDF)",
-    "fileHint": "PDF format, maximum 20 MB. The MoU is saved as a draft, then submitted from the detail page or the MoU list."
+    "fileHint": "PDF format, maximum 20 MB (optional). You can save the MoU as a draft first or submit it for review right away.",
+    "saveAsDraft": "Save as Draft",
+    "saveChangesDraft": "Save Changes",
+    "saveAndSubmit": "Save & Submit",
+    "submitFailedAfterSave": "The MoU draft was saved, but submitting it for review failed. Please click Submit on the detail page."
   },
   "reject": {
     "title": "Reject MoU",

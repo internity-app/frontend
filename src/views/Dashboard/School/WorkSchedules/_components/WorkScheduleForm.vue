@@ -112,14 +112,14 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <div class="space-y-2">
-          <Label>{{ t('companyOps.workSchedules.form.endTime') }}</Label>
-          <Input v-model="values.work_end_time" type="time" class="w-full" />
-        </div>
-
-        <div class="space-y-2">
           <Label>{{ t('companyOps.workSchedules.form.lateAfter') }}</Label>
           <Input v-model="values.late_after" type="time" class="w-full" />
           <p class="text-xs text-slate-500">{{ t('companyOps.workSchedules.form.lateAfterHint') }}</p>
+        </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('companyOps.workSchedules.form.endTime') }}</Label>
+          <Input v-model="values.work_end_time" type="time" class="w-full" />
         </div>
       </div>
     </div>

@@ -97,53 +97,55 @@ const onSubmit = handleSubmit((formValues) => {
       :icon="Award"
     />
 
-    <form class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="grid grid-cols-1 gap-6 md:col-span-2 md:grid-cols-3">
-          <div class="space-y-2">
-            <Label>{{ t('companyAdmin.certificates.upload.placementStatus') }}</Label>
-            <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="st in ELIGIBLE_STATUSES" :key="st" :value="st">
-                  {{ getPlacementStatusLabel(st) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="space-y-2 md:col-span-2">
-            <Label>{{ t('companyAdmin.certificates.upload.placementLabel') }}</Label>
-            <AsyncSelect
-              v-model:search="search"
-              :model-value="values.internship_placement_id ?? null"
-              :options="placementOptions"
-              :loading="isFetchingPlacements"
-              :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
-              @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
-            />
-          </div>
+    <form class="w-full space-y-6 rounded-md border bg-white p-6 shadow-sm" @submit.prevent="onSubmit">
+      <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-3">
+        <div class="space-y-2">
+          <Label>{{ t('companyAdmin.certificates.upload.placementStatus') }}</Label>
+          <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
+            <SelectTrigger class="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="st in ELIGIBLE_STATUSES" :key="st" :value="st">
+                {{ getPlacementStatusLabel(st) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        <div class="space-y-2">
-          <Label>{{ t('companyAdmin.certificates.upload.numberLabel') }}</Label>
-          <Input v-model="values.certificate_number" :placeholder="t('companyAdmin.certificates.upload.numberPlaceholder')" />
-          <p class="text-xs text-slate-500">{{ t('companyAdmin.certificates.upload.numberHint') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('companyAdmin.certificates.upload.fileLabel') }}</Label>
-          <FileAttachmentPicker
-            :model-value="values.certificate_file ? [values.certificate_file] : []"
-            accept="application/pdf,.pdf"
-            :hint="t('companyAdmin.certificates.upload.fileHint')"
-            :max-files="1"
-            :disabled="isPending"
-            @update:model-value="onFilePicked"
+        <div class="space-y-2 md:col-span-2">
+          <Label>{{ t('companyAdmin.certificates.upload.placementLabel') }}</Label>
+          <AsyncSelect
+            v-model:search="search"
+            :model-value="values.internship_placement_id ?? null"
+            :options="placementOptions"
+            :loading="isFetchingPlacements"
+            :placeholder="t('companyAdmin.certificates.upload.selectStudent')"
+            @update:model-value="(val) => setValues({ internship_placement_id: val === null ? undefined : Number(val) })"
           />
         </div>
+      </div>
+
+      <div class="w-full space-y-2">
+        <Label>{{ t('companyAdmin.certificates.upload.numberLabel') }}</Label>
+        <Input
+          v-model="values.certificate_number"
+          class="w-full"
+          :placeholder="t('companyAdmin.certificates.upload.numberPlaceholder')"
+        />
+        <p class="text-xs text-slate-500">{{ t('companyAdmin.certificates.upload.numberHint') }}</p>
+      </div>
+
+      <div class="w-full space-y-2">
+        <Label>{{ t('companyAdmin.certificates.upload.fileLabel') }}</Label>
+        <FileAttachmentPicker
+          :model-value="values.certificate_file ? [values.certificate_file] : []"
+          accept="application/pdf,.pdf"
+          :hint="t('companyAdmin.certificates.upload.fileHint')"
+          :max-files="1"
+          :disabled="isPending"
+          @update:model-value="onFilePicked"
+        />
       </div>
 
       <div class="pt-4 flex justify-end gap-3">

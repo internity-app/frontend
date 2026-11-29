@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useRespondCompanyProposalMutation } from '@/hooks/Company/Proposals/proposal.mutations';
+import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { DetailCallout, DetailSection } from '@/components/ui/detail';
-import { Check, Info, Loader2, Send, X } from '@lucide/vue';
+import { Check, Info, Loader2, RefreshCw, Send, X } from '@lucide/vue';
 import type { ProposalDecision } from '@/types/School/PlacementProposals/placementProposal';
 import type { CompanyProposal, CompanyProposalResponseItem } from '@/types/Company/Proposals/proposal';
 
@@ -54,6 +55,7 @@ const { handleSubmit, resetForm, values } = useZodForm<RespondFormValues>({
 });
 
 const replyLetter = ref<File | null>(null);
+const isReplacingReplyLetter = ref(false);
 
 const answerableKey = computed(() => answerableStudents.value.map((student) => student.id).join(','));
 
@@ -64,6 +66,7 @@ watch(answerableKey, () => {
     },
   });
   replyLetter.value = null;
+  isReplacingReplyLetter.value = false;
 }, { immediate: true });
 
 const selectDecision = (index: number, decision: ProposalDecision) => {
@@ -188,8 +191,34 @@ const onSubmit = handleSubmit((formValues) => {
           </div>
         </div>
 
-        <div class="space-y-2">
-          <Label>{{ t('companyPortal.proposals.respond.replyLetter') }}</Label>
+        <div v-if="proposal.reply_letter_file?.file_path && !isReplacingReplyLetter" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <span class="text-slate-600">{{ t('companyPortal.proposals.respond.replyLetterAttached') }}</span>
+            <FileAttachmentLink
+              :file="proposal.reply_letter_file"
+              :label="proposal.reply_letter_file.file_name || t('companyPortal.proposals.detail.openReplyLetter')"
+            />
+          </div>
+          <Button type="button" variant="outline" size="xs" @click="isReplacingReplyLetter = true">
+            <RefreshCw class="size-3" />
+            {{ t('companyPortal.proposals.respond.changeReplyLetter') }}
+          </Button>
+        </div>
+
+        <div v-else class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <Label>{{ t('companyPortal.proposals.respond.replyLetter') }}</Label>
+            <Button
+              v-if="proposal.reply_letter_file?.file_path"
+              type="button"
+              variant="ghost"
+              size="xs"
+              @click="() => { isReplacingReplyLetter = false; replyLetter = null; }"
+            >
+              <X class="size-3" />
+              {{ t('companyPortal.proposals.respond.cancelChangeReplyLetter') }}
+            </Button>
+          </div>
           <FileAttachmentPicker
             :model-value="replyLetter ? [replyLetter] : []"
             accept=".pdf,.jpg,.jpeg,.png"

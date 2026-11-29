@@ -79,7 +79,11 @@
     "startsAt": "Tanggal mulai",
     "endsAt": "Tanggal berakhir",
     "file": "Berkas MoU (PDF)",
-    "fileHint": "Format PDF, maksimal 20 MB. MoU disimpan sebagai draf, lalu diajukan dari halaman detail atau daftar MoU."
+    "fileHint": "Format PDF, maksimal 20 MB (opsional). Anda dapat menyimpan MoU sebagai draf terlebih dahulu atau langsung mengajukannya untuk ditinjau.",
+    "saveAsDraft": "Simpan sebagai Draf",
+    "saveChangesDraft": "Simpan Perubahan",
+    "saveAndSubmit": "Simpan & Ajukan",
+    "submitFailedAfterSave": "Draf MoU telah disimpan, namun gagal diajukan untuk ditinjau. Silakan tekan tombol Ajukan pada halaman detail."
   },
   "reject": {
     "title": "Tolak MoU",

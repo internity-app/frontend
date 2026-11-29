@@ -172,7 +172,12 @@
       "tracerSubtitle": "Every submission is saved as history. Send an update whenever your activity changes.",
       "lastFilled": "Last filled in {date}:",
       "certificatesTitle": "Internship Certificates",
-      "noCertificates": "No certificates yet."
+      "certificatesSubtitle": "School and industry certificates issued from your internship placements.",
+      "noCertificates": "No certificates yet.",
+      "tabs": {
+        "tracer": "Tracer Study",
+        "certificates": "Internship Certificates"
+      }
     },
     "form": {
       "yearlyHint": "The tracer study is filled in once a year. Submitting again in {year} replaces your earlier answers.",

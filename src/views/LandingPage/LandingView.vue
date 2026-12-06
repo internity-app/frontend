@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ArrowRight, Building2, Check, GraduationCap, HelpCircle, MapPin, Menu, Minus, Plus, Quote, SlidersHorizontal, Smartphone, Sparkles, Square, Star, Users, X } from '@lucide/vue';
@@ -17,7 +17,11 @@ import ctaPhoneMockup from '@/assets/cta-phone-mockup.png';
 
 const { t } = useI18n();
 const isMobileMenuOpen = ref(false);
-const activeFeatureIndex = ref(0);
+const activeFeatureIndex = shallowRef(0);
+
+const setActiveFeature = (index: number) => {
+  activeFeatureIndex.value = index;
+};
 
 const createMarquee = (speed: number) => {
   const halfRef = ref<HTMLElement | null>(null);
@@ -466,23 +470,26 @@ const scrollToSection = (href: string) => {
           v-for="(card, index) in FEATURE_CARDS"
           :key="card.number"
           type="button"
+          :aria-pressed="activeFeatureIndex === index"
           :class="[
-            'group relative flex min-h-88 cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-7 text-left transition-all duration-300 sm:p-8',
+            'group relative flex min-h-88 cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-7 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-internity motion-reduce:transition-none sm:p-8',
             activeFeatureIndex === index
               ? 'border-navy-internity bg-teal-internity text-white shadow-brutal-navy md:-translate-y-3'
-              : 'border-navy-internity bg-navy-internity text-white hover:-translate-y-1',
+              : 'border-navy-internity bg-navy-internity text-white',
           ]"
-          @click="activeFeatureIndex = index"
+          @mouseenter="setActiveFeature(index)"
+          @focus="setActiveFeature(index)"
+          @click="setActiveFeature(index)"
         >
           <svg
             aria-hidden="true"
             viewBox="0 0 240 260"
             fill="none"
             :class="[
-              'pointer-events-none absolute inset-0 m-auto size-96 opacity-15 transition-all duration-500',
+              'pointer-events-none absolute inset-0 m-auto size-96 opacity-15 transition-all duration-500 motion-reduce:transition-none',
               activeFeatureIndex === index
                 ? 'scale-125 rotate-180'
-                : 'scale-110 rotate-0 group-hover:scale-115',
+                : 'scale-110 rotate-0',
             ]"
           >
             <path
@@ -522,11 +529,14 @@ const scrollToSection = (href: string) => {
           :key="`dot-${card.number}`"
           type="button"
           :aria-label="t(`landing.features.cards.${card.titleKey}`)"
+          :aria-pressed="activeFeatureIndex === index"
           :class="[
-            'h-2.5 cursor-pointer rounded-full transition-all duration-300',
+            'h-2.5 cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-internity motion-reduce:transition-none',
             activeFeatureIndex === index ? 'w-8 bg-teal-internity' : 'w-2.5 bg-slate-300 hover:bg-slate-400',
           ]"
-          @click="activeFeatureIndex = index"
+          @mouseenter="setActiveFeature(index)"
+          @focus="setActiveFeature(index)"
+          @click="setActiveFeature(index)"
         />
       </div>
     </section>

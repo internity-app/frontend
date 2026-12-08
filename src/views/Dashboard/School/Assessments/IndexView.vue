@@ -21,7 +21,7 @@ import type { AssessmentTemplateFilters } from '@/types/School/AssessmentTemplat
 import { formatScore, getScoreVariant } from '@/lib/display';
 import { useAssessmentsQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { ClipboardCheck, Plus, Edit } from '@lucide/vue';
+import { ClipboardCheck, Plus, Edit, Eye } from '@lucide/vue';
 import type { PlacementAssessment, AssessmentFilters } from '@/types/School/Assessments/assessment';
 
 const router = useRouter();
@@ -164,7 +164,16 @@ const handleResetFilters = () => {
                 <TableCell>
                   <div class="flex gap-2">
                     <Button
-                      v-if="canUpdate"
+                      variant="outline"
+                      size="icon"
+                      :title="t('assessment.common.viewDetail')"
+                      :aria-label="t('assessment.common.viewDetail')"
+                      @click="router.push({ name: 'school.assessments.detail', params: { id: row.id } })"
+                    >
+                      <Eye class="w-4 h-4 text-navy-internity" />
+                    </Button>
+                    <Button
+                      v-if="canUpdate && !row.is_locked"
                       variant="outline"
                       size="icon"
                       :title="t('assessment.school.index.correct')"

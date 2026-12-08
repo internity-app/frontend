@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue
 } from '@/components/ui/select';
 import { useCreateRoleMutation } from '@/hooks/System/Roles/role.mutations';
+import { usePlatformSchoolsQuery } from '@/hooks/System/Roles/role.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Shield, Loader2, Save, X } from '@lucide/vue';
 import type { StoreRolePayload, RoleType } from '@/types/System/Roles/role';
@@ -28,6 +30,7 @@ const formSchema = computed(() => z.object({
       ? t('system.roles.validation.typeRequired')
       : t('system.roles.validation.typeInvalid')),
   }),
+  school_id: z.number().nullable().optional(),
   description: z.string().optional().nullable(),
 }));
 
@@ -36,8 +39,25 @@ const form = useZodForm({
   initialValues: {
     name: '',
     role_type: 'school',
+    school_id: null as number | null,
     description: '',
   },
+});
+
+const canScopeToSchool = computed(() => authStore.isSuperAdmin && form.values.role_type !== 'company');
+const schoolSearch = ref('');
+const schoolDropdownOpened = shallowRef(false);
+const shouldFetchSchools = computed(() => canScopeToSchool.value && schoolDropdownOpened.value);
+const { data: schoolsData, isFetching: isFetchingSchools } = usePlatformSchoolsQuery(schoolSearch, shouldFetchSchools);
+const schoolOptions = computed(() => (schoolsData.value?.data ?? []).map((school) => ({
+  value: school.id,
+  label: school.npsn ? `${school.name} (${school.npsn})` : school.name,
+})));
+
+watch(() => form.values.role_type, (roleType) => {
+  if (roleType === 'company') {
+    form.values.school_id = null;
+  }
 });
 
 const { mutate: createRole, isPending } = useCreateRoleMutation();
@@ -46,6 +66,7 @@ const onSubmit = form.handleSubmit((values) => {
   const payload: StoreRolePayload = {
     name: values.name,
     role_type: values.role_type,
+    ...(canScopeToSchool.value ? { school_id: values.school_id ?? null } : {}),
     description: values.description?.trim() || undefined,
   };
   createRole(payload, {
@@ -85,6 +106,21 @@ const onSubmit = form.handleSubmit((values) => {
               <SelectItem v-if="authStore.isSuperAdmin" value="guardian">{{ t('system.roles.typeOptions.guardian') }}</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        <div v-if="canScopeToSchool" class="space-y-2">
+          <Label>{{ t('system.roles.create.school') }}</Label>
+          <AsyncSelect
+            v-model:search="schoolSearch"
+            :model-value="form.values.school_id ?? null"
+            :options="schoolOptions"
+            :loading="isFetchingSchools"
+            :placeholder="t('system.roles.create.schoolPlaceholder')"
+            clearable
+            @open="schoolDropdownOpened = true"
+            @update:model-value="(val) => { form.values.school_id = val === null ? null : Number(val); }"
+          />
+          <p class="text-xs text-slate-500">{{ t('system.roles.create.schoolHint') }}</p>
         </div>
 
         <div class="space-y-2">

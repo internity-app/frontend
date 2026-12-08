@@ -13,6 +13,10 @@ export interface CompanyProposalFilters {
   status?: ProposalStatus;
 }
 
+export interface CompanyProposalFilterOptions {
+  internship_periods: Array<{ id: number; name: string; is_active?: boolean }>;
+}
+
 export interface CompanyProposalResponseItem {
   application_student_id: number;
   status: ProposalDecision;

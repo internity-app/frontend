@@ -110,6 +110,12 @@ export interface CertificateTemplate {
   updated_at: string | null;
 }
 
+export interface CertificateTemplateOption {
+  id: number;
+  title: string;
+  is_active: boolean;
+}
+
 export interface CertificateTemplateFilters {
   page?: number;
   per_page?: number;

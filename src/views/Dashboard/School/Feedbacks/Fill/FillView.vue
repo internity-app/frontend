@@ -35,6 +35,7 @@ const placementFilters = computed<PlacementFilters>(() => ({
   status: placementStatus.value,
   search: placementSearch.value || undefined,
   internship_period_id: feedback.value?.internship_period_id,
+  assigned_to_me: true,
 }));
 const { data: placementsData, isLoading: isLoadingPlacements, isFetching: isFetchingPlacements } = authStore.hasPermission('placements:read')
   ? usePlacementsQuery(placementFilters)
@@ -47,6 +48,7 @@ const placementSelectOptions = computed(() => placementOptions.value.map((pl) =>
 
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
 const canSubmit = computed(() => authStore.hasPermission('feedback-responses:create'));
+const canEditResponse = computed(() => canSubmit.value && (feedback.value?.submitted_response?.can_edit ?? true));
 
 const submittedAnswers = computed<Record<number, string> | null>(() => {
   if (!isSubmitted.value) return null;
@@ -149,7 +151,7 @@ const handlePlacementChange = (val: string | number | null) => {
         <SubmittedNotice
           v-if="isSubmitted"
           :message="t('schoolFeedback.feedbacks.fill.form.submittedNotice')"
-          :can-edit="canSubmit"
+          :can-edit="canEditResponse"
           :is-editing="isEditing"
           :edit-hint="t('ui.question.editGraceHint')"
           @edit="isEditing = true"

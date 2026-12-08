@@ -11,25 +11,21 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { DetailEmptyState } from '@/components/ui/detail';
-import { useAssessmentDetailQuery, useAssessmentFormOptionsQuery } from '@/hooks/School/Assessments/assessment.queries';
+import InfoNote from '@/components/shared/InfoNote.vue';
+import { useAssessmentDetailQuery } from '@/hooks/School/Assessments/assessment.queries';
 import { useCorrectAssessmentMutation } from '@/hooks/School/Assessments/assessment.mutations';
 import { editableLeafIds, type ScoreMap } from '@/lib/domain/assessment';
-import { useAuthStore } from '@/lib/stores/auth';
 import { ClipboardCheck, Loader2, Save, X } from '@lucide/vue';
 import type { AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
-const authStore = useAuthStore();
 
 const assessmentId = computed(() => Number(route.params.id));
 const { data, isLoading } = useAssessmentDetailQuery(assessmentId);
 const detail = computed(() => data.value?.data ?? null);
-
-const placementId = computed(() => (authStore.hasPermission('school-assessments:create') ? detail.value?.internship_placement_id ?? null : null));
-const { data: formOptions } = useAssessmentFormOptionsQuery(placementId);
-const isLocked = computed(() => formOptions.value?.data?.placement.is_locked === true);
+const isLocked = computed(() => Boolean(detail.value?.is_locked));
 
 const components = computed(() => detail.value?.assessment_template?.components ?? []);
 const sides: AssessorSide[] = ['school', 'company'];
@@ -86,8 +82,8 @@ const updateScore = (componentId: number, score: number | undefined) => {
 const entered = computed<ScoreMap>(() => Object.fromEntries((values.scores ?? []).map((item) => [item.component_id, item.score])));
 const stored = computed<ScoreMap>(() => Object.fromEntries(
   (detail.value?.scores ?? [])
-    .filter((row) => isLocked.value || !requiredIds.value.has(row.component_id))
-    .map((row) => [row.component_id, isLocked.value ? row.score : row.original_score ?? row.score])
+    .filter((row) => !requiredIds.value.has(row.component_id))
+    .map((row) => [row.component_id, row.original_score ?? row.score])
 ));
 
 const { mutate: correctAssessment, isPending } = useCorrectAssessmentMutation();
@@ -131,30 +127,35 @@ const hasChanges = computed(() =>
         <span class="text-xs text-slate-500">{{ t('assessment.detail.template', { value: detail.assessment_template?.name || '-' }) }}</span>
       </div>
 
-      <p v-if="isLocked" class="p-4 bg-amber-50 text-amber-800 rounded-lg text-sm">{{ t('assessment.notice.locked') }}</p>
+      <InfoNote v-if="isLocked" variant="warning">
+        {{ t('assessment.notice.locked') }}
+      </InfoNote>
+
       <p v-else class="text-sm text-slate-500">{{ t('assessment.school.edit.hint') }}</p>
 
-      <AssessmentScoreEditor
-        :components="components"
-        :editable-sides="isLocked ? [] : sides"
-        :entered="entered"
-        :stored="stored"
-        :locked-ids="unscoredCompanyIds"
-        show-original
-        @update-score="updateScore"
-      />
+      <fieldset :disabled="isLocked" class="space-y-6 disabled:opacity-75">
+        <AssessmentScoreEditor
+          :components="components"
+          :editable-sides="sides"
+          :entered="entered"
+          :stored="stored"
+          :locked-ids="unscoredCompanyIds"
+          show-original
+          @update-score="updateScore"
+        />
 
-      <div v-if="!isLocked" class="space-y-2">
-        <Label>{{ t('assessment.form.notes') }}</Label>
-        <Textarea v-model="values.school_notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
-      </div>
+        <div class="space-y-2">
+          <Label>{{ t('assessment.form.notes') }}</Label>
+          <Textarea v-model="values.school_notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
+        </div>
+      </fieldset>
 
       <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessments')">
           <X class="w-4 h-4" />
           {{ t('assessment.common.cancel') }}
         </Button>
-        <Button v-if="!isLocked" type="submit" variant="navy" :disabled="isPending || !hasChanges">
+        <Button type="submit" variant="navy" :disabled="isLocked || isPending || !hasChanges">
           <Loader2 v-if="isPending" class="w-4 h-4 mr-2 animate-spin" />
           <Save v-else class="w-4 h-4" />
           {{ t('assessment.school.edit.submit') }}

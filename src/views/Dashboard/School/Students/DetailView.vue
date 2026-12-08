@@ -45,17 +45,21 @@ const canRevoke = computed(() => authStore.hasPermission('guardians:delete') || 
 const activeTab = useTabQuery<'profile' | 'guardians'>(() => (canReadGuardians.value ? ['profile', 'guardians'] : ['profile']));
 
 const { data: studentData, isLoading: isLoadingStudent } = useStudentDetailQuery(studentId);
-const guardianStudentId = computed(() => (canReadGuardians.value ? studentId.value : null));
+const guardianStudentId = computed(() => (canReadGuardians.value && activeTab.value === 'guardians' ? studentId.value : null));
 const { data: guardiansData, isLoading: isLoadingGuardians } = useStudentGuardiansQuery(guardianStudentId);
 const { mutate: revokeGuardian, isPending: isRevoking } = useRevokeStudentGuardianMutation();
 
 const student = computed(() => studentData.value?.data);
 const guardians = computed(() => guardiansData.value?.data ?? []);
 
+const guardiansTabLabel = computed(() => (guardiansData.value !== undefined
+  ? t('schoolPeople.students.detail.tabGuardians', { count: guardians.value.length })
+  : t('schoolPeople.students.detail.tabGuardiansLabel')));
+
 const tabs = computed(() => [
   { key: 'profile' as const, label: t('schoolPeople.students.detail.tabProfile'), icon: UserRound },
   ...(canReadGuardians.value
-    ? [{ key: 'guardians' as const, label: t('schoolPeople.students.detail.tabGuardians', { count: guardians.value.length }), icon: Users }]
+    ? [{ key: 'guardians' as const, label: guardiansTabLabel.value, icon: Users }]
     : []),
 ]);
 

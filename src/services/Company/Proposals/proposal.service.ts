@@ -1,10 +1,15 @@
 import api from '@/lib/plugins/axios';
 import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
-import type { CompanyProposal, CompanyProposalFilters, RespondCompanyProposalPayload } from '@/types/Company/Proposals/proposal';
+import type { CompanyProposal, CompanyProposalFilterOptions, CompanyProposalFilters, RespondCompanyProposalPayload } from '@/types/Company/Proposals/proposal';
 
 export const CompanyProposalService = {
   getProposals: async (filters: CompanyProposalFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<CompanyProposal>>>('v1/company/placement-proposals', { params: filters });
+    return response.data;
+  },
+
+  getFilterOptions: async () => {
+    const response = await api.get<ApiResponse<CompanyProposalFilterOptions>>('v1/company/placement-proposals/filter-options');
     return response.data;
   },
 

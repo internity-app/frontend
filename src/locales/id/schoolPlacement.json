@@ -130,8 +130,9 @@
       }
     },
     "form": {
+      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dengan status Pending otomatis menjadi Aktif.",
       "sections": {
-        "basic": "Informasi Dasar & Sekolah",
+        "basic":"Informasi Dasar & Sekolah",
         "partner": "Informasi Mitra",
         "schedule": "Jadwal & Catatan"
       },
@@ -325,7 +326,8 @@
     },
     "review": {
       "title": "Tinjau Pengajuan",
-      "description": "Terima atau tolak pengajuan ini. File pengajuan diunggah dari kartu File Pengajuan di halaman ini.",
+      "description": "Terima atau tolak pengajuan ini. Saat menerima, file pengajuan bisa langsung dilampirkan.",
+      "letterHint": "Format PDF, JPG, atau PNG, maksimal 10 MB. File baru menggantikan file yang sudah ada. Bisa juga diunggah nanti dari kartu File Pengajuan.",
       "decision": "Keputusan",
       "receive": "Terima",
       "reject": "Tolak",

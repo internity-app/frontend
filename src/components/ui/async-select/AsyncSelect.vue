@@ -30,6 +30,8 @@ const props = withDefaults(defineProps<{
   class: undefined,
 });
 
+const emit = defineEmits<{ open: [] }>();
+
 const model = defineModel<string | number | null>({ default: null });
 const selectedValues = defineModel<Array<string | number>>('selectedValues', { default: () => [] });
 const search = defineModel<string>('search', { default: '' });
@@ -60,6 +62,7 @@ const onSearchInput = () => {
 
 watch(open, (isOpen) => {
   if (isOpen) {
+    emit('open');
     highlightedIndex.value = -1;
     nextTick(() => searchInputRef.value?.focus());
   } else {

@@ -1,18 +1,19 @@
 import api from '@/lib/plugins/axios';
 import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
-import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
+import type { ApiResponse } from '@/types/api';
 import type {
   GuidanceEntry,
   GuidanceEntryFilters,
   GuidanceEntryPayload,
   GuidanceJournal,
   GuidanceReportTitlePayload,
+  StudentGuidanceEntriesResponse,
   UpdateGuidanceEntryPayload,
 } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
 export const StudentGuidanceEntryService = {
   getEntries: async (params?: GuidanceEntryFilters) => {
-    const response = await api.get<ApiResponse<ApiPaginationResponse<GuidanceEntry>>>('v1/student/guidance-entries', { params });
+    const response = await api.get<ApiResponse<StudentGuidanceEntriesResponse>>('v1/student/guidance-entries', { params });
     return response.data;
   },
 

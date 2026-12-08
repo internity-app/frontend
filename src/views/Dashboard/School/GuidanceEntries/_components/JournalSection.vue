@@ -35,7 +35,8 @@ const canEditTitle = computed(() => canApprove.value
   || authStore.hasPermission('guidance-journals:create'));
 
 const isSigned = computed(() => !!props.status?.is_signed);
-const hasActions = computed(() => canRead.value || (canApprove.value && !isSigned.value));
+const canSignJournal = computed(() => canApprove.value && (props.status?.can_sign ?? !isSigned.value));
+const hasActions = computed(() => canRead.value || canSignJournal.value);
 
 const schema = computed(() => z.object({
   report_title: z
@@ -112,7 +113,7 @@ const handleSignJournal = () => {
           <Download v-else class="w-4 h-4" />
           {{ t('guidanceJournal.journal.downloadPdf') }}
         </Button>
-        <Button v-if="canApprove && !isSigned" type="button" variant="navy" :disabled="isSigning" @click="handleSignJournal">
+        <Button v-if="canSignJournal" type="button" variant="navy" :disabled="isSigning" @click="handleSignJournal">
           <Loader2 v-if="isSigning" class="w-4 h-4 animate-spin" />
           <Stamp v-else class="w-4 h-4" />
           {{ t('guidanceJournal.journal.sign') }}

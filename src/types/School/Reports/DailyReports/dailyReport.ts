@@ -55,6 +55,7 @@ export interface DailyReportFilters {
   search?: string;
   academic_year_id?: number;
   internship_period_id?: number;
+  internship_placement_id?: number;
   major_id?: number;
   class_id?: number;
   student_id?: number;

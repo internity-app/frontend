@@ -69,6 +69,7 @@
       "statusLabel": "Status",
       "statusPlaceholder": "Select status",
       "statusHint": "Only active surveys can be filled in by respondents.",
+      "lockedByResponses": "Period, target role, and questions are locked because this survey already has submitted responses.",
       "questionsTitle": "Question List",
       "addQuestion": "Add Question",
       "questionNumber": "Question {number}",

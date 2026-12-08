@@ -95,6 +95,19 @@
       "submit": "Simpan Koreksi",
       "notFoundTitle": "Penilaian tidak ditemukan",
       "notFoundDescription": "Penilaian mungkin sudah tidak ada atau Anda tidak memiliki akses."
+    },
+    "detail": {
+      "title": "Detail Penilaian",
+      "subtitle": "Nilai jurusan, nilai perusahaan, dan nilai akhir siswa ini.",
+      "totalScore": "Nilai akhir",
+      "template": "Template",
+      "company": "Perusahaan",
+      "submittedAt": "Dibuat",
+      "updatedAt": "Diperbarui",
+      "scoresTitle": "Nilai Komponen",
+      "scoresDescription": "Nilai tiap komponen dari jurusan dan perusahaan. Nilai yang dikoreksi jurusan ditampilkan bersama nilai aslinya.",
+      "schoolNotes": "Catatan jurusan",
+      "companyNotes": "Catatan perusahaan"
     }
   },
   "company": {

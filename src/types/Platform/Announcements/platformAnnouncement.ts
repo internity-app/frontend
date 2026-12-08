@@ -15,6 +15,8 @@ export interface PlatformAnnouncementCreator {
   full_name: string;
 }
 
+export type PlatformAnnouncementStatus = 'active' | 'inactive' | 'expired';
+
 export interface PlatformAnnouncement {
   id: number;
   title: string;
@@ -23,6 +25,7 @@ export interface PlatformAnnouncement {
   severity: PlatformAnnouncementSeverity;
   is_blocking: boolean;
   is_active: boolean;
+  status: PlatformAnnouncementStatus;
   action_url: string | null;
   action_label: string | null;
   starts_at: string | null;
@@ -74,7 +77,7 @@ export interface UpdatePlatformAnnouncementPayload extends Partial<StorePlatform
 export interface PlatformAnnouncementFilters {
   type?: PlatformAnnouncementType | '';
   severity?: PlatformAnnouncementSeverity | '';
-  is_active?: boolean | string;
+  status?: PlatformAnnouncementStatus;
   is_blocking?: boolean | string;
   page?: number;
   per_page?: number;

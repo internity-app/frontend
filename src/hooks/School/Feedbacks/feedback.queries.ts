@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query';
 import { FeedbackService } from '@/services/School/Feedbacks/feedback.service';
 import type { FeedbackFilters, FeedbackResponseFilters } from '@/types/School/Feedbacks/feedback';
-import type { Ref } from 'vue';
+import { toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
@@ -29,19 +29,20 @@ export const useFeedbackDetailQuery = (id: Ref<number | null>) => {
   });
 };
 
-export const useFeedbackReportQuery = (id: Ref<number | null>) => {
+export const useFeedbackReportQuery = (id: Ref<number | null>, enabled?: MaybeRefOrGetter<boolean>) => {
   return useQuery({
     queryKey: ['school-feedbacks', 'report', id],
     queryFn: () => FeedbackService.getFeedbackReport(id.value as number),
-    enabled: () => !!id.value,
+    enabled: () => !!id.value && (enabled === undefined ? true : toValue(enabled)),
     throwOnError: onQueryError,
   });
 };
 
-export const useFeedbackResponsesQuery = (filters: Ref<FeedbackResponseFilters>) => {
+export const useFeedbackResponsesQuery = (filters: Ref<FeedbackResponseFilters>, enabled?: MaybeRefOrGetter<boolean>) => {
   return useQuery({
     queryKey: ['school-feedback-responses', filters],
     queryFn: () => FeedbackService.getFeedbackResponses(filters.value),
+    enabled,
     placeholderData: (previousData) => previousData,
     throwOnError: onQueryError,
   });

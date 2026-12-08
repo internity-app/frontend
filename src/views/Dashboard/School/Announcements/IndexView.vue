@@ -10,7 +10,7 @@ import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
-import { Badge, type BadgeVariants } from '@/components/ui/badge';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { 
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue 
@@ -21,7 +21,7 @@ import {
 import { useSchoolAnnouncementsQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { useDeleteAnnouncementMutation } from '@/hooks/School/Announcements/announcement.mutations';
 import { Megaphone, Plus, Trash2, Edit } from '@lucide/vue';
-import type { SchoolAnnouncement, AnnouncementStatus } from '@/types/School/Announcements/announcement';
+import { ANNOUNCEMENT_STATUS_VARIANTS, type SchoolAnnouncement, type AnnouncementStatus } from '@/types/School/Announcements/announcement';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -45,11 +45,6 @@ const statusOptions = computed<{ value: AnnouncementStatus; label: string }[]>((
   { value: 'expired', label: t('schoolFeedback.announcements.status.expired') },
 ]);
 const statusLabel = (status: AnnouncementStatus) => t(`schoolFeedback.announcements.status.${status}`);
-const STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
-  published: 'success',
-  scheduled: 'warning',
-  expired: 'outline',
-};
 
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
@@ -150,7 +145,7 @@ const handleDelete = (id: number) => {
                   {{ row.target_type === 'all_school' ? t('schoolFeedback.announcements.target.all') : t('schoolFeedback.announcements.target.specificMajors') }}
                 </TableCell>
                 <TableCell>
-                  <Badge v-if="row.status" :variant="STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
+                  <Badge v-if="row.status" :variant="ANNOUNCEMENT_STATUS_VARIANTS[row.status]">{{ statusLabel(row.status) }}</Badge>
                   <span v-else>-</span>
                 </TableCell>
                 <TableCell>{{ formatDate(row.created_at) }}</TableCell>

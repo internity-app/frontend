@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 
 const props = defineProps<{
@@ -11,24 +11,36 @@ const props = defineProps<{
 const branchId = defineModel<number | null>({ required: true });
 
 const { t } = useI18n();
-const NONE = 'none';
+const branchSearch = ref('');
+const dropdownOpened = shallowRef(false);
 
-const hasCompany = computed(() => !!props.companyId);
-const branchFilters = computed(() => ({ company_id: props.companyId ?? undefined, per_page: 100 }));
-const { data } = useBranchesQuery(branchFilters, hasCompany);
-const branchOptions = computed(() => (hasCompany.value ? data.value?.data?.data ?? [] : []));
+watch(() => props.companyId, () => {
+  branchSearch.value = '';
+  dropdownOpened.value = false;
+});
+
+const shouldFetch = computed(() => !!props.companyId && (dropdownOpened.value || branchId.value !== null));
+const branchFilters = computed(() => ({
+  company_id: props.companyId ?? undefined,
+  per_page: 20,
+  search: branchSearch.value || undefined,
+}));
+const { data, isFetching } = useBranchesQuery(branchFilters, shouldFetch);
+const branchOptions = computed(() => (props.companyId
+  ? (data.value?.data?.data ?? []).map((opt) => ({ value: opt.id, label: opt.name }))
+  : []));
 </script>
 
 <template>
-  <Select
-    :model-value="branchId ? String(branchId) : NONE"
-    :disabled="branchOptions.length === 0"
-    @update:model-value="(val) => { branchId = val === NONE ? null : Number(val); }"
-  >
-    <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-    <SelectContent>
-      <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
-      <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-    </SelectContent>
-  </Select>
+  <AsyncSelect
+    v-model:search="branchSearch"
+    :model-value="branchId"
+    :options="branchOptions"
+    :loading="isFetching"
+    :disabled="!companyId"
+    :placeholder="t('schoolPlacement.proposals.form.branchNone')"
+    clearable
+    @open="dropdownOpened = true"
+    @update:model-value="(val) => { branchId = val === null ? null : Number(val); }"
+  />
 </template>

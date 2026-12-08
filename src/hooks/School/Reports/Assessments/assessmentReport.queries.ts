@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/vue-query';
 import type { Ref } from 'vue';
 import type { AxiosError } from 'axios';
 import { AssessmentReportService } from '@/services/School/Reports/Assessments/assessmentReport.service';
-import { GradeRuleService } from '@/services/School/GradeRules/gradeRule.service';
-import type { AssessmentReportFilters } from '@/types/School/Reports/Assessments/assessmentReport';
+import type {
+  AssessmentReportFilters,
+  AssessmentReportFilterOptionsParams,
+} from '@/types/School/Reports/Assessments/assessmentReport';
 import type { ApiErrorResponse } from '@/types/api';
 import { toast } from '@/lib/toast';
 
@@ -31,10 +33,11 @@ export const useAssessmentReportDetailQuery = (placementId: Ref<number | null>) 
   });
 };
 
-export const useAssessmentPredicateOptionsQuery = () => {
+export const useAssessmentReportFilterOptionsQuery = (params?: Ref<AssessmentReportFilterOptionsParams>) => {
   return useQuery({
-    queryKey: ['school-grade-rules', 'predicate-options'],
-    queryFn: () => GradeRuleService.getGradeRules(),
+    queryKey: ['school-reports-assessments', 'filter-options', params ?? 'all'],
+    queryFn: () => AssessmentReportService.getFilterOptions(params?.value),
+    placeholderData: (previousData) => previousData,
     throwOnError: (error: AxiosError<ApiErrorResponse>) => {
       toast.error(error.response?.data?.message as string);
       return false;

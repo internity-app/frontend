@@ -7,6 +7,7 @@ import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import QuestionTypePicker from '@/components/shared/question/QuestionTypePicker.vue';
 import QuestionOptionsEditor from '@/components/shared/question/QuestionOptionsEditor.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -145,6 +146,8 @@ watch(
   { immediate: true },
 );
 
+const hasResponses = computed(() => (props.initial?.responses_count ?? 0) > 0);
+
 const onSubmit = handleSubmit((formValues) => {
   const questions = formValues.questions.map(toQuestionPayload);
   const payload: FeedbackPayload = {
@@ -156,7 +159,7 @@ const onSubmit = handleSubmit((formValues) => {
 
   const initialQuestions = props.initial ? toFormQuestions(props.initial).map(toQuestionPayload) : null;
   const unchanged = initialQuestions !== null && JSON.stringify(initialQuestions) === JSON.stringify(questions);
-  if (!(props.omitUnchangedQuestions && unchanged)) {
+  if (!hasResponses.value && !(props.omitUnchangedQuestions && unchanged)) {
     payload.questions = questions;
   }
 
@@ -168,6 +171,9 @@ const onSubmit = handleSubmit((formValues) => {
   <form @submit.prevent="onSubmit" class="space-y-6">
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolFeedback.feedbacks.form.info') }}</h3>
+      <InfoNote v-if="hasResponses" variant="warning">
+        {{ t('schoolFeedback.feedbacks.form.lockedByResponses') }}
+      </InfoNote>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2 md:col-span-2">
           <Label>{{ t('schoolFeedback.feedbacks.form.titleLabel') }}</Label>
@@ -182,6 +188,7 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('schoolFeedback.feedbacks.form.periodLabel') }}</Label>
           <Select
             :model-value="toStr(values.internship_period_id)"
+            :disabled="hasResponses"
             @update:model-value="(val) => (values.internship_period_id = Number(val))"
           >
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.periodPlaceholder')" /></SelectTrigger>
@@ -196,6 +203,7 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('schoolFeedback.feedbacks.form.targetLabel') }}</Label>
           <Select
             :model-value="values.target_role ? String(values.target_role) : undefined"
+            :disabled="hasResponses"
             @update:model-value="(val) => (values.target_role = String(val) as FeedbackTargetRole)"
           >
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.targetPlaceholder')" /></SelectTrigger>
@@ -227,76 +235,81 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="flex items-center justify-between gap-4">
         <h3 class="text-lg font-bold text-navy-internity">{{ t('schoolFeedback.feedbacks.form.questionsTitle') }}</h3>
-        <Button type="button" variant="outline" @click="values.questions.push(emptyQuestion())">
+        <Button v-if="!hasResponses" type="button" variant="outline" @click="values.questions.push(emptyQuestion())">
           <Plus class="w-4 h-4 " /> {{ t('schoolFeedback.feedbacks.form.addQuestion') }}
         </Button>
       </div>
 
-      <div
-        v-for="(question, index) in values.questions"
-        :key="index"
-        class="rounded-md border border-slate-200 p-4 space-y-4"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <p class="text-sm font-bold text-slate-700">{{ t('schoolFeedback.feedbacks.form.questionNumber', { number: index + 1 }) }}</p>
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon"
-            :title="t('schoolFeedback.feedbacks.form.removeQuestion')"
-            :disabled="values.questions.length <= 1"
-            @click="values.questions.splice(index, 1)"
-          >
-            <Trash2 class="w-4 h-4" />
-          </Button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2 md:col-span-2">
-            <Label>{{ t('schoolFeedback.feedbacks.form.questionText') }}</Label>
-            <Input
-              :model-value="question.question_text"
-              :placeholder="t('schoolFeedback.feedbacks.form.questionPlaceholder')"
-              @update:model-value="(val) => (question.question_text = String(val ?? ''))"
-            />
-          </div>
-
-          <div class="space-y-2 md:col-span-2">
-            <Label>{{ t('schoolFeedback.feedbacks.form.answerType') }}</Label>
-            <QuestionTypePicker
-              :model-value="question.type"
-              @update:model-value="(val) => (question.type = val as FeedbackQuestionType)"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('schoolFeedback.feedbacks.form.requiredLabel') }}</Label>
-            <Select
-              :model-value="question.is_required === false ? 'optional' : 'required'"
-              @update:model-value="(val) => (question.is_required = val === 'required')"
+      <fieldset :disabled="hasResponses" class="space-y-6 disabled:opacity-75">
+        <div
+          v-for="(question, index) in values.questions"
+          :key="index"
+          class="rounded-md border border-slate-200 p-4 space-y-4"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <p class="text-sm font-bold text-slate-700">{{ t('schoolFeedback.feedbacks.form.questionNumber', { number: index + 1 }) }}</p>
+            <Button
+              v-if="!hasResponses"
+              type="button"
+              variant="destructive"
+              size="icon"
+              :title="t('schoolFeedback.feedbacks.form.removeQuestion')"
+              :disabled="values.questions.length <= 1"
+              @click="values.questions.splice(index, 1)"
             >
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.requiredPlaceholder')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="required">{{ t('schoolFeedback.feedbacks.form.requiredOption') }}</SelectItem>
-                <SelectItem value="optional">{{ t('schoolFeedback.feedbacks.form.optionalOption') }}</SelectItem>
-              </SelectContent>
-            </Select>
+              <Trash2 class="w-4 h-4" />
+            </Button>
           </div>
 
-          <div v-if="question.type === 'Options'" class="space-y-2 md:col-span-2">
-            <Label>{{ t('schoolFeedback.feedbacks.form.answerOptions') }}</Label>
-            <QuestionOptionsEditor v-model="question.options" />
-            <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.form.optionsHint') }}</p>
-          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2 md:col-span-2">
+              <Label>{{ t('schoolFeedback.feedbacks.form.questionText') }}</Label>
+              <Input
+                :model-value="question.question_text"
+                :placeholder="t('schoolFeedback.feedbacks.form.questionPlaceholder')"
+                @update:model-value="(val) => (question.question_text = String(val ?? ''))"
+              />
+            </div>
 
-          <p v-else-if="question.type === 'Scale'" class="md:col-span-2 text-xs text-slate-500">
-            {{ t('schoolFeedback.feedbacks.form.scaleHint') }}
-          </p>
-          <p v-else class="md:col-span-2 text-xs text-slate-500">
-            {{ t('schoolFeedback.feedbacks.form.essayHint') }}
-          </p>
+            <div class="space-y-2 md:col-span-2">
+              <Label>{{ t('schoolFeedback.feedbacks.form.answerType') }}</Label>
+              <QuestionTypePicker
+                :model-value="question.type"
+                :disabled="hasResponses"
+                @update:model-value="(val) => (question.type = val as FeedbackQuestionType)"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Label>{{ t('schoolFeedback.feedbacks.form.requiredLabel') }}</Label>
+              <Select
+                :model-value="question.is_required === false ? 'optional' : 'required'"
+                :disabled="hasResponses"
+                @update:model-value="(val) => (question.is_required = val === 'required')"
+              >
+                <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolFeedback.feedbacks.form.requiredPlaceholder')" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="required">{{ t('schoolFeedback.feedbacks.form.requiredOption') }}</SelectItem>
+                  <SelectItem value="optional">{{ t('schoolFeedback.feedbacks.form.optionalOption') }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div v-if="question.type === 'Options'" class="space-y-2 md:col-span-2">
+              <Label>{{ t('schoolFeedback.feedbacks.form.answerOptions') }}</Label>
+              <QuestionOptionsEditor v-model="question.options" />
+              <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.form.optionsHint') }}</p>
+            </div>
+
+            <p v-else-if="question.type === 'Scale'" class="md:col-span-2 text-xs text-slate-500">
+              {{ t('schoolFeedback.feedbacks.form.scaleHint') }}
+            </p>
+            <p v-else class="md:col-span-2 text-xs text-slate-500">
+              {{ t('schoolFeedback.feedbacks.form.essayHint') }}
+            </p>
+          </div>
         </div>
-      </div>
+      </fieldset>
     </div>
 
     <div class="pt-2 flex justify-end gap-3">

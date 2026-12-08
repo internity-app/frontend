@@ -5,6 +5,8 @@ import type {
   AssessmentReportItem,
   AssessmentReportFilters,
   AssessmentExportParams,
+  AssessmentReportFilterOptions,
+  AssessmentReportFilterOptionsParams,
 } from '@/types/School/Reports/Assessments/assessmentReport';
 
 export const AssessmentReportService = {
@@ -27,6 +29,11 @@ export const AssessmentReportService = {
 
   exportStudentSummary: async (studentId: number) => {
     const response = await api.post<ApiResponse<ExportBatch>>(`v1/school/reports/students/${studentId}/export`);
+    return response.data;
+  },
+
+  getFilterOptions: async (params?: AssessmentReportFilterOptionsParams) => {
+    const response = await api.get<ApiResponse<AssessmentReportFilterOptions>>('v1/school/reports/assessments/filter-options', { params });
     return response.data;
   },
 };

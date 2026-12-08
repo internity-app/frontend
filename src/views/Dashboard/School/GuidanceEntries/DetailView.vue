@@ -36,7 +36,8 @@ const entry = computed(() => data.value?.data ?? null);
 
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
 
-const canSign = computed(() => authStore.hasPermission('guidance-journals:approve') && entry.value?.is_signed === false && !entry.value.journal?.is_signed);
+const canSign = computed(() => authStore.hasPermission('guidance-journals:approve')
+  && (entry.value?.can_sign ?? (entry.value?.is_signed === false && !entry.value.journal?.is_signed)));
 
 const statusLabel = computed(() => (entry.value?.is_signed ? t('guidanceJournal.status.signed') : t('guidanceJournal.status.unsigned')));
 </script>

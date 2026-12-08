@@ -26,11 +26,3 @@ export const useAlumniCertificatesQuery = (enabled?: MaybeRefOrGetter<boolean>) 
     throwOnError: onQueryError,
   });
 };
-
-export const useLatestTracerQuery = () => {
-  return useQuery({
-    queryKey: ['student-alumni', 'tracer'],
-    queryFn: () => AlumniPortalService.getLatestTracer(),
-    throwOnError: onQueryError,
-  });
-};

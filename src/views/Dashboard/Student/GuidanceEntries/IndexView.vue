@@ -71,9 +71,11 @@ const { options: placementOptions } = authStore.hasPermission('placements:read')
 const showPlacementFilter = computed(() => placementOptions.value.length > 1);
 
 const entries = computed<GuidanceEntry[]>(() => data.value?.data?.data ?? []);
-const isJournalSigned = computed(() => entries.value.some((entry) => !!entry.journal?.is_signed));
+const topLevelJournal = computed(() => data.value?.data?.journal ?? null);
+const isJournalSigned = computed(() => topLevelJournal.value?.is_signed ?? false);
+const canMutateJournal = computed(() => Boolean(topLevelJournal.value?.can_edit));
 const isEntryLocked = useGuidanceEntryLock();
-const currentTitle = computed(() => entries.value.find((entry) => entry.report_title)?.report_title ?? null);
+const currentTitle = computed(() => (topLevelJournal.value ? topLevelJournal.value.report_title : null));
 const subtitle = computed(() => (currentTitle.value
   ? t('guidanceJournal.student.index.subtitleWithTitle', { title: currentTitle.value })
   : t('guidanceJournal.student.index.subtitle')));
@@ -117,10 +119,10 @@ const handleDelete = (entry: GuidanceEntry) => {
       :icon="BookOpenCheck"
     >
       <template #action>
-        <Button v-if="canCreate && !isJournalSigned" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
+        <Button v-if="canCreate && canMutateJournal" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
           <Plus class="w-4 h-4" /> {{ t('guidanceJournal.student.index.create') }}
         </Button>
-        <Button v-if="canEditTitle && !isJournalSigned" variant="outline" @click="withPlacement(() => { showTitleDialog = true; })">
+        <Button v-if="canEditTitle && canMutateJournal" variant="outline" @click="withPlacement(() => { showTitleDialog = true; })">
           <Type class="w-4 h-4" /> {{ t('guidanceJournal.student.index.editTitle') }}
         </Button>
         <Button variant="gradientTeal" :disabled="isExporting" @click="withPlacement(() => exportPdf(placementId))">
@@ -252,6 +254,6 @@ const handleDelete = (entry: GuidanceEntry) => {
       />
     </div>
 
-    <ReportTitleDialog v-if="canEditTitle && !isJournalSigned" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
+    <ReportTitleDialog v-if="canEditTitle && canMutateJournal" v-model:open="showTitleDialog" :current-title="currentTitle" :placement-id="placementId" />
   </div>
 </template>

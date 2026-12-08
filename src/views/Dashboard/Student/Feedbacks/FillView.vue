@@ -35,6 +35,7 @@ const placementId = computed(() =>
 
 const { data, isLoading } = useStudentFeedbackDetailQuery(feedbackId, placementId);
 const feedback = computed(() => data.value?.data);
+const canEditResponse = computed(() => canSubmit && (feedback.value?.submitted_response?.can_edit ?? true));
 watch(feedback, (value) => { surveyPeriodId.value = value?.internship_period_id; }, { immediate: true });
 
 const submittedAnswers = computed<Record<number, string> | null>(() => {
@@ -104,7 +105,7 @@ const handleSubmit = (answers: AnswerPayload[]) => {
       <SubmittedNotice
         v-if="feedback.is_submitted"
         :message="t('studentServices.feedbacks.fill.alreadySubmitted')"
-        :can-edit="canSubmit"
+        :can-edit="canEditResponse"
         :is-editing="isEditing"
         :edit-hint="t('ui.question.editGraceHint')"
         @edit="isEditing = true"

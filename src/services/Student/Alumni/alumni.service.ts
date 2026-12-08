@@ -14,11 +14,6 @@ export const AlumniPortalService = {
     return response.data;
   },
 
-  getLatestTracer: async () => {
-    const response = await api.get<ApiResponse<TracerStudy | null>>('v1/student/alumni/tracer-study');
-    return response.data;
-  },
-
   submitTracer: async (payload: StoreAlumniTracerPayload) => {
     const response = await api.post<ApiResponse<TracerStudy>>('v1/student/alumni/tracer-study', payload);
     return response.data;

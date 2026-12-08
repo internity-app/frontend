@@ -12,10 +12,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useTracerStudiesQuery, useTracerStudySummaryQuery } from '@/hooks/School/TracerStudy/tracerStudy.queries';
+import {
+  useTracerStudiesQuery,
+  useTracerStudyFilterOptionsQuery,
+  useTracerStudySummaryQuery,
+} from '@/hooks/School/TracerStudy/tracerStudy.queries';
 import { useExportTracerStudyMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -57,6 +59,7 @@ const showArchiveDialog = ref(false);
 const filters = ref<TracerStudyFilters>({
   search: '',
   academic_year_id: undefined,
+  tracer_year: undefined,
   major_id: undefined,
   career_status: undefined,
   is_major_aligned: undefined,
@@ -69,6 +72,7 @@ const queryFilters = computed(() => {
   const f: TracerStudyFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.academic_year_id) f.academic_year_id = filters.value.academic_year_id;
+  if (filters.value.tracer_year) f.tracer_year = filters.value.tracer_year;
   if (filters.value.major_id) f.major_id = filters.value.major_id;
   if (filters.value.career_status) f.career_status = filters.value.career_status;
   if (filters.value.is_major_aligned) f.is_major_aligned = filters.value.is_major_aligned;
@@ -83,23 +87,27 @@ const exportFilters = computed(() => {
 const summaryFilters = computed<TracerStudySummaryFilters>(() => {
   const f: TracerStudySummaryFilters = {};
   if (filters.value.academic_year_id) f.academic_year_id = filters.value.academic_year_id;
+  if (filters.value.tracer_year) f.tracer_year = filters.value.tracer_year;
   return f;
 });
 
-const { data, isLoading } = useTracerStudiesQuery(queryFilters);
+const isDataTab = computed(() => activeTab.value === 'data');
+const isSummaryTab = computed(() => activeTab.value === 'summary');
+
+const { data, isLoading } = useTracerStudiesQuery(queryFilters, isDataTab);
 const items = computed<TracerStudy[]>(() => data.value?.data?.data ?? []);
-const { data: summaryData, isLoading: isSummaryLoading } = useTracerStudySummaryQuery(summaryFilters);
-const canReadPlacements = computed(() => authStore.hasPermission('placements:read'));
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const { data: filterOptions } = canReadPlacements.value ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
-const { data: majorsData } = canReadClasses.value ? useSchoolMajorsListQuery() : { data: ref(undefined) };
+const { data: summaryData, isLoading: isSummaryLoading } = useTracerStudySummaryQuery(summaryFilters, isSummaryTab);
+const { data: filterOptions } = useTracerStudyFilterOptionsQuery();
 const { mutate: exportTracer, isPending: isExporting } = useExportTracerStudyMutation();
 
-const majorOptions = computed(() => majorsData.value?.data?.data || []);
+const academicYearOptions = computed(() => filterOptions.value?.data?.academic_years ?? []);
+const tracerYearOptions = computed(() => filterOptions.value?.data?.tracer_years ?? []);
+const majorOptions = computed(() => filterOptions.value?.data?.majors ?? []);
 
 const hasActiveFilters = computed(() =>
   (filters.value.search !== undefined && filters.value.search.trim() !== '') ||
   filters.value.academic_year_id !== undefined ||
+  filters.value.tracer_year !== undefined ||
   filters.value.major_id !== undefined ||
   filters.value.career_status !== undefined ||
   filters.value.is_major_aligned !== undefined
@@ -109,6 +117,7 @@ const handleResetFilters = () => {
   filters.value = {
     search: '',
     academic_year_id: undefined,
+    tracer_year: undefined,
     major_id: undefined,
     career_status: undefined,
     is_major_aligned: undefined,
@@ -148,15 +157,29 @@ const handleExport = () => {
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <Select
-        v-if="canReadPlacements"
+        v-if="academicYearOptions.length"
         :model-value="filters.academic_year_id ? String(filters.academic_year_id) : 'all'"
         @update:model-value="(v) => { filters.academic_year_id = v === 'all' ? undefined : Number(v); resetPage(); }"
       >
         <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.academicYear')" /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allAcademicYears') }}</SelectItem>
-          <SelectItem v-for="ay in filterOptions?.data?.academic_years || []" :key="ay.id" :value="String(ay.id)">
+          <SelectItem v-for="ay in academicYearOptions" :key="ay.id" :value="String(ay.id)">
             {{ ay.name }}{{ ay.is_active ? ` ${t('schoolPeople.tracerStudy.index.activeSuffix')}` : '' }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Select
+        v-if="tracerYearOptions.length"
+        :model-value="filters.tracer_year ? String(filters.tracer_year) : 'all'"
+        @update:model-value="(v) => { filters.tracer_year = v === 'all' ? undefined : Number(v); resetPage(); }"
+      >
+        <SelectTrigger><SelectValue :placeholder="t('schoolPeople.tracerStudy.index.tracerYear')" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{{ t('schoolPeople.tracerStudy.index.allTracerYears') }}</SelectItem>
+          <SelectItem v-for="year in tracerYearOptions" :key="year" :value="String(year)">
+            {{ year }}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -168,7 +191,7 @@ const handleExport = () => {
         />
 
         <Select
-          v-if="canReadClasses"
+          v-if="majorOptions.length"
           :model-value="filters.major_id ? String(filters.major_id) : 'all'"
           @update:model-value="(v) => { filters.major_id = v === 'all' ? undefined : Number(v); resetPage(); }"
         >

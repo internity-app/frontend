@@ -12,8 +12,11 @@ import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
 import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from '@lucide/vue';
+import { useAuthStore } from '@/lib/stores/auth';
+import { ANNOUNCEMENT_STATUS_VARIANTS } from '@/types/School/Announcements/announcement';
 
 const { t } = useI18n();
+const showStatus = useAuthStore().hasRoleType('School');
 const { pageIndex, handlePageChange } = usePagination();
 const filters = computed(() => ({ page: pageIndex.value }));
 const { data, isLoading } = useSchoolAnnouncementsQuery(filters);
@@ -67,9 +70,14 @@ watch(isDialogOpen, (open) => {
       >
         <CardHeader class="pb-3">
           <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
-            <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
-              {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
-            </Badge>
+            <div class="flex flex-wrap gap-2">
+              <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
+                {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
+              </Badge>
+              <Badge v-if="showStatus && announcement.status" :variant="ANNOUNCEMENT_STATUS_VARIANTS[announcement.status]">
+                {{ t(`schoolFeedback.announcements.status.${announcement.status}`) }}
+              </Badge>
+            </div>
               <span class="text-xs text-slate-500 flex items-center">
                 <Calendar class="w-3 h-3 mr-1" />
                 {{ formatDate(announcement.created_at) }}
@@ -137,6 +145,9 @@ watch(isDialogOpen, (open) => {
             <div class="flex flex-wrap items-center gap-2 mb-3">
               <Badge :variant="detailData.data.type === 'vacancy' ? 'teal' : 'navy'">
                 {{ detailData.data.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
+              </Badge>
+              <Badge v-if="showStatus && detailData.data.status" :variant="ANNOUNCEMENT_STATUS_VARIANTS[detailData.data.status]">
+                {{ t(`schoolFeedback.announcements.status.${detailData.data.status}`) }}
               </Badge>
               <span class="text-sm text-slate-500 flex items-center">
                 <Calendar class="w-4 h-4 mr-1" />

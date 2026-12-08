@@ -1,4 +1,4 @@
-import type { FileAttachment } from '@/types/api';
+import type { ApiPaginationResponse, FileAttachment } from '@/types/api';
 
 export interface GuidanceStudentSummary {
   id: number;
@@ -14,6 +14,7 @@ export interface GuidanceStaffSummary {
 
 export interface GuidanceJournalStatus {
   is_signed: boolean;
+  can_sign?: boolean;
   signed_at: string | null;
   signer: GuidanceStaffSummary | null;
 }
@@ -22,6 +23,8 @@ export interface GuidanceEntry {
   id: number;
   guidance_journal_id: number;
   internship_placement_id: number | null;
+  school_supervisor_id?: number | null;
+  placement_status?: string | null;
   report_title: string | null;
   journal: GuidanceJournalStatus | null;
   student: GuidanceStudentSummary | null;
@@ -30,6 +33,7 @@ export interface GuidanceEntry {
   student_note: string;
   supervisor_advice: string | null;
   is_signed: boolean;
+  can_sign?: boolean;
   signed_at: string | null;
   advisor: GuidanceStaffSummary | null;
   signature_file: FileAttachment | null;
@@ -49,6 +53,19 @@ export interface GuidanceJournal {
   signature_file: FileAttachment | null;
   created_at: string | null;
   updated_at: string | null;
+}
+
+export interface StudentGuidanceJournalSummary {
+  internship_placement_id: number | null;
+  placement_status: string | null;
+  report_title: string | null;
+  is_signed: boolean;
+  can_edit: boolean;
+  signed_at: string | null;
+}
+
+export interface StudentGuidanceEntriesResponse extends ApiPaginationResponse<GuidanceEntry> {
+  journal?: StudentGuidanceJournalSummary | null;
 }
 
 export interface GuidanceEntryFilters {

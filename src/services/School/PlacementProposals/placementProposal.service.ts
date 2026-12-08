@@ -41,8 +41,13 @@ export const PlacementProposalService = {
     return response.data;
   },
 
-  receiveProposal: async (id: number, proposalNumber: string | null) => {
-    const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/receive`, { proposal_number: proposalNumber });
+  receiveProposal: async (id: number, proposalNumber: string | null, letterFile: File | null) => {
+    const formData = new FormData();
+    if (proposalNumber) formData.append('proposal_number', proposalNumber);
+    if (letterFile) formData.append('letter_file', letterFile);
+    const response = await api.post<ApiResponse<PlacementProposal>>(`v1/school/placement-proposals/${id}/receive`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 

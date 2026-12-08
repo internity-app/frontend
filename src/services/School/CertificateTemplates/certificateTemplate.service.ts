@@ -3,6 +3,7 @@ import type { ApiResponse, ApiPaginationResponse } from '@/types/api';
 import type {
   CertificateTemplate,
   CertificateTemplateFilters,
+  CertificateTemplateOption,
   CertificateTemplatePayload
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 
@@ -32,6 +33,11 @@ const MULTIPART = { headers: { 'Content-Type': 'multipart/form-data' } };
 export const CertificateTemplateService = {
   getTemplates: async (filters: CertificateTemplateFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<CertificateTemplate>>>(BASE_URL, { params: filters });
+    return response.data;
+  },
+
+  getTemplateOptions: async () => {
+    const response = await api.get<ApiResponse<CertificateTemplateOption[]>>(`${BASE_URL}/options`);
     return response.data;
   },
 

@@ -11,11 +11,14 @@ defineProps<{
 
 const model = defineModel<number | undefined>({ default: undefined });
 
-const enabled = useAuthStore().hasPermission('students:read');
+const authStore = useAuthStore();
+const enabled = computed(() => authStore.hasPermission('students:read'));
+const opened = ref(false);
+const shouldFetch = computed(() => enabled.value && (opened.value || model.value !== undefined));
 
 const search = ref('');
 const filters = computed<StudentFilters>(() => ({ per_page: 20, search: search.value || undefined }));
-const { data, isFetching } = enabled ? useStudentsQuery(filters) : { data: ref(undefined), isFetching: ref(false) };
+const { data, isFetching } = useStudentsQuery(filters, shouldFetch);
 
 const options = computed(() => (data.value?.data?.data ?? []).map((student) => ({
   value: student.id,
@@ -32,6 +35,7 @@ const options = computed(() => (data.value?.data?.data ?? []).map((student) => (
     :loading="isFetching"
     :placeholder="placeholder"
     clearable
+    @open="opened = true"
     @update:model-value="(val) => { model = val === null ? undefined : Number(val); }"
   />
 </template>

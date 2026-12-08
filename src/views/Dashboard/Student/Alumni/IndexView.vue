@@ -8,7 +8,7 @@ import PageTabs from '@/components/shared/PageTabs.vue';
 import { Badge } from '@/components/ui/badge';
 import TracerStudyForm from './_components/TracerStudyForm.vue';
 import CertificateCard from '@/views/Dashboard/Student/Certificates/_components/CertificateCard.vue';
-import { useAlumniCertificatesQuery, useAlumniProfileQuery, useLatestTracerQuery } from '@/hooks/Student/Alumni/alumni.queries';
+import { useAlumniCertificatesQuery, useAlumniProfileQuery } from '@/hooks/Student/Alumni/alumni.queries';
 import { useSubmitAlumniTracerMutation } from '@/hooks/Student/Alumni/alumni.mutations';
 import { Award, CheckCircle2, ClipboardList, GraduationCap, Info, Loader2 } from '@lucide/vue';
 import { formatDateLong } from '@/lib/date';
@@ -38,13 +38,12 @@ const tabs = computed(() => [
 ]);
 
 const { data: profileData, isLoading: isLoadingProfile } = useAlumniProfileQuery();
-const { data: tracerData, isLoading: isLoadingTracer } = useLatestTracerQuery();
 const shouldLoadCertificates = computed(() => canReadCertificates.value && activeTab.value === 'certificates');
 const { data: certificatesData, isLoading: isLoadingCertificates } = useAlumniCertificatesQuery(shouldLoadCertificates);
 const { mutate: submitTracer, isPending } = useSubmitAlumniTracerMutation();
 
 const profile = computed(() => profileData.value?.data ?? null);
-const latestTracer = computed(() => tracerData.value?.data ?? null);
+const latestTracer = computed(() => profile.value?.latest_tracer ?? null);
 const certificates = computed(() => certificatesData.value?.data ?? []);
 
 const isAlumni = computed(() => profile.value?.status === 'Alumni');
@@ -142,11 +141,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
             </div>
           </div>
 
-          <div v-if="isLoadingTracer" class="flex justify-center py-6">
-            <Loader2 class="size-6 animate-spin text-teal-internity" />
-          </div>
           <TracerStudyForm
-            v-else
             :key="latestTracer?.id ?? 'new'"
             :initial="latestTracer"
             :disabled="!canSubmit"

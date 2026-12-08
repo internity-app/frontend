@@ -13,12 +13,14 @@ const model = defineModel<number | undefined>({ default: undefined });
 
 const authStore = useAuthStore();
 const enabled = computed(() => authStore.hasPermission('placements:read'));
+const opened = ref(false);
+const shouldFetch = computed(() => enabled.value && (opened.value || model.value !== undefined));
 
 const search = ref('');
 const params = computed(() => (
   props.kind === 'company' ? { company_search: search.value || undefined } : { supervisor_search: search.value || undefined }
 ));
-const { data, isFetching } = usePlacementFilterOptionsQuery(enabled, params);
+const { data, isFetching } = usePlacementFilterOptionsQuery(shouldFetch, params);
 
 const options = computed(() => {
   if (props.kind === 'company') {
@@ -36,6 +38,7 @@ const options = computed(() => {
     :loading="isFetching"
     :placeholder="placeholder"
     clearable
+    @open="opened = true"
     @update:model-value="(val) => { model = val === null ? undefined : Number(val); }"
   />
 </template>

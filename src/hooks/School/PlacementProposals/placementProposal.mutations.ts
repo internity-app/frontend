@@ -54,7 +54,8 @@ export const useReceiveProposalMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, proposalNumber }: { id: number; proposalNumber: string | null }) => PlacementProposalService.receiveProposal(id, proposalNumber),
+    mutationFn: ({ id, proposalNumber, letterFile }: { id: number; proposalNumber: string | null; letterFile: File | null }) =>
+      PlacementProposalService.receiveProposal(id, proposalNumber, letterFile),
     onSuccess: (res) => {
       toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ['school-placement-proposals'] });

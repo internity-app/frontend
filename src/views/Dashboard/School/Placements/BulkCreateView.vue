@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, toRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import StudentMultiSelect from '@/components/ui/async-select/StudentMultiSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { usePlacementFormOptions } from '@/composables/School/Placements/usePlacementFormOptions';
 import { useCreateBulkPlacementMutation } from '@/hooks/School/Placements/placement.mutations';
 import { FileText, Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
 import { PLACEMENT_TYPE_OPTIONS } from '@/types/School/Placements/placement';
@@ -77,34 +77,32 @@ const { handleSubmit, values } = useZodForm<BulkFormValues>({
   initialValues: { internship_period_id: 0, start_date: '', end_date: '', notes: null, mappings: [emptyMapping()] },
 });
 
-const studentSearch = ref('');
-const companySearch = ref('');
-const supervisorSearch = ref('');
-const optionParams = computed(() => ({
-  student_search: studentSearch.value || undefined,
-  company_search: companySearch.value || undefined,
-  supervisor_search: supervisorSearch.value || undefined,
-}));
-const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(undefined, optionParams);
+const {
+  studentSearch,
+  companySearch,
+  supervisorSearch,
+  internshipPeriods,
+  workSchedules,
+  availableStudents,
+  companyList,
+  supervisorList,
+  isLoadingOptions,
+  isFetchingStudents,
+  isFetchingCompanies,
+  isFetchingSupervisors,
+} = usePlacementFormOptions({ periodId: toRef(values, 'internship_period_id'), withSupervisors: true });
 const { mutate: createBulk, isPending } = useCreateBulkPlacementMutation();
 
-watch(formOptions, (options) => {
-  if (values.internship_period_id) return;
-  const activePeriod = options?.data?.internship_periods.find((o) => o.is_active);
-  if (activePeriod) values.internship_period_id = activePeriod.id;
-}, { immediate: true });
-
-const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
-  .map((o) => ({
-    value: o.id,
-    label: o.name || '-',
-  })));
-const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
-const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map((o) => ({
+const studentOptions = computed(() => availableStudents.value.map((o) => ({
+  value: o.id,
+  label: o.name || '-',
+})));
+const companyOptions = computed(() => companyList.value.map((o) => ({ value: o.id, label: o.name })));
+const supervisorOptions = computed(() => supervisorList.value.map((o) => ({
   value: o.id,
   label: [o.employee_number, o.name].filter(Boolean).join(' - '),
 })));
-const workScheduleOptions = computed(() => (formOptions.value?.data?.work_schedules ?? []).map((o) => ({
+const workScheduleOptions = computed(() => workSchedules.value.map((o) => ({
   id: o.id,
   label: `${o.name} (${o.work_start_time.slice(0, 5)} - ${o.work_end_time.slice(0, 5)})`,
 })));
@@ -167,7 +165,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
           <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => { values.internship_period_id = Number(val); }">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+              <SelectItem v-for="opt in internshipPeriods" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -220,7 +218,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :model-value="mapping.company_id"
               :options="companyOptions"
               :selected-label="mapping.company_label"
-              :loading="isFetchingOptions"
+              :loading="isFetchingCompanies"
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
               @update:model-value="(val) => updateMapping(index, { company_id: val === null ? null : Number(val), company_label: companyOptions.find((o) => o.value === val)?.label ?? '' })"
             />
@@ -243,7 +241,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :model-value="mapping.school_supervisor_id"
               :options="supervisorOptions"
               :selected-label="mapping.supervisor_label"
-              :loading="isFetchingOptions"
+              :loading="isFetchingSupervisors"
               :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
               @update:model-value="(val) => updateMapping(index, { school_supervisor_id: val === null ? null : Number(val), supervisor_label: supervisorOptions.find((o) => o.value === val)?.label ?? '' })"
             />
@@ -256,7 +254,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
               :model-value="mapping.students"
               :options="studentOptions"
               :exclude-ids="usedStudentIds(index)"
-              :loading="isFetchingOptions"
+              :loading="isFetchingStudents"
               :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
               @update:model-value="(picked) => updateMapping(index, { students: picked })"
             />

@@ -130,8 +130,9 @@
       }
     },
     "form": {
+      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School placements set to Pending automatically become Active.",
       "sections": {
-        "basic": "Basic & School Information",
+        "basic":"Basic & School Information",
         "partner": "Partner Information",
         "schedule": "Schedule & Notes"
       },
@@ -325,7 +326,8 @@
     },
     "review": {
       "title": "Review Proposal",
-      "description": "Receive or reject this proposal. Upload the proposal file from the Proposal File card on this page.",
+      "description": "Receive or reject this proposal. When receiving, you can attach the proposal file right away.",
+      "letterHint": "PDF, JPG, or PNG, up to 10 MB. A new file replaces the current one. You can also upload it later from the Proposal File card.",
       "decision": "Decision",
       "receive": "Receive",
       "reject": "Reject",

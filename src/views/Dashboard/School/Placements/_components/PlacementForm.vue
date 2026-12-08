@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePlacementFormOptionsQuery, useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
+import { useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
+import { usePlacementFormOptions } from '@/composables/School/Placements/usePlacementFormOptions';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
 import {
@@ -105,17 +106,23 @@ const { handleSubmit, values } = useZodForm<PlacementFormValues>({
 });
 
 const canReadFormOptions = computed(() => useAuthStore().hasPermission('placements:create'));
-const studentSearch = ref('');
-const supervisorSearch = ref('');
-const companySearch = ref('');
-const optionParams = computed(() => ({
-  student_search: studentSearch.value || undefined,
-  supervisor_search: supervisorSearch.value || undefined,
-  company_search: companySearch.value || undefined,
-}));
-const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = canReadFormOptions.value
-  ? usePlacementFormOptionsQuery(undefined, optionParams)
-  : { data: ref(undefined), isLoading: ref(false), isFetching: ref(false) };
+const {
+  studentSearch,
+  supervisorSearch,
+  companySearch,
+  workSchedules,
+  availableStudents,
+  companyList,
+  supervisorList,
+  isLoadingOptions,
+  isFetchingStudents,
+  isFetchingSupervisors,
+  isFetchingCompanies,
+} = usePlacementFormOptions({
+  periodId: toRef(values, 'internship_period_id'),
+  withSupervisors: true,
+  enabled: canReadFormOptions,
+});
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
 
@@ -124,19 +131,13 @@ const { data: companyDetail, isFetching: isLoadingCompany } = useAuthStore().has
   ? useCompanyDetailQuery(companyIdRef)
   : { data: ref(undefined), isFetching: ref(false) };
 
-watch(formOptions, (options) => {
-  if (values.internship_period_id) return;
-  const activePeriod = options?.data?.internship_periods.find(o => o.is_active);
-  if (activePeriod) values.internship_period_id = activePeriod.id;
-}, { immediate: true });
-
-const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? []).map(o => ({
+const studentOptions = computed(() => availableStudents.value.map(o => ({
   value: o.id,
   label: o.name || '-',
 })));
 const studentLabel = ref(props.placement?.student?.full_name ?? '');
 
-const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map(o => ({
+const supervisorOptions = computed(() => supervisorList.value.map(o => ({
   value: o.id,
   label: [o.employee_number, o.name].filter(Boolean).join(' - '),
 })));
@@ -147,7 +148,7 @@ const onStudentPick = (val: string | number | null) => {
   const id = val === null ? 0 : Number(val);
   values.student_id = id;
   studentLabel.value = studentOptions.value.find(o => o.value === val)?.label ?? '';
-  pickedMajorId.value = (formOptions.value?.data?.available_students ?? []).find(o => o.id === id)?.major_id ?? null;
+  pickedMajorId.value = availableStudents.value.find(o => o.id === id)?.major_id ?? null;
 };
 const onSupervisorPick = (val: string | number | null) => {
   values.school_supervisor_id = val === null ? 0 : Number(val);
@@ -156,13 +157,13 @@ const onSupervisorPick = (val: string | number | null) => {
 
 const studentMajorId = computed(() =>
   pickedMajorId.value
-  ?? (formOptions.value?.data?.available_students ?? []).find(o => o.id === values.student_id)?.major_id
+  ?? availableStudents.value.find(o => o.id === values.student_id)?.major_id
   ?? props.placement?.student?.class?.major?.id
   ?? null
 );
 
 const workScheduleOptions = computed(() =>
-  (formOptions.value?.data?.work_schedules ?? []).map(o => ({
+  workSchedules.value.map(o => ({
     id: o.id,
     label: `${o.name} (${o.work_start_time.slice(0, 5)} - ${o.work_end_time.slice(0, 5)})`,
   }))
@@ -184,7 +185,7 @@ const companyOptions = computed(() => {
     label: `${o.name} · ${t('schoolPlacement.placements.form.recommended')}`,
   }));
   const recommendedIds = new Set(recommended.map(o => o.value));
-  const others = (formOptions.value?.data?.companies ?? [])
+  const others = companyList.value
     .filter(o => !recommendedIds.has(o.id))
     .map(o => ({ value: o.id, label: o.name }));
   return [...recommended, ...others];
@@ -284,7 +285,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
             :model-value="values.student_id || null"
             :options="studentOptions"
             :selected-label="studentLabel"
-            :loading="isFetchingOptions"
+            :loading="isFetchingStudents"
             :disabled="isEdit"
             :placeholder="t('schoolPlacement.placements.form.studentPlaceholder')"
             @update:model-value="onStudentPick"
@@ -298,7 +299,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
             :model-value="values.school_supervisor_id || null"
             :options="supervisorOptions"
             :selected-label="supervisorLabel"
-            :loading="isFetchingOptions"
+            :loading="isFetchingSupervisors"
             :placeholder="t('schoolPlacement.placements.form.supervisorPlaceholder')"
             @update:model-value="onSupervisorPick"
           />
@@ -344,7 +345,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
             :model-value="values.company_id || null"
             :options="companyOptions"
             :selected-label="companyLabel"
-            :loading="isFetchingOptions"
+            :loading="isFetchingCompanies"
             :placeholder="t('schoolPlacement.placements.form.companyPlaceholder')"
             @update:model-value="onCompanyChange"
           />

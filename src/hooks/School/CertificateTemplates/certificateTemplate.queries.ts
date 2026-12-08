@@ -19,6 +19,18 @@ export const useCertificateTemplatesQuery = (filters: Ref<CertificateTemplateFil
   });
 };
 
+export const useCertificateTemplateOptionsQuery = (enabled?: Ref<boolean>) => {
+  return useQuery({
+    queryKey: ['school-certificate-templates', 'options'],
+    queryFn: () => CertificateTemplateService.getTemplateOptions(),
+    enabled: () => (enabled ? enabled.value : true),
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
+
 export const useCertificateTemplateDetailQuery = (id: Ref<number | null>) => {
   return useQuery({
     queryKey: ['school-certificate-templates', 'detail', id],

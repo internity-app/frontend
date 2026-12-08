@@ -461,6 +461,12 @@ const router = createRouter({
           meta: { permission: 'school-assessments:create', roleType: ['School'] }
         },
         {
+          path: 'school/assessments/:id(\\d+)',
+          name: 'school.assessments.detail',
+          component: () => import('@/views/Dashboard/School/Assessments/DetailView.vue'),
+          meta: { permission: 'school-assessments:read', roleType: ['School'] }
+        },
+        {
           path: 'school/assessments/:id/edit',
           name: 'school.assessments.edit',
           component: () => import('@/views/Dashboard/School/Assessments/EditView.vue'),

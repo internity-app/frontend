@@ -15,6 +15,7 @@ export interface CompanyInvitation {
   school_name?: string | null;
   email: string;
   status: CompanyInvitationStatus;
+  partnership_status?: string | null;
   sent_at: string | null;
   accepted_at: string | null;
   expires_at: string | null;

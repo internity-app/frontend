@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useSchoolGuidanceEntriesQuery } from '@/hooks/School/GuidanceEntries/guidanceEntry.queries';
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import BulkSignDialog from './_components/BulkSignDialog.vue';
+import SignEntryDialog from './_components/SignEntryDialog.vue';
 import { BookOpenCheck, Eye, PenLine } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { SchoolGuidanceEntryFilters } from '@/types/School/GuidanceEntries/guidanceEntry';
@@ -76,7 +77,7 @@ const entries = computed(() => data.value?.data?.data ?? []);
 
 const selection = useBulkSelection();
 const { selectedIds } = selection;
-const isSignable = (entry: GuidanceEntry) => !entry.is_signed && !entry.journal?.is_signed;
+const isSignable = (entry: GuidanceEntry) => entry.can_sign ?? (!entry.is_signed && !entry.journal?.is_signed);
 const selectableIds = computed(() => entries.value.filter(isSignable).map((entry) => entry.id));
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
@@ -107,6 +108,13 @@ const handleResetFilters = () => {
 };
 
 const showBulkDialog = ref(false);
+const showSignDialog = ref(false);
+const signEntryId = ref<number | null>(null);
+
+const openSignDialog = (id: number) => {
+  signEntryId.value = id;
+  showSignDialog.value = true;
+};
 
 const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
 </script>
@@ -241,6 +249,16 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
                     >
                       <Eye class="w-4 h-4 text-slate-600" />
                     </Button>
+                    <Button
+                      v-if="canApprove && isSignable(row)"
+                      variant="outline"
+                      size="icon"
+                      :title="t('guidanceJournal.sign.submit')"
+                      :aria-label="t('guidanceJournal.sign.submit')"
+                      @click="openSignDialog(row.id)"
+                    >
+                      <PenLine class="w-4 h-4 text-teal-internity" />
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>
@@ -268,6 +286,12 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
       v-model:open="showBulkDialog"
       :entry-ids="selectedIds"
       @signed="handleSigned"
+    />
+
+    <SignEntryDialog
+      v-if="canApprove"
+      v-model:open="showSignDialog"
+      :entry-id="signEntryId"
     />
 
     <BulkResultDialog

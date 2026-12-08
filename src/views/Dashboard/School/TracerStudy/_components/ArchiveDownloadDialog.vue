@@ -12,8 +12,7 @@ import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
 import { Archive, Loader2, X } from '@lucide/vue';
-import type { FilterOptions } from '@/types/School/Placements/placement';
-import type { AlumniArchiveExportPayload } from '@/types/School/TracerStudy/tracerStudy';
+import type { AlumniArchiveExportPayload, TracerStudyFilterOptions } from '@/types/School/TracerStudy/tracerStudy';
 
 interface MajorOption {
   id: number;
@@ -24,7 +23,7 @@ const { t } = useI18n();
 
 const props = defineProps<{
   open: boolean;
-  filterOptions?: FilterOptions;
+  filterOptions?: Pick<TracerStudyFilterOptions, 'academic_years' | 'internship_periods'>;
   majors: MajorOption[];
 }>();
 
@@ -115,7 +114,7 @@ watch(() => props.open, (isOpen) => {
         />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Select v-if="authStore.hasPermission('classes:read')" :model-value="toModel(values.major_id)" @update:model-value="onMajorChange">
+          <Select v-if="majors.length" :model-value="toModel(values.major_id)" @update:model-value="onMajorChange">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPeople.tracerStudy.archive.major')" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPeople.tracerStudy.archive.allMajors') }}</SelectItem>

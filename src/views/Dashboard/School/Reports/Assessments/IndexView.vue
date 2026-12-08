@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
-import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatScore, getPlacementStatusLabel } from '@/lib/display';
@@ -19,22 +18,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import StudentOptionSelect from '@/components/ui/async-select/StudentOptionSelect.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { PLACEMENT_STATUS_OPTIONS } from '@/types/School/Placements/placement';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import {
   useAssessmentReportQuery,
-  useAssessmentPredicateOptionsQuery,
+  useAssessmentReportFilterOptionsQuery,
 } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportAssessmentReportMutation, useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { ClipboardCheck, Download, Eye } from '@lucide/vue';
 import type { ReportExportFormat } from '@/types/api';
 import { useAuthStore } from '@/lib/stores/auth';
-import type { MajorFilters } from '@/types/School/Majors/major';
 import {
   ASSESSMENT_EVALUATION_VARIANTS,
   EVALUATION_STATUS_OPTIONS,
@@ -42,6 +37,7 @@ import {
 } from '@/types/School/Reports/Assessments/assessmentReport';
 import type {
   AssessmentReportFilters,
+  AssessmentReportFilterOptionsParams,
   AssessmentExportParams,
   AssessmentReportItem,
   AssessmentEvaluationStatus,
@@ -54,7 +50,6 @@ const router = useRouter();
 
 const canRead = computed(() => authStore.hasPermission('school-assessments:read'));
 const canExport = computed(() => authStore.hasPermission('school-assessments:export'));
-const canReadGradeRules = computed(() => authStore.hasPermission('grade-rules:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
@@ -73,36 +68,7 @@ const filters = ref<AssessmentReportFilters>({
   sort_by: 'latest',
 });
 const academicYearId = ref<number | undefined>(undefined);
-const minScoreInput = ref('');
-const maxScoreInput = ref('');
-
-const parseScore = (value: string): number | undefined => {
-  if (value.trim() === '') return undefined;
-  const num = Number(value);
-  return Number.isFinite(num) ? num : undefined;
-};
-
-const debouncedMinScore = useDebounce(minScoreInput, 400);
-const debouncedMaxScore = useDebounce(maxScoreInput, 400);
 const debouncedPredicate = useDebounce(computed(() => filters.value.predicate ?? ''), 400);
-const minScore = computed(() => parseScore(debouncedMinScore.value));
-const maxScore = computed(() => parseScore(debouncedMaxScore.value));
-
-const scoreError = computed(() => {
-  const min = minScore.value;
-  const max = maxScore.value;
-  if ((min !== undefined && (min < 0 || min > 100)) || (max !== undefined && (max < 0 || max > 100))) {
-    return t('schoolReports.reports.assessments.scoreRange');
-  }
-  if (min !== undefined && max !== undefined && min > max) {
-    return t('schoolReports.reports.assessments.scoreMinMax');
-  }
-  return null;
-});
-
-watch(scoreError, (message) => {
-  if (message) toast.error(message);
-});
 
 const activeFilters = computed<AssessmentExportParams>(() => {
   const f: AssessmentExportParams = {};
@@ -119,10 +85,6 @@ const activeFilters = computed<AssessmentExportParams>(() => {
   if (v.evaluation_status) f.evaluation_status = v.evaluation_status;
   if (debouncedPredicate.value.trim()) f.predicate = debouncedPredicate.value.trim();
   if (v.sort_by) f.sort_by = v.sort_by;
-  if (!scoreError.value) {
-    if (minScore.value !== undefined) f.min_score = minScore.value;
-    if (maxScore.value !== undefined) f.max_score = maxScore.value;
-  }
   return f;
 });
 
@@ -138,23 +100,18 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
   };
 });
 
+const optionParams = computed<AssessmentReportFilterOptionsParams>(() => ({
+  ...(filters.value.major_id ? { major_id: filters.value.major_id } : {}),
+}));
+
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
 const items = computed<AssessmentReportItem[]>(() => data.value?.data?.data ?? []);
-const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
-const classSearch = ref('');
-const classQueryParams = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (filters.value.major_id) f.major_id = filters.value.major_id;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classQueryParams) : { data: ref(undefined), isFetching: ref(false) };
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const { data: gradeRulesData } = canReadGradeRules.value ? useAssessmentPredicateOptionsQuery() : { data: ref(undefined) };
+const { data: reportOptions } = canRead.value ? useAssessmentReportFilterOptionsQuery(optionParams) : { data: ref(undefined) };
+const academicYears = computed(() => reportOptions.value?.data?.academic_years ?? []);
+const periods = computed(() => reportOptions.value?.data?.internship_periods ?? []);
+const majors = computed(() => reportOptions.value?.data?.majors ?? []);
+const classes = computed(() => reportOptions.value?.data?.classes ?? []);
+const predicateOptions = computed(() => reportOptions.value?.data?.predicates ?? []);
 const companyIdRef = computed(() => filters.value.company_id ?? 0);
 const { data: companyDetail, isFetching: isFetchingBranches } = authStore.hasPermission('companies:read')
   ? useCompanyDetailQuery(companyIdRef)
@@ -177,18 +134,15 @@ const handleExport = (format: ReportExportFormat) => {
   exportReport({ ...activeFilters.value, format });
 };
 
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
-
-const predicateOptions = computed(() => {
-  const rules = gradeRulesData.value?.data || [];
-  return Array.from(new Set(rules.map((r) => r.predicate)));
-});
+const handleMajorChange = (value: unknown) => {
+  filters.value.major_id = value === 'all' ? undefined : Number(value);
+  filters.value.class_id = undefined;
+  resetPage();
+};
 
 const hasActiveFilters = computed(
   () =>
     Object.keys(activeFilters.value).some((k) => k !== 'sort_by' && k !== 'internship_period_id') ||
-    minScoreInput.value !== '' ||
-    maxScoreInput.value !== '' ||
     filters.value.sort_by !== 'latest',
 );
 
@@ -208,8 +162,6 @@ const handleResetFilters = () => {
     sort_by: 'latest',
   };
   academicYearId.value = undefined;
-  minScoreInput.value = '';
-  maxScoreInput.value = '';
   resetPage();
 };
 
@@ -234,7 +186,7 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
       :icon="ClipboardCheck"
     >
       <template #action>
-        <ExportFormatMenu v-if="canExport" :label="t('schoolReports.shared.export')" :loading="isExporting" :disabled="!!scoreError" @select="handleExport" />
+        <ExportFormatMenu v-if="canExport" :label="t('schoolReports.shared.export')" :loading="isExporting" @select="handleExport" />
       </template>
     </PageHeader>
 
@@ -242,8 +194,8 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <AcademicPeriodFilter
-            :academic-years="filterOptions?.data?.academic_years || []"
-            :periods="filterOptions?.data?.internship_periods || []"
+            :academic-years="academicYears"
+            :periods="periods"
             v-model:academic-year-id="academicYearId"
             v-model:period-id="filters.internship_period_id"
             @update:period-id="resetPage"
@@ -257,27 +209,33 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
 
           <StudentOptionSelect v-model="filters.student_id" :placeholder="t('schoolReports.shared.student')" @update:model-value="resetPage" />
 
-          <AsyncSelect
-            v-if="canReadClasses"
-            v-model:search="majorSearch"
-            :model-value="filters.major_id ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolReports.shared.major')"
-            clearable
-            @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); filters.class_id = undefined; resetPage(); }"
-          />
+          <Select
+            v-if="majors.length"
+            :model-value="filters.major_id ? String(filters.major_id) : 'all'"
+            @update:model-value="handleMajorChange"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolReports.shared.major')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
+              <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <AsyncSelect
-            v-if="canReadClasses"
-            v-model:search="classSearch"
-            :model-value="filters.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
-            :placeholder="t('schoolReports.shared.class')"
-            clearable
-            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
-          />
+          <Select
+            v-if="classes.length"
+            :model-value="filters.class_id ? String(filters.class_id) : 'all'"
+            @update:model-value="(v) => { filters.class_id = v === 'all' ? undefined : Number(v); resetPage(); }"
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolReports.shared.class')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
+              <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
+            </SelectContent>
+          </Select>
 
           <PlacementOptionSelect
             v-model="filters.school_supervisor_id"
@@ -308,9 +266,9 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
             :model-value="filters.status ?? 'all'"
             @update:model-value="(v) => { filters.status = v === 'all' ? undefined : (v as PlacementStatus); resetPage(); }"
           >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.placements.index.statusPlaceholder')" /></SelectTrigger>
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.placementStatus')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">{{ t('schoolPlacement.placements.index.allStatuses') }}</SelectItem>
+              <SelectItem value="all">{{ t('schoolReports.reports.assessments.allPlacementStatus') }}</SelectItem>
               <SelectItem v-for="st in PLACEMENT_STATUS_OPTIONS" :key="st" :value="st">{{ getPlacementStatusLabel(st) }}</SelectItem>
             </SelectContent>
           </Select>
@@ -328,26 +286,8 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
             </SelectContent>
           </Select>
 
-          <Input
-            v-model="minScoreInput"
-            type="number"
-            min="0"
-            max="100"
-            :placeholder="t('schoolReports.reports.assessments.minScore')"
-            @update:model-value="resetPage"
-          />
-
-          <Input
-            v-model="maxScoreInput"
-            type="number"
-            min="0"
-            max="100"
-            :placeholder="t('schoolReports.reports.assessments.maxScore')"
-            @update:model-value="resetPage"
-          />
-
           <Select
-            v-if="canReadGradeRules"
+            v-if="predicateOptions.length > 0"
             :model-value="filters.predicate ?? 'all'"
             @update:model-value="(v) => { filters.predicate = v === 'all' ? undefined : String(v); resetPage(); }"
           >
@@ -481,6 +421,5 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
         @update:per-page="handlePerPageChange"
       />
     </div>
-
   </div>
 </template>

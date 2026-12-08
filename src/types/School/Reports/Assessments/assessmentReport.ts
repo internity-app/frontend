@@ -52,8 +52,6 @@ export interface AssessmentReportFilters {
   student_id?: number;
   status?: PlacementStatus;
   evaluation_status?: AssessmentEvaluationStatus;
-  min_score?: number;
-  max_score?: number;
   predicate?: string;
   sort_by?: AssessmentReportSortBy;
 }
@@ -83,4 +81,24 @@ export interface AssessmentReportItem {
   status: PlacementStatus | null;
   evaluation_status: AssessmentEvaluationStatus | null;
   assessments: PlacementAssessment[];
+}
+
+export interface AssessmentReportFilterOptions {
+  academic_years: Array<{ id: number; name: string; is_active: boolean }>;
+  internship_periods: Array<{
+    id: number;
+    academic_year_id: number;
+    name: string;
+    start_date: string;
+    end_date: string;
+    is_active: boolean;
+  }>;
+  majors: Array<{ id: number; code: string | null; name: string }>;
+  classes: Array<{ id: number; major_id: number; name: string; level: string | number | null }>;
+  predicates: string[];
+}
+
+export interface AssessmentReportFilterOptionsParams {
+  academic_year_id?: number;
+  major_id?: number;
 }

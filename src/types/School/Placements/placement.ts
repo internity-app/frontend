@@ -60,6 +60,7 @@ export interface PlacementFilters {
   internship_period_id?: number;
   company_id?: number;
   school_supervisor_id?: number;
+  assigned_to_me?: boolean;
   major_id?: number;
   class_id?: number;
   student_id?: number;
@@ -118,6 +119,10 @@ export interface FormOptionsParams {
   student_search?: string;
   company_search?: string;
   supervisor_search?: string;
+  has_active_placement?: boolean;
+  internship_period_id?: number;
+  major_id?: number;
+  only?: 'base' | 'students' | 'companies' | 'supervisors';
   limit?: number;
 }
 

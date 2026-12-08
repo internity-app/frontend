@@ -1,8 +1,15 @@
+import type { BadgeVariants } from '@/components/ui/badge';
 import type { Major } from '../Majors/major';
 
 export type AnnouncementType = 'vacancy' | 'announcement';
 export type AnnouncementTargetType = 'all_school' | 'specific_majors';
 export type AnnouncementStatus = 'published' | 'scheduled' | 'expired';
+
+export const ANNOUNCEMENT_STATUS_VARIANTS: Record<AnnouncementStatus, BadgeVariants['variant']> = {
+  published: 'success',
+  scheduled: 'warning',
+  expired: 'destructive',
+};
 
 export interface Attachment {
   id: number;

@@ -15,6 +15,7 @@ const { t } = useI18n();
 
 defineProps<{
   modelValue?: QuestionKind;
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -35,14 +36,18 @@ const onChange = (value: unknown) => {
 <template>
   <RadioGroup
     :model-value="modelValue"
+    :disabled="disabled"
     class="grid grid-cols-1 sm:grid-cols-3 gap-3"
     @update:model-value="onChange"
   >
     <label
       v-for="type in TYPES"
       :key="type.value"
-      class="flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-colors"
-      :class="modelValue === type.value ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
+      class="flex items-start gap-3 rounded-md border p-3 transition-colors"
+      :class="[
+        disabled ? 'cursor-not-allowed opacity-75' : 'cursor-pointer',
+        modelValue === type.value ? 'border-teal-internity bg-teal-50' : (disabled ? 'border-slate-200 bg-white' : 'border-slate-200 bg-white hover:bg-slate-50'),
+      ]"
     >
       <RadioGroupItem :value="type.value" class="mt-1" />
       <div class="flex flex-col gap-0.5">

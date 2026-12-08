@@ -4,7 +4,6 @@
       "title": "MoUs with Schools",
       "subtitle": "Cooperation agreements that schools have approved, including those that have ended.",
       "schoolPlaceholder": "All schools",
-      "allSchools": "All schools",
       "view": "View details"
     },
     "periodRange": "{start} - {end}",

@@ -4,6 +4,7 @@ import type { ApiResponse, ApiPaginationResponse, DownloadedFile } from '@/types
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
 import type {
   TracerStudy,
+  TracerStudyFilterOptions,
   TracerStudyFilters,
   TracerStudySummary,
   TracerStudySummaryFilters,
@@ -11,6 +12,11 @@ import type {
 } from '@/types/School/TracerStudy/tracerStudy';
 
 export const TracerStudyService = {
+  getFilterOptions: async () => {
+    const response = await api.get<ApiResponse<TracerStudyFilterOptions>>('v1/school/tracer-study/filter-options');
+    return response.data;
+  },
+
   getTracerStudies: async (params?: TracerStudyFilters) => {
     const response = await api.get<ApiResponse<ApiPaginationResponse<TracerStudy>>>('v1/school/tracer-study', { params });
     return response.data;

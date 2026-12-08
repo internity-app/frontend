@@ -15,14 +15,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useAssessmentReportQuery } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
-import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import type { MajorFilters } from '@/types/School/Majors/major';
+import {
+  useAssessmentReportQuery,
+  useAssessmentReportFilterOptionsQuery,
+} from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useGenerateCertificateMutation, useBulkGenerateCertificatesMutation } from '@/hooks/School/Certificates/certificate.mutations';
-import { useCertificateTemplatesQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
+import { useCertificateTemplateOptionsQuery } from '@/hooks/School/CertificateTemplates/certificateTemplate.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
@@ -30,7 +28,11 @@ import { formatScore, getPlacementStatusLabel, getScoreVariant } from '@/lib/dis
 import { Award, FilePlus2, Loader2 } from '@lucide/vue';
 import type { BulkResult } from '@/types/api';
 import type { PlacementStatus } from '@/types/School/Placements/placement';
-import type { AssessmentReportFilters, AssessmentReportItem } from '@/types/School/Reports/Assessments/assessmentReport';
+import type {
+  AssessmentReportFilters,
+  AssessmentReportFilterOptionsParams,
+  AssessmentReportItem,
+} from '@/types/School/Reports/Assessments/assessmentReport';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -64,41 +66,32 @@ const queryFilters = computed<AssessmentReportFilters>(() => {
   return f;
 });
 
-const { data: filterOptions } = authStore.hasPermission('placements:read') ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
+const optionParams = computed<AssessmentReportFilterOptionsParams>(() => ({
+  ...(majorId.value ? { major_id: majorId.value } : {}),
+}));
 
-const canReadClasses = authStore.hasPermission('classes:read');
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (majorId.value) f.major_id = majorId.value;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+const { data: reportOptions } = useAssessmentReportFilterOptionsQuery(optionParams);
+const academicYears = computed(() => reportOptions.value?.data?.academic_years ?? []);
+const periods = computed(() => reportOptions.value?.data?.internship_periods ?? []);
+const majors = computed(() => reportOptions.value?.data?.majors ?? []);
+const classes = computed(() => reportOptions.value?.data?.classes ?? []);
 
-const handleMajorChange = (value: string | number | null) => {
-  majorId.value = value === null ? null : Number(value);
+const handleMajorChange = (value: unknown) => {
+  majorId.value = value === 'all' ? null : Number(value);
   classId.value = null;
   resetPage();
 };
 
-const handleClassChange = (value: string | number | null) => {
-  classId.value = value === null ? null : Number(value);
+const handleClassChange = (value: unknown) => {
+  classId.value = value === 'all' ? null : Number(value);
   resetPage();
 };
 
 const { data, isLoading } = useAssessmentReportQuery(queryFilters);
 
-const canReadTemplates = authStore.hasPermission('certificate-templates:read');
-const { data: templatesData } = canReadTemplates
-  ? useCertificateTemplatesQuery(computed(() => ({ per_page: 100 })))
-  : { data: ref(undefined) };
-const templates = computed(() => templatesData.value?.data?.data ?? []);
+const canReadTemplates = computed(() => authStore.hasPermission('certificate-templates:read'));
+const { data: templatesData } = useCertificateTemplateOptionsQuery(canReadTemplates);
+const templates = computed(() => templatesData.value?.data ?? []);
 
 const lacksActiveTemplate = computed(() => templatesData.value !== undefined
   && templateChoice.value === USE_ACTIVE_TEMPLATE
@@ -230,33 +223,39 @@ const onSubmit = () => {
             </SelectContent>
           </Select>
           <AcademicPeriodFilter
-            v-if="filterOptions"
-            :academic-years="filterOptions?.data?.academic_years || []"
-            :periods="filterOptions?.data?.internship_periods || []"
+            v-if="academicYears.length || periods.length"
+            :academic-years="academicYears"
+            :periods="periods"
             v-model:academic-year-id="academicYearId"
             v-model:period-id="periodId"
             @update:period-id="resetPage"
           />
-          <AsyncSelect
-            v-if="canReadClasses"
-            v-model:search="majorSearch"
-            :model-value="majorId"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
-            :placeholder="t('schoolPeople.shared.major')"
-            clearable
+          <Select
+            v-if="majors.length"
+            :model-value="majorId ? String(majorId) : 'all'"
             @update:model-value="handleMajorChange"
-          />
-          <AsyncSelect
-            v-if="canReadClasses"
-            v-model:search="classSearch"
-            :model-value="classId"
-            :options="classOptions"
-            :loading="isFetchingClasses"
-            :placeholder="t('schoolPeople.shared.class')"
-            clearable
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPeople.shared.major')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.shared.allMajors') }}</SelectItem>
+              <SelectItem v-for="mj in majors" :key="mj.id" :value="String(mj.id)">{{ mj.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            v-if="classes.length"
+            :model-value="classId ? String(classId) : 'all'"
             @update:model-value="handleClassChange"
-          />
+          >
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPeople.shared.class')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolReports.shared.allClasses') }}</SelectItem>
+              <SelectItem v-for="cl in classes" :key="cl.id" :value="String(cl.id)">{{ cl.name }}</SelectItem>
+            </SelectContent>
+          </Select>
         </FilterContainer>
       </div>
 

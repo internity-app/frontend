@@ -50,7 +50,8 @@ const canUpdate = computed(() => authStore.hasPermission('daily-reports:update')
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
-const canExport = computed(() => authStore.hasPermission('daily-reports:read'));
+const canDownloadZip = computed(() => authStore.hasPermission('daily-reports:read'));
+const canExportReport = computed(() => !isStudent.value && authStore.hasPermission('daily-reports:read'));
 const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('daily-reports:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -85,6 +86,7 @@ const exportFilters = computed<DailyReportExportFilters>(() => {
   const f: DailyReportExportFilters = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (periodId.value) f.internship_period_id = periodId.value;
+  if (placementId.value) f.internship_placement_id = placementId.value;
   if (status.value) f.report_status = status.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
@@ -208,12 +210,12 @@ const canModify = (report: DailyReport) =>
           <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
             <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
           </Button>
-          <Button v-if="canExport" variant="gradientTeal" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
+          <Button v-if="canDownloadZip" variant="gradientTeal" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
             <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
             <FolderArchive v-else class="w-4 h-4" />
             {{ t('studentJournal.dailyReports.index.downloadZip') }}
           </Button>
-          <ExportFormatMenu v-if="canExport" :label="t('studentJournal.dailyReports.index.export')" :loading="isExporting" @select="handleExport" />
+          <ExportFormatMenu v-if="canExportReport" :label="t('studentJournal.dailyReports.index.export')" :loading="isExporting" @select="handleExport" />
           <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
             <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
             <FileDown v-else class="w-4 h-4" />

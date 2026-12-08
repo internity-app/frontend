@@ -23,6 +23,8 @@ export interface FeedbackSubmittedAnswer {
 export interface FeedbackSubmittedResponse {
   id: number;
   internship_placement_id: number | null;
+  submitted_at?: string | null;
+  can_edit?: boolean;
   answers: FeedbackSubmittedAnswer[];
 }
 
@@ -33,6 +35,7 @@ export interface Feedback {
   title: string;
   target_role: FeedbackTargetRole;
   is_active: boolean;
+  responses_count?: number;
   is_submitted: boolean;
   submitted_response: FeedbackSubmittedResponse | null;
   questions: FeedbackQuestion[];

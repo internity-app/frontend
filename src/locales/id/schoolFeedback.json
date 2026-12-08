@@ -69,6 +69,7 @@
       "statusLabel": "Status",
       "statusPlaceholder": "Pilih status",
       "statusHint": "Hanya survei aktif yang dapat diisi oleh responden.",
+      "lockedByResponses": "Periode, target responden, dan daftar pertanyaan terkunci karena survei ini sudah memiliki jawaban masuk.",
       "questionsTitle": "Daftar Pertanyaan",
       "addQuestion": "Tambah Pertanyaan",
       "questionNumber": "Pertanyaan {number}",

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import { useCompanyProposalsQuery } from '@/hooks/Company/Proposals/proposal.queries';
+import { useCompanyProposalFilterOptionsQuery, useCompanyProposalsQuery } from '@/hooks/Company/Proposals/proposal.queries';
 import { PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import { FileText, Eye } from '@lucide/vue';
 import type { ProposalStatus, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
@@ -38,15 +38,8 @@ const queryFilters = computed<CompanyProposalFilters>(() => {
 const { data, isLoading } = useCompanyProposalsQuery(queryFilters);
 const items = computed<CompanyProposal[]>(() => data.value?.data?.data ?? []);
 
-const periodOptionFilters = ref<CompanyProposalFilters>({ per_page: 100 });
-const { data: periodSource } = useCompanyProposalsQuery(periodOptionFilters);
-const periodOptions = computed(() => {
-  const unique = new Map<number, string>();
-  (periodSource.value?.data?.data ?? []).forEach((proposal) => {
-    if (proposal.internship_period) unique.set(proposal.internship_period.id, proposal.internship_period.name);
-  });
-  return Array.from(unique, ([id, name]) => ({ id, name }));
-});
+const { data: filterOptionsData } = useCompanyProposalFilterOptionsQuery();
+const periodOptions = computed(() => filterOptionsData.value?.data?.internship_periods ?? []);
 
 const hasActiveFilters = computed(() => periodId.value !== null || status.value !== null);
 

@@ -43,3 +43,16 @@ export const useRolePermissionsQuery = (id: Ref<number | string | null> | number
     }
   });
 };
+
+export const usePlatformSchoolsQuery = (search?: Ref<string>, enabled?: Ref<boolean>) => {
+  return useQuery({
+    queryKey: ['platform-schools', 'options', search ?? ''],
+    queryFn: () => RoleService.getPlatformSchools(search?.value),
+    enabled: () => (enabled ? enabled.value : true),
+    placeholderData: (previousData) => previousData,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

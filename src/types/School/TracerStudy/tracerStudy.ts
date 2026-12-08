@@ -85,4 +85,18 @@ export interface AlumniArchiveExportPayload {
   class_id?: number;
 }
 
+export interface TracerStudyFilterOptions {
+  tracer_years: number[];
+  academic_years: Array<{ id: number; name: string; is_active: boolean }>;
+  internship_periods: Array<{
+    id: number;
+    academic_year_id: number;
+    name: string;
+    start_date: string;
+    end_date: string;
+    is_active: boolean;
+  }>;
+  majors: Array<{ id: number; code: string | null; name: string }>;
+}
+
 export type { DownloadedFile } from '@/types/api';

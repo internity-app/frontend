@@ -31,6 +31,7 @@ export interface PlacementAssessment {
   school_score: number | null;
   company_score: number | null;
   total_score: number | null;
+  is_locked: boolean;
   created_at: string;
   updated_at: string;
 }

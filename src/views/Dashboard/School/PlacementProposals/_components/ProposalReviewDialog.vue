@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { toast } from '@/lib/toast';
+import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -13,6 +15,8 @@ import { useReceiveProposalMutation, useRejectProposalMutation } from '@/hooks/S
 import { Check, Loader2, X } from '@lucide/vue';
 
 type ReviewDecision = 'receive' | 'reject';
+
+const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
   open: boolean;
@@ -40,10 +44,29 @@ const { handleSubmit, resetForm, values } = useZodForm<{ decision: ReviewDecisio
   initialValues: { decision: 'receive', proposal_number: '', reason: '' },
 });
 
+const letterFile = ref<File | null>(null);
+
 watch(() => props.open, (isOpen) => {
   if (!isOpen) return;
   resetForm({ values: { decision: 'receive', proposal_number: props.currentNumber ?? '', reason: '' } });
+  letterFile.value = null;
 });
+
+const onLetterPicked = (file: File | null) => {
+  if (!file) {
+    letterFile.value = null;
+    return;
+  }
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
+    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
+    return;
+  }
+  if (file.size > MAX_LETTER_SIZE) {
+    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
+    return;
+  }
+  letterFile.value = file;
+};
 
 const { mutate: receiveProposal, isPending: isReceiving } = useReceiveProposalMutation();
 const { mutate: rejectProposal, isPending: isRejecting } = useRejectProposalMutation();
@@ -52,9 +75,10 @@ const isBusy = computed(() => isReceiving.value || isRejecting.value);
 const close = () => emit('update:open', false);
 
 const onSubmit = handleSubmit((formValues) => {
-  if (!props.proposalId) return;
+  const id = props.proposalId;
+  if (!id) return;
   if (formValues.decision === 'receive') {
-    receiveProposal({ id: props.proposalId, proposalNumber: formValues.proposal_number.trim() || null }, { onSuccess: close });
+    receiveProposal({ id, proposalNumber: formValues.proposal_number.trim() || null, letterFile: letterFile.value }, { onSuccess: close });
   } else {
     rejectProposal({ id: props.proposalId, reason: formValues.reason.trim() }, { onSuccess: close });
   }
@@ -94,6 +118,17 @@ const onSubmit = handleSubmit((formValues) => {
           <Label>{{ t('schoolPlacement.proposals.form.number') }}</Label>
           <Input v-model="values.proposal_number" :placeholder="t('schoolPlacement.proposals.form.numberPlaceholder')" />
           <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.form.numberHint') }}</p>
+        </div>
+
+        <div v-if="values.decision === 'receive'" class="space-y-2">
+          <Label>{{ t('schoolPlacement.proposals.form.letter') }}</Label>
+          <FileAttachmentPicker
+            :model-value="letterFile ? [letterFile] : []"
+            accept=".pdf,.jpg,.jpeg,.png"
+            :hint="t('schoolPlacement.proposals.review.letterHint')"
+            :max-files="1"
+            @update:model-value="(files) => onLetterPicked(files[0] ?? null)"
+          />
         </div>
 
         <div v-if="values.decision === 'reject'" class="space-y-2">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, shallowRef, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
@@ -9,7 +9,7 @@ import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
@@ -39,11 +39,17 @@ const { data, isLoading } = useCompanyMousQuery(queryFilters);
 const items = computed<CompanyMou[]>(() => data.value?.data?.data ?? []);
 
 const canReadPartnerships = computed(() => authStore.hasPermission('partnerships:read'));
-const schoolOptionFilters = ref<PartnershipFilters>({ per_page: 100 });
-const { data: partnershipsData } = usePartnershipsQuery(schoolOptionFilters, canReadPartnerships);
-const schools = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => p.school));
+const schoolDropdownOpened = shallowRef(false);
+const schoolSearch = ref('');
+const schoolOptionFilters = computed<PartnershipFilters>(() => ({
+  per_page: 20,
+  search: schoolSearch.value || undefined,
+}));
+const shouldLoadSchools = computed(() => canReadPartnerships.value && schoolDropdownOpened.value);
+const { data: partnershipsData, isFetching: isFetchingSchools } = usePartnershipsQuery(schoolOptionFilters, shouldLoadSchools);
+const schoolOptions = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => ({ value: p.school.id, label: p.school.name })));
 
-const schoolName = (mou: CompanyMou) => mou.school?.name ?? schools.value.find((school) => school.id === mou.school_id)?.name ?? '-';
+const schoolName = (mou: CompanyMou) => mou.school?.name ?? '-';
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
 
 const hasActiveFilters = computed(() => schoolId.value !== null);
@@ -65,18 +71,16 @@ const handleResetFilters = () => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div v-if="canReadPartnerships" class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <Select
-            :model-value="schoolId ? String(schoolId) : 'all'"
-            @update:model-value="(v) => schoolId = v === 'all' ? null : Number(v)"
-          >
-            <SelectTrigger>
-              <SelectValue :placeholder="t('companyPortal.mous.index.schoolPlaceholder')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('companyPortal.mous.index.allSchools') }}</SelectItem>
-              <SelectItem v-for="school in schools" :key="school.id" :value="String(school.id)">{{ school.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="schoolSearch"
+            :model-value="schoolId"
+            :options="schoolOptions"
+            :loading="isFetchingSchools"
+            :placeholder="t('companyPortal.mous.index.schoolPlaceholder')"
+            clearable
+            @open="schoolDropdownOpened = true"
+            @update:model-value="(v) => schoolId = v === null ? null : Number(v)"
+          />
         </FilterContainer>
       </div>
 

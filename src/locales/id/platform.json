@@ -26,6 +26,7 @@
       "nonBlocking": "Tidak Memblokir",
       "active": "Aktif",
       "inactive": "Nonaktif",
+      "expired": "Berakhir",
       "activate": "Aktifkan",
       "deactivate": "Nonaktifkan",
       "confirmDelete": "Yakin ingin menghapus pengumuman ini?",

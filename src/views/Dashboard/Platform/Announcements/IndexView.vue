@@ -41,15 +41,15 @@ const canUpdate = computed(() => authStore.hasPermission('platform-announcements
 const canDelete = computed(() => authStore.hasPermission('platform-announcements:delete'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
-const filters = ref<{ type?: string; severity?: string; is_active?: string; is_blocking?: string }>({
-  type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all'
+const filters = ref<{ type?: string; severity?: string; status?: string; is_blocking?: string }>({
+  type: 'all', severity: 'all', status: 'all', is_blocking: 'all'
 });
 
 const queryFilters = computed(() => {
   const f: Record<string, string | number> = { page: pageIndex.value, per_page: perPage.value };
   if (filters.value.type && filters.value.type !== 'all') f.type = filters.value.type;
   if (filters.value.severity && filters.value.severity !== 'all') f.severity = filters.value.severity;
-  if (filters.value.is_active && filters.value.is_active !== 'all') f.is_active = filters.value.is_active;
+  if (filters.value.status && filters.value.status !== 'all') f.status = filters.value.status;
   if (filters.value.is_blocking && filters.value.is_blocking !== 'all') f.is_blocking = filters.value.is_blocking;
   return f;
 });
@@ -97,14 +97,14 @@ const handleBulkDeactivate = () => {
 const hasActiveFilters = computed(() => {
   return (filters.value.type !== undefined && filters.value.type !== 'all') ||
          (filters.value.severity !== undefined && filters.value.severity !== 'all') ||
-         (filters.value.is_active !== undefined && filters.value.is_active !== 'all') ||
+         (filters.value.status !== undefined && filters.value.status !== 'all') ||
          (filters.value.is_blocking !== undefined && filters.value.is_blocking !== 'all');
 });
 
-watch(() => [filters.value.type, filters.value.severity, filters.value.is_active, filters.value.is_blocking], resetPage);
+watch(() => [filters.value.type, filters.value.severity, filters.value.status, filters.value.is_blocking], resetPage);
 
 const handleResetFilters = () => {
-  filters.value = { type: 'all', severity: 'all', is_active: 'all', is_blocking: 'all' };
+  filters.value = { type: 'all', severity: 'all', status: 'all', is_blocking: 'all' };
   resetPagination();
 };
 
@@ -173,14 +173,15 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
               <SelectItem value="critical">{{ t('platform.announcements.severity.critical') }}</SelectItem>
             </SelectContent>
           </Select>
-          <Select v-model="filters.is_active">
+          <Select v-model="filters.status">
             <SelectTrigger>
               <SelectValue :placeholder="t('platform.announcements.index.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('platform.announcements.index.allStatuses') }}</SelectItem>
-              <SelectItem value="1">{{ t('platform.announcements.index.active') }}</SelectItem>
-              <SelectItem value="0">{{ t('platform.announcements.index.inactive') }}</SelectItem>
+              <SelectItem value="active">{{ t('platform.announcements.index.active') }}</SelectItem>
+              <SelectItem value="inactive">{{ t('platform.announcements.index.inactive') }}</SelectItem>
+              <SelectItem value="expired">{{ t('platform.announcements.index.expired') }}</SelectItem>
             </SelectContent>
           </Select>
           <Select v-model="filters.is_blocking">
@@ -246,8 +247,8 @@ const severityLabel = (value: string) => (te(`platform.announcements.severity.${
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
-                    {{ row.is_active ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive') }}
+                  <Badge :variant="row.status === 'active' ? 'success' : 'outline'">
+                    {{ row.status === 'active' ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive') }}
                   </Badge>
                 </TableCell>
                 <TableCell>

@@ -43,6 +43,7 @@ export interface AttendanceReportFilters {
   internship_period_id?: number;
   student_id?: number;
   company_id?: number;
+  company_branch_id?: number;
   school_supervisor_id?: number;
   start_date?: string;
   end_date?: string;

@@ -18,6 +18,17 @@ export const useCompanyProposalsQuery = (filters: Ref<CompanyProposalFilters>) =
   });
 };
 
+export const useCompanyProposalFilterOptionsQuery = () => {
+  return useQuery({
+    queryKey: ['company-proposals', 'filter-options'],
+    queryFn: () => CompanyProposalService.getFilterOptions(),
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};
+
 export const useCompanyProposalDetailQuery = (id: Ref<number | null>) => {
   return useQuery({
     queryKey: ['company-proposals', 'detail', id],

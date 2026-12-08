@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, computed, toRef, watch } from 'vue';
+import { ref, shallowRef, computed, toRef, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
 import { usePagination } from '@/composables/Common/usePagination';
+import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/lib/stores/auth';
+import PageTabs from '@/components/shared/PageTabs.vue';
 import {
   DetailCallout,
   DetailHero,
@@ -54,8 +56,17 @@ const feedbackId = computed(() => Number(route.params.id));
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));
 const canExport = computed(() => authStore.hasPermission('feedbacks:export'));
 
+type FeedbackDetailTab = 'report' | 'responses';
+const activeTab = useTabQuery<FeedbackDetailTab>(() => ['report', 'responses']);
+const isReportTab = computed(() => activeTab.value === 'report');
+const isResponsesTab = computed(() => activeTab.value === 'responses');
+const tabs = computed(() => [
+  { key: 'report' as const, label: t('schoolFeedback.feedbacks.detail.reportTitle'), icon: ChartColumn },
+  { key: 'responses' as const, label: t('schoolFeedback.feedbacks.detail.responsesTitle'), icon: MessageSquareText },
+]);
+
 const { data: feedbackData, isLoading: isLoadingFeedback, isError: isFeedbackError } = useFeedbackDetailQuery(feedbackId);
-const { data: reportData, isLoading: isLoadingReport, isError: isReportError } = useFeedbackReportQuery(feedbackId);
+const { data: reportData, isLoading: isLoadingReport, isError: isReportError } = useFeedbackReportQuery(feedbackId, isReportTab);
 const feedback = computed(() => feedbackData.value?.data);
 const report = computed(() => reportData.value?.data);
 const essayItem = ref<FeedbackReportQuestion | null>(null);
@@ -84,8 +95,11 @@ const queryFilters = computed<FeedbackResponseFilters>(() => ({
   per_page: perPage.value,
 }));
 
-const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters);
+const { data: responsesData, isLoading: isLoadingResponses } = useFeedbackResponsesQuery(queryFilters, isResponsesTab);
 const responses = computed<FeedbackResponse[]>(() => responsesData.value?.data?.data ?? []);
+const totalResponsesCount = computed(() => report.value?.total_responses ?? feedback.value?.responses_count ?? responsesData.value?.data?.meta?.total);
+const classDropdownOpened = shallowRef(false);
+const majorDropdownOpened = shallowRef(false);
 const classSearch = ref('');
 const classFilters = computed<Record<string, string | number>>(() => {
   const f: Record<string, string | number> = { per_page: 20 };
@@ -93,11 +107,13 @@ const classFilters = computed<Record<string, string | number>>(() => {
   return f;
 });
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
+const shouldLoadClasses = computed(() => canReadClasses.value && isResponsesTab.value && classDropdownOpened.value);
+const { data: classesData, isFetching: isFetchingClasses } = useSchoolClassesQuery(classFilters, shouldLoadClasses);
 const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const majorSearch = ref('');
 const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
+const shouldLoadMajors = computed(() => canReadClasses.value && isResponsesTab.value && majorDropdownOpened.value);
+const { data: majorsData, isFetching: isFetchingMajors } = useSchoolMajorsListQuery(shouldLoadMajors, majorFilters);
 const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: `${m.code} - ${m.name}` })));
 const { mutate: exportResponses, isPending: isExporting } = useExportFeedbackResponsesMutation();
 
@@ -158,11 +174,16 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
         <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.periodLabel')" :value="feedback.internship_period?.name" :icon="CalendarRange" />
         <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.targetLabel')" :value="targetRoleLabel(feedback.target_role)" :icon="Users" />
         <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.questionCount')" :value="feedback.questions.length" :icon="ListChecks" />
-        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.totalResponses')" :value="report?.total_responses" :icon="MessageSquareText" />
+        <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.totalResponses')" :value="totalResponsesCount" :icon="MessageSquareText" />
       </template>
     </DetailHero>
 
+    <div class="rounded-2xl bg-white p-5 shadow-card">
+      <PageTabs v-model="activeTab" :tabs="tabs" variant="pill" />
+    </div>
+
     <DetailSection
+      v-if="isReportTab"
       :title="t('schoolFeedback.feedbacks.detail.reportTitle')"
       :description="t('schoolFeedback.feedbacks.detail.reportDescription')"
       :icon="ChartColumn"
@@ -234,6 +255,7 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
     </Dialog>
 
     <DetailSection
+      v-if="isResponsesTab"
       :title="t('schoolFeedback.feedbacks.detail.responsesTitle')"
       :description="t('schoolFeedback.feedbacks.detail.responsesDescription')"
       :icon="MessageSquareText"
@@ -255,6 +277,7 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
             :loading="isFetchingMajors"
             :placeholder="t('schoolFeedback.feedbacks.detail.majorPlaceholder')"
             clearable
+            @open="majorDropdownOpened = true"
             @update:model-value="(v) => { filters.major_id = v === null ? undefined : Number(v); resetPage(); }"
           />
 
@@ -266,6 +289,7 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
             :loading="isFetchingClasses"
             :placeholder="t('schoolFeedback.feedbacks.detail.classPlaceholder')"
             clearable
+            @open="classDropdownOpened = true"
             @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
           />
         </FilterContainer>

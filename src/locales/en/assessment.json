@@ -95,6 +95,19 @@
       "submit": "Save Corrections",
       "notFoundTitle": "Assessment not found",
       "notFoundDescription": "The assessment may no longer exist, or you do not have access."
+    },
+    "detail": {
+      "title": "Assessment Details",
+      "subtitle": "The major's scores, the company's scores, and this student's final score.",
+      "totalScore": "Final score",
+      "template": "Template",
+      "company": "Company",
+      "submittedAt": "Created",
+      "updatedAt": "Updated",
+      "scoresTitle": "Component Scores",
+      "scoresDescription": "The score for each component from the major and the company. Scores the major corrected are shown with their original value.",
+      "schoolNotes": "Major's notes",
+      "companyNotes": "Company's notes"
     }
   },
   "company": {

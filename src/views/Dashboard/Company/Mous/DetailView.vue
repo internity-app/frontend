@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/lib/stores/auth';
-import { usePartnershipsQuery } from '@/hooks/Company/Partnerships/partnership.queries';
-import type { PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 import { Building2, CalendarRange, FileSignature, FileText, School, ShieldCheck } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
@@ -33,11 +30,7 @@ const { data, isLoading } = useCompanyMouDetailQuery(mouId);
 const mou = computed(() => data.value?.data);
 
 const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
-
-const canReadPartnerships = computed(() => useAuthStore().hasPermission('partnerships:read'));
-const { data: partnershipsData } = usePartnershipsQuery(ref<PartnershipFilters>({ per_page: 100 }), canReadPartnerships);
-const schoolName = computed(() => mou.value?.school?.name
-  ?? (partnershipsData.value?.data?.data ?? []).find((partnership) => partnership.school.id === mou.value?.school_id)?.school.name);
+const schoolName = computed(() => mou.value?.school?.name);
 
 const periodText = computed(() => (mou.value
   ? t('companyPortal.mous.periodRange', { start: formatDate(mou.value.starts_at), end: formatDate(mou.value.ends_at) })

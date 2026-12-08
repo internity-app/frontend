@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, toRef } from 'vue';
 import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -14,7 +14,7 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePlacementFormOptionsQuery } from '@/hooks/School/Placements/placement.queries';
+import { usePlacementFormOptions } from '@/composables/School/Placements/usePlacementFormOptions';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -59,34 +59,39 @@ const NONE = 'none';
 const { data: majorsData } = authStore.hasPermission('classes:read') ? useSchoolMajorsListQuery() : { data: ref(undefined) };
 const majorOptions = computed(() => majorsData.value?.data?.data ?? []);
 
-const studentSearch = ref('');
-const companySearch = ref('');
-const optionParams = computed(() => ({
-  student_search: studentSearch.value || undefined,
-  company_search: companySearch.value || undefined,
-}));
-const { data: formOptions, isLoading: isLoadingOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(undefined, optionParams);
+const {
+  studentSearch,
+  companySearch,
+  internshipPeriods,
+  availableStudents,
+  companyList,
+  isLoadingOptions,
+  isFetchingStudents,
+  isFetchingCompanies,
+} = usePlacementFormOptions({
+  periodId: toRef(values, 'internship_period_id'),
+  majorId: () => values.major_id,
+});
 const { mutate: createProposal, isPending } = useCreatePlacementProposalMutation();
 
-watch(formOptions, (options) => {
-  if (values.internship_period_id) return;
-  const activePeriod = options?.data?.internship_periods.find((o) => o.is_active);
-  if (activePeriod) values.internship_period_id = activePeriod.id;
-}, { immediate: true });
-
-const companyOptions = computed(() => (formOptions.value?.data?.companies ?? []).map((o) => ({ value: o.id, label: o.name })));
+const companyOptions = computed(() => companyList.value.map((o) => ({ value: o.id, label: o.name })));
 const companyLabel = ref('');
 
 const canReadBranches = authStore.hasPermission('company-branches:read');
-const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 100 }));
+const branchSearch = ref('');
+const branchDropdownOpened = shallowRef(false);
+const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 20, search: branchSearch.value || undefined }));
 const hasCompany = computed(() => values.company_id > 0);
-const { data: branchesData } = canReadBranches ? useBranchesQuery(branchFilters, hasCompany) : { data: ref(undefined) };
-const branchOptions = computed(() => (hasCompany.value ? branchesData.value?.data?.data ?? [] : []));
+const shouldFetchBranches = computed(() => hasCompany.value && branchDropdownOpened.value);
+const { data: branchesData, isFetching: isFetchingBranches } = canReadBranches ? useBranchesQuery(branchFilters, shouldFetchBranches) : { data: ref(undefined), isFetching: ref(false) };
+const branchOptions = computed(() => (hasCompany.value ? (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })) : []));
 
 const changeCompany = (val: string | number | null) => {
   companyLabel.value = companyOptions.value.find((o) => o.value === val)?.label ?? '';
   values.company_id = Number(val ?? 0);
   values.company_branch_id = null;
+  branchSearch.value = '';
+  branchDropdownOpened.value = false;
 };
 
 interface PickedStudent {
@@ -95,7 +100,7 @@ interface PickedStudent {
 }
 
 const pickedStudents = ref<PickedStudent[]>([]);
-const studentOptions = computed(() => (formOptions.value?.data?.available_students ?? [])
+const studentOptions = computed(() => availableStudents.value
   .filter((o) => !values.student_ids.includes(o.id))
   .map((o) => ({
     value: o.id,
@@ -173,7 +178,7 @@ const onSubmit = handleSubmit((formValues) => {
           <Select :model-value="toStr(values.internship_period_id)" @update:model-value="(val) => { values.internship_period_id = Number(val); }">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolPlacement.proposals.form.periodPlaceholder')" /></SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="opt in formOptions?.data?.internship_periods ?? []" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
+              <SelectItem v-for="opt in internshipPeriods" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -185,7 +190,7 @@ const onSubmit = handleSubmit((formValues) => {
             :model-value="values.company_id || null"
             :options="companyOptions"
             :selected-label="companyLabel"
-            :loading="isFetchingOptions"
+            :loading="isFetchingCompanies"
             :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
             @update:model-value="changeCompany"
           />
@@ -193,17 +198,17 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div v-if="canReadBranches" class="space-y-2">
           <Label>{{ t('schoolPlacement.proposals.form.branch') }}</Label>
-          <Select
-            :model-value="values.company_branch_id ? toStr(values.company_branch_id) : NONE"
-            :disabled="branchOptions.length === 0"
-            @update:model-value="(val) => { values.company_branch_id = val === NONE ? null : Number(val); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem :value="NONE">{{ t('schoolPlacement.proposals.form.branchNone') }}</SelectItem>
-              <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">{{ opt.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <AsyncSelect
+            v-model:search="branchSearch"
+            :model-value="values.company_branch_id"
+            :options="branchOptions"
+            :loading="isFetchingBranches"
+            :disabled="!hasCompany"
+            :placeholder="t('schoolPlacement.proposals.form.branchNone')"
+            clearable
+            @open="branchDropdownOpened = true"
+            @update:model-value="(val) => { values.company_branch_id = val === null ? null : Number(val); }"
+          />
         </div>
 
         <div v-if="authStore.hasPermission('classes:read')" class="space-y-2">
@@ -226,7 +231,7 @@ const onSubmit = handleSubmit((formValues) => {
             v-model:search="studentSearch"
             :model-value="null"
             :options="studentOptions"
-            :loading="isFetchingOptions"
+            :loading="isFetchingStudents"
             :placeholder="t('schoolPlacement.proposals.form.studentSearch')"
             @update:model-value="addStudent"
           />

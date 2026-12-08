@@ -73,11 +73,18 @@ const { mutate: bulkCancel, isPending: isBulkCancelling } = useBulkCancelCompany
 
 const canResendRow = (invitation: CompanyInvitation) =>
   invitation.status !== 'Accepted' && invitation.status !== 'Cancelled';
+const canCancelRow = (invitation: CompanyInvitation) =>
+  invitation.status !== 'Cancelled'
+  && (invitation.status !== 'Accepted' || invitation.partnership_status !== 'Active');
 
 const invitations = computed<CompanyInvitation[]>(() => data.value?.data?.data ?? []);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
-const selectableIds = computed(() => invitations.value.filter(canResendRow).map((inv) => inv.id));
+const selectableIds = computed(() => invitations.value.filter((inv) => canResendRow(inv) || canCancelRow(inv)).map((inv) => inv.id));
+const resendableSelectedIds = computed(() => invitations.value.filter((inv) => selection.isSelected(inv.id) && canResendRow(inv)).map((inv) => inv.id));
+const cancellableSelectedIds = computed(() => invitations.value.filter((inv) => selection.isSelected(inv.id) && canCancelRow(inv)).map((inv) => inv.id));
+const hasResendableSelected = computed(() => resendableSelectedIds.value.length > 0);
+const hasCancellableSelected = computed(() => cancellableSelectedIds.value.length > 0);
 const allSelected = computed(() => selectableIds.value.length > 0 && selectableIds.value.every(selection.isSelected));
 const someSelected = computed(() => !allSelected.value && selectableIds.value.some(selection.isSelected));
 const bulkResult = ref<BulkResult | null>(null);
@@ -94,18 +101,22 @@ const handleBulkDone = (res: { data: BulkResult }) => {
 };
 
 const handleBulkResend = () => {
+  const ids = resendableSelectedIds.value;
+  if (ids.length === 0) return;
   confirmThen({
     title: t('schoolPeople.companyInvitations.resendConfirm.title'),
-    message: t('schoolPeople.companyInvitations.bulkResendConfirm', { count: selectedIds.value.length }),
+    message: t('schoolPeople.companyInvitations.bulkResendConfirm', { count: ids.length }),
     variant: 'navy'
-  },() => bulkResend({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
+  },() => bulkResend({ invitation_ids: ids }, { onSuccess: handleBulkDone }));
 };
 
 const handleBulkCancel = () => {
+  const ids = cancellableSelectedIds.value;
+  if (ids.length === 0) return;
   confirmThen({
     title: t('schoolPeople.companyInvitations.cancelConfirm.title'),
-    message: t('schoolPeople.companyInvitations.bulkCancelConfirm', { count: selectedIds.value.length })
-  }, () => bulkCancel({ invitation_ids: selectedIds.value }, { onSuccess: handleBulkDone }));
+    message: t('schoolPeople.companyInvitations.bulkCancelConfirm', { count: ids.length })
+  }, () => bulkCancel({ invitation_ids: ids }, { onSuccess: handleBulkDone }));
 };
 
 const hasActiveFilters = computed(() => {
@@ -179,10 +190,10 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
     </PageHeader>
 
     <BulkActionBar v-if="canResend" :count="selectedIds.length" :limit-reached="selection.limitReached.value" @clear="selection.clear">
-      <Button variant="navy" :disabled="isBulkResending" @click="handleBulkResend">
+      <Button v-if="hasResendableSelected" variant="navy" :disabled="isBulkResending" @click="handleBulkResend">
         <Send class="w-4 h-4" /> {{ t('schoolPeople.companyInvitations.resendSelected') }}
       </Button>
-      <Button variant="destructive" :disabled="isBulkCancelling" @click="handleBulkCancel">
+      <Button v-if="hasCancellableSelected" variant="destructive" :disabled="isBulkCancelling" @click="handleBulkCancel">
         <Ban class="w-4 h-4" /> {{ t('schoolPeople.companyInvitations.cancelSelected') }}
       </Button>
     </BulkActionBar>
@@ -234,7 +245,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
               <TableRow v-for="(row, idx) in invitations" :key="row.id">
                 <TableCell v-if="canResend" class="text-center">
                   <input
-                    v-if="canResendRow(row)"
+                    v-if="canResendRow(row) || canCancelRow(row)"
                     type="checkbox"
                     class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
                     :checked="selection.isSelected(row.id)"
@@ -274,7 +285,7 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
                       <Send class="w-4 h-4 text-teal-internity" />
                     </Button>
                     <Button
-                      v-if="canResend && canResendRow(row)"
+                      v-if="canResend && canCancelRow(row)"
                       variant="destructive"
                       size="icon"
                       :title="t('schoolPeople.companyInvitations.actions.cancel')"

@@ -7,7 +7,7 @@ export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'suc
   Active: { variant: 'success' },
   Pending: { variant: 'warning' },
   Expired: { variant: 'destructive' },
-  Suspended: { variant: 'outline' },
+  Suspended: { variant: 'destructive' },
 };
 
 export interface Company {

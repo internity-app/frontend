@@ -147,6 +147,7 @@ const exportFilters = computed<AttendanceReportExportParams>(() => {
   if (majorId.value) f.major_id = majorId.value;
   if (classId.value) f.class_id = classId.value;
   if (companyId.value) f.company_id = companyId.value;
+  if (branchId.value) f.company_branch_id = branchId.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;

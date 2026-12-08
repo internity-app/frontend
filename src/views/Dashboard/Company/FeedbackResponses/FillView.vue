@@ -42,6 +42,7 @@ const allocationOptions = computed(() => (allocationsData.value?.data?.data ?? [
 
 const isSubmitted = computed(() => !!selectedPlacementId.value && !!feedback.value?.is_submitted);
 const canSubmit = authStore.hasPermission('feedback-responses:create');
+const canEditResponse = computed(() => canSubmit && (feedback.value?.submitted_response?.can_edit ?? true));
 
 const submittedAnswers = computed<Record<number, string> | null>(() => {
   if (!isSubmitted.value) return null;
@@ -131,7 +132,7 @@ const handlePlacementChange = (val: string | number | null) => {
       <SubmittedNotice
         v-if="isSubmitted"
         :message="t('companyAssessment.feedbackResponses.fill.submittedNotice')"
-        :can-edit="canSubmit"
+        :can-edit="canEditResponse"
         :is-editing="isEditing"
         :edit-hint="t('ui.question.editGraceHint')"
         @edit="isEditing = true"

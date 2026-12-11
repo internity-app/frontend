@@ -33,9 +33,7 @@ import type {
 const { t } = useI18n();
 const authStore = useAuthStore();
 
-const canExport = computed(() => authStore.hasPermission('rekap-attendances:export')
-  || authStore.hasPermission('attendances:read')
-  || authStore.hasPermission('rekap-attendances:read'));
+const canExport = computed(() => authStore.hasPermission('rekap-attendances:export'));
 const canReadFilterOptions = computed(() => authStore.hasPermission('attendances:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();

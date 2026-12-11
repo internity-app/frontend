@@ -3,21 +3,28 @@ import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
+import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import CompanyReportFilters from '../_components/CompanyReportFilters.vue';
+import ExportDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { useCompanyAttendanceReportsQuery } from '@/hooks/Company/Reports/Attendances/attendanceReport.queries';
-import { CalendarCheck } from '@lucide/vue';
+import { CalendarCheck, Download } from '@lucide/vue';
 import type {
   AttendanceReport,
   AttendanceReportSummary,
   CompanyAttendanceReportFilters,
 } from '@/types/Company/Reports/Attendances/attendanceReport';
+import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const canExport = computed(() => authStore.hasPermission('rekap-attendances:export'));
+const showExportDialog = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
@@ -30,8 +37,8 @@ const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 
-const queryFilters = computed<CompanyAttendanceReportFilters>(() => {
-  const f: CompanyAttendanceReportFilters = { page: pageIndex.value, per_page: perPage.value };
+const baseFilters = computed<AttendanceReportExportParams>(() => {
+  const f: AttendanceReportExportParams = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (academicYearId.value) f.academic_year_id = academicYearId.value;
   if (periodId.value) f.internship_period_id = periodId.value;
@@ -41,6 +48,12 @@ const queryFilters = computed<CompanyAttendanceReportFilters>(() => {
   }
   return f;
 });
+
+const queryFilters = computed<CompanyAttendanceReportFilters>(() => ({
+  ...baseFilters.value,
+  page: pageIndex.value,
+  per_page: perPage.value,
+}));
 
 const { data, isLoading } = useCompanyAttendanceReportsQuery(queryFilters);
 const items = computed<AttendanceReport[]>(() => data.value?.data?.data ?? []);
@@ -69,7 +82,14 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
       :title="t('companyAdmin.reports.attendances.title')"
       :subtitle="t('companyAdmin.reports.attendances.subtitle')"
       :icon="CalendarCheck"
-    />
+    >
+      <template #action>
+        <Button v-if="canExport" variant="gradientTeal" @click="showExportDialog = true">
+          <Download class="w-4 h-4" />
+          {{ t('schoolReports.shared.export') }}
+        </Button>
+      </template>
+    </PageHeader>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
@@ -140,5 +160,7 @@ const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; labe
         @update:per-page="handlePerPageChange"
       />
     </div>
+
+    <ExportDialog v-if="canExport" v-model:open="showExportDialog" :filters="baseFilters" />
   </div>
 </template>

@@ -2,6 +2,9 @@
   "brand": "Internity",
   "logoAlt": "Internity Logo",
   "nav": {
+    "primaryNav": "Primary navigation",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
     "about": "About",
     "features": "Features",
     "howItWorks": "How It Works",

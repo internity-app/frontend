@@ -26,18 +26,14 @@ import {
 } from '@/components/ui/table';
 import { useStudentDailyReportsQuery } from '@/hooks/Student/DailyReports/dailyReport.queries';
 import { useDeleteStudentDailyReportMutation, useExportStudentDailyReportsPdfMutation } from '@/hooks/Student/DailyReports/dailyReport.mutations';
-import { useExportDailyReportsMutation, useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
-import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
-import type { ReportExportFormat } from '@/types/api';
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import VerifyDailyReportDialog from './_components/VerifyDailyReportDialog.vue';
 import {
   getDailyReportStatusVariant,
 } from '@/lib/display';
-import { BookOpen, FileDown, FolderArchive, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
+import { BookOpen, FileDown, Loader2, Plus, Eye, Edit, Trash2, CheckCircle, Paperclip } from '@lucide/vue';
 import { DAILY_REPORT_STATUS_OPTIONS } from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportExportPdfParams, DailyReportFilters, DailyReportStatus } from '@/types/Student/DailyReports/dailyReport';
-import type { DailyReportFilters as DailyReportExportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { BulkResult } from '@/types/api';
 
 const { t } = useI18n();
@@ -50,8 +46,6 @@ const canUpdate = computed(() => authStore.hasPermission('daily-reports:update')
 const canDelete = computed(() => authStore.hasPermission('daily-reports:delete'));
 const canVerify = computed(() => authStore.hasPermission('validate-daily-reports:approve'));
 
-const canDownloadZip = computed(() => authStore.hasPermission('daily-reports:read'));
-const canExportReport = computed(() => !isStudent.value && authStore.hasPermission('daily-reports:read'));
 const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('daily-reports:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
@@ -82,19 +76,6 @@ const queryFilters = computed<DailyReportFilters>(() => {
   return f;
 });
 
-const exportFilters = computed<DailyReportExportFilters>(() => {
-  const f: DailyReportExportFilters = {};
-  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (periodId.value) f.internship_period_id = periodId.value;
-  if (placementId.value) f.internship_placement_id = placementId.value;
-  if (status.value) f.report_status = status.value;
-  if (isDateRangeValid.value) {
-    if (startDate.value) f.start_date = startDate.value;
-    if (endDate.value) f.end_date = endDate.value;
-  }
-  return f;
-});
-
 const pdfParams = computed<DailyReportExportPdfParams>(() => {
   const f: DailyReportExportPdfParams = {};
   if (placementId.value) f.internship_placement_id = placementId.value;
@@ -105,12 +86,6 @@ const pdfParams = computed<DailyReportExportPdfParams>(() => {
   return f;
 });
 
-const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
-const { mutate: exportReports, isPending: isExporting } = useExportDailyReportsMutation();
-
-const handleExport = (format: ReportExportFormat) => {
-  exportReports({ ...exportFilters.value, format });
-};
 const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentDailyReportsPdfMutation();
 
 const { data, isLoading } = useStudentDailyReportsQuery(queryFilters);
@@ -210,12 +185,6 @@ const canModify = (report: DailyReport) =>
           <Button v-if="canCreate && isStudent" variant="navy" @click="router.push({ name: 'student.daily-reports.create' })">
             <Plus class="w-4 h-4" /> {{ t('studentJournal.dailyReports.index.write') }}
           </Button>
-          <Button v-if="canDownloadZip" variant="gradientTeal" :disabled="isDownloadingZip" @click="downloadZip(exportFilters)">
-            <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
-            <FolderArchive v-else class="w-4 h-4" />
-            {{ t('studentJournal.dailyReports.index.downloadZip') }}
-          </Button>
-          <ExportFormatMenu v-if="canExportReport" :label="t('studentJournal.dailyReports.index.export')" :loading="isExporting" @select="handleExport" />
           <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
             <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
             <FileDown v-else class="w-4 h-4" />

@@ -2,6 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/lib/stores/auth'
 import { EXPORT_HISTORY_PERMISSIONS } from '@/constants/exportHistory'
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    titleKey?: string
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
@@ -85,7 +91,7 @@ const router = createRouter({
           path: 'school/imports',
           name: 'school.imports',
           component: () => import('@/views/Dashboard/School/Imports/IndexView.vue'),
-          meta: { permission: ['students:read', 'companies:read'], roleType: ['School'] }
+          meta: { permission: ['students:create', 'companies:create', 'school-users:create'], roleType: ['School'] }
         },
         {
           path: 'school/profile',
@@ -97,13 +103,21 @@ const router = createRouter({
           path: 'school/academic-config',
           name: 'school.academic-config',
           component: () => import('@/views/Dashboard/School/Academic/IndexView.vue'),
-          meta: { permission: 'academic-years:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['academic-years:read'],
+            permission: ['academic-years:create', 'academic-years:update', 'academic-years:delete', 'academic-years:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/classes-config',
           name: 'school.classes-config',
           component: () => import('@/views/Dashboard/School/ClassesConfig/IndexView.vue'),
-          meta: { permission: 'classes:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['classes:read'],
+            permission: ['classes:create', 'classes:update', 'classes:delete', 'classes:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/categories',
@@ -164,7 +178,11 @@ const router = createRouter({
           path: 'school/announcements',
           name: 'school.announcements',
           component: () => import('@/views/Dashboard/School/Announcements/IndexView.vue'),
-          meta: { permission: 'announcements:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['announcements:read'],
+            permission: ['announcements:create', 'announcements:update', 'announcements:delete'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/announcements/create',
@@ -248,7 +266,11 @@ const router = createRouter({
           path: 'school/grade-rules',
           name: 'school.grade-rules',
           component: () => import('@/views/Dashboard/School/GradeRules/IndexView.vue'),
-          meta: { permission: 'grade-rules:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['grade-rules:read'],
+            permission: ['grade-rules:create', 'grade-rules:update', 'grade-rules:delete', 'grade-rules:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/grade-rules/create',
@@ -326,7 +348,11 @@ const router = createRouter({
           path: 'school/assessment-templates',
           name: 'school.assessment-templates',
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/IndexView.vue'),
-          meta: { permission: 'school-assessment-templates:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['school-assessment-templates:read'],
+            permission: ['school-assessment-templates:create', 'school-assessment-templates:update', 'school-assessment-templates:delete', 'school-assessment-templates:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/assessment-templates/create',
@@ -476,7 +502,11 @@ const router = createRouter({
           path: 'school/feedbacks',
           name: 'school.feedbacks',
           component: () => import('@/views/Dashboard/School/Feedbacks/IndexView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['feedbacks:read'],
+            permission: ['feedbacks:create', 'feedbacks:update', 'feedbacks:delete', 'feedbacks:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/feedbacks/create',
@@ -500,7 +530,11 @@ const router = createRouter({
           path: 'school/feedbacks/:id',
           name: 'school.feedbacks.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/DetailView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['feedbacks:read'],
+            permission: ['feedbacks:create', 'feedbacks:update', 'feedbacks:delete', 'feedbacks:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/feedbacks/:id/edit',
@@ -512,7 +546,11 @@ const router = createRouter({
           path: 'school/feedbacks/:id/responses/:responseId',
           name: 'school.feedbacks.responses.detail',
           component: () => import('@/views/Dashboard/School/Feedbacks/ResponseDetailView.vue'),
-          meta: { permission: 'feedbacks:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['feedbacks:read'],
+            permission: ['feedbacks:create', 'feedbacks:update', 'feedbacks:delete', 'feedbacks:export'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/certificates',
@@ -993,19 +1031,19 @@ const router = createRouter({
           path: 'system/users',
           name: 'system.users.index',
           component: () => import('@/views/Dashboard/System/Users/IndexView.vue'),
-          meta: { permission: ['school-users:read', 'rbac:read', 'companies:read'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['school-users:read', 'rbac:read'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/users/create',
           name: 'system.users.create',
           component: () => import('@/views/Dashboard/System/Users/CreateView.vue'),
-          meta: { permission: ['school-users:create', 'rbac:create', 'companies:create'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['school-users:create', 'rbac:create'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/users/:id/edit',
           name: 'system.users.edit',
           component: () => import('@/views/Dashboard/System/Users/EditView.vue'),
-          meta: { permission: ['school-users:update', 'companies:update', 'rbac:create'], roleType: ['School', 'Admin'] }
+          meta: { permission: ['school-users:update', 'rbac:create', 'rbac:update'], roleType: ['School', 'Admin'] }
         },
         {
           path: 'system/roles',

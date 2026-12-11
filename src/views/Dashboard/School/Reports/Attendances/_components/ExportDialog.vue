@@ -36,13 +36,13 @@ const schema = computed(() => z.object({
 
 const { handleSubmit, resetForm, values } = useZodForm({
   schema,
-  initialValues: { format: 'xlsx' as ReportExportFormat, layout: 'daily' as AttendanceReportExportLayout }
+  initialValues: { format: 'xlsx' as ReportExportFormat, layout: 'summary' as AttendanceReportExportLayout }
 });
 
 const { mutate: exportReport, isPending } = useExportAttendanceReportMutation();
 
 watch(() => props.open, (isOpen) => {
-  if (isOpen) resetForm({ values: { format: 'xlsx', layout: 'daily' } });
+  if (isOpen) resetForm({ values: { format: 'xlsx', layout: 'summary' } });
 });
 
 const onSubmit = handleSubmit((formValues) => {

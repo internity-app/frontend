@@ -32,13 +32,11 @@ const { t } = useI18n();
 const authStore = useAuthStore();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
-const canCreate = computed(() => ['school-users:create', 'rbac:create', 'companies:create'].some(authStore.hasPermission));
-const canUpdate = computed(() => ['school-users:update', 'companies:update', 'rbac:create'].some(authStore.hasPermission));
+const canCreate = computed(() => ['school-users:create', 'rbac:create'].some(authStore.hasPermission));
+const canUpdate = computed(() => ['school-users:update', 'rbac:create', 'rbac:update'].some(authStore.hasPermission));
 const canDelete = computed(() => ['school-users:delete', 'rbac:delete'].some(authStore.hasPermission));
 const canSuspend = computed(() => ['school-users:update', 'rbac:update'].some(authStore.hasPermission));
-
-const isMutableUser = (user: User) => authStore.user?.role_type === 'admin' || user.role_type !== 'company';
-const isSelectableUser = (user: User) => user.id !== authStore.user?.id && isMutableUser(user);
+const isUnrestrictedUserManager = computed(() => authStore.hasPermission('rbac:create'));
 
 const suspendTarget = ref<User | null>(null);
 const showSuspendDialog = ref(false);
@@ -56,6 +54,16 @@ const queryFilters = computed<UserFilters>(() => {
 });
 
 const { data: filterOptions } = useUserFilterOptionsQuery();
+const assignableRoleIds = computed(() => new Set((filterOptions.value?.data?.roles ?? []).map((r) => r.id)));
+
+const isMutableUser = (user: User) => {
+  if (authStore.user?.role_type !== 'admin' && (user.role_type === 'company' || user.role_type === 'admin')) return false;
+  if (isUnrestrictedUserManager.value || user.id === authStore.user?.id) return true;
+  if (user.role_ids.length === 0) return true;
+  return user.role_ids.every((id) => assignableRoleIds.value.has(id));
+};
+const isSelectableUser = (user: User) => user.id !== authStore.user?.id && isMutableUser(user);
+
 const { data, isLoading } = useUsersQuery(queryFilters);
 const { mutate: deleteUser, isPending: isDeleting } = useDeleteUserMutation();
 const { mutate: unsuspendUser, isPending: isUnsuspending } = useUnsuspendUserMutation();

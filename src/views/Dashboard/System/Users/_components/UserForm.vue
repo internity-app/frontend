@@ -99,6 +99,17 @@ const toggleRole = (role: UserRoleOption) => {
 const isStudent = computed(() => selectedRoleType.value === 'student');
 const isSchool = computed(() => selectedRoleType.value === 'school');
 const isCompany = computed(() => selectedRoleType.value === 'company');
+const selectedRoles = computed(() =>
+  form.values.role_ids
+    .map((id) => roleOf(id))
+    .filter((role): role is UserRoleOption => role !== undefined)
+);
+const isKaprogRoleSelected = computed(() =>
+  isSchool.value && selectedRoles.value.some((role) => /kaprog|kaprodi/i.test(role.name))
+);
+const isHomeroomRoleSelected = computed(() =>
+  isSchool.value && selectedRoles.value.some((role) => /wali\s*kelas|homeroom/i.test(role.name))
+);
 const isRoleTypeChanged = computed(() => isEdit.value && !!props.user?.role_type && !!selectedRoleType.value && selectedRoleType.value !== props.user.role_type);
 
 const classOptions = computed(() => props.formOptions?.classes ?? []);
@@ -134,6 +145,14 @@ watch(selectedRoleType, (roleType, previousRoleType) => {
   });
 });
 
+watch(isKaprogRoleSelected, (selected) => {
+  if (!selected && isSchool.value) form.values.major_id = null;
+});
+
+watch(isHomeroomRoleSelected, (selected) => {
+  if (!selected && isSchool.value) form.values.class_id = null;
+});
+
 const onSubmit = form.handleSubmit((values) => {
   const nis = values.nis?.trim() || null;
   const nip = values.nip?.trim() || null;
@@ -157,8 +176,8 @@ const onSubmit = form.handleSubmit((values) => {
       payload.class_id = classId ?? undefined;
     } else if (isSchool.value) {
       payload.nip = nip ?? undefined;
-      payload.class_id = classId ?? undefined;
-      payload.major_id = majorId ?? undefined;
+      if (isHomeroomRoleSelected.value) payload.class_id = classId ?? undefined;
+      if (isKaprogRoleSelected.value) payload.major_id = majorId ?? undefined;
     } else if (isCompany.value) {
       payload.company_id = companyId ?? undefined;
       payload.position = position ?? undefined;
@@ -182,9 +201,11 @@ const onSubmit = form.handleSubmit((values) => {
     payload.nis = nis;
     payload.class_id = classId;
   } else if (isSchool.value) {
+    const effectiveClassId = isHomeroomRoleSelected.value ? classId : null;
+    const effectiveMajorId = isKaprogRoleSelected.value ? majorId : null;
     payload.nip = nip;
-    if (roleChanged || classId !== (profile?.class_id ?? null)) payload.class_id = classId;
-    if (roleChanged || majorId !== initialMajorId) payload.major_id = majorId;
+    if (roleChanged || effectiveClassId !== (profile?.class_id ?? null)) payload.class_id = effectiveClassId;
+    if (roleChanged || effectiveMajorId !== initialMajorId) payload.major_id = effectiveMajorId;
   } else if (isCompany.value) {
     if (roleChanged || companyId !== (profile?.company_id ?? null) || position !== (profile?.position ?? null) || branchIds.join(',') !== initialBranchIds.join(',')) {
       payload.company_id = companyId;
@@ -281,7 +302,7 @@ const onSubmit = form.handleSubmit((values) => {
           <Input v-model="form.values.nip" />
         </div>
 
-        <div class="space-y-2">
+        <div v-if="isHomeroomRoleSelected" :class="['space-y-2', !isKaprogRoleSelected ? 'md:col-span-2' : '']">
           <Label>{{ t('system.users.form.homeroomClass') }}</Label>
           <Select :model-value="form.values.class_id?.toString()" @update:model-value="(val) => { form.values.class_id = parseInt(val as string); }">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('system.users.form.classPlaceholder')" /></SelectTrigger>
@@ -293,7 +314,7 @@ const onSubmit = form.handleSubmit((values) => {
           <p v-if="form.values.class_id" class="text-xs text-slate-500">{{ t('system.users.form.majorFollowsClass', { major: classMajorName }) }}</p>
         </div>
 
-        <div class="space-y-2">
+        <div v-if="isKaprogRoleSelected" :class="['space-y-2', !isHomeroomRoleSelected ? 'md:col-span-2' : '']">
           <Label>{{ t('system.users.form.headMajor') }}</Label>
           <Select :model-value="form.values.major_id?.toString()" @update:model-value="(val) => { form.values.major_id = parseInt(val as string); }">
             <SelectTrigger class="w-full"><SelectValue :placeholder="t('system.users.form.majorPlaceholder')" /></SelectTrigger>

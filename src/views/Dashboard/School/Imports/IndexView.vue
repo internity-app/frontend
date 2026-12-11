@@ -24,7 +24,7 @@ import ErrorLogModal from './_components/ErrorLogModal.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
-const canCancel = computed(() => authStore.hasPermission('students:read') || authStore.hasPermission('companies:read'));
+const canCancel = computed(() => authStore.hasPermission('students:create') || authStore.hasPermission('companies:create') || authStore.hasPermission('school-users:create'));
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<ImportBatchFilters>({

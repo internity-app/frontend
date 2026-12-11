@@ -12,12 +12,15 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
 import { stripNotificationLinks } from '@/lib/domain/notification'
 import { CHAT_QUERY_KEYS } from '@/hooks/Chat/chat.keys'
+import { useSyncPageTitle } from '@/composables/Common/usePageTitle'
 
 const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { mutate: registerToken } = useRegisterDeviceTokenMutation()
 const queryClient = useQueryClient()
+
+useSyncPageTitle()
 
 const initializeFCM = async () => {
   if (!authStore.isAuthenticated || !messaging || authStore.mustChangePassword) return

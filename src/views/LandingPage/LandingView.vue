@@ -16,8 +16,26 @@ import ctaBgVector from '@/assets/cta-bg-vector.svg';
 import ctaPhoneMockup from '@/assets/cta-phone-mockup.png';
 
 const { t } = useI18n();
-const isMobileMenuOpen = ref(false);
+const isMobileMenuOpen = shallowRef(false);
 const activeFeatureIndex = shallowRef(0);
+
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false;
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isMobileMenuOpen.value) {
+    closeMobileMenu();
+  }
+};
+
+const handleDesktopMediaChange = (event: MediaQueryListEvent) => {
+  if (event.matches && isMobileMenuOpen.value) {
+    closeMobileMenu();
+  }
+};
+
+let desktopMediaQuery: MediaQueryList | null = null;
 
 const setActiveFeature = (index: number) => {
   activeFeatureIndex.value = index;
@@ -73,10 +91,15 @@ const runMarquees = () => {
 
 onMounted(() => {
   marqueeRafId = requestAnimationFrame(runMarquees);
+  window.addEventListener('keydown', handleKeydown);
+  desktopMediaQuery = window.matchMedia('(min-width: 768px)');
+  desktopMediaQuery.addEventListener('change', handleDesktopMediaChange);
 });
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(marqueeRafId);
+  window.removeEventListener('keydown', handleKeydown);
+  desktopMediaQuery?.removeEventListener('change', handleDesktopMediaChange);
 });
 
 const NAV_LINKS = [
@@ -159,20 +182,29 @@ const scrollToSection = (href: string) => {
 
 <template>
   <div class="min-h-screen bg-white text-navy-internity">
-    <div class="sticky top-4 z-40 mx-auto -mb-20 max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-      <header class="rounded-full border border-navy-internity bg-white px-4 py-2.5 text-navy-internity shadow-brutal-teal sm:px-6">
-        <div class="flex items-center justify-between gap-4">
-          <RouterLink :to="{ name: 'landing' }" class="flex shrink-0 items-center gap-2.5">
-            <img :src="internityLogoTransparent" :alt="t('landing.logoAlt')" class="size-7 object-contain" />
-            <span class="text-xl font-extrabold tracking-tight text-navy-internity">{{ t('landing.brand') }}</span>
+    <Transition name="mobile-backdrop">
+      <div
+        v-if="isMobileMenuOpen"
+        aria-hidden="true"
+        class="fixed inset-0 z-30 bg-navy-internity/40 backdrop-blur-xs md:hidden"
+        @click="closeMobileMenu"
+      />
+    </Transition>
+
+    <div class="fixed inset-x-0 top-3 z-40 mx-auto max-w-7xl px-4 sm:top-4 sm:px-6 lg:px-8">
+      <header class="relative">
+        <div class="flex items-center justify-between gap-3 rounded-full border border-navy-internity bg-white px-4 py-2 text-navy-internity shadow-brutal-teal-sm sm:gap-4 sm:px-6 sm:py-2.5 sm:shadow-brutal-teal">
+          <RouterLink :to="{ name: 'landing' }" class="flex shrink-0 items-center gap-2 sm:gap-2.5" @click="closeMobileMenu">
+            <img :src="internityLogoTransparent" :alt="t('landing.logoAlt')" class="size-6 object-contain sm:size-7" />
+            <span class="text-lg font-extrabold tracking-tight text-navy-internity sm:text-xl">{{ t('landing.brand') }}</span>
           </RouterLink>
 
-          <nav class="hidden items-center gap-7 md:flex">
+          <nav :aria-label="t('landing.nav.primaryNav')" class="hidden items-center gap-6 md:flex lg:gap-7">
             <a
               v-for="link in NAV_LINKS"
               :key="link.key"
               :href="link.href"
-              class="cursor-pointer text-lg font-medium text-slate-400 transition-colors hover:text-navy-internity lg:text-xl"
+              class="cursor-pointer text-sm font-semibold text-navy-internity/75 transition-colors hover:text-teal-internity focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-internity lg:text-base"
               @click.prevent="scrollToSection(link.href)"
             >
               {{ t(`landing.nav.${link.key}`) }}
@@ -183,7 +215,7 @@ const scrollToSection = (href: string) => {
             <LocaleSwitcher />
             <RouterLink
               :to="{ name: 'login' }"
-              class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-lg font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none lg:text-xl"
+              class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none lg:text-base"
             >
               {{ t('landing.nav.login') }}
             </RouterLink>
@@ -193,42 +225,57 @@ const scrollToSection = (href: string) => {
             <LocaleSwitcher />
             <button
               type="button"
-              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-navy-internity transition-colors hover:bg-slate-50"
-              :aria-label="t('landing.nav.features')"
+              class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-navy-internity transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-internity"
+              aria-controls="landing-mobile-nav"
+              :aria-expanded="isMobileMenuOpen"
+              :aria-label="isMobileMenuOpen ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')"
               @click="isMobileMenuOpen = !isMobileMenuOpen"
             >
-              <X v-if="isMobileMenuOpen" class="size-4" />
-              <Menu v-else class="size-4" />
+              <X v-if="isMobileMenuOpen" aria-hidden="true" class="size-4" />
+              <Menu v-else aria-hidden="true" class="size-4" />
             </button>
           </div>
         </div>
 
-        <div v-if="isMobileMenuOpen" class="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3 md:hidden">
-          <a
-            v-for="link in NAV_LINKS"
-            :key="link.key"
-            :href="link.href"
-            class="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50 hover:text-navy-internity"
-            @click.prevent="scrollToSection(link.href)"
+        <Transition name="mobile-menu">
+          <nav
+            v-if="isMobileMenuOpen"
+            id="landing-mobile-nav"
+            :aria-label="t('landing.nav.primaryNav')"
+            class="mobile-nav-panel mt-2.5 overflow-y-auto rounded-2xl border border-navy-internity bg-white p-3 text-navy-internity shadow-brutal-teal-sm md:hidden"
           >
-            {{ t(`landing.nav.${link.key}`) }}
-          </a>
-          <RouterLink
-            :to="{ name: 'login' }"
-            class="mt-1 inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:bg-teal-deep-internity active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-          >
-            {{ t('landing.nav.login') }}
-          </RouterLink>
-        </div>
+            <div class="flex flex-col gap-1">
+              <a
+                v-for="link in NAV_LINKS"
+                :key="link.key"
+                :href="link.href"
+                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-navy-internity/80 transition-colors hover:bg-teal-soft-internity/25 hover:text-teal-internity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-internity"
+                @click.prevent="scrollToSection(link.href)"
+              >
+                <span>{{ t(`landing.nav.${link.key}`) }}</span>
+                <ArrowRight aria-hidden="true" class="size-4 text-slate-400" />
+              </a>
+            </div>
+            <div class="mt-2.5 border-t border-slate-100 pt-3">
+              <RouterLink
+                :to="{ name: 'login' }"
+                class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-base font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:bg-teal-deep-internity active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                @click="closeMobileMenu"
+              >
+                {{ t('landing.nav.login') }}
+              </RouterLink>
+            </div>
+          </nav>
+        </Transition>
       </header>
     </div>
 
-    <section class="relative overflow-hidden rounded-b-3xl bg-navy-internity pt-28 pb-24 text-white md:rounded-b-4xl md:pt-32 md:pb-28">
+    <section class="relative overflow-hidden rounded-b-3xl bg-navy-internity pt-24 pb-20 text-white sm:pt-28 sm:pb-24 md:rounded-b-4xl md:pt-32 md:pb-28">
       <div class="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-teal-internity/25 blur-3xl"></div>
       <div class="pointer-events-none absolute right-0 bottom-0 size-96 rounded-full bg-teal-deep-internity/35 blur-3xl"></div>
 
-      <div class="relative z-10 mx-auto mt-8 max-w-7xl px-4 sm:px-6 md:mt-10 lg:px-8">
-        <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+      <div class="relative z-10 mx-auto mt-4 max-w-7xl px-4 sm:mt-6 sm:px-6 md:mt-8 lg:px-8">
+        <div class="grid grid-cols-1 items-center gap-10 sm:gap-12 lg:grid-cols-12">
           <div class="space-y-5 lg:col-span-6">
             <h1 class="text-hero-mobile font-extrabold leading-tight tracking-tight text-white sm:text-7xl lg:text-hero">
               <span class="block">{{ t('landing.hero.titleLine1') }}</span>
@@ -275,23 +322,27 @@ const scrollToSection = (href: string) => {
           </div>
 
           <div class="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-lg">
-            <div class="relative ml-auto w-72 sm:w-80">
-              <div class="relative -rotate-2 rounded-3xl border border-slate-200 bg-white p-5 text-navy-internity shadow-brutal-teal">
-                <div class="relative overflow-hidden rounded-2xl">
-                  <img :src="heroPhoneBg" alt="Internity Mobile Preview" class="h-56 w-full object-cover object-bottom" />
-                  <span class="absolute top-3.5 left-3.5 rounded-full bg-navy-internity px-3 py-1 text-xs font-medium text-white">
+            <div class="relative mx-auto w-full max-w-72 sm:ml-auto sm:mr-0 sm:w-80 sm:max-w-none">
+              <div class="relative -rotate-1 rounded-3xl border border-slate-200 bg-white p-4 text-navy-internity shadow-brutal-teal-sm sm:-rotate-2 sm:p-5 sm:shadow-brutal-teal">
+                <div class="relative aspect-4/3 overflow-hidden rounded-2xl sm:aspect-auto">
+                  <img
+                    :src="heroPhoneBg"
+                    alt="Internity Mobile Preview"
+                    class="h-full w-full object-cover object-bottom sm:h-56"
+                  />
+                  <span class="absolute top-3 left-3 rounded-full bg-navy-internity px-3 py-1 text-xs font-medium text-white sm:top-3.5 sm:left-3.5">
                     {{ t('landing.phone.today') }}
                   </span>
-                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-internity/90 via-navy-internity/45 to-transparent px-4 pt-10 pb-3.5 text-white">
-                    <p class="text-3xl font-extrabold leading-none">07:45 AM</p>
-                    <p class="mt-1 text-sm font-medium text-slate-100">{{ t('landing.phone.radius') }}</p>
+                  <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-internity/90 via-navy-internity/45 to-transparent px-3.5 pt-8 pb-3 text-white sm:px-4 sm:pt-10 sm:pb-3.5">
+                    <p class="text-2xl font-extrabold leading-none sm:text-3xl">07:45 AM</p>
+                    <p class="mt-1 text-xs font-medium text-slate-100 sm:text-sm">{{ t('landing.phone.radius') }}</p>
                   </div>
                 </div>
 
-                <div class="mt-5 space-y-3.5">
-                  <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                      <Smartphone class="size-5" />
+                <div class="mt-4 space-y-3 sm:mt-5 sm:space-y-3.5">
+                  <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4">
+                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:size-10">
+                      <Smartphone class="size-4 sm:size-5" />
                     </span>
                     <div class="flex-1 space-y-2">
                       <div class="h-2.5 w-3/4 rounded-full bg-slate-200"></div>
@@ -299,9 +350,9 @@ const scrollToSection = (href: string) => {
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                    <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                      <MapPin class="size-5" />
+                  <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4">
+                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500 sm:size-10">
+                      <MapPin class="size-4 sm:size-5" />
                     </span>
                     <div class="flex-1 space-y-2">
                       <div class="h-2.5 w-4/5 rounded-full bg-slate-200"></div>
@@ -310,19 +361,19 @@ const scrollToSection = (href: string) => {
                   </div>
                 </div>
 
-                <div class="mt-5 rounded-xl bg-navy-internity py-3.5 text-center text-sm font-bold text-white">
+                <div class="mt-4 rounded-xl bg-navy-internity py-3 text-center text-sm font-bold text-white sm:mt-5 sm:py-3.5">
                   {{ t('landing.phone.checkout') }}
                 </div>
               </div>
 
-              <div class="absolute bottom-14 -left-4 z-20 sm:bottom-16 sm:-left-36 lg:-left-44">
+              <div class="relative z-20 mx-auto mt-2 w-fit sm:absolute sm:bottom-16 sm:-left-36 sm:mx-0 sm:mt-0 lg:-left-44">
                 <img
                   :src="mascotInternity"
                   :alt="t('landing.logoAlt')"
-                  class="pointer-events-none relative z-0 -ml-3 -mb-7 size-20 object-contain sm:size-24"
+                  class="pointer-events-none relative z-0 ml-1 -mb-5 size-16 object-contain sm:-ml-3 sm:-mb-7 sm:size-24"
                 />
-                <div class="relative z-10 flex rotate-3 items-center gap-3.5 rounded-2xl border border-navy-internity bg-white px-6 py-4 text-navy-internity shadow-brutal-teal-sm">
-                  <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-soft-internity text-teal-internity">
+                <div class="relative z-10 flex rotate-1 items-center gap-3 rounded-2xl border border-navy-internity bg-white px-5 py-3 text-navy-internity shadow-brutal-teal-sm sm:rotate-3 sm:gap-3.5 sm:px-6 sm:py-4">
+                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-soft-internity text-teal-internity sm:size-11">
                     <Check class="size-5" />
                   </span>
                   <div class="whitespace-nowrap">
@@ -874,3 +925,39 @@ const scrollToSection = (href: string) => {
     </footer>
   </div>
 </template>
+
+<style scoped>
+.mobile-nav-panel {
+  max-block-size: calc(100dvh - 6rem);
+}
+
+.mobile-menu-enter-active,
+.mobile-menu-leave-active {
+  transition: opacity 0.2s ease-out, translate 0.2s ease-out;
+}
+
+.mobile-menu-enter-from,
+.mobile-menu-leave-to {
+  opacity: 0;
+  translate: 0 -0.5rem;
+}
+
+.mobile-backdrop-enter-active,
+.mobile-backdrop-leave-active {
+  transition: opacity 0.2s ease-out;
+}
+
+.mobile-backdrop-enter-from,
+.mobile-backdrop-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-enter-active,
+  .mobile-menu-leave-active,
+  .mobile-backdrop-enter-active,
+  .mobile-backdrop-leave-active {
+    transition: none;
+  }
+}
+</style>

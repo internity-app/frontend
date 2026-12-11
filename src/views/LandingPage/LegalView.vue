@@ -7,6 +7,7 @@ import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { formatDateLong } from '@/lib/date';
 import { renderSafeMarkdown } from '@/lib/markdown';
 import { usePublicLegalDocumentQuery } from '@/hooks/LegalDocuments/legalDocument.queries';
+import { usePageTitle } from '@/composables/Common/usePageTitle';
 import type { LegalDocumentType } from '@/types/LegalDocuments/legalDocument';
 import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg';
 
@@ -30,6 +31,8 @@ const { data, isLoading } = usePublicLegalDocumentQuery(type);
 const pageTitle = computed(() =>
   type.value === 'terms_and_conditions' ? t('landing.legal.termsTitle') : t('landing.legal.privacyTitle'),
 );
+
+usePageTitle(pageTitle);
 </script>
 
 <template>

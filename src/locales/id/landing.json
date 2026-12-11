@@ -2,6 +2,9 @@
   "brand": "Internity",
   "logoAlt": "Logo Internity",
   "nav": {
+    "primaryNav": "Navigasi utama",
+    "openMenu": "Buka menu navigasi",
+    "closeMenu": "Tutup menu navigasi",
     "about": "Tentang",
     "features": "Fitur",
     "howItWorks": "Cara Kerja",

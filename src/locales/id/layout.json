@@ -94,5 +94,10 @@
         "action": "Tambah pembimbing"
       }
     }
+  },
+  "footer": {
+    "brand": "Internity",
+    "logoAlt": "Logo Internity",
+    "rights": "Hak cipta dilindungi."
   }
 }

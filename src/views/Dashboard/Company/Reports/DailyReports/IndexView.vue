@@ -3,7 +3,9 @@ import { ref, computed } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { usePagination } from '@/composables/Common/usePagination';
+import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
+import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -17,10 +19,15 @@ import {
 } from '@/lib/display';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
-import { BookOpen, Eye } from '@lucide/vue';
+import { useExportDailyReportsMutation, useExportDailyReportsZipMutation } from '@/hooks/School/Reports/DailyReports/dailyReport.mutations';
+import { BookOpen, Eye, FolderArchive, Loader2 } from '@lucide/vue';
 import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '@/types/Company/Reports/DailyReports/dailyReport';
+import type { DailyReportFilters as SchoolDailyReportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
+import type { ReportExportFormat } from '@/types/api';
 
 const { t, te } = useI18n();
+const authStore = useAuthStore();
+const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const showDetailDialog = ref(false);
@@ -36,8 +43,8 @@ const endDate = ref('');
 
 const isDateRangeValid = computed(() => !startDate.value || !endDate.value || endDate.value >= startDate.value);
 
-const queryFilters = computed<CompanyDailyReportFilters>(() => {
-  const f: CompanyDailyReportFilters = { page: pageIndex.value, per_page: perPage.value };
+const exportFilters = computed<SchoolDailyReportFilters>(() => {
+  const f: SchoolDailyReportFilters = {};
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (academicYearId.value) f.academic_year_id = academicYearId.value;
   if (periodId.value) f.internship_period_id = periodId.value;
@@ -48,6 +55,23 @@ const queryFilters = computed<CompanyDailyReportFilters>(() => {
   }
   return f;
 });
+
+const queryFilters = computed<CompanyDailyReportFilters>(() => ({
+  ...exportFilters.value,
+  page: pageIndex.value,
+  per_page: perPage.value,
+}));
+
+const { mutate: exportReports, isPending: isExporting } = useExportDailyReportsMutation();
+const { mutate: downloadZip, isPending: isDownloadingZip } = useExportDailyReportsZipMutation();
+
+const handleExport = (format: ReportExportFormat) => {
+  exportReports({ ...exportFilters.value, format });
+};
+
+const handleDownloadZip = () => {
+  downloadZip(exportFilters.value);
+};
 
 const { data, isLoading } = useCompanyDailyReportsQuery(queryFilters);
 const items = computed<DailyReport[]>(() => data.value?.data?.data ?? []);
@@ -67,7 +91,16 @@ const statusLabel = (value: string) =>
       :title="t('companyAdmin.reports.dailyReports.title')"
       :subtitle="t('companyAdmin.reports.dailyReports.subtitle')"
       :icon="BookOpen"
-    />
+    >
+      <template #action>
+        <Button v-if="canExport" variant="gradientTeal" :disabled="isDownloadingZip" @click="handleDownloadZip">
+          <Loader2 v-if="isDownloadingZip" class="w-4 h-4 animate-spin" />
+          <FolderArchive v-else class="w-4 h-4" />
+          {{ t('schoolReports.dailyReports.downloadZip') }}
+        </Button>
+        <ExportFormatMenu v-if="canExport" :label="t('schoolReports.shared.export')" :loading="isExporting" @select="handleExport" />
+      </template>
+    </PageHeader>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">

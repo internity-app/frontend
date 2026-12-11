@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/lib/stores/auth'
 import { useLayoutStore } from '@/lib/stores/layout'
 import { useGuidedTour } from '@/composables/Tour/useGuidedTour'
@@ -13,8 +14,11 @@ import Topbar from './Topbar.vue'
 import LegalConsentModal from './LegalConsentModal.vue'
 import JobProgressToast from './JobProgressToast.vue'
 import { useChatRealtime } from '@/composables/Chat/useChatRealtime'
+import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg'
 
+const { t } = useI18n()
 const route = useRoute()
+const currentYear = new Date().getFullYear()
 const authStore = useAuthStore()
 const layoutStore = useLayoutStore()
 const { autoStart } = useGuidedTour()
@@ -56,6 +60,16 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
         <RequiredSetupGate v-else-if="isLocked && pending" :step="pending" />
         <RouterView v-else />
       </div>
+
+      <footer v-if="!isFullHeightPage" class="mx-4 border-t border-slate-200/80 py-4">
+        <div class="flex flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
+          <div class="flex items-center gap-2">
+            <img :src="internityLogoTransparent" :alt="t('layout.footer.logoAlt')" class="size-5 object-contain" />
+            <span class="text-sm font-bold tracking-tight text-navy-internity">{{ t('layout.footer.brand') }}</span>
+          </div>
+          <p>&copy; {{ currentYear }} {{ t('layout.footer.brand') }}. {{ t('layout.footer.rights') }}</p>
+        </div>
+      </footer>
     </main>
     <LegalConsentModal />
     <JobProgressToast />

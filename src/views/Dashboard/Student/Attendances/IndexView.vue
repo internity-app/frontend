@@ -35,16 +35,14 @@ import { useAttendancesQuery, useAttendanceFilterOptionsQuery } from '@/hooks/St
 import { useExportStudentAttendancePdfMutation } from '@/hooks/Student/Attendances/attendance.mutations';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';
 import ManualAttendanceDialog from './_components/ManualAttendanceDialog.vue';
-import ExportAttendanceDialog from '@/views/Dashboard/School/Reports/Attendances/_components/ExportDialog.vue';
 import { formatDateWithWeekday, formatTime } from '@/lib/date';
 import { LOCATION_BADGE, getAttendanceLabel } from '@/lib/display';
-import { CalendarCheck, Camera, CircleAlert, CircleCheck, Download, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
+import { CalendarCheck, Camera, CircleAlert, CircleCheck, Eye, FileDown, Loader2, Plus, CheckCircle, TriangleAlert } from '@lucide/vue';
 import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
 import type { Attendance, AttendanceExportPdfParams, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
-import type { AttendanceReportExportParams } from '@/types/School/Reports/Attendances/attendanceReport';
 import type { BulkResult } from '@/types/api';
 
 const { t } = useI18n();
@@ -61,9 +59,7 @@ const canManualInput = computed(() =>
   canValidate.value && authStore.hasPermission(authStore.isCompanyUser ? 'mentor-allocations:read' : 'placements:read')
 );
 
-const canExport = computed(() => !isStudent.value && authStore.hasPermission('attendances:read'));
 const canExportPdf = computed(() => isStudent.value && authStore.hasPermission('attendances:export'));
-const showExport = ref(false);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -129,21 +125,6 @@ const queryFilters = computed<AttendanceFilters>(() => {
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (periodId.value) f.internship_period_id = periodId.value;
   if (placementId.value) f.internship_placement_id = placementId.value;
-  if (majorId.value) f.major_id = majorId.value;
-  if (classId.value) f.class_id = classId.value;
-  if (companyId.value) f.company_id = companyId.value;
-  if (branchId.value) f.company_branch_id = branchId.value;
-  if (isDateRangeValid.value) {
-    if (startDate.value) f.start_date = startDate.value;
-    if (endDate.value) f.end_date = endDate.value;
-  }
-  return f;
-});
-
-const exportFilters = computed<AttendanceReportExportParams>(() => {
-  const f: AttendanceReportExportParams = {};
-  if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (periodId.value) f.internship_period_id = periodId.value;
   if (majorId.value) f.major_id = majorId.value;
   if (classId.value) f.class_id = classId.value;
   if (companyId.value) f.company_id = companyId.value;
@@ -274,9 +255,6 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
           </Button>
           <Button v-if="canManualInput" :variant="canCheckIn ? 'outline' : 'navy'" @click="showManualDialog = true">
             <Plus class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.manualInput') }}
-          </Button>
-          <Button v-if="canExport" variant="gradientTeal" @click="showExport = true">
-            <Download class="w-4 h-4" /> {{ t('studentAttendance.attendances.index.export') }}
           </Button>
           <Button v-if="canExportPdf" variant="gradientTeal" :disabled="isExportingPdf" @click="exportPdf(pdfParams)">
             <Loader2 v-if="isExportingPdf" class="w-4 h-4 animate-spin" />
@@ -542,7 +520,6 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
       :result="bulkResult"
     />
     <ManualAttendanceDialog v-if="canManualInput" v-model:open="showManualDialog" />
-    <ExportAttendanceDialog v-if="canExport" v-model:open="showExport" :filters="exportFilters" />
     <ImagePreviewDialog v-model:open="previewOpen" :images="previewImages" :start-index="previewStart" />
   </div>
 </template>

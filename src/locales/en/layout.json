@@ -94,5 +94,10 @@
         "action": "Add mentor"
       }
     }
+  },
+  "footer": {
+    "brand": "Internity",
+    "logoAlt": "Internity Logo",
+    "rights": "All rights reserved."
   }
 }

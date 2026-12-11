@@ -252,28 +252,28 @@
   },
   "supervisors": {
     "index": {
-      "title": "Guru Pembimbing",
-      "subtitle": "Kelola data guru pembimbing (supervisor) sekolah.",
-      "add": "Tambah Pembimbing",
+      "title": "Guru & Staf Sekolah",
+      "subtitle": "Kelola akun guru dan staf sekolah.",
+      "add": "Tambah Guru/Staf",
       "import": "Impor Data",
       "searchPlaceholder": "Cari nama atau NIP...",
       "rolePlaceholder": "Peran Akun",
       "allRoles": "Semua Akun",
       "withoutRole": "Belum Punya Peran",
-      "selectAll": "Pilih semua pembimbing di halaman ini",
+      "selectAll": "Pilih semua guru & staf di halaman ini",
       "assignRoles": "Tetapkan Peran",
       "columns": {
-        "name": "Nama Pembimbing",
+        "name": "Nama Guru/Staf",
         "accountStatus": "Status Akun"
       },
       "deleteConfirm": {
-        "title": "Hapus Pembimbing",
-        "message": "Apakah Anda yakin ingin menghapus akun guru pembimbing ini?"
+        "title": "Hapus Guru/Staf",
+        "message": "Apakah Anda yakin ingin menghapus akun guru/staf ini?"
       }
     },
     "assignRoles": {
       "title": "Tetapkan Peran",
-      "description": "Pilih peran untuk {count} akun pembimbing terpilih.",
+      "description": "Pilih peran untuk {count} akun terpilih.",
       "empty": "Belum ada peran sekolah yang dapat ditetapkan.",
       "replaceNote": "Peran yang dipilih akan menggantikan semua peran lama pada akun terpilih.",
       "submit": "Tetapkan",
@@ -307,15 +307,15 @@
       "process": "Proses Impor"
     },
     "form": {
-      "createTitle": "Tambah Guru Pembimbing",
-      "createSubtitle": "Masukkan data akun guru pembimbing baru.",
-      "editTitle": "Edit Guru Pembimbing",
-      "editSubtitle": "Perbarui data akun guru pembimbing.",
+      "createTitle": "Tambah Guru & Staf Sekolah",
+      "createSubtitle": "Masukkan data akun guru atau staf baru.",
+      "editTitle": "Edit Guru & Staf Sekolah",
+      "editSubtitle": "Perbarui data akun guru atau staf.",
       "nipPlaceholder": "Masukkan NIP...",
       "fullNamePlaceholder": "Masukkan nama lengkap beserta gelar...",
       "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
-      "notFoundTitle": "Data pembimbing tidak ditemukan",
-      "notFoundDescription": "Pembimbing mungkin sudah dihapus atau Anda tidak memiliki akses.",
+      "notFoundTitle": "Data guru/staf tidak ditemukan",
+      "notFoundDescription": "Akun ini mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "validation": {
         "nipRequired": "NIP wajib diisi",
         "nipMax": "NIP maksimal 50 karakter"

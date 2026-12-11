@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import { PinInputInput, PinInputRoot } from 'reka-ui';
@@ -10,7 +10,7 @@ import { usePairingPreviewQuery } from '@/hooks/Pairing/pairing.queries';
 import { useClaimPairingMutation } from '@/hooks/Pairing/pairing.mutations';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, Link2, CircleCheck, CircleAlert, GraduationCap } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Link2, Loader2 } from '@lucide/vue';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 import GuardianRegisterForm from './_components/GuardianRegisterForm.vue';
 import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue';
@@ -32,6 +32,10 @@ const previewErrorMessage = computed(() => previewError.value?.response?.data?.m
 const claimed = ref<ClaimPairingResult | null>(null);
 
 const showRegisterForm = computed(() => !!code.value && !!preview.value && !previewError.value && !claimed.value && !authStore.isAuthenticated);
+const previewMeta = computed(() => {
+  if (!preview.value) return '';
+  return [preview.value.class_name, preview.value.school_name].filter(Boolean).join(' - ');
+});
 
 const codeSchema = computed(() => z.object({
   code: z.string().trim().length(CODE_LENGTH, t('pairing.code.length')),
@@ -64,17 +68,21 @@ const handleClaim = () => {
 </script>
 
 <template>
-  <AuthSplitLayout :wide="showRegisterForm" :title="t('pairing.heroTitle')" :description="t('pairing.heroDescription')">
-    <form v-if="!code" class="mx-auto w-full max-w-86" @submit.prevent="onSubmitCode">
+  <AuthSplitLayout
+    :wide="showRegisterForm"
+    :title="showRegisterForm ? t('pairing.heroTitleRegister') : t('pairing.heroTitle')"
+    :description="showRegisterForm ? t('pairing.heroDescriptionRegister') : t('pairing.heroDescription')"
+  >
+    <form v-if="!code" class="mx-auto w-full max-w-sm" @submit.prevent="onSubmitCode">
       <div class="text-center">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('pairing.title') }}</h2>
-        <p class="mt-2 text-sm text-slate-400">{{ t('pairing.code.subtitle') }}</p>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('pairing.title') }}</h2>
+        <p class="mt-2 text-sm text-slate-500">{{ t('pairing.code.subtitle') }}</p>
       </div>
 
       <PinInputRoot
         :model-value="codeDigits"
         :aria-label="t('pairing.code.label')"
-        class="mt-8 flex justify-between gap-2"
+        class="mt-7 flex justify-center gap-2 sm:gap-2.5"
         @update:model-value="setCodeDigits"
         @complete="onSubmitCode()"
       >
@@ -82,13 +90,13 @@ const handleClaim = () => {
           v-for="(_, index) in CODE_LENGTH"
           :key="index"
           :index="index"
-          class="h-11 w-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold text-navy-internity uppercase shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-navy-internity focus-visible:ring-3 focus-visible:ring-navy-internity/15"
+          class="h-12 w-11 rounded-xl border border-slate-200 bg-slate-100/80 text-center text-xl font-bold text-navy-internity uppercase transition-all outline-none focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-teal-internity/20 sm:size-13"
         />
       </PinInputRoot>
 
-      <Button type="submit" variant="navy" class="mt-8 h-12 w-full rounded-full text-sm font-semibold shadow-md shadow-navy-internity/20">
-        <Link2 class="size-4" />
-        {{ t('pairing.code.continue') }}
+      <Button type="submit" variant="teal" class="mt-6 h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25">
+        <span>{{ t('pairing.code.continue') }}</span>
+        <ArrowRight class="size-4" />
       </Button>
       <p class="mt-3.5 text-center text-xs text-slate-400">{{ t('pairing.code.hint') }}</p>
     </form>
@@ -102,15 +110,16 @@ const handleClaim = () => {
         <CircleCheck class="size-8" />
       </div>
       <div class="space-y-1">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('pairing.claimed.title') }}</h2>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('pairing.claimed.title') }}</h2>
         <i18n-t keypath="pairing.claimed.description" tag="p" scope="global" class="text-sm text-slate-600">
           <template #name><strong>{{ claimed.student_name }}</strong></template>
           <template #className>{{ claimed.class_name ? t('pairing.claimed.classSuffix', { name: claimed.class_name }) : '' }}</template>
           <template #schoolName>{{ claimed.school_name ? t('pairing.claimed.schoolSuffix', { name: claimed.school_name }) : '' }}</template>
         </i18n-t>
       </div>
-      <Button variant="navy" class="h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" @click="router.push('/dashboard')">
-        {{ t('pairing.claimed.openDashboard') }}
+      <Button variant="teal" class="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25" @click="router.push('/dashboard')">
+        <span>{{ t('pairing.claimed.openDashboard') }}</span>
+        <ArrowRight class="size-4" />
       </Button>
     </div>
 
@@ -119,66 +128,61 @@ const handleClaim = () => {
         <CircleAlert class="size-8" />
       </div>
       <div class="space-y-1">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('pairing.invalid.title') }}</h2>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('pairing.invalid.title') }}</h2>
         <p class="text-sm text-slate-600">{{ previewErrorMessage }}</p>
         <p class="text-sm text-slate-400">{{ t('pairing.invalid.hint') }}</p>
       </div>
-      <Button variant="outline" class="h-12 w-full rounded-full border-slate-200 text-sm font-semibold text-slate-900" @click="router.push({ name: 'pairing.claim' })">
+      <Button variant="outline" class="h-11 w-full rounded-xl border-slate-200 text-sm font-semibold text-navy-internity" @click="router.push({ name: 'pairing.claim' })">
         {{ t('pairing.invalid.enterAnother') }}
       </Button>
     </div>
 
     <div v-else :class="showRegisterForm ? 'w-full' : 'mx-auto w-full max-w-sm'">
       <div class="text-center">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('pairing.title') }}</h2>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">
+          {{ showRegisterForm ? t('pairing.registerTitle') : t('pairing.title') }}
+        </h2>
         <p class="mt-2 text-sm text-slate-500">{{ t('pairing.subtitle') }}</p>
       </div>
 
-      <div class="mt-5 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 px-4 py-3.5">
-        <div class="flex items-center justify-between gap-3 pb-1.5">
-          <p class="flex items-center gap-2 text-sm font-semibold text-navy-internity">
-            <GraduationCap class="size-4 text-teal-internity" />
-            {{ t('pairing.preview.student') }}
-          </p>
-          <Badge variant="success" class="shrink-0 bg-green-500 text-white">{{ t('pairing.preview.valid') }}</Badge>
+      <div class="mt-5 flex items-center justify-between gap-3 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 px-4 py-3.5">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-bold text-navy-internity">{{ preview.student_name }}</p>
+          <p v-if="previewMeta" class="mt-0.5 truncate text-xs text-slate-600">{{ previewMeta }}</p>
         </div>
-        <dl class="divide-y divide-teal-internity/20 text-sm">
-          <div class="flex items-start justify-between gap-4 py-2">
-            <dt class="shrink-0 text-slate-500">{{ t('pairing.preview.nameLabel') }}</dt>
-            <dd class="text-right font-semibold text-navy-internity">{{ preview.student_name }}</dd>
-          </div>
-          <div v-if="preview.class_name" class="flex items-start justify-between gap-4 py-2">
-            <dt class="shrink-0 text-slate-500">{{ t('pairing.preview.classLabel') }}</dt>
-            <dd class="text-right font-semibold text-navy-internity">{{ preview.class_name }}</dd>
-          </div>
-          <div v-if="preview.school_name" class="flex items-start justify-between gap-4 pt-2">
-            <dt class="shrink-0 text-slate-500">{{ t('pairing.preview.schoolLabel') }}</dt>
-            <dd class="text-right font-semibold text-navy-internity">{{ preview.school_name }}</dd>
-          </div>
-        </dl>
+        <Badge variant="success" class="shrink-0 rounded-full px-3 py-0.5">{{ t('pairing.preview.valid') }}</Badge>
       </div>
 
       <div v-if="authStore.isAuthenticated" class="mt-6 space-y-4">
         <p class="text-center text-sm text-slate-600">
           {{ t('pairing.authenticated.signedInAs', { name: authStore.user?.full_name ?? t('pairing.authenticated.defaultUser') }) }}
         </p>
-        <Button variant="navy" class="h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isClaiming" @click="handleClaim">
+        <Button variant="teal" class="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25" :disabled="isClaiming" @click="handleClaim">
           <Loader2 v-if="isClaiming" class="size-4 animate-spin" />
           <Link2 v-else class="size-4" />
           {{ t('pairing.authenticated.connect') }}
         </Button>
       </div>
 
-      <template v-else>
-        <GuardianRegisterForm class="mt-6" :code="code" @registered="claimed = $event" />
-
-        <p class="mt-5 text-center text-sm text-slate-700">
-          {{ t('pairing.guest.haveAccount') }}
-          <button type="button" class="font-bold text-navy-internity underline-offset-4 hover:underline" @click="goToLogin">
-            {{ t('pairing.guest.login') }}
-          </button>
-        </p>
-      </template>
+      <GuardianRegisterForm v-else class="mt-5" :code="code" @registered="claimed = $event" />
     </div>
+
+    <template v-if="!code || showRegisterForm" #footer>
+      <RouterLink
+        v-if="!code"
+        to="/login"
+        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-teal-internity transition-colors hover:bg-teal-soft-internity/25 hover:text-teal-dark-internity"
+      >
+        <ArrowLeft class="size-3.5" />
+        {{ t('auth.forgot.back') }}
+      </RouterLink>
+
+      <p v-else class="text-xs font-medium text-slate-500">
+        {{ t('pairing.guest.haveAccount') }}
+        <button type="button" class="font-semibold text-teal-internity underline-offset-4 hover:underline" @click="goToLogin">
+          {{ t('pairing.guest.login') }}
+        </button>
+      </p>
+    </template>
   </AuthSplitLayout>
 </template>

@@ -283,10 +283,15 @@
       "next": "Selanjutnya",
       "detailTitle": "Detail Pengumuman",
       "detailDescription": "Menampilkan detail pengumuman yang dipilih.",
-      "publishedBy": "Diterbitkan oleh: {name}",
       "editedAt": "Diperbarui pada {date}",
       "targetMajors": "Target Jurusan:",
-      "downloadAttachment": "Unduh Lampiran"
+      "downloadAttachment": "Unduh Lampiran",
+      "validUntil": "Berlaku s.d. {date}",
+      "unlimitedValidity": "Berlaku tanpa batas",
+      "validityPeriod": "Masa berlaku",
+      "publishedOn": "Ditayangkan: {date}",
+      "expiresOn": "Berakhir: {date}",
+      "attachmentsTitle": "Lampiran dokumen"
     },
     "create": {
       "title": "Buat Pengumuman",

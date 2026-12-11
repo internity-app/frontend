@@ -122,7 +122,7 @@
     "tracerStudy": { "all": "Data pelacakan alumni setelah lulus." },
     "systemUsers": { "all": "Akun pengguna di sekolah, seperti pembimbing dan staf." },
     "students": { "all": "Data siswa di sekolah." },
-    "supervisors": { "all": "Data guru pembimbing." },
+    "supervisors": { "all": "Data akun guru dan staf sekolah." },
     "guardians": { "all": "Data orang tua atau wali murid." },
     "roles": { "all": "Izin untuk tiap peran di sekolah. Perubahan berlaku untuk semua pengguna peran itu." },
     "security": { "all": "Jejak aktivitas dan riwayat login pengguna." },

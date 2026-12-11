@@ -5,7 +5,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TimeInput } from '@/components/ui/time-input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -153,7 +153,7 @@ const onSubmit = handleSubmit((formValues) => {
               {{ t('studentAttendance.attendances.verifyDialog.checkOutTime') }}
               <span class="text-red-500">*</span>
             </Label>
-            <Input v-model="values.check_out_time" type="time" class="w-full" />
+            <TimeInput v-model="values.check_out_time" />
             <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.verifyDialog.checkOutTimeHint') }}</p>
           </div>
 

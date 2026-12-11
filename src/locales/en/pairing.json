@@ -1,13 +1,16 @@
 {
   "title": "Link Guardian Account",
-  "subtitle": "Link your account to the student's data.",
-  "heroTitle": "Follow your child's internship",
-  "heroDescription": "Connect your account with the pairing code from the school to see your child's attendance, journals, and internship grades.",
+  "registerTitle": "Register Guardian Account",
+  "subtitle": "Make sure the student information below is correct before continuing.",
+  "heroTitle": "Track Your Child's Progress",
+  "heroDescription": "Link your guardian account using the official 6-character pairing code from school.",
+  "heroTitleRegister": "Stay Involved at Every Step",
+  "heroDescriptionRegister": "Monitor attendance, daily journals, and internship grades in real time.",
   "code": {
     "label": "Pairing Code",
-    "subtitle": "Link your account to a student by entering the pairing code",
+    "subtitle": "Enter the 6-character pairing code provided by the school or student.",
     "continue": "Continue",
-    "hint": "The pairing code is issued by the school, valid for 7 days, and can only be used once.",
+    "hint": "The pairing code is valid for 7 days and can only be used once.",
     "length": "The pairing code must be 6 characters"
   },
   "claimed": {
@@ -33,11 +36,7 @@
     "enterAnother": "Enter Another Code"
   },
   "preview": {
-    "student": "Student",
-    "nameLabel": "Name",
-    "classLabel": "Class",
-    "schoolLabel": "School",
-    "valid": "Valid Link"
+    "valid": "Valid"
   },
   "authenticated": {
     "signedInAs": "You are signed in as {name}. Link this account as the guardian of the student above?",
@@ -45,17 +44,17 @@
     "connect": "Link as Guardian"
   },
   "guest": {
-    "haveAccount": "Already have an account?",
-    "login": "Log in"
+    "haveAccount": "Already have a guardian account?",
+    "login": "Sign in here"
   },
   "register": {
-    "fullName": "Full Name",
-    "fullNamePlaceholder": "Guardian's full name",
+    "fullName": "Guardian Full Name",
+    "fullNamePlaceholder": "Enter your name",
     "email": "Email",
-    "emailPlaceholder": "email{'@'}example.com",
-    "phone": "Phone Number (Optional)",
-    "phonePlaceholder": "0812xxxxxxxx",
-    "relationship": "Relationship (Optional)",
+    "emailPlaceholder": "guardian{'@'}email.com",
+    "phone": "Phone Number",
+    "phonePlaceholder": "08xxxxxxxxxx",
+    "relationship": "Relationship to Student",
     "relationshipOptions": {
       "Ayah": "Father",
       "Ibu": "Mother",
@@ -63,8 +62,7 @@
     },
     "password": "Password",
     "passwordPlaceholder": "At least 8 characters",
-    "submit": "Register and Link",
-    "or": "Or",
+    "submit": "Register & Link Account",
     "validation": {
       "fullNameRequired": "Full name is required",
       "fullNameMax": "Full name must be at most 100 characters",

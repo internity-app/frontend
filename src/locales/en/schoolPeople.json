@@ -252,28 +252,28 @@
   },
   "supervisors": {
     "index": {
-      "title": "Supervising Teachers",
-      "subtitle": "Manage the school's supervising teacher (supervisor) data.",
-      "add": "Add Supervisor",
+      "title": "School Staff",
+      "subtitle": "Manage accounts for teachers and other school staff.",
+      "add": "Add Staff",
       "import": "Import Data",
       "searchPlaceholder": "Search by name or employee ID...",
       "rolePlaceholder": "Account Role",
       "allRoles": "All Accounts",
       "withoutRole": "No Role Yet",
-      "selectAll": "Select all supervisors on this page",
+      "selectAll": "Select all staff on this page",
       "assignRoles": "Assign Roles",
       "columns": {
-        "name": "Supervisor Name",
+        "name": "Staff Name",
         "accountStatus": "Account Status"
       },
       "deleteConfirm": {
-        "title": "Delete Supervisor",
-        "message": "Are you sure you want to delete this supervising teacher account?"
+        "title": "Delete Staff Account",
+        "message": "Are you sure you want to delete this staff account?"
       }
     },
     "assignRoles": {
       "title": "Assign Roles",
-      "description": "Choose roles for the {count} selected supervisor accounts.",
+      "description": "Choose roles for the {count} selected accounts.",
       "empty": "No school roles are available to assign yet.",
       "replaceNote": "The selected roles replace all existing roles on the selected accounts.",
       "submit": "Assign",
@@ -307,15 +307,15 @@
       "process": "Start Import"
     },
     "form": {
-      "createTitle": "Add Supervising Teacher",
-      "createSubtitle": "Enter new supervising teacher account data.",
-      "editTitle": "Edit Supervising Teacher",
-      "editSubtitle": "Update supervising teacher account data.",
+      "createTitle": "Add School Staff",
+      "createSubtitle": "Enter the new teacher or staff account details.",
+      "editTitle": "Edit School Staff",
+      "editSubtitle": "Update the teacher or staff account details.",
       "nipPlaceholder": "Enter employee ID...",
       "fullNamePlaceholder": "Enter full name with titles...",
       "passwordKeepPlaceholder": "Leave blank to keep unchanged...",
-      "notFoundTitle": "Supervisor not found",
-      "notFoundDescription": "The supervisor may have been deleted, or you do not have access.",
+      "notFoundTitle": "Staff account not found",
+      "notFoundDescription": "The account may have been deleted, or you do not have access.",
       "validation": {
         "nipRequired": "Employee ID is required",
         "nipMax": "Employee ID must be at most 50 characters"

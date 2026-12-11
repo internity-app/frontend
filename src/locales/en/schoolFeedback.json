@@ -283,10 +283,15 @@
       "next": "Next",
       "detailTitle": "Announcement Details",
       "detailDescription": "Shows the details of the selected announcement.",
-      "publishedBy": "Published by: {name}",
       "editedAt": "Updated on {date}",
       "targetMajors": "Target Majors:",
-      "downloadAttachment": "Download Attachment"
+      "downloadAttachment": "Download Attachment",
+      "validUntil": "Valid until {date}",
+      "unlimitedValidity": "No expiry",
+      "validityPeriod": "Validity period",
+      "publishedOn": "Published: {date}",
+      "expiresOn": "Expires: {date}",
+      "attachmentsTitle": "Document attachments"
     },
     "create": {
       "title": "Create Announcement",

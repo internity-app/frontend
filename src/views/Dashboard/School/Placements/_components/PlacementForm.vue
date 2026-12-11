@@ -16,7 +16,6 @@ import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRecommendedCompaniesQuery } from '@/hooks/School/Placements/placement.queries';
 import { usePlacementFormOptions } from '@/composables/School/Placements/usePlacementFormOptions';
-import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
 import {
   PLACEMENT_STATUS_OPTIONS,
@@ -59,8 +58,6 @@ const schema = computed(() => z.object({
   start_date: z.string().min(1, t('schoolPlacement.placements.form.validation.startDateRequired')),
   end_date: z.string().min(1, t('schoolPlacement.placements.form.validation.endDateRequired')),
   company_id: z.number().nullable().optional(),
-  company_branch_id: z.number().nullable().optional(),
-  company_supervisor_id: z.number().nullable().optional(),
   default_work_schedule_id: z.number().nullable().optional(),
   status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']).optional(),
   notes: z.string().nullable().optional(),
@@ -79,8 +76,6 @@ interface PlacementFormValues {
   start_date: string;
   end_date: string;
   company_id?: number | null;
-  company_branch_id?: number | null;
-  company_supervisor_id?: number | null;
   default_work_schedule_id?: number | null;
   status?: PlacementStatus;
   notes?: string | null;
@@ -97,8 +92,6 @@ const { handleSubmit, values } = useZodForm<PlacementFormValues>({
     start_date: p?.start_date?.split('T')[0] ?? '',
     end_date: p?.end_date?.split('T')[0] ?? '',
     company_id: p?.company?.id ?? null,
-    company_branch_id: p?.company_branch?.id ?? null,
-    company_supervisor_id: p?.company_supervisor?.id ?? null,
     default_work_schedule_id: p?.default_work_schedule_id ?? null,
     status: p?.status,
     notes: p?.notes ?? null,
@@ -125,11 +118,6 @@ const {
 });
 
 const isIndustry = computed(() => values.placement_type === 'Industry');
-
-const companyIdRef = computed(() => (isIndustry.value && values.company_id ? values.company_id : 0));
-const { data: companyDetail, isFetching: isLoadingCompany } = useAuthStore().hasPermission('companies:read')
-  ? useCompanyDetailQuery(companyIdRef)
-  : { data: ref(undefined), isFetching: ref(false) };
 
 const studentOptions = computed(() => availableStudents.value.map(o => ({
   value: o.id,
@@ -193,55 +181,35 @@ const companyOptions = computed(() => {
 
 const companyLabel = ref(props.placement?.company?.name ?? '');
 
-const branchOptions = computed(() => {
-  const list = (companyDetail.value?.data?.branches ?? []).map(b => ({ id: b.id, name: b.name }));
-  const current = props.placement?.company_branch;
-  if (current && values.company_id === props.placement?.company?.id && !list.some(o => o.id === current.id)) {
-    list.unshift({ id: current.id, name: current.name });
-  }
-  return list;
-});
-
-const companySupervisorOptions = computed(() => {
-  const list: Array<{ id: number; name: string }> = [];
-  const admin = companyDetail.value?.data?.admin_supervisor;
-  if (admin) list.push({ id: admin.id, name: admin.full_name ?? t('schoolPlacement.placements.form.supervisorFallback', { id: admin.id }) });
-  const current = props.placement?.company_supervisor;
-  if (current && values.company_id === props.placement?.company?.id && !list.some(o => o.id === current.id)) {
-    list.unshift({ id: current.id, name: current.full_name ?? t('schoolPlacement.placements.form.supervisorFallback', { id: current.id }) });
-  }
-  return list;
-});
-
 const onTypeChange = (val: unknown) => {
   values.placement_type = String(val) as PlacementType;
   if (val !== 'Industry') {
     values.company_id = null;
-    values.company_branch_id = null;
-    values.company_supervisor_id = null;
   }
 };
 
 const onCompanyChange = (val: string | number | null) => {
   values.company_id = val === null ? null : Number(val);
   companyLabel.value = companyOptions.value.find(o => o.value === val)?.label ?? '';
-  values.company_branch_id = null;
-  values.company_supervisor_id = null;
 };
 
 const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
   const industry = formValues.placement_type === 'Industry';
+  const nextCompanyId = industry ? formValues.company_id ?? null : null;
+  const companyChanged = (props.placement?.company?.id ?? null) !== nextCompanyId;
   const basePayload: PlacementUpdatePayload = {
     placement_type: formValues.placement_type,
     internship_period_id: formValues.internship_period_id,
     school_supervisor_id: formValues.school_supervisor_id,
     start_date: formValues.start_date,
     end_date: formValues.end_date,
-    company_id: industry ? formValues.company_id ?? null : null,
-    company_branch_id: industry ? formValues.company_branch_id ?? null : null,
-    company_supervisor_id: industry ? formValues.company_supervisor_id ?? null : null,
+    company_id: nextCompanyId,
     notes: formValues.notes || null,
   };
+  if (!industry || (isEdit.value && companyChanged)) {
+    basePayload.company_branch_id = null;
+    basePayload.company_supervisor_id = null;
+  }
   if (!industry) basePayload.default_work_schedule_id = formValues.default_work_schedule_id ?? null;
   else if (props.placement?.placement_type === 'School') basePayload.default_work_schedule_id = null;
   const targetStatus = status ?? formValues.status;
@@ -349,38 +317,6 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
             :placeholder="t('schoolPlacement.placements.form.companyPlaceholder')"
             @update:model-value="onCompanyChange"
           />
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('schoolPlacement.placements.form.branch') }}</Label>
-          <Select
-            :model-value="toStr(values.company_branch_id)"
-            :disabled="!values.company_id || isLoadingCompany"
-            @update:model-value="(val) => { values.company_branch_id = Number(val); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.branchPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in branchOptions" :key="opt.id" :value="String(opt.id)">
-                {{ opt.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('schoolPlacement.placements.form.companySupervisor') }}</Label>
-          <Select
-            :model-value="toStr(values.company_supervisor_id)"
-            :disabled="!values.company_id || isLoadingCompany"
-            @update:model-value="(val) => { values.company_supervisor_id = Number(val); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="isLoadingCompany ? t('common.state.loading') : t('schoolPlacement.placements.form.companySupervisorPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in companySupervisorOptions" :key="opt.id" :value="String(opt.id)">
-                {{ opt.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
     </div>

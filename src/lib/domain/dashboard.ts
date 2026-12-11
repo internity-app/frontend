@@ -10,7 +10,7 @@ export const attendanceStatusLabel = (status: string | null | undefined, t: Tran
   return te(key) ? t(key) : (status ?? '-');
 };
 
-export const placementTypeLabel = (type: string | null | undefined, t: Translate, te: HasTranslation): string => {
+const placementTypeLabel =(type: string | null | undefined, t: Translate, te: HasTranslation): string => {
   if (!type) return '-';
   const key = `dashboard.placementTypes.${type}`;
   return te(key) ? t(key) : type;

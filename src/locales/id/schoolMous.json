@@ -41,7 +41,6 @@
     "reject": "Tolak",
     "delete": "Hapus",
     "submitConfirm": "Ajukan MoU ini untuk ditinjau?",
-    "approveConfirm": "Setujui MoU ini?",
     "deleteConfirm": "Hapus MoU ini beserta berkasnya?",
     "mouNumber": "Nomor MoU",
     "mouTitle": "Judul MoU",
@@ -85,6 +84,17 @@
     "saveAndSubmit": "Simpan & Ajukan",
     "submitFailedAfterSave": "Draf MoU telah disimpan, namun gagal diajukan untuk ditinjau. Silakan tekan tombol Ajukan pada halaman detail."
   },
+  "approve": {
+    "title": "Setujui MoU",
+    "description": "Persetujuan ini akan mengaktifkan kemitraan dengan perusahaan terkait.",
+    "currentFile": "Berkas draf saat ini",
+    "noFileWarning": "Draf MoU ini belum memiliki berkas PDF. Unggah berkas MoU bertanda tangan (PDF) sebelum menyetujui.",
+    "fileLabel": "Berkas MoU Final (PDF)",
+    "fileLabelOptional": "Ganti Berkas MoU (PDF, opsional)",
+    "fileHintRequired": "Format PDF, maksimal 20 MB (wajib diunggah).",
+    "fileHintOptional": "Format PDF, maksimal 20 MB. Biarkan kosong untuk tetap menggunakan berkas draf saat ini, atau unggah berkas final bertanda tangan.",
+    "submit": "Setujui MoU"
+  },
   "reject": {
     "title": "Tolak MoU",
     "description": "Alasan penolakan akan disimpan pada MoU ini.",
@@ -109,6 +119,7 @@
     "startsAtRequired": "Tanggal mulai wajib diisi",
     "endsAtRequired": "Tanggal berakhir wajib diisi",
     "endsAtAfterStart": "Tanggal berakhir harus setelah tanggal mulai",
+    "fileRequired": "Berkas PDF MoU wajib diunggah sebelum menyetujui",
     "fileInvalidFormat": "Berkas harus berformat PDF",
     "fileTooLarge": "Ukuran berkas maksimal 20 MB",
     "rejectionReasonRequired": "Alasan penolakan wajib diisi",

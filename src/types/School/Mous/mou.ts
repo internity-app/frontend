@@ -54,6 +54,10 @@ export interface MouPayload {
   mou_file?: File | null;
 }
 
+export interface ApproveMouPayload {
+  mou_file?: File | null;
+}
+
 export interface RejectMouPayload {
   rejection_reason: string;
 }

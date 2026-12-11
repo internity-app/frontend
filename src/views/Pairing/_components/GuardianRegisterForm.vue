@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { RadioGroup } from '@/components/ui/radio-group';
-import { Loader2, UserPlus } from '@lucide/vue';
+import { ArrowRight, Loader2 } from '@lucide/vue';
 import { currentLocale } from '@/lib/locale';
 import type { ClaimPairingResult } from '@/types/Pairing/pairing';
 
@@ -84,64 +84,90 @@ const handleGoogleCallback = (response: CallbackTypes.CredentialPopupResponse) =
 
 <template>
   <div>
-    <form class="grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
-      <div class="space-y-2 md:col-span-2">
-        <Label class="text-sm font-medium text-slate-900">{{ t('pairing.register.relationship') }}</Label>
+    <form class="grid gap-4 md:grid-cols-2" @submit="onSubmit">
+      <div class="space-y-1.5 md:col-span-2">
+        <Label class="text-xs font-semibold text-navy-internity">{{ t('pairing.register.relationship') }}</Label>
         <RadioGroup
           :model-value="form.values.relationship"
-          class="grid-cols-3 gap-2"
+          class="grid-cols-3 gap-2.5"
           @update:model-value="(val) => { form.values.relationship = val as Relationship }"
         >
           <RadioGroupItem
             v-for="option in RELATIONSHIPS"
             :key="option"
             :value="option"
-            class="h-11 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-navy-internity/15 focus-visible:outline-none data-[state=checked]:border-navy-internity data-[state=checked]:bg-navy-internity data-[state=checked]:text-white"
+            class="h-11 cursor-pointer rounded-xl border border-slate-200 bg-slate-100/80 px-3 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-200/70 focus-visible:ring-3 focus-visible:ring-teal-internity/20 focus-visible:outline-none data-[state=checked]:border-teal-internity data-[state=checked]:bg-teal-internity data-[state=checked]:text-white"
           >
             {{ t(`pairing.register.relationshipOptions.${option}`) }}
           </RadioGroupItem>
         </RadioGroup>
       </div>
 
-      <div class="space-y-2">
-        <Label class="text-sm font-medium text-slate-900">{{ t('pairing.register.fullName') }}</Label>
-        <Input v-model="form.values.full_name" :placeholder="t('pairing.register.fullNamePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="name" />
+      <div class="space-y-1.5">
+        <Label for="guardian_full_name" class="text-xs font-semibold text-navy-internity">{{ t('pairing.register.fullName') }}</Label>
+        <Input
+          id="guardian_full_name"
+          v-model="form.values.full_name"
+          :placeholder="t('pairing.register.fullNamePlaceholder')"
+          class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          autocomplete="name"
+        />
       </div>
 
-      <div class="space-y-2">
-        <Label class="text-sm font-medium text-slate-900">{{ t('pairing.register.email') }}</Label>
-        <Input v-model="form.values.email" type="email" :placeholder="t('pairing.register.emailPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="email" />
+      <div class="space-y-1.5">
+        <Label for="guardian_email" class="text-xs font-semibold text-navy-internity">{{ t('pairing.register.email') }}</Label>
+        <Input
+          id="guardian_email"
+          v-model="form.values.email"
+          type="email"
+          :placeholder="t('pairing.register.emailPlaceholder')"
+          class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          autocomplete="email"
+        />
       </div>
 
-      <div class="space-y-2">
-        <Label class="text-sm font-medium text-slate-900">{{ t('pairing.register.phone') }}</Label>
-        <Input v-model="form.values.phone_number" type="tel" :placeholder="t('pairing.register.phonePlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="tel" />
+      <div class="space-y-1.5">
+        <Label for="guardian_phone" class="text-xs font-semibold text-navy-internity">{{ t('pairing.register.phone') }}</Label>
+        <Input
+          id="guardian_phone"
+          v-model="form.values.phone_number"
+          type="tel"
+          :placeholder="t('pairing.register.phonePlaceholder')"
+          class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          autocomplete="tel"
+        />
       </div>
 
-      <div class="space-y-2">
-        <Label class="text-sm font-medium text-slate-900">{{ t('pairing.register.password') }}</Label>
-        <PasswordInput v-model="form.values.password" :placeholder="t('pairing.register.passwordPlaceholder')" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" autocomplete="new-password" />
+      <div class="space-y-1.5">
+        <Label for="guardian_password" class="text-xs font-semibold text-navy-internity">{{ t('pairing.register.password') }}</Label>
+        <PasswordInput
+          id="guardian_password"
+          v-model="form.values.password"
+          :placeholder="t('pairing.register.passwordPlaceholder')"
+          class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          autocomplete="new-password"
+        />
       </div>
 
-      <Button type="submit" variant="navy" class="h-11 w-full rounded-md text-sm font-semibold md:col-span-2" :disabled="isPending">
+      <Button
+        type="submit"
+        variant="teal"
+        class="mt-1 h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25 md:col-span-2"
+        :disabled="isPending"
+      >
         <Loader2 v-if="isPending" class="size-4 animate-spin" />
-        <UserPlus v-else class="size-4" />
-        {{ t('pairing.register.submit') }}
+        <template v-else>
+          <span>{{ t('pairing.register.submit') }}</span>
+          <ArrowRight class="size-4" />
+        </template>
       </Button>
 
-      <div class="relative py-1 md:col-span-2">
-        <div class="absolute inset-0 flex items-center">
-          <span class="w-full border-t border-slate-200" />
-        </div>
-        <p class="relative mx-auto w-fit bg-white px-3 text-xs text-slate-400 uppercase">{{ t('pairing.register.or') }}</p>
-      </div>
-
-      <div ref="googleBox" class="flex h-10 w-full items-center justify-center md:col-span-2">
+      <div ref="googleBox" class="flex min-h-11 w-full items-center justify-center md:col-span-2">
         <GoogleLogin
           v-if="googleWidth"
           :key="`${googleWidth}-${currentLocale}`"
           :callback="handleGoogleCallback"
-          :button-config="{ width: googleWidth, shape: 'pill', theme: 'outline', size: 'large', text: 'signin_with', logo_alignment: 'center', locale: currentLocale }"
+          :button-config="{ width: googleWidth, shape: 'rectangular', theme: 'outline', size: 'large', text: 'signup_with', logo_alignment: 'center', locale: currentLocale }"
         />
       </div>
     </form>

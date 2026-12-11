@@ -53,11 +53,11 @@ const shortcuts = computed<ShortcutCard[]>(() => [
     to: '/dashboard/system/roles',
     visible: authStore.hasPermission('rbac:read'),
   },
-]);
+].filter((card) => card.visible));
 </script>
 
 <template>
-  <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+  <div class="space-y-6 animate-in fade-in duration-300">
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.generic.defaultName') })"
       :subtitle="t('dashboard.generic.subtitle')"
@@ -71,13 +71,12 @@ const shortcuts = computed<ShortcutCard[]>(() => [
 
     <slot name="filters" />
 
-    <div class="grid gap-4 md:grid-cols-3">
-      <component
-        :is="card.visible ? 'RouterLink' : 'div'"
+    <div v-if="shortcuts.length" class="grid gap-4 md:grid-cols-3">
+      <RouterLink
         v-for="card in shortcuts"
         :key="card.to"
-        v-bind="card.visible ? { to: card.to } : {}"
-        :class="['group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow', card.visible ? 'hover:shadow-md' : 'opacity-60']"
+        :to="card.to"
+        class="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm outline-none transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-teal-internity"
       >
         <span :class="['flex size-12 shrink-0 items-center justify-center rounded-xl', card.tile]">
           <component :is="card.icon" class="size-5" />
@@ -86,8 +85,8 @@ const shortcuts = computed<ShortcutCard[]>(() => [
           <span class="block font-bold text-navy-internity">{{ card.title }}</span>
           <span class="mt-1 block text-sm text-slate-500">{{ card.description }}</span>
         </span>
-        <ArrowRight v-if="card.visible" class="mt-1 size-4 shrink-0 text-slate-300 transition-colors group-hover:text-teal-internity" />
-      </component>
+        <ArrowRight class="mt-1 size-4 shrink-0 text-slate-300 transition-colors group-hover:text-teal-internity" />
+      </RouterLink>
     </div>
   </div>
 </template>

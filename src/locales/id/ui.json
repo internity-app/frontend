@@ -91,9 +91,8 @@
   },
   "dateInput": {
     "openCalendar": "Buka kalender",
-    "hour": "Jam",
-    "minute": "Menit",
-    "done": "Selesai"
+    "time": "Jam",
+    "pickDateFirst": "Pilih tanggal dulu"
   },
   "download": {
     "interrupted": "Unduhan gagal atau terputus di tengah jalan. Silakan coba lagi."

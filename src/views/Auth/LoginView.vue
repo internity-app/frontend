@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useZodForm } from '@/composables/Common/useZodForm'
 import { useElementSize } from '@vueuse/core'
 import * as z from 'zod'
-import { ArrowLeft, Loader2, ScanQrCode } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, Loader2, ScanQrCode } from '@lucide/vue'
 import QrScannerDialog from '@/components/shared/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -66,78 +66,93 @@ const onSubmit = form.handleSubmit((values) => {
   <AuthSplitLayout :title="t('auth.login.welcomeTitle')" :description="t('auth.login.welcomeDescription')">
     <div class="mx-auto w-full max-w-sm">
       <div class="text-center">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.login.title') }}</h2>
-        <p class="mt-2 text-sm font-medium text-slate-400">{{ t('auth.login.subtitle') }}</p>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('auth.login.title') }}</h2>
+        <p class="mt-2 text-sm text-slate-500">{{ t('auth.login.subtitle') }}</p>
       </div>
 
-      <form class="mt-8 space-y-4" @submit="onSubmit">
+      <form class="mt-7 space-y-3.5" @submit="onSubmit">
         <Input
           v-model="form.values.login"
           type="text"
           autocomplete="username"
+          :aria-label="t('auth.login.loginPlaceholder')"
           :placeholder="t('auth.login.loginPlaceholder')"
           :disabled="isLoading"
-          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+          class="h-12 rounded-xl border-slate-200 bg-slate-100/80 px-4 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
         />
 
         <PasswordInput
           v-model="form.values.password"
           autocomplete="current-password"
+          :aria-label="t('auth.login.passwordPlaceholder')"
           :placeholder="t('auth.login.passwordPlaceholder')"
           :disabled="isLoading"
-          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+          class="h-12 rounded-xl border-slate-200 bg-slate-100/80 px-4 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
         />
 
-        <div class="flex flex-row items-center gap-2 pt-1">
-          <input
-            id="remember_me"
-            type="checkbox"
-            :checked="form.values.remember_me"
-            class="size-4 cursor-pointer rounded-sm border-slate-300 accent-navy-internity"
-            @change="form.values.remember_me = ($event.target as HTMLInputElement).checked"
-          />
-          <label for="remember_me" class="cursor-pointer text-sm font-medium text-slate-500 select-none">
-            {{ t('auth.login.rememberMe') }}
+        <div class="flex items-center justify-between gap-3 pt-0.5">
+          <label for="remember_me" class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-600 select-none">
+            <input
+              id="remember_me"
+              type="checkbox"
+              :checked="form.values.remember_me"
+              class="size-4 cursor-pointer rounded-sm border-slate-300 accent-teal-internity"
+              @change="form.values.remember_me = ($event.target as HTMLInputElement).checked"
+            />
+            <span>{{ t('auth.login.rememberMe') }}</span>
           </label>
+
+          <RouterLink to="/forgot-password" class="text-sm font-semibold text-teal-internity transition-colors hover:text-teal-dark-internity">
+            {{ t('auth.login.forgotPassword') }}
+          </RouterLink>
         </div>
 
-        <Button type="submit" variant="navy" class="mt-4 h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
+        <Button
+          type="submit"
+          variant="teal"
+          class="mt-2 h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25"
+          :disabled="isLoading"
+        >
           <Loader2 v-if="isLoading" class="size-5 animate-spin" />
-          <span v-else>{{ t('auth.login.submit') }}</span>
+          <template v-else>
+            <span>{{ t('auth.login.submit') }}</span>
+            <ArrowRight class="size-4" />
+          </template>
         </Button>
       </form>
 
-      <div class="relative py-5">
+      <div class="relative py-4">
         <div class="absolute inset-0 flex items-center">
           <span class="w-full border-t border-slate-200" />
         </div>
-        <p class="relative mx-auto w-fit bg-white px-3 text-xs text-slate-400 uppercase">{{ t('auth.login.orContinueWith') }}</p>
+        <p class="relative mx-auto w-fit bg-white px-3 text-xs text-slate-400">{{ t('auth.login.orContinueWith') }}</p>
       </div>
 
-      <div ref="googleBox" class="flex h-10 w-full items-center justify-center">
+      <div ref="googleBox" class="flex min-h-11 w-full items-center justify-center">
         <GoogleLogin
           v-if="googleWidth"
           :key="`${googleWidth}-${currentLocale}`"
           :callback="handleGoogleCallback"
-          :button-config="{ width: googleWidth, shape: 'pill', theme: 'outline', size: 'large', text: 'signin_with', logo_alignment: 'center', locale: currentLocale }"
+          :button-config="{ width: googleWidth, shape: 'rectangular', theme: 'outline', size: 'large', text: 'continue_with', logo_alignment: 'center', locale: currentLocale }"
         />
       </div>
 
-      <Button type="button" variant="outline" class="mt-2 h-10 w-full rounded-full border-slate-200 text-sm font-semibold text-slate-900" @click="isScannerOpen = true">
+      <Button
+        type="button"
+        variant="outline"
+        class="mt-3 h-11 w-full rounded-xl border-teal-internity/30 bg-teal-soft-internity/25 text-sm font-semibold text-teal-dark-internity hover:bg-teal-soft-internity/45 hover:text-teal-darker-internity"
+        @click="isScannerOpen = true"
+      >
         <ScanQrCode class="size-4" />
         {{ t('auth.login.connectGuardian') }}
       </Button>
       <QrScannerDialog v-model:open="isScannerOpen" @scan="onGuardianScan" />
-
-      <RouterLink to="/forgot-password" class="mt-8 block text-center text-sm font-medium text-slate-400 transition-colors hover:text-navy-internity">
-        {{ t('auth.login.forgotPassword') }}
-      </RouterLink>
     </div>
 
     <template #footer>
       <RouterLink
         to="/"
-        class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-internity"
+        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-internity"
       >
         <ArrowLeft class="size-3.5" />
         {{ t('auth.login.backToHome') }}

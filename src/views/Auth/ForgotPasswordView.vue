@@ -4,7 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useZodForm } from '@/composables/Common/useZodForm'
 import * as z from 'zod'
-import { Loader2, ArrowLeft } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, Loader2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue'
@@ -38,30 +38,44 @@ const onSubmit = form.handleSubmit((values) => {
   <AuthSplitLayout :title="t('auth.forgot.heroTitle')" :description="t('auth.forgot.heroDescription')">
     <div class="mx-auto w-full max-w-sm">
       <div class="text-center">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.forgot.title') }}</h2>
-        <p class="mt-2 text-sm text-slate-400">{{ t('auth.forgot.subtitle') }}</p>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('auth.forgot.title') }}</h2>
+        <p class="mt-2 text-sm text-slate-500">{{ t('auth.forgot.subtitle') }}</p>
       </div>
 
-      <form class="mt-8 space-y-4" @submit="onSubmit">
+      <form class="mt-7 space-y-4" @submit="onSubmit">
         <Input
           v-model="form.values.email"
           type="email"
           autocomplete="email"
+          :aria-label="t('auth.forgot.emailPlaceholder')"
           :placeholder="t('auth.forgot.emailPlaceholder')"
           :disabled="isLoading"
-          class="h-12 rounded-full border-slate-200 bg-white px-5 placeholder:text-slate-400"
+          class="h-12 rounded-xl border-slate-200 bg-slate-100/80 px-4 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
         />
 
-        <Button type="submit" variant="navy" class="h-12 w-full rounded-full text-sm font-bold shadow-md shadow-navy-internity/20" :disabled="isLoading">
+        <Button
+          type="submit"
+          variant="teal"
+          class="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25"
+          :disabled="isLoading"
+        >
           <Loader2 v-if="isLoading" class="size-5 animate-spin" />
-          <span v-else>{{ t('auth.forgot.submit') }}</span>
+          <template v-else>
+            <span>{{ t('auth.forgot.submit') }}</span>
+            <ArrowRight class="size-4" />
+          </template>
         </Button>
       </form>
+    </div>
 
-      <RouterLink to="/login" class="mx-auto mt-8 flex w-fit items-center gap-2 text-sm font-medium text-slate-400 transition-colors hover:text-navy-internity">
-        <ArrowLeft class="size-4" />
+    <template #footer>
+      <RouterLink
+        to="/login"
+        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-teal-internity transition-colors hover:bg-teal-soft-internity/25 hover:text-teal-dark-internity"
+      >
+        <ArrowLeft class="size-3.5" />
         {{ t('auth.forgot.back') }}
       </RouterLink>
-    </div>
+    </template>
   </AuthSplitLayout>
 </template>

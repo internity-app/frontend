@@ -5,7 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useZodForm } from '@/composables/Common/useZodForm'
 import * as z from 'zod'
-import { Loader2, Building2, MailCheck, CalendarClock, Users, TriangleAlert } from '@lucide/vue'
+import { ArrowRight, Loader2, TriangleAlert } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,6 +28,16 @@ const invitation = computed(() => invitationData.value?.data)
 const verifyErrorMessage = computed(() => {
   if (!token.value) return t('auth.activate.missingToken')
   return (error.value as AxiosError<ApiErrorResponse> | null)?.response?.data?.message || t('auth.activate.unverifiable')
+})
+
+const invitationSummary = computed(() => {
+  if (!invitation.value) return ''
+  const parts: string[] = []
+  if (invitation.value.company_quota !== null) {
+    parts.push(t('auth.activate.quota', { count: invitation.value.company_quota }))
+  }
+  parts.push(t('auth.activate.validUntil', { date: formatDate(invitation.value.expires_at) }))
+  return parts.join(', ')
 })
 
 const schema = computed(() => z.object({
@@ -64,7 +74,7 @@ const onSubmit = form.handleSubmit((values) => {
 <template>
   <AuthSplitLayout wide :title="t('auth.activate.heroTitle')" :description="t('auth.activate.heroDescription')">
     <div v-if="isVerifying" class="flex flex-col items-center gap-3 py-16 text-slate-500">
-      <Loader2 class="size-8 animate-spin text-navy-internity" />
+      <Loader2 class="size-8 animate-spin text-teal-internity" />
       <p class="text-sm">{{ t('auth.activate.verifying') }}</p>
     </div>
 
@@ -72,69 +82,108 @@ const onSubmit = form.handleSubmit((values) => {
       <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-red-50 text-red-600">
         <TriangleAlert class="size-7" />
       </div>
-      <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.activate.invalidTitle') }}</h2>
+      <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('auth.activate.invalidTitle') }}</h2>
       <p class="text-sm text-slate-500">{{ verifyErrorMessage }}</p>
-      <Button as-child variant="navy" class="h-11 rounded-md px-8 text-sm font-semibold">
+      <Button as-child variant="teal" class="h-11 rounded-xl px-8 text-sm font-semibold shadow-md shadow-teal-internity/25">
         <RouterLink :to="{ name: 'login' }">{{ t('auth.activate.toLogin') }}</RouterLink>
       </Button>
     </div>
 
     <div v-else class="w-full">
       <div class="text-center">
-        <h2 class="text-4xl font-bold tracking-tight text-navy-internity">{{ t('auth.activate.title') }}</h2>
+        <h2 class="text-3xl font-bold tracking-tight text-navy-internity sm:text-4xl">{{ t('auth.activate.title') }}</h2>
         <p class="mt-2 text-sm text-slate-500">{{ t('auth.activate.invitedBy', { school: invitation.school_name || t('auth.activate.defaultSchool') }) }}</p>
       </div>
 
-      <ul class="mt-5 space-y-3 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 p-4 text-sm">
-        <li class="flex items-center gap-3 font-bold text-navy-internity">
-          <Building2 class="size-4 shrink-0 text-teal-internity" />
-          <span>{{ invitation.company_name || '-' }}</span>
-        </li>
-        <li class="flex items-center gap-3 text-slate-600">
-          <MailCheck class="size-4 shrink-0 text-slate-400" />
-          <span class="break-all">{{ invitation.email }}</span>
-        </li>
-        <li v-if="invitation.company_quota !== null" class="flex items-center gap-3 text-slate-600">
-          <Users class="size-4 shrink-0 text-slate-400" />
-          <span>{{ t('auth.activate.quota', { count: invitation.company_quota }) }}</span>
-        </li>
-        <li class="flex items-center gap-3 text-slate-600">
-          <CalendarClock class="size-4 shrink-0 text-slate-400" />
-          <span>{{ t('auth.activate.validUntil', { date: formatDate(invitation.expires_at) }) }}</span>
-        </li>
-      </ul>
+      <div class="mt-5 rounded-xl border border-teal-internity/30 bg-teal-soft-internity/20 px-4 py-3.5 text-sm">
+        <p class="font-bold text-navy-internity">{{ invitation.company_name || '-' }}</p>
+        <p class="mt-0.5 break-all text-xs text-slate-600">{{ invitation.email }}</p>
+        <p class="mt-0.5 text-xs text-slate-500">{{ invitationSummary }}</p>
+      </div>
 
-      <form class="mt-6 grid gap-x-6 gap-y-4 md:grid-cols-2" @submit="onSubmit">
-        <div class="space-y-2 md:col-span-2">
-          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.adminName') }}</Label>
-          <Input v-model="form.values.admin_name" autocomplete="name" :placeholder="t('auth.activate.fullNamePlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+      <form class="mt-5 grid gap-4 md:grid-cols-2" @submit="onSubmit">
+        <div class="space-y-1.5 md:col-span-2">
+          <Label for="activate_admin_name" class="text-xs font-semibold text-navy-internity">{{ t('auth.activate.adminName') }}</Label>
+          <Input
+            id="activate_admin_name"
+            v-model="form.values.admin_name"
+            autocomplete="name"
+            :placeholder="t('auth.activate.fullNamePlaceholder')"
+            :disabled="isPending"
+            class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          />
         </div>
 
-        <div class="space-y-2">
-          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.position') }}</Label>
-          <Input v-model="form.values.position" :placeholder="t('auth.activate.positionPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        <div class="space-y-1.5">
+          <Label for="activate_position" class="text-xs font-semibold text-navy-internity">{{ t('auth.activate.position') }}</Label>
+          <Input
+            id="activate_position"
+            v-model="form.values.position"
+            :placeholder="t('auth.activate.positionPlaceholder')"
+            :disabled="isPending"
+            class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          />
         </div>
 
-        <div class="space-y-2">
-          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.phone') }}</Label>
-          <Input v-model="form.values.phone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        <div class="space-y-1.5">
+          <Label for="activate_phone" class="text-xs font-semibold text-navy-internity">{{ t('auth.activate.phone') }}</Label>
+          <Input
+            id="activate_phone"
+            v-model="form.values.phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder="08xxxxxxxxxx"
+            :disabled="isPending"
+            class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          />
         </div>
 
-        <div class="space-y-2">
-          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.password') }}</Label>
-          <PasswordInput v-model="form.values.password" autocomplete="new-password" :placeholder="t('auth.activate.passwordPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        <div class="space-y-1.5">
+          <Label for="activate_password" class="text-xs font-semibold text-navy-internity">{{ t('auth.activate.password') }}</Label>
+          <PasswordInput
+            id="activate_password"
+            v-model="form.values.password"
+            autocomplete="new-password"
+            :placeholder="t('auth.activate.passwordPlaceholder')"
+            :disabled="isPending"
+            class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          />
         </div>
 
-        <div class="space-y-2">
-          <Label class="text-sm font-medium text-slate-900">{{ t('auth.activate.confirm') }}</Label>
-          <PasswordInput v-model="form.values.password_confirmation" autocomplete="new-password" :placeholder="t('auth.activate.confirmPlaceholder')" :disabled="isPending" class="h-11 rounded-md border-slate-200 bg-white placeholder:text-slate-400" />
+        <div class="space-y-1.5">
+          <Label for="activate_confirm" class="text-xs font-semibold text-navy-internity">{{ t('auth.activate.confirm') }}</Label>
+          <PasswordInput
+            id="activate_confirm"
+            v-model="form.values.password_confirmation"
+            autocomplete="new-password"
+            :placeholder="t('auth.activate.confirmPlaceholder')"
+            :disabled="isPending"
+            class="h-11 rounded-xl border-slate-200 bg-slate-100/80 px-3.5 text-navy-internity placeholder:text-slate-400 focus-visible:border-teal-internity focus-visible:bg-white focus-visible:ring-teal-internity/20"
+          />
         </div>
 
-        <Button type="submit" variant="navy" class="mt-2 h-11 w-full rounded-md text-sm font-semibold md:col-span-2" :disabled="isPending">
+        <Button
+          type="submit"
+          variant="teal"
+          class="mt-1 h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-teal-internity/25 md:col-span-2"
+          :disabled="isPending"
+        >
           <Loader2 v-if="isPending" class="size-5 animate-spin" />
-          <span v-else>{{ t('auth.activate.submit') }}</span>
+          <template v-else>
+            <span>{{ t('auth.activate.submit') }}</span>
+            <ArrowRight class="size-4" />
+          </template>
         </Button>
       </form>
     </div>
+
+    <template v-if="!isVerifying && !isError && invitation" #footer>
+      <p class="text-xs font-medium text-slate-500">
+        {{ t('auth.activate.haveAccount') }}
+        <RouterLink :to="{ name: 'login' }" class="font-semibold text-teal-internity underline-offset-4 hover:underline">
+          {{ t('auth.activate.loginNow') }}
+        </RouterLink>
+      </p>
+    </template>
   </AuthSplitLayout>
 </template>

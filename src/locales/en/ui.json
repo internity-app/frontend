@@ -91,9 +91,8 @@
   },
   "dateInput": {
     "openCalendar": "Open calendar",
-    "hour": "Hour",
-    "minute": "Minute",
-    "done": "Done"
+    "time": "Time",
+    "pickDateFirst": "Pick a date first"
   },
   "download": {
     "interrupted": "The download failed or was interrupted. Please try again."

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, toRef } from 'vue';
+import { computed, ref, toRef } from 'vue';
 import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -16,7 +16,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePlacementFormOptions } from '@/composables/School/Placements/usePlacementFormOptions';
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
@@ -32,7 +31,6 @@ const authStore = useAuthStore();
 const schema = computed(() => z.object({
   internship_period_id: z.number({ message: t('schoolPlacement.proposals.form.validation.periodRequired') }).min(1, t('schoolPlacement.proposals.form.validation.periodRequired')),
   company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }).min(1, t('schoolPlacement.proposals.form.validation.companyRequired')),
-  company_branch_id: z.number().nullable(),
   major_id: z.number().nullable(),
   student_ids: z.array(z.number()).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
   proposal_number: z.string().max(100, t('schoolPlacement.proposals.form.validation.numberMax')).nullable().optional(),
@@ -42,7 +40,6 @@ const schema = computed(() => z.object({
 interface ProposalFormValues {
   internship_period_id: number;
   company_id: number;
-  company_branch_id: number | null;
   major_id: number | null;
   student_ids: number[];
   proposal_number?: string | null;
@@ -51,7 +48,7 @@ interface ProposalFormValues {
 
 const { handleSubmit, values } = useZodForm<ProposalFormValues>({
   schema,
-  initialValues: { internship_period_id: 0, company_id: 0, company_branch_id: null, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
+  initialValues: { internship_period_id: 0, company_id: 0, major_id: authStore.user?.profile?.major_id ?? null, student_ids: [], proposal_number: null, notes: null },
 });
 
 const NONE = 'none';
@@ -77,21 +74,9 @@ const { mutate: createProposal, isPending } = useCreatePlacementProposalMutation
 const companyOptions = computed(() => companyList.value.map((o) => ({ value: o.id, label: o.name })));
 const companyLabel = ref('');
 
-const canReadBranches = authStore.hasPermission('company-branches:read');
-const branchSearch = ref('');
-const branchDropdownOpened = shallowRef(false);
-const branchFilters = computed(() => ({ company_id: values.company_id, per_page: 20, search: branchSearch.value || undefined }));
-const hasCompany = computed(() => values.company_id > 0);
-const shouldFetchBranches = computed(() => hasCompany.value && branchDropdownOpened.value);
-const { data: branchesData, isFetching: isFetchingBranches } = canReadBranches ? useBranchesQuery(branchFilters, shouldFetchBranches) : { data: ref(undefined), isFetching: ref(false) };
-const branchOptions = computed(() => (hasCompany.value ? (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })) : []));
-
 const changeCompany = (val: string | number | null) => {
   companyLabel.value = companyOptions.value.find((o) => o.value === val)?.label ?? '';
   values.company_id = Number(val ?? 0);
-  values.company_branch_id = null;
-  branchSearch.value = '';
-  branchDropdownOpened.value = false;
 };
 
 interface PickedStudent {
@@ -145,7 +130,6 @@ const onSubmit = handleSubmit((formValues) => {
   const payload: CreatePlacementProposalPayload = {
     internship_period_id: formValues.internship_period_id,
     company_id: formValues.company_id,
-    company_branch_id: formValues.company_branch_id,
     major_id: formValues.major_id,
     student_ids: formValues.student_ids,
     proposal_number: formValues.proposal_number?.trim() || null,
@@ -196,22 +180,7 @@ const onSubmit = handleSubmit((formValues) => {
           />
         </div>
 
-        <div v-if="canReadBranches" class="space-y-2">
-          <Label>{{ t('schoolPlacement.proposals.form.branch') }}</Label>
-          <AsyncSelect
-            v-model:search="branchSearch"
-            :model-value="values.company_branch_id"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
-            :disabled="!hasCompany"
-            :placeholder="t('schoolPlacement.proposals.form.branchNone')"
-            clearable
-            @open="branchDropdownOpened = true"
-            @update:model-value="(val) => { values.company_branch_id = val === null ? null : Number(val); }"
-          />
-        </div>
-
-        <div v-if="authStore.hasPermission('classes:read')" class="space-y-2">
+        <div v-if="authStore.hasPermission('classes:read')" class="space-y-2 md:col-span-2">
           <Label>{{ t('schoolPlacement.proposals.form.major') }}</Label>
           <Select
             :model-value="values.major_id ? toStr(values.major_id) : NONE"

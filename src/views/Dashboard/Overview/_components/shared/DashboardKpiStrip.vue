@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
+import { RouterLink } from 'vue-router';
 
 export interface KpiItem {
   title: string;
@@ -8,6 +9,7 @@ export interface KpiItem {
   icon: Component;
   tone: 'teal' | 'navy' | 'success' | 'amber' | 'danger';
   progress?: number;
+  to?: string;
 }
 
 defineProps<{
@@ -28,11 +30,14 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 <template>
   <div class="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-    <div
+    <component
+      :is="item.to ? RouterLink : 'div'"
       v-for="(item, index) in items"
       :key="item.title"
+      v-bind="item.to ? { to: item.to } : {}"
       :class="[
         'flex items-center gap-4 border-slate-100 px-5 py-5',
+        item.to ? 'outline-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-internity' : '',
         index > 0 ? 'border-t sm:border-t-0' : '',
         index % 2 === 1 ? 'sm:border-l' : '',
         index >= 2 ? 'sm:border-t lg:border-t-0' : '',
@@ -65,6 +70,6 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
         <p class="text-2xl font-bold tracking-tight text-navy-internity md:text-3xl">{{ item.value }}</p>
         <p v-if="item.note" class="truncate text-xs text-slate-400">{{ item.note }}</p>
       </div>
-    </div>
+    </component>
   </div>
 </template>

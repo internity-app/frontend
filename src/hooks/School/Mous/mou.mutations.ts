@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { MouService } from '@/services/School/Mous/mou.service';
-import type { Mou, MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
+import type { ApproveMouPayload, Mou, MouPayload, RejectMouPayload } from '@/types/School/Mous/mou';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 import { i18n } from '@/lib/plugins/i18n';
@@ -108,7 +108,7 @@ export const useApproveMouMutation = () => {
   const handlers = useMouMutationHandlers();
 
   return useMutation({
-    mutationFn: (id: number) => MouService.approveMou(id),
+    mutationFn: ({ id, payload }: { id: number; payload?: ApproveMouPayload }) => MouService.approveMou(id, payload),
     onSuccess: (res) => {
       handlers.onSuccess(res);
       queryClient.invalidateQueries({ queryKey: ['school-companies'] });

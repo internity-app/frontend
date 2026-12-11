@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { formatClock, toLocalDate } from '@/lib/date';
 import { formatFileSize } from '@/lib/file';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TimeInput } from '@/components/ui/time-input';
 import { DateInput } from '@/components/ui/date-input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -185,12 +185,12 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div class="space-y-2">
           <Label>{{ t('studentJournal.dailyReports.form.startTime') }}</Label>
-          <Input v-model="values.start_time" type="time" class="w-full" />
+          <TimeInput v-model="values.start_time" />
         </div>
 
         <div class="space-y-2">
           <Label>{{ t('studentJournal.dailyReports.form.endTime') }}</Label>
-          <Input v-model="values.end_time" type="time" class="w-full" />
+          <TimeInput v-model="values.end_time" />
         </div>
       </div>
     </div>

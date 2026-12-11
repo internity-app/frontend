@@ -23,16 +23,25 @@ const headerActions = computed<DashboardAction[]>(() => [
   { label: t('menu.items.companyReportDailyReports'), icon: BookOpenCheck, to: '/dashboard/company/reports/daily-reports', visible: authStore.hasRoleType('Company') && authStore.hasPermission('rekap-daily-reports:read') },
 ]);
 
+const pendingKpi = (title: string, value: number, icon: KpiItem['icon'], to: string, permission: string): KpiItem => ({
+  title,
+  value,
+  icon,
+  tone: value > 0 ? 'amber' : 'success',
+  note: t(value > 0 ? 'dashboard.company.needsReview' : 'dashboard.company.allClear'),
+  to: authStore.hasPermission(permission) ? to : undefined,
+});
+
 const kpis = computed<KpiItem[]>(() => [
   { title: t('dashboard.company.activeStudents'), value: props.data.active_students_count || 0, icon: Users, tone: 'teal' },
-  { title: t('dashboard.company.journalVerification'), value: props.data.pending_verification?.journals || 0, icon: FileText, tone: 'amber' },
-  { title: t('dashboard.company.attendanceVerification'), value: props.data.pending_verification?.attendances || 0, icon: CheckSquare, tone: 'success' },
-  { title: t('dashboard.company.leaveRequests'), value: props.data.pending_verification?.leaves || 0, icon: ClipboardList, tone: 'navy' },
+  pendingKpi(t('dashboard.company.journalVerification'), props.data.pending_verification?.journals || 0, FileText, '/dashboard/student/daily-reports', 'daily-reports:read'),
+  pendingKpi(t('dashboard.company.attendanceVerification'), props.data.pending_verification?.attendances || 0, CheckSquare, '/dashboard/student/attendances', 'attendances:read'),
+  pendingKpi(t('dashboard.company.leaveRequests'), props.data.pending_verification?.leaves || 0, ClipboardList, '/dashboard/student/leaves', 'leaves:read'),
 ]);
 </script>
 
 <template>
-  <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+  <div class="space-y-6 animate-in fade-in duration-300">
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.company.defaultName') })"
       :subtitle="t('dashboard.company.subtitle')"
@@ -43,6 +52,8 @@ const kpis = computed<KpiItem[]>(() => [
       </template>
     </PageHeader>
 
+    <DashboardAnnouncements :announcements="data.announcements" />
+
     <slot name="filters" />
 
     <DashboardKpiStrip :items="kpis" />
@@ -51,14 +62,13 @@ const kpis = computed<KpiItem[]>(() => [
       <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.company.trend')" :trend="data.attendance_trend" />
 
       <div class="relative min-h-80">
-        <DashboardAnnouncements class="h-full lg:absolute lg:inset-0" :announcements="data.announcements" />
+        <DashboardActivities
+          class="h-full lg:absolute lg:inset-0"
+          :title="t('dashboard.company.pendingTitle')"
+          :empty-text="t('dashboard.company.pendingEmpty')"
+          :activities="data.recent_activities"
+        />
       </div>
     </div>
-
-    <DashboardActivities
-      :title="t('dashboard.company.pendingTitle')"
-      :empty-text="t('dashboard.company.pendingEmpty')"
-      :activities="data.recent_activities"
-    />
   </div>
 </template>

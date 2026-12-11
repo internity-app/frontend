@@ -1,13 +1,16 @@
 {
   "title": "Hubungkan Akun Wali",
-  "subtitle": "Tautkan akun Anda ke data siswa.",
-  "heroTitle": "Pantau PKL anak Anda",
-  "heroDescription": "Hubungkan akun dengan kode pairing dari sekolah untuk melihat kehadiran, jurnal, dan nilai PKL anak Anda.",
+  "registerTitle": "Daftar Akun Wali",
+  "subtitle": "Pastikan data siswa di bawah ini sesuai sebelum melanjutkan.",
+  "heroTitle": "Pantau Progres Anak",
+  "heroDescription": "Hubungkan akun wali dengan kode pairing 6 karakter resmi dari sekolah.",
+  "heroTitleRegister": "Tetap Terlibat di Setiap Langkah",
+  "heroDescriptionRegister": "Pantau kehadiran, jurnal harian, dan nilai PKL anak secara real-time.",
   "code": {
     "label": "Kode Pairing",
-    "subtitle": "Tautkan akun Anda ke data siswa dengan memasukkan kode pairing",
+    "subtitle": "Masukkan 6 karakter kode pairing yang diberikan oleh sekolah atau siswa.",
     "continue": "Lanjutkan",
-    "hint": "Kode pairing diberikan oleh sekolah dan berlaku 7 hari, hanya untuk satu kali pemakaian.",
+    "hint": "Kode pairing berlaku 7 hari dan hanya dapat digunakan sekali.",
     "length": "Kode pairing harus 6 karakter"
   },
   "claimed": {
@@ -33,11 +36,7 @@
     "enterAnother": "Masukkan Kode Lain"
   },
   "preview": {
-    "student": "Siswa",
-    "nameLabel": "Nama",
-    "classLabel": "Kelas",
-    "schoolLabel": "Sekolah",
-    "valid": "Tautan Valid"
+    "valid": "Valid"
   },
   "authenticated": {
     "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai wali dari siswa di atas?",
@@ -45,17 +44,17 @@
     "connect": "Hubungkan Sebagai Wali"
   },
   "guest": {
-    "haveAccount": "Sudah memiliki akun?",
-    "login": "Masuk"
+    "haveAccount": "Sudah punya akun wali?",
+    "login": "Masuk di sini"
   },
   "register": {
-    "fullName": "Nama Lengkap",
-    "fullNamePlaceholder": "Nama lengkap wali",
+    "fullName": "Nama Lengkap Wali",
+    "fullNamePlaceholder": "Masukkan nama Anda",
     "email": "Email",
-    "emailPlaceholder": "email{'@'}contoh.com",
-    "phone": "Nomor Telepon (Opsional)",
-    "phonePlaceholder": "0812xxxxxxxx",
-    "relationship": "Hubungan (Opsional)",
+    "emailPlaceholder": "wali{'@'}email.com",
+    "phone": "Nomor Telepon",
+    "phonePlaceholder": "08xxxxxxxxxx",
+    "relationship": "Hubungan dengan Siswa",
     "relationshipOptions": {
       "Ayah": "Ayah",
       "Ibu": "Ibu",
@@ -63,8 +62,7 @@
     },
     "password": "Kata Sandi",
     "passwordPlaceholder": "Minimal 8 karakter",
-    "submit": "Daftar dan Hubungkan",
-    "or": "Atau",
+    "submit": "Daftar & Hubungkan Akun",
     "validation": {
       "fullNameRequired": "Nama lengkap wajib diisi",
       "fullNameMax": "Nama lengkap maksimal 100 karakter",

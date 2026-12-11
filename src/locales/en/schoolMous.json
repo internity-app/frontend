@@ -41,7 +41,6 @@
     "reject": "Reject",
     "delete": "Delete",
     "submitConfirm": "Submit this MoU for review?",
-    "approveConfirm": "Approve this MoU?",
     "deleteConfirm": "Delete this MoU and its file?",
     "mouNumber": "MoU number",
     "mouTitle": "MoU title",
@@ -85,6 +84,17 @@
     "saveAndSubmit": "Save & Submit",
     "submitFailedAfterSave": "The MoU draft was saved, but submitting it for review failed. Please click Submit on the detail page."
   },
+  "approve": {
+    "title": "Approve MoU",
+    "description": "Approving this MoU will activate the partnership with the company.",
+    "currentFile": "Current draft file",
+    "noFileWarning": "This MoU draft has no PDF file yet. Upload the signed MoU document (PDF) before approving.",
+    "fileLabel": "Final MoU File (PDF)",
+    "fileLabelOptional": "Replace MoU File (PDF, optional)",
+    "fileHintRequired": "PDF format, maximum 20 MB (required).",
+    "fileHintOptional": "PDF format, maximum 20 MB. Leave empty to keep the current draft file, or upload the signed final document.",
+    "submit": "Approve MoU"
+  },
   "reject": {
     "title": "Reject MoU",
     "description": "The rejection reason will be saved on this MoU.",
@@ -109,6 +119,7 @@
     "startsAtRequired": "Start date is required",
     "endsAtRequired": "End date is required",
     "endsAtAfterStart": "End date must be after the start date",
+    "fileRequired": "MoU PDF file is required before approving",
     "fileInvalidFormat": "File must be a PDF",
     "fileTooLarge": "File size must be at most 20 MB",
     "rejectionReasonRequired": "Rejection reason is required",

@@ -1,3 +1,5 @@
+import type { SchoolAnnouncement } from '@/types/School/Announcements/announcement';
+
 export type DashboardRole = 'student' | 'guardian' | 'company' | 'school' | 'admin';
 
 export const DASHBOARD_ROLE_OPTIONS: DashboardRole[] = ['admin', 'school', 'company', 'student', 'guardian'];
@@ -8,12 +10,10 @@ export interface DashboardParams {
   internship_placement_id?: number;
 }
 
-export interface DashboardAnnouncement {
-  id: number;
-  title: string;
-  content: string;
-  created_at: string;
-}
+export type DashboardAnnouncement = Pick<
+  SchoolAnnouncement,
+  'id' | 'title' | 'content' | 'type' | 'creator' | 'published_at' | 'expires_at' | 'created_at'
+>;
 
 export interface DashboardBase<Role extends DashboardRole> {
   role: Role;

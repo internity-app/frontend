@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatClock, formatDate } from '@/lib/date';
+import { formatDate } from '@/lib/date';
 import type { GuardianDashboardData } from '@/types/Dashboard/Overview/guardian';
 import type { StudentPlacement, StudentSnapshot } from '@/types/Dashboard/Overview/student';
-import { Users, Building2, MapPin, CalendarClock, AlertCircle, Calendar, ClipboardList, BookOpen, UserCheck, Clock, FileText, AlarmClock } from '@lucide/vue';
+import { Users, Building2, MapPin, AlertCircle, Calendar, ClipboardList, BookOpen } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
-import { Badge } from '@/components/ui/badge';
-import { attendanceStatusVariant, placementDisplay } from '@/lib/domain/dashboard';
+import { placementDisplay } from '@/lib/domain/dashboard';
+import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue';
 import DashboardAnnouncements from './shared/DashboardAnnouncements.vue';
+import DashboardBreakdownCard from './shared/DashboardBreakdownCard.vue';
+import DashboardCardHeader from './shared/DashboardCardHeader.vue';
 import DashboardHeaderActions, { type DashboardAction } from './shared/DashboardHeaderActions.vue';
+import DashboardTodayAttendance from './shared/DashboardTodayAttendance.vue';
 
 const props = defineProps<{
   data: GuardianDashboardData;
@@ -81,26 +84,16 @@ const activeKey = computed({
 });
 const activeChild = computed(() => children.value.find((child) => child.key === activeKey.value) ?? null);
 const childTabs = computed(() => children.value.map((child) => ({ key: child.key, label: child.name ?? '-' })));
-const headerCard = computed(() => (activeChild.value?.cards.length === 1 ? activeChild.value.cards[0] : null));
 
 const displayOf = (placement: StudentPlacement | null) => (placement ? placementDisplay(placement, t, te) : null);
-
-const attendanceTiles = (summary: StudentSnapshot['attendance_summary']) => [
-  { key: 'present', label: t('dashboard.guardian.present'), value: summary?.present ?? 0, tone: 'bg-teal-internity/10 text-teal-dark-internity' },
-  { key: 'late', label: t('dashboard.guardian.late'), value: summary?.late ?? 0, tone: 'bg-amber-100 text-amber-700' },
-  { key: 'permission', label: t('dashboard.guardian.permissionSick'), value: (summary?.permission ?? 0) + (summary?.sick ?? 0), tone: 'bg-blue-100 text-blue-700' },
-  { key: 'alfa', label: t('dashboard.guardian.alfa'), value: summary?.alfa ?? 0, tone: 'bg-red-100 text-red-700' },
-];
-
-const statusLabel = (status?: string | null) => {
-  if (!status) return t('dashboard.attendanceStatus.none');
-  const key = `dashboard.attendanceStatus.${status}`;
-  return te(key) ? t(key) : status;
-};
+const childPlacementName = computed(() => {
+  const cards = activeChild.value?.cards ?? [];
+  return cards.length === 1 ? displayOf(cards[0]?.placement ?? null)?.name : null;
+});
 </script>
 
 <template>
-  <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+  <div class="space-y-6 animate-in fade-in duration-300">
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.guardian.defaultName') })"
       :subtitle="t('dashboard.guardian.subtitle', { count: props.data.students?.length || 0 })"
@@ -112,147 +105,79 @@ const statusLabel = (status?: string | null) => {
       </template>
     </PageHeader>
 
+    <DashboardAnnouncements :announcements="data.announcements" />
+
     <slot name="filters" />
 
-    <div v-if="!data.students || data.students.length === 0" class="text-center py-10 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center">
-      <div class="h-20 w-20 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-        <Users :size="32" class="text-slate-400" />
-      </div>
-      <h3 class="text-lg font-bold text-navy-internity mb-1">{{ t('dashboard.guardian.emptyTitle') }}</h3>
-      <p class="text-slate-500 max-w-sm">{{ t('dashboard.guardian.emptyDescription') }}</p>
+    <div v-if="!data.students || data.students.length === 0" class="flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm">
+      <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-slate-100">
+        <Users :size="28" class="text-slate-400" />
+      </span>
+      <h3 class="mb-1 text-lg font-bold text-navy-internity">{{ t('dashboard.guardian.emptyTitle') }}</h3>
+      <p class="max-w-sm text-sm text-slate-500">{{ t('dashboard.guardian.emptyDescription') }}</p>
     </div>
 
-    <div v-else-if="activeChild" class="space-y-4">
+    <div v-else-if="activeChild" class="space-y-6">
       <PageTabs v-if="children.length > 1" v-model="activeKey" :tabs="childTabs" variant="pill" full />
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 md:p-6 border-b border-slate-100 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-4 min-w-0">
-            <div class="h-12 w-12 shrink-0 bg-navy-internity text-white rounded-full flex items-center justify-center font-bold text-lg shadow-sm">
-              {{ (activeChild.name ?? '?').charAt(0).toUpperCase() }}
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-lg font-bold text-navy-internity leading-tight truncate">{{ activeChild.name ?? '-' }}</h3>
-              <p class="text-sm text-slate-500 font-medium mt-1 truncate">{{ t('dashboard.guardian.studentLabel') }}</p>
-            </div>
-          </div>
-          <Badge
-            v-if="headerCard?.todayAttendance"
-            :variant="attendanceStatusVariant(headerCard.todayAttendance.attendance?.attendance_status)"
-            class="shrink-0 uppercase tracking-wider"
-          >
-            {{ statusLabel(headerCard.todayAttendance.attendance?.attendance_status) }}
-          </Badge>
-        </div>
-
-        <div class="divide-y divide-slate-100">
-          <section v-for="card in activeChild.cards" :key="card.key" class="p-5 md:p-6 flex flex-col gap-5">
-            <div v-if="card.showPlacementName" class="flex items-center justify-between gap-3">
-              <h4 class="text-base font-bold text-navy-internity flex items-center gap-2 min-w-0">
-                <Building2 :size="16" class="shrink-0 text-teal-internity" />
-                <span class="truncate">{{ displayOf(card.placement)?.name }}</span>
-              </h4>
-              <Badge
-                v-if="card.todayAttendance"
-                :variant="attendanceStatusVariant(card.todayAttendance.attendance?.attendance_status)"
-                class="shrink-0 uppercase tracking-wider"
-              >
-                {{ statusLabel(card.todayAttendance.attendance?.attendance_status) }}
-              </Badge>
-            </div>
-
-            <div class="grid gap-5 lg:grid-cols-2">
-              <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <UserCheck :size="14" class="text-teal-internity" /> {{ t('dashboard.guardian.attendanceTitle') }}
-                </h4>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div v-for="tile in attendanceTiles(card.attendanceSummary)" :key="tile.key" class="rounded-xl p-3 flex flex-col items-center text-center" :class="tile.tone">
-                    <span class="text-xl font-bold text-navy-internity">{{ tile.value }}</span>
-                    <span class="text-xs font-semibold">{{ tile.label }}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="space-y-2">
-                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <FileText :size="14" class="text-teal-internity" /> {{ t('dashboard.guardian.journalTitle') }}
-                </h4>
-                <div class="rounded-xl border border-slate-100 bg-slate-50 p-4 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-sm text-slate-600">
-                    <span class="text-2xl font-bold text-navy-internity">{{ card.journalSummary?.approved ?? 0 }}</span>
-                    {{ t('dashboard.guardian.journalApprovedOf', { total: card.journalSummary?.total_submitted ?? 0 }) }}
-                  </span>
-                  <div class="flex flex-wrap gap-1.5">
-                    <Badge v-if="card.journalSummary?.pending" variant="warning">{{ t('dashboard.guardian.journalPending', { count: card.journalSummary.pending }) }}</Badge>
-                    <Badge v-if="card.journalSummary?.revision" variant="tealOutline">{{ t('dashboard.guardian.journalRevision', { count: card.journalSummary.revision }) }}</Badge>
-                    <Badge v-if="card.journalSummary?.rejected" variant="destructive">{{ t('dashboard.guardian.journalRejected', { count: card.journalSummary.rejected }) }}</Badge>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid gap-4 lg:grid-cols-2">
-              <div class="border border-slate-100 rounded-xl p-4 bg-white shadow-sm flex flex-col gap-3">
-                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Building2 :size="14" class="text-teal-internity" /> {{ t('dashboard.guardian.placement') }}
-                </h4>
-                <template v-if="card.placement">
-                  <p v-if="card.isLatestOnly" class="text-xs font-medium text-amber-700 bg-amber-50 p-2 rounded-lg">
-                    {{ t('dashboard.guardian.latestPlacementNote') }}
-                  </p>
-                  <div>
-                    <div class="text-sm font-bold text-navy-internity">{{ displayOf(card.placement)?.name }}</div>
-                    <div class="text-xs text-slate-500 flex items-start gap-1 mt-0.5">
-                      <MapPin :size="12" class="mt-0.5 shrink-0" /> {{ displayOf(card.placement)?.location }}
-                    </div>
-                  </div>
-                  <div class="pt-3 border-t border-slate-100 mt-auto space-y-2">
-                    <div class="text-xs text-slate-400 font-semibold uppercase">{{ t('dashboard.guardian.period') }}</div>
-                    <div class="text-xs font-medium text-slate-600 flex items-center gap-1">
-                      <Calendar :size="12" /> {{ formatDate(card.placement.start_date) }} - {{ formatDate(card.placement.end_date) }}
-                    </div>
-                  </div>
-                </template>
-                <div v-else class="flex items-center gap-2 text-xs font-medium text-amber-600 bg-amber-50 p-3 rounded-lg mt-auto">
-                  <AlertCircle :size="14" /> {{ t('dashboard.guardian.noPlacement') }}
-                </div>
-              </div>
-
-              <div class="border border-slate-100 rounded-xl p-4 bg-white shadow-sm flex flex-col gap-3">
-                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <CalendarClock :size="14" class="text-teal-internity" /> {{ t('dashboard.guardian.todayStatus') }}
-                </h4>
-                <template v-if="card.todayAttendance">
-                  <div>
-                    <div class="text-xs text-slate-400 font-semibold uppercase mb-0.5">{{ t('dashboard.guardian.schedule') }}</div>
-                    <div class="text-sm font-bold text-navy-internity">{{ card.todayAttendance.work_schedule?.name || t('dashboard.noData') }}</div>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div class="bg-slate-50 p-2 rounded-lg">
-                      <div class="text-xs text-slate-400 font-semibold mb-0.5 uppercase">{{ t('dashboard.guardian.checkIn') }}</div>
-                      <div class="text-sm font-bold text-slate-700">{{ formatClock(card.todayAttendance.work_schedule?.work_start_time) }}</div>
-                    </div>
-                    <div class="bg-slate-50 p-2 rounded-lg">
-                      <div class="text-xs text-slate-400 font-semibold mb-0.5 uppercase">{{ t('dashboard.guardian.checkOut') }}</div>
-                      <div class="text-sm font-bold text-slate-700">{{ formatClock(card.todayAttendance.work_schedule?.work_end_time) }}</div>
-                    </div>
-                  </div>
-                  <div v-if="card.todayAttendance.work_schedule?.late_after" class="mt-auto flex items-center gap-1.5 text-xs text-slate-500">
-                    <AlarmClock :size="12" />
-                    {{ t('dashboard.guardian.lateAfter', { time: formatClock(card.todayAttendance.work_schedule.late_after) }) }}
-                  </div>
-                </template>
-                <div v-else class="flex items-center justify-center gap-1.5 text-xs font-medium text-slate-400 bg-slate-50 p-3 rounded-lg flex-1">
-                  <Clock :size="12" /> {{ t('dashboard.noData') }}
-                </div>
-              </div>
-            </div>
-          </section>
+      <div class="flex min-w-0 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <ChatAvatar :name="activeChild.name" size="lg" />
+        <div class="min-w-0">
+          <h2 class="truncate text-lg font-bold text-navy-internity md:text-xl">{{ activeChild.name ?? '-' }}</h2>
+          <p class="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-slate-500">
+            <span class="shrink-0">{{ t('dashboard.guardian.studentLabel') }}</span>
+            <template v-if="childPlacementName">
+              <span aria-hidden="true">·</span>
+              <Building2 :size="14" class="shrink-0 text-teal-internity" />
+              <span class="truncate font-medium text-slate-600">{{ childPlacementName }}</span>
+            </template>
+          </p>
         </div>
       </div>
-    </div>
 
-    <DashboardAnnouncements :announcements="data.announcements" />
+      <section v-for="card in activeChild.cards" :key="card.key" class="space-y-6">
+        <h3 v-if="card.showPlacementName" class="flex min-w-0 items-center gap-2 text-base font-bold text-navy-internity">
+          <Building2 :size="18" class="shrink-0 text-teal-internity" />
+          <span class="truncate">{{ displayOf(card.placement)?.name }}</span>
+        </h3>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <DashboardTodayAttendance :today="card.todayAttendance" />
+
+          <div class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+            <DashboardCardHeader :icon="Building2" :title="t('dashboard.guardian.placement')" />
+
+            <div v-if="card.placement" class="mt-5 space-y-4">
+              <p v-if="card.isLatestOnly" class="rounded-xl bg-amber-50 p-3 text-xs font-medium text-amber-700">
+                {{ t('dashboard.guardian.latestPlacementNote') }}
+              </p>
+              <div>
+                <p class="text-base font-bold text-navy-internity">{{ displayOf(card.placement)?.name }}</p>
+                <p class="mt-1 flex items-start gap-1.5 text-sm text-slate-500">
+                  <MapPin :size="14" class="mt-0.5 shrink-0" />
+                  {{ displayOf(card.placement)?.location }}
+                </p>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3">
+                <p class="text-xs font-medium text-slate-500">{{ t('dashboard.guardian.period') }}</p>
+                <p class="mt-1 flex items-center gap-1.5 text-sm font-semibold text-navy-internity">
+                  <Calendar :size="14" class="shrink-0 text-slate-500" />
+                  {{ formatDate(card.placement.start_date) }} – {{ formatDate(card.placement.end_date) }}
+                </p>
+              </div>
+            </div>
+            <div v-else class="mt-5 flex items-center gap-2 rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-700">
+              <AlertCircle :size="16" />
+              {{ t('dashboard.guardian.noPlacement') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <DashboardBreakdownCard kind="attendance" :attendance="card.attendanceSummary" />
+          <DashboardBreakdownCard kind="journal" :journal="card.journalSummary" />
+        </div>
+      </section>
+    </div>
   </div>
 </template>

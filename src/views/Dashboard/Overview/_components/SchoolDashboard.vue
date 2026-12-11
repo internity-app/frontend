@@ -49,7 +49,7 @@ const kpis = computed<KpiItem[]>(() => [
 </script>
 
 <template>
-  <div class="space-y-6 animate-in fade-in zoom-in-95 duration-500">
+  <div class="space-y-6 animate-in fade-in duration-300">
     <PageHeader
       :title="t('dashboard.welcome', { name: authStore.user?.full_name || t('dashboard.school.defaultName') })"
       :subtitle="t('dashboard.school.subtitle')"
@@ -60,18 +60,14 @@ const kpis = computed<KpiItem[]>(() => [
       </template>
     </PageHeader>
 
+    <DashboardAnnouncements :announcements="data.announcements" />
+
     <slot name="filters" />
 
     <DashboardKpiStrip :items="kpis" />
 
     <div class="grid gap-6 lg:grid-cols-3">
       <AttendanceTrendChart class="lg:col-span-2" :title="t('dashboard.school.trend')" :trend="data.attendance_trend" />
-
-      <div class="relative min-h-80">
-        <DashboardAnnouncements class="h-full lg:absolute lg:inset-0" :announcements="data.announcements" />
-      </div>
-
-      <MajorDistribution class="lg:col-span-2" :title="t('dashboard.school.byMajor')" :majors="data.placements_by_major" />
 
       <div class="relative min-h-80">
         <DashboardActivities
@@ -81,6 +77,8 @@ const kpis = computed<KpiItem[]>(() => [
           :activities="data.recent_activities"
         />
       </div>
+
+      <MajorDistribution class="lg:col-span-3" :title="t('dashboard.school.byMajor')" :majors="data.placements_by_major" />
     </div>
   </div>
 </template>

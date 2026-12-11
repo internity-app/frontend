@@ -2,16 +2,18 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { formatDate, formatDateTimeShort } from '@/lib/date';
+import { formatDate, formatDateTime, formatDateTimeShort } from '@/lib/date';
+import { formatFileSize } from '@/lib/file';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useSchoolAnnouncementsQuery, useSchoolAnnouncementDetailQuery } from '@/hooks/School/Announcements/announcement.queries';
-import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, X } from '@lucide/vue';
+import { Megaphone, Calendar, User, Download, Loader2, ChevronLeft, ChevronRight, Clock, AlertCircle, CalendarX2, Paperclip } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import { ANNOUNCEMENT_STATUS_VARIANTS } from '@/types/School/Announcements/announcement';
 
@@ -25,6 +27,13 @@ const selectedAnnouncementId = ref<number | null>(null);
 const isDialogOpen = ref(false);
 
 const { data: detailData, isLoading: isLoadingDetail } = useSchoolAnnouncementDetailQuery(selectedAnnouncementId);
+const detail = computed(() => detailData.value?.data);
+const isDetailExpired = computed(() => !!detail.value?.expires_at && new Date(detail.value.expires_at).getTime() <= Date.now());
+const validityLabel = computed(() => {
+  if (!detail.value?.expires_at) return t('schoolFeedback.announcements.board.unlimitedValidity');
+  if (isDetailExpired.value) return t('schoolFeedback.announcements.status.expired');
+  return t('schoolFeedback.announcements.board.validUntil', { date: formatDate(detail.value.expires_at) });
+});
 
 const openDetail = (id: number) => {
   selectedAnnouncementId.value = id;
@@ -133,66 +142,101 @@ watch(isDialogOpen, (open) => {
     </div>
 
     <Dialog :open="isDialogOpen" @update:open="isDialogOpen = $event">
-      <DialogContent class="sm:max-w-3xl overflow-x-hidden">
+      <DialogContent class="overflow-x-hidden sm:max-w-2xl">
         <DialogTitle class="sr-only">{{ t('schoolFeedback.announcements.board.detailTitle') }}</DialogTitle>
         <DialogDescription class="sr-only">{{ t('schoolFeedback.announcements.board.detailDescription') }}</DialogDescription>
         <div v-if="isLoadingDetail" class="flex justify-center p-12">
           <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
         </div>
         
-        <div v-else-if="detailData?.data">
-          <DialogHeader class="mb-4">
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-              <Badge :variant="detailData.data.type === 'vacancy' ? 'teal' : 'navy'">
-                {{ detailData.data.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
-              </Badge>
-              <Badge v-if="showStatus && detailData.data.status" :variant="ANNOUNCEMENT_STATUS_VARIANTS[detailData.data.status]">
-                {{ t(`schoolFeedback.announcements.status.${detailData.data.status}`) }}
-              </Badge>
-              <span class="text-sm text-slate-500 flex items-center">
-                <Calendar class="w-4 h-4 mr-1" />
-                {{ formatDate(detailData.data.created_at) }}
-              </span>
-              <Badge v-if="detailData.data.edited_after_publish_at" variant="warning">
-                {{ t('schoolFeedback.announcements.board.editedAt', { date: formatDateTimeShort(detailData.data.edited_after_publish_at) }) }}
-              </Badge>
-            </div>
-            <h2 class="text-xl font-semibold leading-tight tracking-tight wrap-break-word sm:text-2xl">{{ detailData.data.title }}</h2>
-            <p class="flex items-center gap-2 text-sm text-slate-500 mt-2">
-              <User class="w-4 h-4" /> {{ t('schoolFeedback.announcements.board.publishedBy', { name: detailData.data.creator?.full_name || t('common.roleType.admin') }) }}
-            </p>
-          </DialogHeader>
-          
-          <div class="py-4 border-y">
-            <p class="whitespace-pre-wrap wrap-break-word text-sm text-slate-700 leading-relaxed sm:text-base">{{ detailData.data.content }}</p>
+        <div v-else-if="detail" class="flex min-w-0 flex-col">
+          <p class="flex items-center gap-1.5 pr-8 text-xs text-slate-400">
+            <Clock class="size-3.5 shrink-0" />
+            {{ formatDateTime(detail.published_at ?? detail.created_at) }}
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <Badge :variant="detail.type === 'vacancy' ? 'warning' : 'teal'">
+              {{ detail.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
+            </Badge>
+            <Badge :variant="isDetailExpired ? 'destructive' : 'teal'">
+              <AlertCircle v-if="isDetailExpired" />
+              <Clock v-else />
+              {{ validityLabel }}
+            </Badge>
+            <Badge v-if="showStatus && detail.status === 'scheduled'" :variant="ANNOUNCEMENT_STATUS_VARIANTS.scheduled">
+              {{ t('schoolFeedback.announcements.status.scheduled') }}
+            </Badge>
+            <Badge v-if="detail.edited_after_publish_at" variant="secondary">
+              {{ t('schoolFeedback.announcements.board.editedAt', { date: formatDateTimeShort(detail.edited_after_publish_at) }) }}
+            </Badge>
           </div>
-          
-          <div class="mt-4" v-if="detailData.data.majors?.length">
-            <p class="text-sm font-semibold mb-2">{{ t('schoolFeedback.announcements.board.targetMajors') }}</p>
+
+          <h2 class="mt-3 text-xl font-bold leading-snug text-navy-internity wrap-break-word md:text-2xl">{{ detail.title }}</h2>
+
+          <div v-if="detail.creator" class="mt-4 flex min-w-0 items-center gap-3">
+            <ChatAvatar :name="detail.creator.full_name" :src="detail.creator.avatar" />
+            <div class="min-w-0">
+              <p class="truncate text-sm font-bold text-navy-internity md:text-base">{{ detail.creator.full_name }}</p>
+              <div class="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+                <span v-if="detail.creator.role_name" class="rounded-md bg-teal-internity/10 px-1.5 py-0.5 text-xs font-semibold text-teal-internity">
+                  {{ detail.creator.role_name }}
+                </span>
+                <span class="truncate text-xs text-slate-500 md:text-sm">{{ detail.creator.email }}</span>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-5 border-teal-internity/10" />
+
+          <div
+            v-if="detail.expires_at"
+            :class="[
+              'mb-5 flex items-start gap-3 rounded-xl border p-4',
+              isDetailExpired ? 'border-red-200 bg-red-50' : 'border-teal-internity/20 bg-teal-internity/5',
+            ]"
+          >
+            <CalendarX2 :class="['size-5 shrink-0', isDetailExpired ? 'text-red-600' : 'text-teal-internity']" />
+            <div class="min-w-0 text-xs leading-relaxed text-slate-600">
+              <p class="text-sm font-bold text-navy-internity">{{ t('schoolFeedback.announcements.board.validityPeriod') }}</p>
+              <p class="mt-0.5">{{ t('schoolFeedback.announcements.board.publishedOn', { date: formatDateTime(detail.published_at ?? detail.created_at) }) }}</p>
+              <p>{{ t('schoolFeedback.announcements.board.expiresOn', { date: formatDateTime(detail.expires_at) }) }}</p>
+            </div>
+          </div>
+
+          <p class="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-slate-700 md:text-base">{{ detail.content }}</p>
+
+          <div v-if="detail.majors?.length" class="mt-5">
+            <p class="mb-2 text-sm font-semibold text-navy-internity">{{ t('schoolFeedback.announcements.board.targetMajors') }}</p>
             <div class="flex flex-wrap gap-2">
-              <Badge variant="outline" v-for="major in detailData.data.majors" :key="major.id">
-                {{ major.name }}
-              </Badge>
+              <Badge v-for="major in detail.majors" :key="major.id" variant="outline">{{ major.name }}</Badge>
             </div>
           </div>
-          
-          <DialogFooter class="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div v-if="detailData.data.attachments.length > 0" class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <FileAttachmentLink
-                v-for="file in detailData.data.attachments"
+
+          <div v-if="detail.attachments.length" class="mt-6">
+            <p class="mb-3 text-sm font-semibold text-navy-internity">{{ t('schoolFeedback.announcements.board.attachmentsTitle') }}</p>
+            <ul class="space-y-2">
+              <li
+                v-for="file in detail.attachments"
                 :key="file.id"
-                :file="file"
-                :gallery="detailData.data.attachments"
-                :label="file.file_name || t('schoolFeedback.announcements.board.downloadAttachment')"
-              />
-            </div>
-            <div v-else></div>
-            
-            <Button variant="outline" class="w-full sm:w-auto" @click="isDialogOpen = false">
-              <X class="w-4 h-4" />
-              {{ t('ui.dialog.close') }}
-            </Button>
-          </DialogFooter>
+                class="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"
+              >
+                <span class="flex shrink-0 items-center justify-center rounded-lg bg-teal-internity/10 p-2 text-teal-internity">
+                  <Paperclip class="size-4" />
+                </span>
+                <div class="min-w-0 flex-1 text-sm font-semibold">
+                  <FileAttachmentLink
+                    :file="file"
+                    :gallery="detail.attachments"
+                    :label="file.file_name || t('schoolFeedback.announcements.board.downloadAttachment')"
+                  />
+                </div>
+                <span v-if="file.file_size" class="shrink-0 rounded-md bg-teal-internity/10 px-2 py-0.5 text-xs font-semibold text-teal-internity">
+                  {{ formatFileSize(file.file_size) }}
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

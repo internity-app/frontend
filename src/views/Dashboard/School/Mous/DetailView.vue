@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
 import { useAuthStore } from '@/lib/stores/auth';
+import ApproveMouDialog from './_components/ApproveMouDialog.vue';
 import RejectMouDialog from './_components/RejectMouDialog.vue';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { Badge } from '@/components/ui/badge';
@@ -24,7 +25,7 @@ import {
   DetailTopBar,
 } from '@/components/ui/detail';
 import { useMouDetailQuery } from '@/hooks/School/Mous/mou.queries';
-import { useSubmitMouMutation, useApproveMouMutation, useDeleteMouMutation } from '@/hooks/School/Mous/mou.mutations';
+import { useSubmitMouMutation, useDeleteMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 import type { DetailStep } from '@/types/Common/detail';
 import { Building2, CalendarRange, Check, Edit, FileSignature, FileText, Hash, Route, Send, Trash2, UserRound, X } from '@lucide/vue';
@@ -39,8 +40,8 @@ const { data, isLoading } = useMouDetailQuery(mouId);
 const mou = computed(() => data.value?.data);
 
 const { mutate: submitMou, isPending: isSubmitting } = useSubmitMouMutation();
-const { mutate: approveMou, isPending: isApproving } = useApproveMouMutation();
 const { mutate: deleteMou, isPending: isDeleting } = useDeleteMouMutation();
+const approveOpen = ref(false);
 const rejectOpen = ref(false);
 
 const isDraft = computed(() => mou.value?.status === 'draft' || mou.value?.status === 'rejected');
@@ -94,9 +95,6 @@ const handleDelete = () => {
     deleteMou(mouId.value, { onSuccess: () => router.push({ name: 'school.mous' }) });
   });
 };
-const handleApprove = () => {
-  confirmThen({ title: t('ui.confirm.title'), message: t('schoolMous.detail.approveConfirm'), confirmText: t('schoolMous.detail.approve'), variant: 'teal' }, () => approveMou(mouId.value));
-};
 </script>
 
 <template>
@@ -112,7 +110,7 @@ const handleApprove = () => {
           <Send class="w-4 h-4" />
           {{ t('schoolMous.detail.submit') }}
         </Button>
-        <Button v-if="canApprove" variant="teal" :disabled="isApproving" @click="handleApprove">
+        <Button v-if="canApprove" variant="teal" @click="approveOpen = true">
           <Check class="w-4 h-4" />
           {{ t('schoolMous.detail.approve') }}
         </Button>
@@ -235,6 +233,7 @@ const handleApprove = () => {
       :description="t('schoolMous.detail.notFoundDescription')"
     />
 
+    <ApproveMouDialog v-if="mou" v-model:open="approveOpen" :mou="mou" />
     <RejectMouDialog v-if="mou" v-model:open="rejectOpen" :mou-id="mou.id" />
   </DetailPage>
 </template>

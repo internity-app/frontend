@@ -9,6 +9,7 @@ import { formatClock } from '@/lib/date';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { TimeInput } from '@/components/ui/time-input';
 import { Label } from '@/components/ui/label';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
@@ -156,18 +157,18 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="space-y-2">
           <Label>{{ t('companyOps.workSchedules.form.startTime') }}</Label>
-          <Input v-model="values.work_start_time" type="time" class="w-full" />
+          <TimeInput v-model="values.work_start_time" />
         </div>
 
         <div class="space-y-2">
           <Label>{{ t('companyOps.workSchedules.form.lateAfter') }}</Label>
-          <Input v-model="values.late_after" type="time" class="w-full" />
+          <TimeInput v-model="values.late_after" />
           <p class="text-xs text-slate-500">{{ t('companyOps.workSchedules.form.lateAfterHint') }}</p>
         </div>
 
         <div class="space-y-2">
           <Label>{{ t('companyOps.workSchedules.form.endTime') }}</Label>
-          <Input v-model="values.work_end_time" type="time" class="w-full" />
+          <TimeInput v-model="values.work_end_time" />
         </div>
       </div>
     </div>

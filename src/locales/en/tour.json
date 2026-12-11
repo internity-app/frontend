@@ -122,7 +122,7 @@
     "tracerStudy": { "all": "Alumni tracking data after graduation." },
     "systemUsers": { "all": "User accounts at the school, such as supervisors and staff." },
     "students": { "all": "Student data at the school." },
-    "supervisors": { "all": "The data of supervising teachers." },
+    "supervisors": { "all": "Accounts for teachers and other school staff." },
     "guardians": { "all": "The data of students' parents or guardians." },
     "roles": { "all": "The permissions of each role at the school. Changes apply to everyone with that role." },
     "security": { "all": "The activity trail and login history of users." },

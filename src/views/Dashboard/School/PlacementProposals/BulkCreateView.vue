@@ -16,7 +16,6 @@ import { usePlacementFormOptions } from '@/composables/School/Placements/usePlac
 import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useCreateBulkPlacementProposalMutation } from '@/hooks/School/PlacementProposals/placementProposal.mutations';
 import { useAuthStore } from '@/lib/stores/auth';
-import ProposalBranchSelect from './_components/ProposalBranchSelect.vue';
 import { Layers, Loader2, Plus, Save, Trash2, X } from '@lucide/vue';
 import type { PickedStudent } from '@/types/School/Placements/placement';
 import type { BulkPlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
@@ -24,7 +23,6 @@ import type { BulkPlacementProposalPayload } from '@/types/School/PlacementPropo
 interface MappingValues {
   company_id: number | null;
   company_label: string;
-  company_branch_id: number | null;
   major_id: number | null;
   notes?: string | null;
   students: PickedStudent[];
@@ -47,7 +45,6 @@ const schema = computed(() => z.object({
   mappings: z.array(z.object({
     company_id: z.number({ message: t('schoolPlacement.proposals.form.validation.companyRequired') }),
     company_label: z.string(),
-    company_branch_id: z.number().nullable(),
     major_id: z.number().nullable(),
     notes: z.string().nullable().optional(),
     students: z.array(z.object({ id: z.number(), label: z.string() })).min(1, t('schoolPlacement.proposals.form.validation.studentsRequired')),
@@ -55,8 +52,7 @@ const schema = computed(() => z.object({
 }));
 
 const defaultMajorId = authStore.user?.profile?.major_id ?? null;
-const emptyMapping = (): MappingValues => ({ company_id: null, company_label: '', company_branch_id: null, major_id: defaultMajorId, notes: null, students: [] });
-const canReadBranches = authStore.hasPermission('company-branches:read');
+const emptyMapping = (): MappingValues => ({ company_id: null, company_label: '', major_id: defaultMajorId, notes: null, students: [] });
 
 const { handleSubmit, values } = useZodForm<BulkFormValues>({
   schema,
@@ -108,7 +104,6 @@ const onSubmit = handleSubmit((formValues) => {
     notes: formValues.notes?.trim() || null,
     mappings: formValues.mappings.map((m) => ({
       company_id: m.company_id as number,
-      company_branch_id: m.company_branch_id,
       major_id: m.major_id,
       notes: m.notes?.trim() || null,
       student_ids: m.students.map((s) => s.id),
@@ -171,16 +166,7 @@ const onSubmit = handleSubmit((formValues) => {
               :selected-label="mapping.company_label"
               :loading="isFetchingCompanies"
               :placeholder="t('schoolPlacement.proposals.form.companyPlaceholder')"
-              @update:model-value="(val) => updateMapping(index, { company_id: val === null ? null : Number(val), company_label: companyOptions.find((o) => o.value === val)?.label ?? '', company_branch_id: null })"
-            />
-          </div>
-
-          <div v-if="canReadBranches" class="space-y-2">
-            <Label>{{ t('schoolPlacement.proposals.form.branch') }}</Label>
-            <ProposalBranchSelect
-              :company-id="mapping.company_id"
-              :model-value="mapping.company_branch_id"
-              @update:model-value="(val) => updateMapping(index, { company_branch_id: val })"
+              @update:model-value="(val) => updateMapping(index, { company_id: val === null ? null : Number(val), company_label: companyOptions.find((o) => o.value === val)?.label ?? '' })"
             />
           </div>
 

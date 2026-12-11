@@ -34,12 +34,18 @@ const emit = defineEmits<{
 const WASM_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
-const BLINK_CLOSED = 0.6;          // skor eyeBlink saat mata tertutup
-const EYES_OPEN = 0.3;             // skor eyeBlink maksimum saat mata terbuka
-const MIN_FACE_WIDTH = 0.25;       // lebar wajah minimum relatif terhadap lebar frame
-const FACE_LOST_GRACE_FRAMES = 12; // toleransi frame tanpa wajah sebelum tantangan diulang
-const COUNTDOWN_MS = 1000;         // jeda setelah kedip sebelum foto otomatis diambil
-const MOTION_STD_DEV = 0.02;       // variasi akselerometer minimum (HP dipegang manusia, bukan diletakkan)
+/** Skor eyeBlink saat mata tertutup. */
+const BLINK_CLOSED = 0.6;
+/** Skor eyeBlink maksimum saat mata terbuka. */
+const EYES_OPEN = 0.3;
+/** Lebar wajah minimum relatif terhadap lebar frame. */
+const MIN_FACE_WIDTH = 0.25;
+/** Toleransi frame tanpa wajah sebelum tantangan diulang. */
+const FACE_LOST_GRACE_FRAMES = 12;
+/** Jeda setelah kedip sebelum foto otomatis diambil. */
+const COUNTDOWN_MS = 1000;
+/** Variasi akselerometer minimum: HP dipegang manusia, bukan diletakkan. */
+const MOTION_STD_DEV = 0.02;
 
 type LivenessStep = 'face' | 'blink' | 'ready';
 

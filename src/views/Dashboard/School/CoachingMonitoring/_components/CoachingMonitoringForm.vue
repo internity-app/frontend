@@ -20,10 +20,7 @@ import { Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import type { PlacementFilters } from '@/types/School/Placements/placement';
 import {
-  COACHING_MONITORING_ATTACHMENT_TYPES,
   COACHING_MONITORING_CATEGORIES,
-  COACHING_MONITORING_MAX_ATTACHMENTS,
-  COACHING_MONITORING_MAX_ATTACHMENT_SIZE,
   type CoachingMonitoring,
   type CoachingMonitoringCategory,
   type CoachingMonitoringPayload,
@@ -53,17 +50,7 @@ const schema = computed(() => z.object({
   }),
   content: z.string({ error: t('schoolFeedback.coachingMonitoring.validation.contentRequired') }).trim().min(1, t('schoolFeedback.coachingMonitoring.validation.contentRequired')),
   follow_up: z.string(),
-  attachments: z.array(z.instanceof(File))
-    .max(COACHING_MONITORING_MAX_ATTACHMENTS, t('schoolFeedback.coachingMonitoring.validation.tooMany', { max: COACHING_MONITORING_MAX_ATTACHMENTS }))
-    .superRefine((files, ctx) => {
-      for (const file of files) {
-        if (!COACHING_MONITORING_ATTACHMENT_TYPES.includes(file.type)) {
-          ctx.addIssue({ code: 'custom', message: t('schoolFeedback.coachingMonitoring.validation.notImage', { name: file.name }) });
-        } else if (file.size > COACHING_MONITORING_MAX_ATTACHMENT_SIZE) {
-          ctx.addIssue({ code: 'custom', message: t('schoolFeedback.coachingMonitoring.validation.tooLarge', { name: file.name }) });
-        }
-      }
-    }),
+  attachments: z.array(z.instanceof(File)),
 }).refine((data) => isEdit.value || data.internship_placement_id !== undefined, {
   path: ['internship_placement_id'],
   message: t('schoolFeedback.common.placementRequired'),
@@ -190,7 +177,7 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="space-y-2">
         <ImageAttachmentPicker
           :model-value="values.attachments"
-          :hint="t('schoolFeedback.coachingMonitoring.form.photoHint', { max: COACHING_MONITORING_MAX_ATTACHMENTS })"
+          :hint="t('schoolFeedback.coachingMonitoring.form.photoHint')"
           @update:model-value="(files) => (values.attachments = files)"
         />
       </div>

@@ -30,6 +30,7 @@ export const NOTIFICATION_TYPES = [
   'AttendanceReminder',
   'DailyReport',
   'DailyReportReminder',
+  'PlacementDraftHoldReminder',
   'Leave',
   'Announcement',
   'Chat',

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { confirmThen } from '@/lib/confirm';
 import { formatDate, formatDateTime } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import ApproveMouDialog from './_components/ApproveMouDialog.vue';
 import RejectMouDialog from './_components/RejectMouDialog.vue';
@@ -30,7 +31,7 @@ import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 import type { DetailStep } from '@/types/Common/detail';
 import { Building2, CalendarRange, Check, Edit, FileSignature, FileText, Hash, Route, Send, Trash2, UserRound, X } from '@lucide/vue';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
@@ -55,7 +56,7 @@ const canReject = computed(() => isInReview.value && authStore.hasPermission('mo
 const canDelete = computed(() => authStore.hasPermission('mous:delete') && mou.value?.status !== 'approved');
 const hasActions = computed(() => canEdit.value || canSubmit.value || canApprove.value || canReject.value || canDelete.value);
 
-const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
+const statusLabel = (status: string) => translateOr(`schoolMous.status.${status}`, status);
 
 const periodText = computed(() => (mou.value ? `${formatDate(mou.value.starts_at)} - ${formatDate(mou.value.ends_at)}` : '-'));
 

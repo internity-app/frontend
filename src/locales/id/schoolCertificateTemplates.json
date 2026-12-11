@@ -67,9 +67,7 @@
     "image": {
       "file": "File gambar",
       "hint": "PNG atau JPG, maksimal 10 MB. Gambar dicetak utuh di dalam kotak ukuran di bawah.",
-      "saved": "Memakai gambar yang sudah tersimpan. Pilih file baru untuk menggantinya.",
-      "formatError": "Format gambar harus PNG atau JPG.",
-      "sizeError": "Ukuran gambar maksimal 10 MB."
+      "saved": "Memakai gambar yang sudah tersimpan. Pilih file baru untuk menggantinya."
     },
     "rotation": "Rotasi (derajat)",
     "rotationHint": "Isian berputar mengelilingi titik tengahnya. Bisa juga diputar dengan bulatan di atas isian, dan Shift mengunci kelipatan 15 derajat.",
@@ -154,8 +152,6 @@
     "titleMax": "Judul maksimal 255 karakter",
     "descriptionMax": "Deskripsi maksimal 1000 karakter",
     "backgroundRequired": "Gambar latar wajib dipilih",
-    "backgroundFormat": "Gambar latar harus berformat PNG atau JPG",
-    "backgroundTooLarge": "Ukuran gambar latar maksimal 10 MB",
     "canvasWidthRange": "Lebar desain antara 600 dan 4000",
     "canvasHeightRange": "Tinggi desain antara 400 dan 3000",
     "elementsMin": "Minimal satu isian",

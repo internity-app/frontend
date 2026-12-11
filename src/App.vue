@@ -7,7 +7,6 @@ import LoadingScreen from '@/components/shared/LoadingScreen.vue'
 import { useAuthStore } from '@/lib/stores/auth'
 import { isAppLocale, setAppLocale } from '@/lib/locale'
 import { useRegisterDeviceTokenMutation } from '@/hooks/Notifications/notification.mutations'
-import { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } from '@/lib/realtime'
 import { useQueryClient } from '@tanstack/vue-query'
 import { toast } from '@/lib/toast'
 import { stripNotificationLinks } from '@/lib/domain/notification'
@@ -22,32 +21,17 @@ const queryClient = useQueryClient()
 
 useSyncPageTitle()
 
+let isListeningForPush = false
+
+/** Firebase and Echo are imported only after login so the landing and login pages do not download them. */
 const initializeFCM = async () => {
-  if (!authStore.isAuthenticated || !messaging || authStore.mustChangePassword) return
+  if (!authStore.isAuthenticated) return
 
-  if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
-    return
-  }
+  const { messaging, getToken, onMessage, rememberFcmToken, FCM_VAPID_KEY } = await import('@/lib/realtime')
+  if (!messaging) return
 
-  try {
-    const permission = await Notification.requestPermission()
-    if (permission === 'granted') {
-      const token = await getToken(messaging, { vapidKey: FCM_VAPID_KEY })
-      
-      if (token) {
-        rememberFcmToken(token)
-        registerToken({ fcm_token: token })
-      }
-    }
-  } catch (error) {
-    console.error('FCM initialization error:', error)
-  }
-}
-
-onMounted(() => {
-  initializeFCM()
-
-  if (messaging) {
+  if (!isListeningForPush) {
+    isListeningForPush = true
     onMessage(messaging, (payload) => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
       queryClient.invalidateQueries({ queryKey: ['unreadCount'] })
@@ -65,6 +49,30 @@ onMounted(() => {
       }
     })
   }
+
+  if (authStore.mustChangePassword) return
+
+  if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+    return
+  }
+
+  try {
+    const permission = await Notification.requestPermission()
+    if (permission === 'granted') {
+      const token = await getToken(messaging, { vapidKey: FCM_VAPID_KEY })
+
+      if (token) {
+        rememberFcmToken(token)
+        registerToken({ fcm_token: token })
+      }
+    }
+  } catch (error) {
+    console.error('FCM initialization error:', error)
+  }
+}
+
+onMounted(() => {
+  initializeFCM()
 })
 
 watch(() => authStore.user?.locale, (locale) => {

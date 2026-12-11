@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -7,9 +7,8 @@ import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { useExportAlumniArchiveMutation } from '@/hooks/School/TracerStudy/tracerStudy.mutations';
 import { Archive, Loader2, X } from '@lucide/vue';
 import type { AlumniArchiveExportPayload, TracerStudyFilterOptions } from '@/types/School/TracerStudy/tracerStudy';
@@ -48,27 +47,13 @@ const { handleSubmit, values, resetForm } = useZodForm({
   }
 });
 
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (values.major_id) f.major_id = values.major_id;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
 const authStore = useAuthStore();
-const isOpen = computed(() => props.open);
-const { data: classesData, isFetching: isFetchingClasses } = authStore.hasPermission('classes:read') ? useSchoolClassesQuery(classFilters, isOpen) : { data: ref(undefined), isFetching: ref(false) };
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const toModel = (id: number | undefined) => (id ? String(id) : 'all');
 
 const onMajorChange = (val: unknown) => {
   values.major_id = val === 'all' ? undefined : Number(val);
   values.class_id = undefined;
-};
-
-const onClassChange = (val: string | number | null) => {
-  values.class_id = val === null ? undefined : Number(val);
 };
 
 const { mutate: exportArchive, isPending } = useExportAlumniArchiveMutation();
@@ -122,15 +107,11 @@ watch(() => props.open, (isOpen) => {
             </SelectContent>
           </Select>
 
-          <AsyncSelect
+          <ClassOptionSelect
             v-if="authStore.hasPermission('classes:read')"
-            v-model:search="classSearch"
-            :model-value="values.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
+            v-model="values.class_id"
+            :major-id="values.major_id"
             :placeholder="t('schoolPeople.tracerStudy.archive.class')"
-            clearable
-            @update:model-value="onClassChange"
           />
         </div>
 

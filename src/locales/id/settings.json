@@ -20,6 +20,7 @@
     "sectionTitle": "Pengaturan Akun & Kontak",
     "photo": "Foto Profil",
     "photoHint": "Format JPG, PNG, atau WEBP, maksimal 5 MB.",
+    "removePhoto": "Hapus Foto",
     "fullName": "Nama Lengkap",
     "username": "Username",
     "studentNumber": "NIS",
@@ -31,8 +32,7 @@
     "languagePlaceholder": "Pilih bahasa",
     "save": "Simpan Profil",
     "validation": {
-      "phoneMax": "Nomor telepon maksimal 20 karakter",
-      "avatarInvalid": "Foto profil harus berupa JPG, PNG, atau WEBP maksimal 5 MB"
+      "phoneMax": "Nomor telepon maksimal 20 karakter"
     }
   },
   "password": {
@@ -65,8 +65,6 @@
     "uploadFileHint": "Format JPG atau PNG, ukuran maksimal 5 MB.",
     "modeDraw": "Gambar langsung",
     "modeUpload": "Unggah foto",
-    "invalidType": "Format berkas harus JPG atau PNG.",
-    "tooLarge": "Ukuran berkas maksimal 5 MB.",
     "save": "Simpan Tanda Tangan",
     "confirmTitle": "Konfirmasi",
     "confirmDelete": "Apakah Anda yakin ingin menghapus tanda tangan master Anda?"

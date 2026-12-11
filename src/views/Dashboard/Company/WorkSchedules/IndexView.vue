@@ -15,13 +15,11 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
+import BranchOptionSelect from '@/components/ui/async-select/BranchOptionSelect.vue';
 import { useWorkSchedulesQuery } from '@/hooks/Company/WorkSchedules/workSchedule.queries';
 import { useDeleteWorkScheduleMutation } from '@/hooks/Company/WorkSchedules/workSchedule.mutations';
 import { CalendarClock, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { BranchFilters } from '@/types/Company/Branches/branch';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 import { WORK_SCHEDULE_DAYS, type WorkSchedule, type WorkScheduleFilters } from '@/types/Company/WorkSchedules/workSchedule';
 
 const router = useRouter();
@@ -33,10 +31,6 @@ const canUpdate = computed(() => authStore.canManageCompanySettings && authStore
 const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('work-schedules:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -44,15 +38,6 @@ const debouncedSearch = useDebounce(search, 400);
 watch(debouncedSearch, resetPage);
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
-
-const branchSearch = ref('');
-const branchFilters = computed<BranchFilters>(() => {
-  const f: BranchFilters = { per_page: 20, search: branchSearch.value || undefined };
-  if (companyId.value) f.company_id = companyId.value;
-  return f;
-});
-const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<WorkScheduleFilters>(() => {
   const f: WorkScheduleFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -77,14 +62,8 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
+const handleCompanyChange = () => {
   branchId.value = undefined;
-  resetPage();
-};
-
-const handleBranchChange = (value: string | number | null) => {
-  branchId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -115,26 +94,19 @@ const handleDelete = (schedule: WorkSchedule) => {
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyOps.workSchedules.index.searchPlaceholder')" />
 
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyOps.shared.company')"
-            clearable
             @update:model-value="handleCompanyChange"
           />
 
-          <AsyncSelect
+          <BranchOptionSelect
             v-if="authStore.hasPermission('company-branches:read')"
-            v-model:search="branchSearch"
-            :model-value="branchId ?? null"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
+            v-model="branchId"
+            :company-id="companyId"
             :placeholder="t('companyOps.shared.branch')"
-            clearable
-            @update:model-value="handleBranchChange"
+            @update:model-value="resetPage"
           />
         </FilterContainer>
       </div>

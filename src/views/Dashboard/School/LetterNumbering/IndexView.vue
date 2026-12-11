@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -22,7 +23,7 @@ import { LETTER_DOCUMENT_TYPES } from '@/types/School/LetterNumbering/letterNumb
 import { Hash, Plus, Trash2, Edit } from '@lucide/vue';
 import type { LetterDocumentType, LetterNumberingFormat, LetterNumberingFormatFilters } from '@/types/School/LetterNumbering/letterNumbering';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -36,8 +37,8 @@ const filterType = ref<'all' | LetterDocumentType>('all');
 const filterStatus = ref<'all' | 'active' | 'inactive'>('all');
 const debouncedSearch = useDebounce(search, 400);
 
-const typeLabel = (type: string) => (te(`schoolLetterNumbering.type.${type}`) ? t(`schoolLetterNumbering.type.${type}`) : type);
-const periodLabel = (period: string) => (te(`schoolLetterNumbering.resetPeriod.${period}`) ? t(`schoolLetterNumbering.resetPeriod.${period}`) : period);
+const typeLabel = (type: string) => translateOr(`schoolLetterNumbering.type.${type}`, type);
+const periodLabel = (period: string) => translateOr(`schoolLetterNumbering.resetPeriod.${period}`, period);
 
 const queryFilters = computed<LetterNumberingFormatFilters>(() => {
   const f: LetterNumberingFormatFilters = { page: pageIndex.value, per_page: perPage.value };

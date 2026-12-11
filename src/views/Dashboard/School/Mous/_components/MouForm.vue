@@ -16,8 +16,6 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, Send, X } from '@lucide/vue';
 import type { Mou, MouPayload, MouSubmitAction } from '@/types/School/Mous/mou';
 
-const MAX_FILE_SIZE = 20480 * 1024;
-
 const props = defineProps<{
   mou?: Mou;
   isPending: boolean;
@@ -37,11 +35,7 @@ const schema = computed(() => z.object({
   title: z.string({ error: t('schoolMous.validation.titleRequired') }).trim().min(1, t('schoolMous.validation.titleRequired')).max(255, t('schoolMous.validation.titleMax')),
   starts_at: z.string({ error: t('schoolMous.validation.startsAtRequired') }).min(1, t('schoolMous.validation.startsAtRequired')),
   ends_at: z.string({ error: t('schoolMous.validation.endsAtRequired') }).min(1, t('schoolMous.validation.endsAtRequired')),
-  mou_file: z
-    .instanceof(File)
-    .refine((file) => /\.pdf$/i.test(file.name), t('schoolMous.validation.fileInvalidFormat'))
-    .refine((file) => file.size <= MAX_FILE_SIZE, t('schoolMous.validation.fileTooLarge'))
-    .optional(),
+  mou_file: z.instanceof(File).optional(),
 }).refine((data) => !data.starts_at || !data.ends_at || data.ends_at > data.starts_at, {
   message: t('schoolMous.validation.endsAtAfterStart'),
   path: ['ends_at'],

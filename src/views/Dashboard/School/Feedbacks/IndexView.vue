@@ -4,6 +4,7 @@ import { useDebounce } from '@vueuse/core';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -24,10 +25,10 @@ import { ClipboardList, Plus, Edit, Eye, Trash2 } from '@lucide/vue';
 import { FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type { Feedback, FeedbackFilters, FeedbackTargetRole } from '@/types/School/Feedbacks/feedback';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 
-const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
+const targetRoleLabel = (role: string) => translateOr(`schoolFeedback.feedbacks.targetRole.${role}`, role);
 const authStore = useAuthStore();
 
 const canManage = computed(() => authStore.hasPermission('feedbacks:create'));

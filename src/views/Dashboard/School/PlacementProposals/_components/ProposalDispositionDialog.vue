@@ -61,7 +61,7 @@ watch(() => props.open, (isOpen) => {
 });
 
 const optionsEnabled = computed(() => props.open && isAccept.value && authStore.hasPermission('placements:create'));
-const optionParams = computed(() => ({ supervisor_search: supervisorSearch.value || undefined }));
+const optionParams = computed(() => ({ category: 'supervisors' as const, search: supervisorSearch.value || undefined }));
 const { data: formOptions, isFetching: isFetchingOptions } = usePlacementFormOptionsQuery(optionsEnabled, optionParams);
 
 const supervisorOptions = computed(() => (formOptions.value?.data?.supervisors ?? []).map((o) => ({

@@ -1,6 +1,6 @@
 import { onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { useRoute } from 'vue-router';
-import { currentLocale } from '@/lib/locale';
+import { i18n } from '@/lib/plugins/i18n';
 import { formatPageTitle, resolveRouteTitle } from '@/lib/pageTitle';
 
 interface PageTitleOverride {
@@ -36,7 +36,7 @@ export const useSyncPageTitle = () => {
   const route = useRoute();
 
   watch(
-    [() => route.fullPath, () => route.name, currentLocale, activeOverride],
+    [() => route.fullPath, () => route.name, () => i18n.global.locale.value, activeOverride],
     () => {
       const resolvedTitle = activeOverride.value?.title || resolveRouteTitle(route);
       document.title = formatPageTitle(resolvedTitle);

@@ -49,6 +49,7 @@ export interface Placement {
   school_supervisor: { id: number; full_name: string | null; employee_number: string | null } | null;
   default_work_schedule_id: number | null;
   continued_from_placement_id: number | null;
+  draft_hold_expires_at: string | null;
   created_at: string | null;
 }
 
@@ -83,7 +84,7 @@ export interface PlacementPayload {
   continued_from_placement_id?: number | null;
 }
 
-export type PlacementUpdatePayload = Omit<PlacementPayload, 'student_id'>;
+export type PlacementUpdatePayload = Omit<PlacementPayload, 'student_id' | 'continued_from_placement_id'>;
 
 export interface PlacementBulkMapping {
   placement_type: PlacementType;
@@ -109,21 +110,21 @@ export interface PickedStudent {
 
 export interface FormOptions {
   internship_periods: Array<{ id: number; academic_year_id: number; name: string; start_date: string; end_date: string; is_active: boolean }>;
-  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null; active_placements_count: number }>;
+  available_students: Array<{ id: number; name: string | null; student_number: string | null; class_name: string | null; major_id: number | null; occupying_placements_count: number }>;
   companies: Array<{ id: number; name: string }>;
   supervisors: Array<{ id: number; name: string | null; employee_number: string | null }>;
   work_schedules: Array<{ id: number; name: string; work_start_time: string; work_end_time: string }>;
 }
 
+export type FormOptionsCategory = 'all' | 'internship_periods' | 'available_students' | 'companies' | 'supervisors' | 'work_schedules';
+
 export interface FormOptionsParams {
-  student_search?: string;
-  company_search?: string;
-  supervisor_search?: string;
-  has_active_placement?: boolean;
+  category?: FormOptionsCategory;
+  search?: string;
+  limit?: number;
   internship_period_id?: number;
   major_id?: number;
-  only?: 'base' | 'students' | 'companies' | 'supervisors';
-  limit?: number;
+  target_id?: number;
 }
 
 export interface FilterOptionsParams {

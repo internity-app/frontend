@@ -65,7 +65,7 @@ export const AuthService = {
     formData.append('_method', 'PUT');
     if (payload.phone_number !== undefined) formData.append('phone_number', payload.phone_number);
     if (payload.locale) formData.append('locale', payload.locale);
-    if (payload.avatar) formData.append('avatar', payload.avatar);
+    if (payload.avatar !== undefined) formData.append('avatar', payload.avatar ?? '');
     const response = await api.post<ApiResponse<User>>('/v1/auth/profile', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

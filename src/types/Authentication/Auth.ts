@@ -33,7 +33,8 @@ export interface SignatureFile {
 export interface UpdateProfilePayload {
   phone_number?: string;
   locale?: AppLocale;
-  avatar?: File;
+  /** `null` removes the current photo. */
+  avatar?: File | null;
 }
 
 export type SocialProvider = 'google';

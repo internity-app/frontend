@@ -105,6 +105,7 @@ const {
   companySearch,
   workSchedules,
   availableStudents,
+  studentLabel: studentOptionLabel,
   companyList,
   supervisorList,
   isLoadingOptions,
@@ -121,7 +122,7 @@ const isIndustry = computed(() => values.placement_type === 'Industry');
 
 const studentOptions = computed(() => availableStudents.value.map(o => ({
   value: o.id,
-  label: o.name || '-',
+  label: studentOptionLabel(o),
 })));
 const studentLabel = ref(props.placement?.student?.full_name ?? '');
 

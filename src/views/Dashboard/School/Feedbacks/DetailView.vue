@@ -4,6 +4,7 @@ import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -44,11 +45,11 @@ import type {
   FeedbackResponseFilters,
 } from '@/types/School/Feedbacks/feedback';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 
-const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
-const questionTypeLabel = (type: string) => (te(`schoolFeedback.feedbacks.questionType.${type}`) ? t(`schoolFeedback.feedbacks.questionType.${type}`) : type);
+const targetRoleLabel = (role: string) => translateOr(`schoolFeedback.feedbacks.targetRole.${role}`, role);
+const questionTypeLabel = (type: string) => translateOr(`schoolFeedback.feedbacks.questionType.${type}`, type);
 const router = useRouter();
 const authStore = useAuthStore();
 

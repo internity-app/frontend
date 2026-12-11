@@ -49,10 +49,7 @@
     "validation": {
       "titleMax": "Title must be at most 255 characters",
       "descriptionRequired": "Description is required",
-      "descriptionMax": "Description must be at most 5000 characters",
-      "attachmentMax": "You can attach at most {max} images",
-      "attachmentType": "The image must be JPG, PNG, or WEBP",
-      "attachmentSize": "The image must be at most 5 MB"
+      "descriptionMax": "Description must be at most 5000 characters"
     }
   },
   "detail": {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -12,8 +12,7 @@ import { Label } from '@/components/ui/label';
 import QuestionTypePicker from '@/components/shared/question/QuestionTypePicker.vue';
 import QuestionOptionsEditor from '@/components/shared/question/QuestionOptionsEditor.vue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { Loader2, Save, X, Plus, Trash2 } from '@lucide/vue';
 import {
   QUESTIONNAIRE_QUESTION_TYPE_OPTIONS,
@@ -22,7 +21,6 @@ import {
   type QuestionnaireQuestionPayload,
   type QuestionnaireQuestionType,
 } from '@/types/Company/Questionnaires/questionnaire';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const props = defineProps<{
   initial?: Questionnaire | null;
@@ -42,10 +40,6 @@ const authStore = useAuthStore();
 
 const isEdit = computed(() => !!props.initial);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 interface QuestionFormValue {
   question_text: string;
@@ -171,14 +165,10 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-if="needsCompanyField" class="space-y-2 md:col-span-2">
           <Label>{{ t('companyAssessment.questionnaires.form.company') }}</Label>
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="values.company_id ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+          <CompanyOptionSelect
+            :model-value="values.company_id ?? undefined"
             :placeholder="t('companyAssessment.questionnaires.form.companyPlaceholder')"
-            clearable
-            @update:model-value="(val) => (values.company_id = val === null ? null : Number(val))"
+            @update:model-value="(val) => (values.company_id = val ?? null)"
           />
         </div>
 

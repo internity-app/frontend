@@ -19,10 +19,6 @@ export interface Attachment {
   file_size?: number;
 }
 
-export const ANNOUNCEMENT_MAX_ATTACHMENTS = 5;
-export const ANNOUNCEMENT_MAX_ATTACHMENT_SIZE = 10240 * 1024;
-export const ANNOUNCEMENT_ATTACHMENT_EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf', 'doc', 'docx'];
-
 export interface Creator {
   id: number;
   full_name: string;

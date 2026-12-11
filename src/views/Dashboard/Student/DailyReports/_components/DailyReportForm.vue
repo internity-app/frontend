@@ -19,10 +19,6 @@ import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue
 import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
-import {
-  DAILY_REPORT_ATTACHMENT_TYPES,
-  DAILY_REPORT_MAX_ATTACHMENT_SIZE,
-} from '@/types/Student/DailyReports/dailyReport';
 import type { DailyReport, DailyReportPayload, UpdateDailyReportPayload } from '@/types/Student/DailyReports/dailyReport';
 import { getDailyReportStatusVariant } from '@/lib/display';
 
@@ -61,15 +57,7 @@ const schema = computed(() => {
     skills: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
     obstacles: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
     solutions: z.string().max(1000, t('studentJournal.dailyReports.form.validation.max1000')),
-    attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
-      for (const file of files) {
-        if (!DAILY_REPORT_ATTACHMENT_TYPES.includes(file.type)) {
-          ctx.addIssue({ code: 'custom', message: t('studentJournal.dailyReports.form.validation.notImage', { name: file.name }) });
-        } else if (file.size > DAILY_REPORT_MAX_ATTACHMENT_SIZE) {
-          ctx.addIssue({ code: 'custom', message: t('studentJournal.dailyReports.form.validation.tooLarge', { name: file.name }) });
-        }
-      }
-    }),
+    attachments: z.array(z.instanceof(File)),
   }).superRefine((data, ctx) => {
     if (data.start_time && data.end_time && data.end_time <= data.start_time) {
       ctx.addIssue({ code: 'custom', path: ['end_time'], message: t('studentJournal.dailyReports.form.validation.endAfterStart') });

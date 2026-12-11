@@ -170,9 +170,7 @@
       "confirm": "Kirim jawaban untuk {count} siswa? Jawaban yang sudah dikirim tidak dapat diubah.",
       "validation": {
         "notesMax": "Catatan maksimal 1000 karakter.",
-        "atLeastOne": "Jawab minimal satu siswa.",
-        "replyLetterInvalidFormat": "Berkas harus berformat PDF, JPG, atau PNG.",
-        "replyLetterTooLarge": "Ukuran berkas maksimal 10 MB."
+        "atLeastOne": "Jawab minimal satu siswa."
       }
     }
   }

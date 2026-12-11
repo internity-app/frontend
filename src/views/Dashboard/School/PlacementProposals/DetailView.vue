@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue';
 import { confirmThen } from '@/lib/confirm';
-import { toast } from '@/lib/toast';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
@@ -37,8 +36,6 @@ import { formatFileSize } from '@/lib/file';
 import { Building2, CalendarRange, Check, ClipboardCheck, FileText, Loader2, Mail, Paperclip, RefreshCw, UploadCloud, UserRound, Users, X } from '@lucide/vue';
 import { PROPOSAL_DISPOSITION_VARIANTS, PROPOSAL_STATUS_VARIANTS } from '@/types/School/PlacementProposals/placementProposal';
 import type { ProposalDecision, ProposalStudent } from '@/types/School/PlacementProposals/placementProposal';
-
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const route = useRoute();
 const router = useRouter();
@@ -83,29 +80,15 @@ const replyLetterFile = ref<File | null>(null);
 const hasApplicationFile = computed(() => Boolean(proposal.value?.application_file?.file_path));
 const hasReplyLetterFile = computed(() => Boolean(proposal.value?.reply_letter_file?.file_path));
 
-const isValidLetter = (file: File): boolean => {
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
-    return false;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
-    return false;
-  }
-  return true;
-};
-
 const onLetterInputChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
-  const picked = input.files?.[0] ?? null;
-  letterFile.value = picked && isValidLetter(picked) ? picked : null;
+  letterFile.value = input.files?.[0] ?? null;
   input.value = '';
 };
 
 const onReplyInputChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
-  const picked = input.files?.[0] ?? null;
-  replyLetterFile.value = picked && isValidLetter(picked) ? picked : null;
+  replyLetterFile.value = input.files?.[0] ?? null;
   input.value = '';
 };
 

@@ -51,9 +51,7 @@
         "studentRequired": "Siswa wajib dipilih",
         "numberRequired": "Nomor sertifikat wajib diisi",
         "numberMax": "Nomor sertifikat maksimal 100 karakter",
-        "fileRequired": "Berkas sertifikat wajib dipilih",
-        "fileMustBePdf": "Berkas harus berformat PDF",
-        "fileTooLarge": "Ukuran berkas maksimal 5 MB"
+        "fileRequired": "Berkas sertifikat wajib dipilih"
       }
     }
   },

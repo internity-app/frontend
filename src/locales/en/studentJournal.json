@@ -16,7 +16,6 @@
       "exportPdf": "Download PDF",
       "selectAllPending": "Select all journals awaiting verification on this page",
       "verifySelected": "Verify Selected",
-      "downloadZip": "Download Documentation (ZIP)",
       "searchStudent": "Search description, obstacles, or solutions...",
       "searchStaff": "Search student name, student ID, or description...",
       "statusPlaceholder": "Status",
@@ -163,8 +162,6 @@
         "descriptionRequired": "Work description is required",
         "descriptionMax": "Work description must be at most 5000 characters",
         "max1000": "Maximum 1000 characters",
-        "notImage": "\"{name}\" is not a JPG or PNG image",
-        "tooLarge": "\"{name}\" exceeds 5 MB",
         "endAfterStart": "End time must be after the start time"
       }
     }

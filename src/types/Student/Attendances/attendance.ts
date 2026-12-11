@@ -59,6 +59,8 @@ export interface Attendance {
   student_schedule_id: number | null;
   check_in_at: string | null;
   check_out_at: string | null;
+  check_in_synced_at: string | null;
+  check_out_synced_at: string | null;
   attendance_status: AttendanceStatus | null;
   proposed_status: AttendanceStatus | null;
   attendance_location: AttendanceLocation | null;

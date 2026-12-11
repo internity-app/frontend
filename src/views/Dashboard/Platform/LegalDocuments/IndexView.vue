@@ -4,6 +4,7 @@ import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -28,7 +29,7 @@ import { FileText, Plus, UploadCloud, Send, Eye, Edit, Trash2, Info, X } from '@
 import type { LegalDocument } from '@/types/Platform/LegalDocuments/legalDocument';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('legal-documents:create'));
@@ -89,7 +90,7 @@ const handlePublish = (id: number) => {
   confirmThen({ title: t('ui.confirm.title'), message: t('platform.legalDocuments.index.confirmPublish'), confirmText: t('platform.legalDocuments.index.publish'), variant: 'navy' }, () => publishDocument(id));
 };
 
-const getTypeName = (type: string): string => (te(`platform.legalDocuments.type.${type}`) ? t(`platform.legalDocuments.type.${type}`) : type);
+const getTypeName = (type: string): string => translateOr(`platform.legalDocuments.type.${type}`, type);
 </script>
 
 <template>

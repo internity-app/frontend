@@ -12,10 +12,5 @@
     "video": "Video",
     "audio": "Audio",
     "document": "Document"
-  },
-  "validation": {
-    "maxAttachments": "A maximum of {max} attachments per message.",
-    "unsupportedFormat": "The format of {name} is not supported.",
-    "fileTooLarge": "{name} exceeds {max} MB."
   }
 }

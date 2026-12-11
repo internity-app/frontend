@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import BranchOptionSelect from '@/components/ui/async-select/BranchOptionSelect.vue';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { confirmThen } from '@/lib/confirm';
 import { toLocalDate } from '@/lib/date';
-import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, X } from '@lucide/vue';
-import type { BranchFilters } from '@/types/Company/Branches/branch';
 import {
   OVERRIDE_TYPE_OPTIONS,
   type CalendarOverride,
@@ -40,18 +37,6 @@ const typeText = (value: string, field: 'label' | 'description') => {
   return te(key) ? t(key) : '';
 };
 
-const branchSearch = ref('');
-const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const authStore = useAuthStore();
-const canReadBranches = computed(() => authStore.hasPermission('company-branches:read'));
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, canReadBranches);
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => {
-  const companyName = authStore.isCompanyUser ? null : b.company?.name ?? null;
-  return {
-    value: b.id,
-    label: companyName ? t('companyOps.shared.branchWithCompany', { branch: b.name, company: companyName }) : b.name,
-  };
-}));
 
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.calendarOverrides.form.validation.branchRequired') }).int().min(1, t('companyOps.calendarOverrides.form.validation.branchRequired')),
@@ -121,14 +106,11 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2 md:col-span-2">
           <Label>{{ t('companyOps.shared.branch') }}</Label>
-          <AsyncSelect
-            v-model:search="branchSearch"
-            :model-value="values.company_branch_id ?? null"
-            :options="branchOptions"
+          <BranchOptionSelect
+            :model-value="values.company_branch_id ?? undefined"
             :selected-label="props.override?.branch_name"
-            :loading="isFetchingBranches"
             :placeholder="t('companyOps.shared.selectBranch')"
-            @update:model-value="(val) => (values.company_branch_id = val === null ? null : Number(val))"
+            @update:model-value="(val) => (values.company_branch_id = val ?? null)"
           />
         </div>
 

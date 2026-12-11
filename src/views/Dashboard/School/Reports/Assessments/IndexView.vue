@@ -50,6 +50,7 @@ const router = useRouter();
 
 const canRead = computed(() => authStore.hasPermission('school-assessments:read'));
 const canExport = computed(() => authStore.hasPermission('school-assessments:export'));
+const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 
@@ -113,7 +114,7 @@ const majors = computed(() => reportOptions.value?.data?.majors ?? []);
 const classes = computed(() => reportOptions.value?.data?.classes ?? []);
 const predicateOptions = computed(() => reportOptions.value?.data?.predicates ?? []);
 const companyIdRef = computed(() => filters.value.company_id ?? 0);
-const { data: companyDetail, isFetching: isFetchingBranches } = authStore.hasPermission('companies:read')
+const { data: companyDetail, isFetching: isFetchingBranches } = canReadCompanies.value
   ? useCompanyDetailQuery(companyIdRef)
   : { data: ref(undefined), isFetching: ref(false) };
 const branchOptions = computed(() => (companyDetail.value?.data?.branches ?? []).map((b) => ({ value: b.id, label: b.name })));
@@ -252,7 +253,7 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
           />
 
           <AsyncSelect
-            v-if="filters.company_id"
+            v-if="canReadCompanies && filters.company_id"
             v-model:search="branchSearch"
             :model-value="filters.company_branch_id ?? null"
             :options="visibleBranchOptions"

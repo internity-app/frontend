@@ -28,9 +28,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 const tab = ref<'private' | 'group'>('private');
 const tabs = computed(() => [
   { key: 'private' as const, label: t('chats.newChat.tabPrivate'), icon: MessageSquare },
@@ -49,10 +46,7 @@ const { mutate: createGroup, isPending: isCreatingGroup } = useCreateGroupMutati
 const groupSchema = computed(() => z.object({
   name: z.string({ error: t('chats.newChat.groupNameRequired') }).trim().min(1, t('chats.newChat.groupNameRequired')).max(150, t('chats.newChat.groupNameMax')),
   member_ids: z.array(z.number()).min(1, t('chats.newChat.membersMin')),
-  avatar: z.custom<File | null>().nullable().optional().refine(
-    (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    t('chats.newChat.avatarInvalid')
-  ),
+  avatar: z.custom<File | null>().nullable().optional(),
 }));
 
 const form = useZodForm({

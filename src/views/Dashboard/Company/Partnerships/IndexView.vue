@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,7 @@ import { PARTNERSHIP_STATUS_VARIANTS } from '@/types/Company/Partnerships/partne
 import { Handshake } from '@lucide/vue';
 import type { Partnership, PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 
 const { pageIndex, perPage, handlePageChange, handlePerPageChange } = usePagination();
 
@@ -22,7 +23,7 @@ const queryFilters = computed<PartnershipFilters>(() => ({ page: pageIndex.value
 const { data, isLoading } = usePartnershipsQuery(queryFilters);
 const items = computed<Partnership[]>(() => data.value?.data?.data ?? []);
 
-const statusLabel = (status: string) => (te(`companyPortal.partnerships.status.${status}`) ? t(`companyPortal.partnerships.status.${status}`) : status);
+const statusLabel = (status: string) => translateOr(`companyPortal.partnerships.status.${status}`, status);
 </script>
 
 <template>

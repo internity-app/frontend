@@ -15,13 +15,11 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { useSupervisorsQuery } from '@/hooks/Company/Supervisors/supervisor.queries';
 import { useDeleteSupervisorMutation } from '@/hooks/Company/Supervisors/supervisor.mutations';
 import { UserCog, Plus, Edit, Trash2 } from '@lucide/vue';
 import type { Supervisor, SupervisorFilters } from '@/types/Company/Supervisors/supervisor';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -32,10 +30,6 @@ const canUpdate = computed(() => authStore.canManageCompanySettings && authStore
 const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-staffs:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -59,11 +53,6 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.
 const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
-  resetPage();
-};
-
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -94,15 +83,11 @@ const handleDelete = (supervisor: Supervisor) => {
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyAdmin.supervisors.index.searchPlaceholder')" />
 
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyAdmin.supervisors.form.company')"
-            clearable
-            @update:model-value="handleCompanyChange"
+            @update:model-value="resetPage"
           />
         </FilterContainer>
       </div>

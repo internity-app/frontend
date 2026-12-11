@@ -16,7 +16,6 @@
       "exportPdf": "Unduh PDF",
       "selectAllPending": "Pilih semua jurnal yang menunggu verifikasi di halaman ini",
       "verifySelected": "Verifikasi Terpilih",
-      "downloadZip": "Unduh Dokumentasi (ZIP)",
       "searchStudent": "Cari uraian, kendala, atau solusi...",
       "searchStaff": "Cari nama siswa, NIS, atau uraian...",
       "statusPlaceholder": "Status",
@@ -163,8 +162,6 @@
         "descriptionRequired": "Uraian pekerjaan wajib diisi",
         "descriptionMax": "Uraian pekerjaan maksimal 5000 karakter",
         "max1000": "Maksimal 1000 karakter",
-        "notImage": "\"{name}\" bukan gambar JPG atau PNG",
-        "tooLarge": "\"{name}\" melebihi 5 MB",
         "endAfterStart": "Jam selesai harus setelah jam mulai"
       }
     }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -10,10 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useCreateStudentMutation } from '@/hooks/School/Students/student.mutations';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { Users, Loader2, Save, X } from '@lucide/vue';
 import type { StudentPayload, StudentStatus } from '@/types/School/Students/student';
 
@@ -48,15 +47,6 @@ const { handleSubmit, values } = useZodForm({
 });
 
 const { mutate: createStudent, isPending } = useCreateStudentMutation();
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const onSubmit = handleSubmit((formValues) => {
   const payload: StudentPayload = {
@@ -121,13 +111,10 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div v-if="canReadClasses" class="space-y-2">
           <Label>{{ t('schoolPeople.students.form.class') }}</Label>
-          <AsyncSelect
-            v-model:search="classSearch"
-            :model-value="values.class_id || null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
+          <ClassOptionSelect
+            :model-value="values.class_id || undefined"
             :placeholder="t('schoolPeople.students.form.classPlaceholder')"
-            @update:model-value="(val) => { values.class_id = val === null ? 0 : Number(val); }"
+            @update:model-value="(val) => { values.class_id = val ?? 0; }"
           />
         </div>
 

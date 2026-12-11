@@ -20,6 +20,7 @@
     "sectionTitle": "Account & Contact Settings",
     "photo": "Profile Photo",
     "photoHint": "JPG, PNG, or WEBP format, maximum 5 MB.",
+    "removePhoto": "Remove Photo",
     "fullName": "Full Name",
     "username": "Username",
     "studentNumber": "Student ID (NIS)",
@@ -31,8 +32,7 @@
     "languagePlaceholder": "Choose a language",
     "save": "Save Profile",
     "validation": {
-      "phoneMax": "Phone number must be at most 20 characters",
-      "avatarInvalid": "The profile photo must be JPG, PNG, or WEBP, at most 5 MB"
+      "phoneMax": "Phone number must be at most 20 characters"
     }
   },
   "password": {
@@ -65,8 +65,6 @@
     "uploadFileHint": "JPG or PNG format, maximum size 5 MB.",
     "modeDraw": "Draw",
     "modeUpload": "Upload photo",
-    "invalidType": "File format must be JPG or PNG.",
-    "tooLarge": "File size must be at most 5 MB.",
     "save": "Save Signature",
     "confirmTitle": "Confirmation",
     "confirmDelete": "Are you sure you want to delete your master signature?"

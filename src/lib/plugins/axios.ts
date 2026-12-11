@@ -3,7 +3,6 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { REFRESH_MARGIN_MS, refreshAccessToken, setSessionExpiredHandler } from '@/services/Authentication/session.service';
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from '@/lib/toast';
-import { getSocketId } from '@/lib/realtime';
 import { currentLocale } from '@/lib/locale';
 import { i18n } from '@/lib/plugins/i18n';
 import router from '@/router';
@@ -64,11 +63,6 @@ api.interceptors.request.use(
     }
 
     config.headers['Accept-Language'] = currentLocale.value;
-
-    const socketId = getSocketId();
-    if (socketId) {
-      config.headers['X-Socket-ID'] = socketId;
-    }
 
     return config;
   },

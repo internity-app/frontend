@@ -16,6 +16,7 @@ import DailyReportDetailDialog from '@/views/Dashboard/School/Reports/DailyRepor
 import {
   getDailyReportStatusVariant,
   getDailyReportPlacementLabel,
+  translateOr,
 } from '@/lib/display';
 import { formatClock, formatDateLong } from '@/lib/date';
 import { useCompanyDailyReportsQuery } from '@/hooks/Company/Reports/DailyReports/dailyReport.queries';
@@ -25,7 +26,7 @@ import type { DailyReport, DailyReportStatus, CompanyDailyReportFilters } from '
 import type { DailyReportFilters as SchoolDailyReportFilters } from '@/types/School/Reports/DailyReports/dailyReport';
 import type { ReportExportFormat } from '@/types/api';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 const canExport = computed(() => authStore.hasPermission('rekap-daily-reports:export'));
 
@@ -81,8 +82,7 @@ const openDetail = (report: DailyReport) => {
   showDetailDialog.value = true;
 };
 
-const statusLabel = (value: string) =>
-  te(`companyAdmin.reports.dailyReports.status.${value}`) ? t(`companyAdmin.reports.dailyReports.status.${value}`) : value;
+const statusLabel = (value: string) => translateOr(`companyAdmin.reports.dailyReports.status.${value}`, value);
 </script>
 
 <template>

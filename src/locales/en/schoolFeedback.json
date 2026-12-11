@@ -230,7 +230,7 @@
       "followUp": "Follow-up (Optional)",
       "followUpPlaceholder": "Write the follow-up steps to take...",
       "photoSection": "Photos",
-      "photoHint": "JPG or PNG, up to 5 MB per photo, up to {max} photos.",
+      "photoHint": "JPG or PNG, up to 5 MB per photo, up to 5 photos.",
       "currentAttachments": "Current photos",
       "attachmentFallback": "Photo",
       "replaceNote": "Choosing new photos replaces all the photos above."
@@ -238,10 +238,7 @@
     "validation": {
       "categoryRequired": "Category is required",
       "categoryInvalid": "Invalid category",
-      "contentRequired": "Notes are required",
-      "tooMany": "At most {max} photos",
-      "notImage": "{name} must be a JPG or PNG",
-      "tooLarge": "{name} is larger than 5 MB"
+      "contentRequired": "Notes are required"
     }
   },
   "announcements": {
@@ -335,9 +332,6 @@
       "typeInvalid": "Invalid type",
       "targetRequired": "Target audience is required",
       "targetInvalid": "Invalid target audience",
-      "fileTooLarge": "File {name} must be at most 10 MB",
-      "fileFormat": "File {name} must be jpg, jpeg, png, pdf, doc, or docx",
-      "fileCount": "You can attach at most {max} files",
       "majorsMin": "Select at least one major",
       "expiresBeforePublished": "Expiry date cannot be before the publish date"
     }

@@ -20,16 +20,17 @@ import {
 } from '@/components/ui/detail';
 import { useCompanyMouDetailQuery } from '@/hooks/Company/Mous/mou.queries';
 import { formatDate, formatDateTime } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const mouId = computed(() => Number(route.params.id) || null);
 
 const { data, isLoading } = useCompanyMouDetailQuery(mouId);
 const mou = computed(() => data.value?.data);
 
-const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
+const statusLabel = (status: string) => translateOr(`companyPortal.mous.status.${status}`, status);
 const schoolName = computed(() => mou.value?.school?.name);
 
 const periodText = computed(() => (mou.value

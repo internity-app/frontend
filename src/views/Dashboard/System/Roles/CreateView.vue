@@ -44,7 +44,7 @@ const form = useZodForm({
   },
 });
 
-const canScopeToSchool = computed(() => authStore.isSuperAdmin && form.values.role_type !== 'company');
+const canScopeToSchool = computed(() => authStore.isSuperAdmin && authStore.hasPermission('platform-schools:read') && form.values.role_type !== 'company');
 const schoolSearch = ref('');
 const schoolDropdownOpened = shallowRef(false);
 const shouldFetchSchools = computed(() => canScopeToSchool.value && schoolDropdownOpened.value);

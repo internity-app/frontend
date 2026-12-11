@@ -125,7 +125,7 @@ const toPayloadComponents = (nodes: ComponentValues[], withAssessor: boolean): A
 
 const newComponent = (weight = 0): ComponentValues => ({ name: '', assessor: 'school', weight, children: [] });
 
-const { handleSubmit, resetForm, values } = useZodForm({
+const { handleSubmit, resetForm, setValues, values } = useZodForm({
   schema,
   initialValues: {
     name: '',
@@ -243,7 +243,7 @@ const onSubmit = handleSubmit((formValues) => {
             max="100"
             step="1"
             :model-value="values.weight"
-            @update:model-value="(val) => (values.weight = val === '' ? (undefined as unknown as number) : Number(val))"
+            @update:model-value="(val) => setValues({ weight: val === '' ? undefined : Number(val) })"
           />
           <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
         </div>

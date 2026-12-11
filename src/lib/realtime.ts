@@ -3,6 +3,7 @@ import Pusher from 'pusher-js';
 import { initializeApp } from '@firebase/app';
 import { getMessaging, getToken, onMessage } from '@firebase/messaging';
 import { authClient } from '@/lib/plugins/authClient';
+import api from '@/lib/plugins/axios';
 import { REFRESH_MARGIN_MS, refreshAccessToken } from '@/services/Authentication/session.service';
 import { useAuthStore } from '@/lib/stores/auth';
 
@@ -76,7 +77,11 @@ export const connectEcho = (): ChatEcho => {
 
 export const getEcho = (): ChatEcho | null => echoInstance;
 
-export const getSocketId = (): string | null => echoInstance?.socketId() ?? null;
+api.interceptors.request.use((config) => {
+  const socketId = echoInstance?.socketId();
+  if (socketId) config.headers['X-Socket-ID'] = socketId;
+  return config;
+});
 
 export const disconnectEcho = (): void => {
   if (!echoInstance) return;

@@ -63,9 +63,6 @@ const emit = defineEmits<{
   (e: 'room-removed'): void;
 }>();
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
-const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 const { t } = useI18n();
 
 const muteOptions = computed(() => [
@@ -115,10 +112,7 @@ const { mutate: disbandGroup } = useDisbandGroupMutation();
 
 const groupSchema = computed(() => z.object({
   name: z.string({ error: t('chats.roomInfo.groupNameRequired') }).trim().min(1, t('chats.roomInfo.groupNameRequired')).max(150, t('chats.roomInfo.groupNameMax')),
-  avatar: z.custom<File | null>().nullable().optional().refine(
-    (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    t('chats.roomInfo.avatarInvalid')
-  ),
+  avatar: z.custom<File | null>().nullable().optional(),
 }));
 
 const groupForm = useZodForm({

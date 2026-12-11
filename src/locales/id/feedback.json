@@ -49,10 +49,7 @@
     "validation": {
       "titleMax": "Judul maksimal 255 karakter",
       "descriptionRequired": "Deskripsi wajib diisi",
-      "descriptionMax": "Deskripsi maksimal 5000 karakter",
-      "attachmentMax": "Lampiran maksimal {max} gambar",
-      "attachmentType": "Format gambar harus JPG, PNG, atau WEBP",
-      "attachmentSize": "Ukuran gambar maksimal 5 MB"
+      "descriptionMax": "Deskripsi maksimal 5000 karakter"
     }
   },
   "detail": {

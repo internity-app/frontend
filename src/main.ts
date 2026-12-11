@@ -4,9 +4,9 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import vue3GoogleLogin from 'vue3-google-login'
 import { queryClient } from './lib/plugins/vue-query'
 import router from './router'
-import { i18n } from './lib/plugins/i18n'
+import { i18n, loadLocaleMessages } from './lib/plugins/i18n'
+import { currentLocale } from './lib/locale'
 
-import '@fontsource/lexend/300.css'
 import '@fontsource/lexend/400.css'
 import '@fontsource/lexend/500.css'
 import '@fontsource/lexend/600.css'
@@ -24,4 +24,4 @@ app.use(vue3GoogleLogin, {
   clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || 'dummy-client-id'
 })
 
-app.mount('#app')
+loadLocaleMessages(currentLocale.value).finally(() => app.mount('#app'))

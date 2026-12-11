@@ -1,20 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { toast } from '@/lib/toast';
 import { formatFileSize } from '@/lib/file';
 import { FileSpreadsheet, UploadCloud, X } from '@lucide/vue';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-
 const { t } = useI18n();
-
-const buildImportFileSchema = () => z
-  .instanceof(File, { message: t('ui.importFile.required') })
-  .refine((file) => /\.(xlsx|xls|csv)$/i.test(file.name), t('ui.importFile.invalidFormat'))
-  .refine((file) => file.size <= MAX_FILE_SIZE, t('ui.importFile.tooLarge'));
 
 const props = defineProps<{
   modelValue: File | null;
@@ -29,14 +20,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 const isDragging = ref(false);
 
 const pick = (file: File | undefined) => {
-  if (!file) return;
-  const result = buildImportFileSchema().safeParse(file);
-  if (!result.success) {
-    emit('update:modelValue', null);
-    toast.error(result.error.issues[0]?.message ?? t('ui.importFile.invalid'));
-    return;
-  }
-  emit('update:modelValue', file);
+  if (file) emit('update:modelValue', file);
 };
 
 const onChange = (event: Event) => {

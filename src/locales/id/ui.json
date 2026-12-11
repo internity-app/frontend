@@ -145,9 +145,6 @@
   },
   "importFile": {
     "required": "Pilih file terlebih dahulu.",
-    "invalidFormat": "Format file harus .xlsx, .xls, atau .csv.",
-    "tooLarge": "Ukuran file maksimal 10 MB.",
-    "invalid": "File tidak valid.",
     "remove": "Hapus file",
     "drop": "Klik atau seret file ke sini",
     "formats": "Format .xlsx, .xls, atau .csv (maks. 10 MB)"
@@ -304,6 +301,14 @@
       "feedback_response_edit_grace_minutes": {
         "label": "Tenggang Waktu Ubah Jawaban Survei",
         "description": "Durasi (menit) setelah pengisian saat responden masih boleh mengubah jawaban survei atau kuesioner (0 = tidak dapat diubah)."
+      },
+      "placement_draft_hold_days": {
+        "label": "Masa Tahan Kuota Penempatan Draf",
+        "description": "Jumlah hari penempatan berstatus draf menahan satu kursi kuota perusahaan. Lewat dari itu, kursinya dilepas dan kuota dicek ulang saat draf diajukan."
+      },
+      "attendance_offline_capture_max_hours": {
+        "label": "Batas Umur Presensi Offline",
+        "description": "Selisih jam maksimal antara saat presensi direkam secara offline dan saat diterima server (0 = presensi offline tidak diterima)."
       }
     }
   }

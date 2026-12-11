@@ -20,10 +20,6 @@ export interface AppFeedbackAttachment {
   file_size: number | null;
 }
 
-export const APP_FEEDBACK_MAX_ATTACHMENTS = 5;
-export const APP_FEEDBACK_ATTACHMENT_MAX_SIZE = 5120 * 1024;
-export const APP_FEEDBACK_ATTACHMENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
 export interface AppFeedback {
   id: number;
   user_id: number;

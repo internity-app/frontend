@@ -19,9 +19,6 @@ import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useOwnPlacementOptionsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import {
-  LEAVE_ATTACHMENT_TYPES,
-  LEAVE_MAX_ATTACHMENTS,
-  LEAVE_MAX_ATTACHMENT_SIZE,
   LEAVE_TYPE_OPTIONS,
   SINGLE_DAY_LEAVE_TYPES,
   START_TIME_REQUIRED_LEAVE_TYPES,
@@ -68,18 +65,7 @@ const schema = computed(() => {
     target_work_date: z.string().optional(),
     exchange_holiday_date: z.string().optional(),
     reason: z.string({ error: t('studentServices.leaves.form.validation.reasonRequired') }).trim().min(1, t('studentServices.leaves.form.validation.reasonRequired')).max(2000, t('studentServices.leaves.form.validation.reasonMax')),
-    attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
-      if (files.length > LEAVE_MAX_ATTACHMENTS) {
-        ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentCount', { max: LEAVE_MAX_ATTACHMENTS }) });
-      }
-      for (const file of files) {
-        if (!LEAVE_ATTACHMENT_TYPES.includes(file.type)) {
-          ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentType', { name: file.name }) });
-        } else if (file.size > LEAVE_MAX_ATTACHMENT_SIZE) {
-          ctx.addIssue({ code: 'custom', message: t('studentServices.leaves.form.validation.attachmentSize', { name: file.name }) });
-        }
-      }
-    }),
+    attachments: z.array(z.instanceof(File)),
   }).superRefine((data, ctx) => {
     const v = 'studentServices.leaves.form.validation';
     if (needsChildPicker.value && !data.internship_placement_id) {
@@ -296,7 +282,6 @@ const onSubmit = handleSubmit((formValues) => {
       <FileAttachmentPicker
         :model-value="values.attachments"
         :hint="t('studentServices.leaves.form.attachmentHint')"
-        :max-files="LEAVE_MAX_ATTACHMENTS"
         @update:model-value="(files) => { values.attachments = files; }"
       />
     </div>

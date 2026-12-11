@@ -15,13 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
+import BranchOptionSelect from '@/components/ui/async-select/BranchOptionSelect.vue';
 import { useCalendarOverridesQuery } from '@/hooks/Company/CalendarOverrides/calendarOverride.queries';
 import { useDeleteCalendarOverrideMutation } from '@/hooks/Company/CalendarOverrides/calendarOverride.mutations';
 import { CalendarOff, Plus, Edit, Trash2 } from '@lucide/vue';
-import type { BranchFilters } from '@/types/Company/Branches/branch';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 import {
   OVERRIDE_TYPE_OPTIONS,
   type CalendarOverride,
@@ -44,24 +42,11 @@ const canDelete = computed(() => authStore.canManageCompanySettings && authStore
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
 const showBranchFilter = computed(() => authStore.hasPermission('company-branches:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const companyId = ref<number | undefined>(undefined);
 const branchId = ref<number | undefined>(undefined);
 const overrideType = ref<OverrideType | undefined>(undefined);
-
-const branchSearch = ref('');
-const branchFilters = computed<BranchFilters>(() => {
-  const f: BranchFilters = { per_page: 20, search: branchSearch.value || undefined };
-  if (companyId.value) f.company_id = companyId.value;
-  return f;
-});
-const { data: branchesData, isFetching: isFetchingBranches } = useBranchesQuery(branchFilters, showBranchFilter);
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
 
 const queryFilters = computed<CalendarOverrideFilters>(() => {
   const f: CalendarOverrideFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -86,14 +71,8 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
+const handleCompanyChange = () => {
   branchId.value = undefined;
-  resetPage();
-};
-
-const handleBranchChange = (value: string | number | null) => {
-  branchId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -136,26 +115,19 @@ const handleDelete = (item: CalendarOverride) => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyOps.shared.company')"
-            clearable
             @update:model-value="handleCompanyChange"
           />
 
-          <AsyncSelect
+          <BranchOptionSelect
             v-if="showBranchFilter"
-            v-model:search="branchSearch"
-            :model-value="branchId ?? null"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
+            v-model="branchId"
+            :company-id="companyId"
             :placeholder="t('companyOps.shared.branch')"
-            clearable
-            @update:model-value="handleBranchChange"
+            @update:model-value="resetPage"
           />
 
           <Select :model-value="overrideType ?? 'all'" @update:model-value="handleTypeChange">

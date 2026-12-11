@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import MajorOptionSelect from '@/components/ui/async-select/MajorOptionSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
 import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
@@ -19,14 +20,11 @@ import {
 import { useStudentsQuery } from '@/hooks/School/Students/student.queries';
 import { useDeleteStudentMutation, useExportStudentsMutation } from '@/hooks/School/Students/student.mutations';
 import { confirmThen } from '@/lib/confirm';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import ImportStudentModal from './_components/ImportStudentModal.vue';
 import { Users, Plus, Edit, Upload, Eye, Trash2 } from '@lucide/vue';
 import { STUDENT_STATUS_OPTIONS, STUDENT_STATUS_VARIANTS } from '@/types/School/Students/student';
 import type { Student, StudentFilters, StudentStatus } from '@/types/School/Students/student';
 import type { ReportExportFormat } from '@/types/api';
-import type { MajorFilters } from '@/types/School/Majors/major';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -66,20 +64,7 @@ const handleExport = (format: ReportExportFormat) => {
   exportStudents({ ...activeFilters, format });
 };
 
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
 const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (filters.value.major_id) f.major_id = filters.value.major_id;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const hasActiveFilters = computed(() => {
   return (
@@ -96,14 +81,8 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const handleMajorChange = (value: string | number | null) => {
-  filters.value.major_id = value === null ? undefined : Number(value);
+const handleMajorChange = () => {
   filters.value.class_id = undefined;
-  resetPage();
-};
-
-const handleClassChange = (value: string | number | null) => {
-  filters.value.class_id = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -166,26 +145,19 @@ const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.$
             :placeholder="t('schoolPeople.students.index.searchPlaceholder')"
           />
 
-          <AsyncSelect
+          <MajorOptionSelect
             v-if="canReadClasses"
-            v-model:search="majorSearch"
-            :model-value="filters.major_id ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
+            v-model="filters.major_id"
             :placeholder="t('schoolPeople.shared.major')"
-            clearable
             @update:model-value="handleMajorChange"
           />
 
-          <AsyncSelect
+          <ClassOptionSelect
             v-if="canReadClasses"
-            v-model:search="classSearch"
-            :model-value="filters.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
+            v-model="filters.class_id"
+            :major-id="filters.major_id"
             :placeholder="t('schoolPeople.shared.class')"
-            clearable
-            @update:model-value="handleClassChange"
+            @update:model-value="resetPage"
           />
 
           <Select

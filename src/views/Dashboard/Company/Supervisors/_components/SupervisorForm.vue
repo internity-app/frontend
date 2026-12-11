@@ -6,14 +6,13 @@ import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
-import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { Loader2, Save, X, Check } from '@lucide/vue';
 import type { BranchFilters } from '@/types/Company/Branches/branch';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 import type { Supervisor, SupervisorFormPayload } from '@/types/Company/Supervisors/supervisor';
 
 const props = defineProps<{
@@ -31,10 +30,6 @@ const { t } = useI18n();
 
 const isEdit = computed(() => !!props.supervisor);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = needsCompanyField.value && authStore.hasPermission('companies:read') ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),
@@ -118,14 +113,10 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-if="needsCompanyField" class="space-y-2 md:col-span-2">
           <Label>{{ t('companyAdmin.supervisors.form.company') }}</Label>
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="values.company_id ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+          <CompanyOptionSelect
+            :model-value="values.company_id ?? undefined"
             :placeholder="t('companyAdmin.supervisors.form.companyPlaceholder')"
-            clearable
-            @update:model-value="(val) => { values.company_id = val === null ? null : Number(val); values.company_branch_ids = []; }"
+            @update:model-value="(val) => { values.company_id = val ?? null; values.company_branch_ids = []; }"
           />
         </div>
 

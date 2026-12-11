@@ -16,13 +16,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { Plus, Edit, Eye, Trash2, ClipboardList } from '@lucide/vue';
 import { useQuestionnairesQuery } from '@/hooks/Company/Questionnaires/questionnaire.queries';
 import { useDeleteQuestionnaireMutation } from '@/hooks/Company/Questionnaires/questionnaire.mutations';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import type { Questionnaire, QuestionnaireFilters } from '@/types/Company/Questionnaires/questionnaire';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -33,10 +31,6 @@ const canUpdate = computed(() => authStore.isCompanyUser && authStore.hasPermiss
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('company-questionnaires:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -93,15 +87,11 @@ const handleDelete = (questionnaire: Questionnaire) => {
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyAssessment.questionnaires.index.searchPlaceholder')" @update:model-value="resetPage" />
 
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyAssessment.questionnaires.index.companyPlaceholder')"
-            clearable
-            @update:model-value="(v) => { companyId = v === null ? undefined : Number(v); resetPage(); }"
+            @update:model-value="resetPage"
           />
 
           <Select

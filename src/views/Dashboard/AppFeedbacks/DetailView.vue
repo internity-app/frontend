@@ -18,11 +18,12 @@ import {
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import { useUserAppFeedbackDetailQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate, formatDateLong } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import { FileText, Images, Info, MessageSquare, MessageSquareReply } from '@lucide/vue';
 
 const route = useRoute();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const id = route.params.id as string;
 
 const { data: feedbackData, isLoading } = useUserAppFeedbackDetailQuery(id);
@@ -35,9 +36,9 @@ const openAttachment = (id: number) => {
   showPreview(images, attachments.findIndex((file) => file.id === id));
 };
 
-const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
-const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
-const getClientLabel = (client: string): string => (te(`feedback.client.${client}`) ? t(`feedback.client.${client}`) : client);
+const getStatusLabel = (status: string): string => translateOr(`feedback.status.${status}`, status);
+const getCategoryLabel = (category: string): string => translateOr(`feedback.category.${category}`, category);
+const getClientLabel = (client: string): string => translateOr(`feedback.client.${client}`, client);
 </script>
 
 <template>

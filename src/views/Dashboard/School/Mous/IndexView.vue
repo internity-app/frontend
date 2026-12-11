@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -24,12 +25,13 @@ import { MOU_STATUS_OPTIONS, MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou
 import { FileSignature, Plus, Eye, Send } from '@lucide/vue';
 import type { Mou, MouFilters, MouStatus } from '@/types/School/Mous/mou';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('mous:create'));
 const canSubmit = computed(() => authStore.hasPermission('mous:update') || authStore.hasPermission('mous:create'));
+const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
 
 const { mutate: submitMou, isPending: isSubmitting } = useSubmitMouMutation();
 const handleSubmitRow = (id: number) => {
@@ -43,7 +45,7 @@ const companyId = ref<number | null>(null);
 const companySearch = ref('');
 const debouncedSearch = useDebounce(search, 400);
 
-const statusLabel = (status: string) => (te(`schoolMous.status.${status}`) ? t(`schoolMous.status.${status}`) : status);
+const statusLabel = (status: string) => translateOr(`schoolMous.status.${status}`, status);
 
 const queryFilters = computed<MouFilters>(() => {
   const f: MouFilters = { page: pageIndex.value, per_page: perPage.value };
@@ -57,7 +59,7 @@ watch([debouncedSearch, filterStatus, companyId], resetPage);
 
 const { data, isLoading } = useMousQuery(queryFilters);
 const items = computed<Mou[]>(() => data.value?.data?.data ?? []);
-const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
+const { data: companiesData, isFetching: isFetchingCompanies } = canReadCompanies.value
   ? useSearchCompanyDirectoryQuery(companySearch, 10, 0)
   : { data: ref(undefined), isFetching: ref(false) };
 const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
@@ -101,6 +103,7 @@ const handleResetFilters = () => {
             </SelectContent>
           </Select>
           <AsyncSelect
+            v-if="canReadCompanies"
             v-model:search="companySearch"
             :model-value="companyId"
             :options="companyOptions"

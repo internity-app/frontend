@@ -6,9 +6,7 @@ import type { ApiPaginationResponse, ApiResponse } from '@/types/api';
 import {
   CHAT_AUDIO_EXTENSIONS,
   CHAT_DOCUMENT_EXTENSIONS,
-  CHAT_FILE_LIMITS_KB,
   CHAT_IMAGE_EXTENSIONS,
-  CHAT_MAX_ATTACHMENTS,
   CHAT_VIDEO_EXTENSIONS,
 } from '@/types/Chat/chat';
 import type { ChatLastMessage, ChatMessage, ChatMessagesPage, ChatMessageType, ChatRoom, ChatRoomDetail } from '@/types/Chat/chat';
@@ -25,24 +23,6 @@ const getChatFileCategory = (file: File): ChatFileCategory | null => {
   if (CHAT_VIDEO_EXTENSIONS.includes(extension)) return 'video';
   if (CHAT_AUDIO_EXTENSIONS.includes(extension)) return 'audio';
   if (CHAT_DOCUMENT_EXTENSIONS.includes(extension)) return 'document';
-  return null;
-};
-
-export const validateChatFiles = (files: File[], existingCount: number): string | null => {
-  if (existingCount + files.length > CHAT_MAX_ATTACHMENTS) {
-    return t('chat.validation.maxAttachments', { max: CHAT_MAX_ATTACHMENTS });
-  }
-
-  for (const file of files) {
-    const category = getChatFileCategory(file);
-    if (!category) {
-      return t('chat.validation.unsupportedFormat', { name: file.name });
-    }
-    if (file.size / 1024 > CHAT_FILE_LIMITS_KB[category]) {
-      return t('chat.validation.fileTooLarge', { name: file.name, max: Math.round(CHAT_FILE_LIMITS_KB[category] / 1024) });
-    }
-  }
-
   return null;
 };
 

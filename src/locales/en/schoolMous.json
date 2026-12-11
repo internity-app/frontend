@@ -120,8 +120,6 @@
     "endsAtRequired": "End date is required",
     "endsAtAfterStart": "End date must be after the start date",
     "fileRequired": "MoU PDF file is required before approving",
-    "fileInvalidFormat": "File must be a PDF",
-    "fileTooLarge": "File size must be at most 20 MB",
     "rejectionReasonRequired": "Rejection reason is required",
     "rejectionReasonMax": "Rejection reason must be at most 1000 characters"
   }

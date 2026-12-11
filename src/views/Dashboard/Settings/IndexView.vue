@@ -2,7 +2,6 @@
 import { confirmDialog, confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
 import { resolveStorageUrl } from '@/lib/file';
-import { toast } from '@/lib/toast';
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -58,9 +57,6 @@ const handleUnlinkGoogle = () => {
   confirmThen({ title: t('settings.google.confirmTitle'), message: t('settings.google.confirmUnlink') }, () => unlinkGoogle());
 };
 
-const SIGNATURE_MAX_BYTES = 5 * 1024 * 1024;
-const SIGNATURE_TYPES = ['image/jpeg', 'image/png'];
-
 const signatureMode = ref<'draw' | 'upload'>('draw');
 const signatureBlob = ref<Blob | null>(null);
 const signatureFiles = ref<File[]>([]);
@@ -75,14 +71,6 @@ const handlePickSignatureFile = (picked: File[]) => {
   const file = picked[picked.length - 1];
   signatureFiles.value = [];
   if (!file) return;
-  if (!SIGNATURE_TYPES.includes(file.type)) {
-    toast.error(t('settings.signature.invalidType'));
-    return;
-  }
-  if (file.size > SIGNATURE_MAX_BYTES) {
-    toast.error(t('settings.signature.tooLarge'));
-    return;
-  }
   signatureFiles.value = [file];
 };
 

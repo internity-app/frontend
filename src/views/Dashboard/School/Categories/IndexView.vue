@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import MajorOptionSelect from '@/components/ui/async-select/MajorOptionSelect.vue';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
@@ -22,7 +23,6 @@ import {
 } from '@/components/ui/table';
 import { Plus, Trash2, Edit, Loader2, Save, X, GitFork, Building2 } from '@lucide/vue';
 import { useSchoolCategoriesQuery } from '@/hooks/School/Categories/category.queries';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import {
   useCreateCategoryMutation,
@@ -30,7 +30,6 @@ import {
   useDeleteCategoryMutation
 } from '@/hooks/School/Categories/category.mutations';
 import type { Category } from '@/types/School/Categories/category';
-import type { MajorFilters } from '@/types/School/Majors/major';
 import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const { t } = useI18n();
@@ -44,7 +43,7 @@ const editingId = ref<number | null>(null);
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
-const selectedMajor = ref<number | null>(null);
+const selectedMajor = ref<number | undefined>(undefined);
 const selectedCompany = ref<number | null>(null);
 const debouncedSearch = useDebounce(search, 400);
 
@@ -63,7 +62,7 @@ watch([debouncedSearch, selectedMajor, selectedCompany], resetPage);
 
 const resetFilters = () => {
   search.value = '';
-  selectedMajor.value = null;
+  selectedMajor.value = undefined;
   selectedCompany.value = null;
   resetPage();
 };
@@ -71,10 +70,6 @@ const resetFilters = () => {
 const { data, isLoading } = useSchoolCategoriesQuery(queryFilters);
 const items = computed<Category[]>(() => data.value?.data?.data ?? []);
 const canReadMajors = computed(() => authStore.hasPermission('classes:read'));
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadMajors.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
 const companySearch = ref('');
 const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined, scope: 'all' }));
 const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
@@ -157,14 +152,10 @@ const onModalSubmit = handleSubmit((formValues) => {
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="search.length > 0 || !!selectedMajor || !!selectedCompany" @reset="resetFilters">
           <Input v-model="search" :placeholder="t('schoolAcademic.categories.index.searchPlaceholder')" />
-          <AsyncSelect
+          <MajorOptionSelect
             v-if="canReadMajors"
             v-model="selectedMajor"
-            v-model:search="majorSearch"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
             :placeholder="t('schoolAcademic.categories.index.allMajors')"
-            clearable
           />
           <AsyncSelect
             v-if="canReadCompanies"

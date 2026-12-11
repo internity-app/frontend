@@ -12,8 +12,6 @@ import { useApproveMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import type { Mou } from '@/types/School/Mous/mou';
 import { AlertTriangle, Check, Loader2, X } from '@lucide/vue';
 
-const MAX_FILE_SIZE = 20480 * 1024;
-
 const props = defineProps<{
   open: boolean;
   mou: Mou;
@@ -28,11 +26,7 @@ const { t } = useI18n();
 const hasExistingPdf = computed(() => Boolean(props.mou.pdf_file?.file_path || props.mou.pdf_file_id));
 
 const schema = computed(() => z.object({
-  mou_file: z
-    .instanceof(File)
-    .refine((file) => /\.pdf$/i.test(file.name), t('schoolMous.validation.fileInvalidFormat'))
-    .refine((file) => file.size <= MAX_FILE_SIZE, t('schoolMous.validation.fileTooLarge'))
-    .optional(),
+  mou_file: z.instanceof(File).optional(),
 }).refine((data) => hasExistingPdf.value || Boolean(data.mou_file), {
   message: t('schoolMous.validation.fileRequired'),
   path: ['mou_file'],

@@ -170,9 +170,7 @@
       "confirm": "Send the answer for {count} students? An answer that has been sent cannot be changed.",
       "validation": {
         "notesMax": "Notes can be at most 1000 characters.",
-        "atLeastOne": "Answer at least one student.",
-        "replyLetterInvalidFormat": "The file must be a PDF, JPG, or PNG.",
-        "replyLetterTooLarge": "The file can be at most 10 MB."
+        "atLeastOne": "Answer at least one student."
       }
     }
   }

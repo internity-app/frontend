@@ -68,6 +68,7 @@ const {
   companySearch,
   internshipPeriods,
   availableStudents,
+  studentLabel,
   companyList,
   isLoadingOptions,
   isFetchingStudents,
@@ -77,7 +78,7 @@ const { mutate: createBulk, isPending } = useCreateBulkPlacementProposalMutation
 
 const studentOptions = computed(() => availableStudents.value.map((o) => ({
   value: o.id,
-  label: o.name || '-',
+  label: studentLabel(o),
 })));
 const companyOptions = computed(() => companyList.value.map((o) => ({ value: o.id, label: o.name })));
 

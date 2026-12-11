@@ -4,6 +4,7 @@ import { useDebounce } from '@vueuse/core';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime as formatDateTimeLocale } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import QuestionDistribution from '@/components/shared/question/QuestionDistribution.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -36,13 +37,13 @@ import type {
   QuestionnaireRespondentStatus,
 } from '@/types/Company/Questionnaires/questionnaire';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 
 const questionnaireId = computed(() => Number(route.params.id));
 
-const questionTypeLabel = (type: string) => (te(`companyAssessment.questionnaires.detail.questionType.${type}`) ? t(`companyAssessment.questionnaires.detail.questionType.${type}`) : type);
+const questionTypeLabel = (type: string) => translateOr(`companyAssessment.questionnaires.detail.questionType.${type}`, type);
 const formatDateTime = (value: string | null | undefined) => formatDateTimeLocale(value) || '-';
 
 const { data: questionnaireData, isLoading: isLoadingQuestionnaire, isError: isQuestionnaireError } = useQuestionnaireDetailQuery(questionnaireId);

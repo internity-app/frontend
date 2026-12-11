@@ -56,6 +56,3 @@ export const VERIFY_DAILY_REPORT_STATUS_OPTIONS: Array<{ value: DailyReportStatu
   { value: 'Revision' },
   { value: 'Rejected' },
 ];
-
-export const DAILY_REPORT_MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
-export const DAILY_REPORT_ATTACHMENT_TYPES = ['image/jpeg', 'image/png'];

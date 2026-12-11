@@ -29,6 +29,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const canRevoke = computed(() => authStore.hasPermission('guardians:update') || authStore.hasPermission('guardians:delete'));
+const canReadClasses = computed(() => authStore.hasPermission('classes:read'));
 
 const classId = ref<number | null>(null);
 const search = ref('');
@@ -43,7 +44,7 @@ const classFilters = computed<Record<string, string | number>>(() => {
   if (classSearch.value) f.search = classSearch.value;
   return f;
 });
-const { data: classesData, isFetching: isFetchingClasses } = authStore.hasPermission('classes:read')
+const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value
   ? useSchoolClassesQuery(classFilters)
   : { data: ref(undefined), isFetching: ref(false) };
 const { data: statusesData, isLoading } = useClassPairingStatusesQuery(classId);
@@ -104,6 +105,7 @@ const handleRevoke = (item: ClassPairingStatus, guardian: PairingGuardian) => {
 
     <FilterContainer :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
       <AsyncSelect
+        v-if="canReadClasses"
         v-model:search="classSearch"
         :model-value="classId"
         :options="classOptions"

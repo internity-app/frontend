@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { ref, computed, watch } from 'vue';
 import { useDebounce } from '@vueuse/core';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -27,10 +28,9 @@ import type { Certificate, CompanyCertificateFilters, CompanyCertificateFilterOp
 
 const authStore = useAuthStore();
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 
-const statusLabel = (value: string, fallback?: string) =>
-  te(`companyAdmin.certificates.status.${value}`) ? t(`companyAdmin.certificates.status.${value}`) : (fallback ?? value);
+const statusLabel = (value: string, fallback?: string) => translateOr(`companyAdmin.certificates.status.${value}`, fallback ?? value);
 
 const canCreate = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:create'));
 const canDelete = computed(() => authStore.isCompanyUser && authStore.hasPermission('industry-certificates:delete'));

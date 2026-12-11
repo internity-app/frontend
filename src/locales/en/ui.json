@@ -145,9 +145,6 @@
   },
   "importFile": {
     "required": "Please choose a file first.",
-    "invalidFormat": "The file must be .xlsx, .xls, or .csv.",
-    "tooLarge": "The maximum file size is 10 MB.",
-    "invalid": "Invalid file.",
     "remove": "Remove file",
     "drop": "Click or drag a file here",
     "formats": ".xlsx, .xls, or .csv format (max. 10 MB)"
@@ -304,6 +301,14 @@
       "feedback_response_edit_grace_minutes": {
         "label": "Survey Response Edit Grace Window",
         "description": "Duration (minutes) after submission during which respondents may edit their feedback or questionnaire answers (0 = no edits allowed)."
+      },
+      "placement_draft_hold_days": {
+        "label": "Draft Placement Seat Hold",
+        "description": "Days a draft placement holds one seat of the company quota. After that the seat is released, and the quota is checked again when the draft is submitted."
+      },
+      "attendance_offline_capture_max_hours": {
+        "label": "Offline Attendance Age Limit",
+        "description": "Maximum hours between recording an attendance offline and the server receiving it (0 = offline attendance is not accepted)."
       }
     }
   }

@@ -16,7 +16,6 @@ import { useUploadCompanyCertificateMutation } from '@/hooks/Company/Certificate
 import { getPlacementStatusLabel } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Award, Loader2, Upload, X } from '@lucide/vue';
-import { COMPANY_CERTIFICATE_MAX_SIZE } from '@/types/Company/Certificates/certificate';
 import type { AllocationFilters } from '@/types/Company/Allocations/allocation';
 
 const { t } = useI18n();
@@ -37,9 +36,7 @@ const schema = computed(() => z.object({
     .min(1, t('companyAdmin.certificates.upload.validation.numberRequired'))
     .max(100, t('companyAdmin.certificates.upload.validation.numberMax')),
   certificate_file: z
-    .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') })
-    .refine((file) => file.type === 'application/pdf', t('companyAdmin.certificates.upload.validation.fileMustBePdf'))
-    .refine((file) => file.size <= COMPANY_CERTIFICATE_MAX_SIZE, t('companyAdmin.certificates.upload.validation.fileTooLarge')),
+    .instanceof(File, { message: t('companyAdmin.certificates.upload.validation.fileRequired') }),
 }));
 
 const { handleSubmit, values, setValues } = useZodForm({

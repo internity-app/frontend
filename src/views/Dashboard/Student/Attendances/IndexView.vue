@@ -5,13 +5,10 @@ import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/lib/stores/auth';
 import { toast } from '@/lib/toast';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
-import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
-import type { MajorFilters } from '@/types/School/Majors/major';
-import type { BranchFilters } from '@/types/Company/Branches/branch';
+import MajorOptionSelect from '@/components/ui/async-select/MajorOptionSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
+import BranchOptionSelect from '@/components/ui/async-select/BranchOptionSelect.vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useBulkSelection } from '@/composables/Common/useBulkSelection';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -84,39 +81,8 @@ const canFilterClass = computed(() => !isStudent.value && !isCompanyUser.value &
 const canFilterCompany = computed(() => !isStudent.value && !isCompanyUser.value && authStore.hasPermission('placements:read'));
 const canFilterBranch = computed(() => isCompanyUser.value && authStore.hasPermission('company-branches:read'));
 
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canFilterClass.value ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (majorId.value) f.major_id = majorId.value;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const { data: classesData, isFetching: isFetchingClasses } = canFilterClass.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
-
-const branchSearch = ref('');
-const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = canFilterBranch.value ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((b) => ({ value: b.id, label: b.name })));
-
-const handleMajorChange = (value: string | number | null) => {
-  majorId.value = value === null ? undefined : Number(value);
+const handleMajorChange = () => {
   classId.value = undefined;
-  resetPage();
-};
-
-const handleClassChange = (value: string | number | null) => {
-  classId.value = value === null ? undefined : Number(value);
-  resetPage();
-};
-
-const handleBranchChange = (value: string | number | null) => {
-  branchId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -292,26 +258,19 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
 
           <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
 
-          <AsyncSelect
+          <MajorOptionSelect
             v-if="canFilterClass"
-            v-model:search="majorSearch"
-            :model-value="majorId ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
+            v-model="majorId"
             :placeholder="t('schoolReports.shared.major')"
-            clearable
             @update:model-value="handleMajorChange"
           />
 
-          <AsyncSelect
+          <ClassOptionSelect
             v-if="canFilterClass"
-            v-model:search="classSearch"
-            :model-value="classId ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
+            v-model="classId"
+            :major-id="majorId"
             :placeholder="t('schoolReports.shared.class')"
-            clearable
-            @update:model-value="handleClassChange"
+            @update:model-value="resetPage"
           />
 
           <PlacementOptionSelect
@@ -322,15 +281,11 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
             @update:model-value="resetPage"
           />
 
-          <AsyncSelect
+          <BranchOptionSelect
             v-if="canFilterBranch"
-            v-model:search="branchSearch"
-            :model-value="branchId ?? null"
-            :options="branchOptions"
-            :loading="isFetchingBranches"
+            v-model="branchId"
             :placeholder="t('studentAttendance.attendances.index.branchFilter')"
-            clearable
-            @update:model-value="handleBranchChange"
+            @update:model-value="resetPage"
           />
 
           <div>

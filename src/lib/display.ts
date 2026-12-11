@@ -28,6 +28,9 @@ import type { Leave, LeaveApprovalStatus, LeaveType } from '@/types/Student/Leav
 
 const MS_PER_DAY = 86400000;
 
+export const translateOr = (key: string, fallback: string): string =>
+  i18n.global.te(key) ? i18n.global.t(key) : fallback;
+
 export const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
   if (score === null) return 'outline';
   if (score >= 85) return 'success';
@@ -50,26 +53,17 @@ const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
 export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>
   ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'outline';
 
-export const getRoleTypeLabel = (roleType: string | null | undefined): string => {
-  const key = `common.roleType.${roleType?.toLowerCase() ?? ''}`;
-  return i18n.global.te(key) ? i18n.global.t(key) : roleType ?? '-';
-};
+export const getRoleTypeLabel = (roleType: string | null | undefined): string =>
+  translateOr(`common.roleType.${roleType?.toLowerCase() ?? ''}`, roleType ?? '-');
 
-export const getAttendanceLabel = (section: string, value: string): string => {
-  const key = `studentAttendance.attendances.${section}.${value}`;
-  return i18n.global.te(key) ? i18n.global.t(key) : value;
-};
+export const getAttendanceLabel = (section: string, value: string): string =>
+  translateOr(`studentAttendance.attendances.${section}.${value}`, value);
 
-export const getCoachingCategoryLabel = (value: string): string => {
-  const key = `schoolFeedback.coachingMonitoring.category.${value}`;
-  return i18n.global.te(key) ? i18n.global.t(key) : value;
-};
+export const getCoachingCategoryLabel = (value: string): string =>
+  translateOr(`schoolFeedback.coachingMonitoring.category.${value}`, value);
 
-export const getGuardianRelationshipLabel =(relationship: string | null | undefined): string => {
-  if (!relationship) return '-';
-  const key = `schoolPeople.guardians.relationship.${relationship}`;
-  return i18n.global.te(key) ? i18n.global.t(key) : relationship;
-};
+export const getGuardianRelationshipLabel = (relationship: string | null | undefined): string =>
+  relationship ? translateOr(`schoolPeople.guardians.relationship.${relationship}`, relationship) : '-';
 
 export const getPlacementStatusVariant =(status: PlacementStatus): BadgeVariants['variant'] => {
   switch (status) {
@@ -83,10 +77,8 @@ export const getPlacementStatusVariant =(status: PlacementStatus): BadgeVariants
   }
 };
 
-export const getPlacementStatusLabel = (status: PlacementStatus | string): string => {
-  const key = `common.placementStatus.${status}`;
-  return i18n.global.te(key) ? i18n.global.t(key) : status;
-};
+export const getPlacementStatusLabel = (status: PlacementStatus | string): string =>
+  translateOr(`common.placementStatus.${status}`, status);
 
 export const getPlacementLocation = (placement: Placement): { title: string; subtitle: string } => {
   const { t } = i18n.global;

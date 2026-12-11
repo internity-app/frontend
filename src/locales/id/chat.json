@@ -12,10 +12,5 @@
     "video": "Video",
     "audio": "Audio",
     "document": "Dokumen"
-  },
-  "validation": {
-    "maxAttachments": "Maksimal {max} lampiran dalam satu pesan.",
-    "unsupportedFormat": "Format berkas {name} tidak didukung.",
-    "fileTooLarge": "Ukuran {name} melebihi {max} MB."
   }
 }

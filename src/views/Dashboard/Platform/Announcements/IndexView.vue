@@ -6,6 +6,7 @@ import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate, formatDateTime } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import BulkActionBar from '@/components/shared/BulkActionBar.vue';
@@ -33,7 +34,7 @@ import type { PlatformAnnouncement } from '@/types/Platform/Announcements/platfo
 import type { BulkResult } from '@/types/api';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canCreate = computed(() => authStore.hasPermission('platform-announcements:create'));
@@ -120,8 +121,8 @@ const handleToggleActive = (row: PlatformAnnouncement) => {
   }
 };
 
-const typeLabel = (value: string) => (te(`platform.announcements.type.${value}`) ? t(`platform.announcements.type.${value}`) : value);
-const severityLabel = (value: string) => (te(`platform.announcements.severity.${value}`) ? t(`platform.announcements.severity.${value}`) : value);
+const typeLabel = (value: string) => translateOr(`platform.announcements.type.${value}`, value);
+const severityLabel = (value: string) => translateOr(`platform.announcements.severity.${value}`, value);
 </script>
 
 <template>

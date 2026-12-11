@@ -84,6 +84,7 @@ const {
   internshipPeriods,
   workSchedules,
   availableStudents,
+  studentLabel,
   companyList,
   supervisorList,
   isLoadingOptions,
@@ -95,7 +96,7 @@ const { mutate: createBulk, isPending } = useCreateBulkPlacementMutation();
 
 const studentOptions = computed(() => availableStudents.value.map((o) => ({
   value: o.id,
-  label: o.name || '-',
+  label: studentLabel(o),
 })));
 const companyOptions = computed(() => companyList.value.map((o) => ({ value: o.id, label: o.name })));
 const supervisorOptions = computed(() => supervisorList.value.map((o) => ({

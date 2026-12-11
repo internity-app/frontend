@@ -120,8 +120,6 @@
     "endsAtRequired": "Tanggal berakhir wajib diisi",
     "endsAtAfterStart": "Tanggal berakhir harus setelah tanggal mulai",
     "fileRequired": "Berkas PDF MoU wajib diunggah sebelum menyetujui",
-    "fileInvalidFormat": "Berkas harus berformat PDF",
-    "fileTooLarge": "Ukuran berkas maksimal 20 MB",
     "rejectionReasonRequired": "Alasan penolakan wajib diisi",
     "rejectionReasonMax": "Alasan penolakan maksimal 1000 karakter"
   }

@@ -1,10 +1,6 @@
 export const COACHING_MONITORING_CATEGORIES = ['Pengantaran', 'Monitoring', 'Pembinaan', 'Penjemputan'] as const;
 export type CoachingMonitoringCategory = typeof COACHING_MONITORING_CATEGORIES[number];
 
-export const COACHING_MONITORING_MAX_ATTACHMENTS = 5;
-export const COACHING_MONITORING_MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
-export const COACHING_MONITORING_ATTACHMENT_TYPES = ['image/jpeg', 'image/png'];
-
 export interface CoachingMonitoringAttachment {
   id: number;
   file_path: string;

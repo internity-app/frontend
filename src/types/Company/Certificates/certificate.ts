@@ -28,8 +28,6 @@ export interface CompanyCertificateFilterOptionsParams {
   company_id?: number;
 }
 
-export const COMPANY_CERTIFICATE_MAX_SIZE = 5 * 1024 * 1024;
-
 export interface UploadCompanyCertificatePayload {
   internship_placement_id: number;
   certificate_file: File;

@@ -16,12 +16,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { UserCheck, Edit } from '@lucide/vue';
 import type { Placement } from '@/types/School/Placements/placement';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
 const router = useRouter();
@@ -34,10 +32,6 @@ const canUpdate = computed(() =>
 );
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -107,11 +101,6 @@ const handleResetFilters = () => {
   companyId.value = undefined;
   resetPage();
 };
-
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
-  resetPage();
-};
 </script>
 
 <template>
@@ -146,15 +135,11 @@ const handleCompanyChange = (value: unknown) => {
             @update:model-value="resetPage"
           />
 
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyOps.shared.company')"
-            clearable
-            @update:model-value="handleCompanyChange"
+            @update:model-value="resetPage"
           />
 
           <Select

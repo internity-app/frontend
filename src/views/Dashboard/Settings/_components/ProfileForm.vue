@@ -10,11 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ImagePlus, Loader2, Save } from '@lucide/vue';
+import { ImagePlus, Loader2, Save, Trash2 } from '@lucide/vue';
 import type { AppLocale } from '@/types/Authentication/Auth';
-
-const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 const LOCALE_OPTIONS: AppLocale[] = ['id', 'en'];
 
@@ -36,10 +33,7 @@ const identityNumber = computed(() => {
 const formSchema = computed(() => z.object({
   phone_number: z.string().trim().max(20, t('settings.profile.validation.phoneMax')),
   locale: z.enum(['id', 'en']),
-  avatar: z.custom<File | null>().nullable().optional().refine(
-    (file) => !file || (AVATAR_TYPES.includes(file.type) && file.size <= MAX_AVATAR_BYTES),
-    t('settings.profile.validation.avatarInvalid')
-  ),
+  avatar: z.custom<File | null>().nullable().optional(),
 }));
 
 const form = useZodForm({
@@ -56,8 +50,9 @@ watch(() => authStore.user?.locale, (locale) => {
 });
 
 const avatarPreview = ref<string | null>(null);
+const removeAvatar = ref(false);
 const currentAvatar = computed(() => resolveStorageUrl(authStore.user?.avatar));
-const avatarSource = computed(() => avatarPreview.value ?? currentAvatar.value);
+const avatarSource = computed(() => avatarPreview.value ?? (removeAvatar.value ? null : currentAvatar.value));
 const initial = computed(() => fullName.value.charAt(0).toUpperCase() || 'U');
 
 const releasePreview = () => {
@@ -69,9 +64,17 @@ const handleAvatarChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0] ?? null;
   input.value = '';
+  if (!file) return;
   releasePreview();
+  removeAvatar.value = false;
   form.values.avatar = file;
-  if (file) avatarPreview.value = URL.createObjectURL(file);
+  avatarPreview.value = URL.createObjectURL(file);
+};
+
+const handleRemoveAvatar = () => {
+  releasePreview();
+  form.values.avatar = null;
+  removeAvatar.value = true;
 };
 
 onBeforeUnmount(releasePreview);
@@ -80,11 +83,16 @@ const { mutate: updateProfile, isPending } = useUpdateProfileMutation();
 
 const onSubmit = form.handleSubmit((values) => {
   updateProfile(
-    { phone_number: values.phone_number || undefined, locale: values.locale, avatar: values.avatar ?? undefined },
+    {
+      phone_number: values.phone_number,
+      locale: values.locale,
+      avatar: values.avatar ?? (removeAvatar.value ? null : undefined),
+    },
     {
       onSuccess: () => {
         releasePreview();
         form.values.avatar = null;
+        removeAvatar.value = false;
       },
     }
   );
@@ -105,6 +113,17 @@ const onSubmit = form.handleSubmit((values) => {
       <div class="space-y-1">
         <p class="text-sm font-medium leading-none">{{ t('settings.profile.photo') }}</p>
         <p class="text-xs text-slate-500">{{ t('settings.profile.photoHint') }}</p>
+        <Button
+          v-if="canUpdate && avatarSource"
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="-ml-2 text-destructive hover:text-destructive"
+          @click="handleRemoveAvatar"
+        >
+          <Trash2 class="w-4 h-4" />
+          {{ t('settings.profile.removePhoto') }}
+        </Button>
       </div>
     </div>
 

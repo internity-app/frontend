@@ -110,8 +110,7 @@
     "createGroup": "Create Group",
     "groupNameRequired": "Group name is required",
     "groupNameMax": "Group name must be at most 150 characters",
-    "membersMin": "Select at least one member",
-    "avatarInvalid": "Group photo must be a JPG, PNG, or WEBP file of at most 2 MB"
+    "membersMin": "Select at least one member"
   },
   "roomInfo": {
     "title": "Conversation Info",
@@ -172,7 +171,6 @@
     "disbandTitle": "Disband Group",
     "disbandMessage": "The group and all of its conversations will be disbanded for all members.",
     "groupNameRequired": "Group name is required",
-    "groupNameMax": "Group name must be at most 150 characters",
-    "avatarInvalid": "Group photo must be a JPG, PNG, or WEBP file of at most 2 MB"
+    "groupNameMax": "Group name must be at most 150 characters"
   }
 }

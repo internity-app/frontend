@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { toStr } from '@/lib/utils';
+import { translateOr } from '@/lib/display';
 import { Loader2, Save, X, Plus, Trash2 } from '@lucide/vue';
 import { FEEDBACK_QUESTION_TYPE_OPTIONS, FEEDBACK_TARGET_ROLE_OPTIONS } from '@/types/School/Feedbacks/feedback';
 import type {
@@ -35,10 +36,10 @@ const emit = defineEmits<{
   (e: 'submit', payload: FeedbackPayload): void;
 }>();
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 
-const targetRoleLabel = (role: string) => (te(`schoolFeedback.feedbacks.targetRole.${role}`) ? t(`schoolFeedback.feedbacks.targetRole.${role}`) : role);
+const targetRoleLabel = (role: string) => translateOr(`schoolFeedback.feedbacks.targetRole.${role}`, role);
 
 const cleanOptions = (options: string[]) => options.map((o) => o.trim()).filter((o) => o !== '');
 

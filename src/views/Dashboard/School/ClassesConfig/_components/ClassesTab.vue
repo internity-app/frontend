@@ -43,6 +43,7 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } =
 const canCreate = computed(() => authStore.hasPermission('classes:create'));
 const canUpdate = computed(() => authStore.hasPermission('classes:update'));
 const canDelete = computed(() => authStore.hasPermission('classes:delete'));
+const canReadSupervisors = computed(() => authStore.hasPermission('school-users:read'));
 const filters = ref<{ search: string; major_id: number | null; level: string }>({ search: '', major_id: null, level: 'all' });
 const LEVEL_OPTIONS = ['10', '11', '12', '13'];
 const debouncedSearch = useDebounce(toRef(() => filters.value.search), 400);
@@ -72,7 +73,7 @@ const supervisorFilters = computed<SupervisorFilters>(() => ({
   permission: 'classes:read',
   search: supervisorSearch.value || undefined
 }));
-const { data: supervisorsData, isFetching: isFetchingSupervisors } = authStore.hasPermission('school-users:read') ? useSupervisorsQuery(supervisorFilters) : { data: ref(undefined), isFetching: ref(false) };
+const { data: supervisorsData, isFetching: isFetchingSupervisors } = canReadSupervisors.value ? useSupervisorsQuery(supervisorFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: createClass, isPending: isCreating } = useCreateSchoolClassMutation();
 const { mutate: updateClass, isPending: isUpdating } = useUpdateSchoolClassMutation();
 const { mutate: deleteClass } = useDeleteSchoolClassMutation();
@@ -319,7 +320,7 @@ const handleDelete = (id: number) => {
             </div>
           </div>
 
-          <div class="space-y-2">
+          <div v-if="canReadSupervisors" class="space-y-2">
             <Label for="cl-teacher">{{ t('schoolAcademic.classesConfig.classes.form.homeroomTeacher') }}</Label>
             <AsyncSelect
               v-model:search="supervisorSearch"

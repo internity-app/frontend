@@ -9,9 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
-import { toast } from '@/lib/toast';
 import {
-  CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_IMAGE_EXTENSIONS, CERTIFICATE_IMAGE_MAX_SIZE, CERTIFICATE_LEGACY_FONT_FAMILIES,
+  CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_LEGACY_FONT_FAMILIES,
   CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
@@ -218,9 +217,6 @@ const onImagePicked = (files: File[]) => {
     update(selected.value, NO_IMAGE);
     return;
   }
-  const extension = (file.name.split('.').pop() || '').toLowerCase();
-  if (!CERTIFICATE_IMAGE_EXTENSIONS.includes(extension)) return toast.error(label('image.formatError'));
-  if (file.size > CERTIFICATE_IMAGE_MAX_SIZE) return toast.error(label('image.sizeError'));
   const previous = current.value?.image_preview;
   if (previous) URL.revokeObjectURL(previous);
   update(selected.value, { image_file: file, image_file_id: null, image_preview: URL.createObjectURL(file) });

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useDebounce } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { usePagination } from '@/composables/Common/usePagination';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -31,7 +32,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 const canUpdate = computed(() => authStore.hasPermission('platform-app-feedbacks:update'));
@@ -73,9 +74,9 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
+const getStatusLabel = (status: string): string => translateOr(`feedback.status.${status}`, status);
 
-const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
+const getCategoryLabel = (category: string): string => translateOr(`feedback.category.${category}`, category);
 
 const isResponseModalOpen = ref(false);
 const selectedFeedback = ref<AppFeedback | null>(null);

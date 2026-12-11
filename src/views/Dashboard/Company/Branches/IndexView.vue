@@ -14,12 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useBranchesQuery, useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
+import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
 import { useDeleteBranchMutation } from '@/hooks/Company/Branches/branch.mutations';
 import { Store, Plus, Edit, Trash2, MapPin, ExternalLink } from '@lucide/vue';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFilters } from '@/types/Company/Branches/branch';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const router = useRouter();
 const { t, te } = useI18n();
@@ -30,10 +29,6 @@ const canUpdate = computed(() => authStore.canManageCompanySettings && authStore
 const canDelete = computed(() => authStore.canManageCompanySettings && authStore.hasPermission('company-branches:delete'));
 
 const showCompanyFilter = computed(() => !authStore.isCompanyUser && authStore.hasPermission('companies:read'));
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, showCompanyFilter);
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
 const search = ref('');
@@ -57,11 +52,6 @@ const hasActiveFilters = computed(() => search.value.trim() !== '' || companyId.
 const handleResetFilters = () => {
   search.value = '';
   companyId.value = undefined;
-  resetPage();
-};
-
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
   resetPage();
 };
 
@@ -101,15 +91,11 @@ const getHolidayPolicyLabel = (policy: string | null | undefined) => {
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
           <Input v-model="search" :placeholder="t('companyOps.branches.index.searchPlaceholder')" @update:model-value="resetPage" />
 
-          <AsyncSelect
+          <CompanyOptionSelect
             v-if="showCompanyFilter"
-            v-model:search="companySearch"
-            :model-value="companyId ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+            v-model="companyId"
             :placeholder="t('companyOps.shared.company')"
-            clearable
-            @update:model-value="handleCompanyChange"
+            @update:model-value="resetPage"
           />
         </FilterContainer>
       </div>

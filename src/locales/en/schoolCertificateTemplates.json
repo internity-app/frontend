@@ -67,9 +67,7 @@
     "image": {
       "file": "Image file",
       "hint": "PNG or JPG, up to 10 MB. The whole image is printed inside the size box below.",
-      "saved": "Using the saved image. Choose a new file to replace it.",
-      "formatError": "The image must be PNG or JPG.",
-      "sizeError": "The image must be 10 MB or smaller."
+      "saved": "Using the saved image. Choose a new file to replace it."
     },
     "rotation": "Rotation (degrees)",
     "rotationHint": "The item rotates around its center. You can also rotate it with the circle above the item, and Shift locks multiples of 15 degrees.",
@@ -154,8 +152,6 @@
     "titleMax": "Title must be at most 255 characters",
     "descriptionMax": "Description must be at most 1000 characters",
     "backgroundRequired": "Background image is required",
-    "backgroundFormat": "Background image must be PNG or JPG",
-    "backgroundTooLarge": "Background image must be at most 10 MB",
     "canvasWidthRange": "Design width must be between 600 and 4000",
     "canvasHeightRange": "Design height must be between 400 and 3000",
     "elementsMin": "At least one item is required",

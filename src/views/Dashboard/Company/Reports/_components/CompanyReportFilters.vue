@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import * as z from 'zod';
 import { useI18n } from 'vue-i18n';
 import { toast } from '@/lib/toast';
+import { translateOr } from '@/lib/display';
 import { useCompanyCertificateFilterOptionsQuery } from '@/hooks/Company/Certificates/certificate.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
@@ -30,10 +31,9 @@ const startDate = defineModel<string>('startDate', { default: '' });
 const endDate = defineModel<string>('endDate', { default: '' });
 const reportStatus = defineModel<DailyReportStatus | undefined>('reportStatus');
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 
-const statusLabel = (value: string) =>
-  te(`companyAdmin.reports.dailyReports.status.${value}`) ? t(`companyAdmin.reports.dailyReports.status.${value}`) : value;
+const statusLabel = (value: string) => translateOr(`companyAdmin.reports.dailyReports.status.${value}`, value);
 
 const optionParams = ref<CompanyCertificateFilterOptionsParams>({});
 const canReadFilterOptions = computed(() => useAuthStore().hasPermission('industry-certificates:read'));

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, computed, ref } from 'vue';
+import { watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -10,12 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
 import { DetailEmptyState } from '@/components/ui/detail';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useStudentDetailQuery } from '@/hooks/School/Students/student.queries';
 import { useUpdateStudentMutation } from '@/hooks/School/Students/student.mutations';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { Users, Loader2, Save, X } from '@lucide/vue';
 import type { UpdateStudentPayload, StudentStatus } from '@/types/School/Students/student';
 
@@ -43,16 +42,7 @@ const { handleSubmit, resetForm, values } = useZodForm({
 });
 
 const { data: studentDetail, isLoading: isLoadingDetail } = useStudentDetailQuery(studentId);
-const classSearch = ref('');
-const classFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses.value ? useSchoolClassesQuery(classFilters) : { data: ref(undefined), isFetching: ref(false) };
 const { mutate: updateStudent, isPending } = useUpdateStudentMutation();
-
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 watch(studentDetail, (newVal) => {
   if (newVal?.data) {
@@ -141,14 +131,11 @@ const onSubmit = handleSubmit((formValues) => {
 
         <div v-if="canReadClasses" class="space-y-2">
           <Label>{{ t('schoolPeople.students.form.classOptional') }}</Label>
-          <AsyncSelect
-            v-model:search="classSearch"
-            :model-value="values.class_id || null"
-            :options="classOptions"
+          <ClassOptionSelect
+            :model-value="values.class_id || undefined"
             :selected-label="studentDetail?.data?.class?.name"
-            :loading="isFetchingClasses"
             :placeholder="t('schoolPeople.students.form.classPlaceholder')"
-            @update:model-value="(val) => { values.class_id = val === null ? null : Number(val); }"
+            @update:model-value="(val) => { values.class_id = val ?? null; }"
           />
         </div>
 

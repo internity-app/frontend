@@ -51,9 +51,7 @@
         "studentRequired": "Student is required",
         "numberRequired": "Certificate number is required",
         "numberMax": "Certificate number must be at most 100 characters",
-        "fileRequired": "Certificate file is required",
-        "fileMustBePdf": "File must be in PDF format",
-        "fileTooLarge": "Maximum file size is 5 MB"
+        "fileRequired": "Certificate file is required"
       }
     }
   },

@@ -5,7 +5,6 @@ export type ChatRoomTab = 'all' | 'unread' | 'groups' | 'direct';
 export type ChatMediaType = 'all' | 'image' | 'video' | 'audio' | 'document';
 
 export const CHAT_MAX_MESSAGE_LENGTH = 5000;
-export const CHAT_MAX_ATTACHMENTS = 5;
 export const CHAT_MIN_SEARCH_LENGTH = 3;
 export const CHAT_HEARTBEAT_INTERVAL_MS = 30000;
 
@@ -13,13 +12,6 @@ export const CHAT_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 export const CHAT_VIDEO_EXTENSIONS = ['mp4', 'mov', 'avi', 'webm', 'mkv'];
 export const CHAT_AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'opus'];
 export const CHAT_DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip', 'rar'];
-
-export const CHAT_FILE_LIMITS_KB: Record<'image' | 'video' | 'audio' | 'document', number> = {
-  image: 5120,
-  video: 30720,
-  audio: 10240,
-  document: 20480,
-};
 
 export const CHAT_ROOM_TAB_OPTIONS: Array<{ value: ChatRoomTab }> = [
   { value: 'all' },

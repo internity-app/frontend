@@ -7,6 +7,7 @@ import PageHeader from '@/components/shared/PageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import StudentScheduleCalendar from './_components/StudentScheduleCalendar.vue';
 import {
   useMonthlyScheduleQuery,
@@ -14,9 +15,7 @@ import {
   usePlacementOptionsQuery,
   useScheduleFilterOptionsQuery,
 } from '@/hooks/Company/StudentSchedules/studentSchedule.queries';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
 import { CalendarDays, CalendarSearch, UserRound } from '@lucide/vue';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 import type {
   MonthlyScheduleParams,
   PlacementOptionFilters,
@@ -50,10 +49,6 @@ const periodId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
 
 const { data: filterOptions } = canReadFilterOptions.value ? useScheduleFilterOptionsQuery() : { data: ref(undefined) };
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({ per_page: 20, search: companySearch.value || undefined }));
-const { data: companiesData, isFetching: isFetchingCompanies } = showCompanyFilter.value ? useCompanyOptionsQuery(companyFilters) : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const placementSearch = ref('');
 const placementFilters = computed<PlacementOptionFilters>(() => {
@@ -93,10 +88,6 @@ const handleResetFilters = () => {
   academicYearId.value = undefined;
   periodId.value = undefined;
   companyId.value = undefined;
-};
-
-const handleCompanyChange = (value: unknown) => {
-  companyId.value = value === null ? undefined : Number(value);
 };
 
 const handleSelectPlacement = (id: string | number | null) => {
@@ -159,15 +150,10 @@ const handleSelectDay = (day: StudentScheduleDay) => {
         v-model:period-id="periodId"
       />
 
-      <AsyncSelect
+      <CompanyOptionSelect
         v-if="showCompanyFilter"
-        v-model:search="companySearch"
-        :model-value="companyId ?? null"
-        :options="companyOptions"
-        :loading="isFetchingCompanies"
+        v-model="companyId"
         :placeholder="t('companyAdmin.studentSchedules.index.companyPlaceholder')"
-        clearable
-        @update:model-value="handleCompanyChange"
       />
 
       <AsyncSelect

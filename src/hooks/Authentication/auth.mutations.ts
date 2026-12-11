@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { AuthService } from '@/services/Authentication/auth.service';
 import { useAuthStore } from '@/lib/stores/auth';
 import { toast } from '@/lib/toast';
-import { resolveFcmToken } from '@/lib/realtime';
 import { useRouter, type Router } from 'vue-router';
 import type { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
@@ -54,7 +53,10 @@ export const useLogoutMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => AuthService.logout(await resolveFcmToken()),
+    mutationFn: async () => {
+      const { resolveFcmToken } = await import('@/lib/realtime');
+      return AuthService.logout(await resolveFcmToken());
+    },
     onSuccess: (res) => {
       authStore.clearState();
       queryClient.clear();

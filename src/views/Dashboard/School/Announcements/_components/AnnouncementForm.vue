@@ -20,13 +20,7 @@ import { useAnnouncementTargetScope } from '@/composables/School/Announcements/u
 import { Loader2, Save, X } from '@lucide/vue';
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
-import {
-  ANNOUNCEMENT_ATTACHMENT_EXTENSIONS,
-  ANNOUNCEMENT_MAX_ATTACHMENTS,
-  ANNOUNCEMENT_MAX_ATTACHMENT_SIZE,
-  type AnnouncementPayload,
-  type SchoolAnnouncement,
-} from '@/types/School/Announcements/announcement';
+import type { AnnouncementPayload, SchoolAnnouncement } from '@/types/School/Announcements/announcement';
 
 const props = defineProps<{
   announcement?: SchoolAnnouncement | null;
@@ -51,18 +45,7 @@ const schema = computed(() => z.object({
   major_ids: z.array(z.number()).optional(),
   published_at: z.string().nullable().optional().transform(emptyToNull),
   expires_at: z.string().nullable().optional().transform(emptyToNull),
-  attachments: z.array(z.instanceof(File)).superRefine((files, ctx) => {
-    if (files.length > ANNOUNCEMENT_MAX_ATTACHMENTS) {
-      ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileCount', { max: ANNOUNCEMENT_MAX_ATTACHMENTS }) });
-    }
-    for (const file of files) {
-      if (file.size > ANNOUNCEMENT_MAX_ATTACHMENT_SIZE) {
-        ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileTooLarge', { name: file.name }) });
-      } else if (!ANNOUNCEMENT_ATTACHMENT_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase())) {
-        ctx.addIssue({ code: 'custom', message: t('schoolFeedback.announcements.validation.fileFormat', { name: file.name }) });
-      }
-    }
-  }),
+  attachments: z.array(z.instanceof(File)),
 }).refine(data => data.target_type !== 'specific_majors' || (data.major_ids && data.major_ids.length > 0), {
   message: t('schoolFeedback.announcements.validation.majorsMin'),
   path: ['major_ids']
@@ -214,7 +197,6 @@ const onSubmit = handleSubmit((formValues) => {
         :model-value="values.attachments"
         accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
         :hint="t('schoolFeedback.announcements.form.fileHint')"
-        :max-files="ANNOUNCEMENT_MAX_ATTACHMENTS"
         @update:model-value="(files) => (values.attachments = files)"
       />
     </div>

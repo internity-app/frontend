@@ -45,7 +45,7 @@ const schema = computed(() => z.object({
 
 const r = props.rule;
 
-const { handleSubmit, values } = useZodForm<GradeRulePayload>({
+const { handleSubmit, setValues, values } = useZodForm<GradeRulePayload>({
   schema,
   initialValues: {
     predicate: r?.predicate ?? '',
@@ -80,7 +80,7 @@ const onSubmit = handleSubmit((formValues) => {
           max="100"
           step="0.01"
           :model-value="values.min_score ?? ''"
-          @update:model-value="(val) => (values.min_score = val === '' ? (undefined as unknown as number) : Number(val))"
+          @update:model-value="(val) => setValues({ min_score: val === '' ? undefined : Number(val) })"
         />
       </div>
 
@@ -92,7 +92,7 @@ const onSubmit = handleSubmit((formValues) => {
           max="100"
           step="0.01"
           :model-value="values.max_score ?? ''"
-          @update:model-value="(val) => (values.max_score = val === '' ? (undefined as unknown as number) : Number(val))"
+          @update:model-value="(val) => setValues({ max_score: val === '' ? undefined : Number(val) })"
         />
         <p class="text-xs text-slate-500">{{ t('schoolAcademic.gradeRules.form.maxScoreHint') }}</p>
       </div>

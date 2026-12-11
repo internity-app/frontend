@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { confirmThen } from '@/lib/confirm';
-import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -15,8 +14,6 @@ import { DetailCallout, DetailSection } from '@/components/ui/detail';
 import { Check, Info, Loader2, RefreshCw, Send, X } from '@lucide/vue';
 import type { ProposalDecision } from '@/types/School/PlacementProposals/placementProposal';
 import type { CompanyProposal, CompanyProposalResponseItem } from '@/types/Company/Proposals/proposal';
-
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
   proposal: CompanyProposal;
@@ -80,18 +77,6 @@ const selectAll = (decision: ProposalDecision) => {
 };
 
 const onReplyLetterPicked = (file: File | null) => {
-  if (!file) {
-    replyLetter.value = null;
-    return;
-  }
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    toast.error(t('companyPortal.proposals.respond.validation.replyLetterInvalidFormat'));
-    return;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    toast.error(t('companyPortal.proposals.respond.validation.replyLetterTooLarge'));
-    return;
-  }
   replyLetter.value = file;
 };
 

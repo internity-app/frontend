@@ -230,7 +230,7 @@
       "followUp": "Tindak Lanjut (Opsional)",
       "followUpPlaceholder": "Tulis langkah tindak lanjut yang akan dilakukan...",
       "photoSection": "Foto",
-      "photoHint": "Format JPG atau PNG, maksimal 5 MB per foto, hingga {max} foto.",
+      "photoHint": "Format JPG atau PNG, maksimal 5 MB per foto, hingga 5 foto.",
       "currentAttachments": "Foto saat ini",
       "attachmentFallback": "Foto",
       "replaceNote": "Memilih foto baru akan mengganti semua foto di atas."
@@ -238,10 +238,7 @@
     "validation": {
       "categoryRequired": "Kategori wajib dipilih",
       "categoryInvalid": "Kategori tidak valid",
-      "contentRequired": "Catatan wajib diisi",
-      "tooMany": "Maksimal {max} foto",
-      "notImage": "{name} harus berformat JPG atau PNG",
-      "tooLarge": "{name} melebihi 5 MB"
+      "contentRequired": "Catatan wajib diisi"
     }
   },
   "announcements": {
@@ -335,9 +332,6 @@
       "typeInvalid": "Tipe tidak valid",
       "targetRequired": "Target audiens wajib dipilih",
       "targetInvalid": "Target audiens tidak valid",
-      "fileTooLarge": "Ukuran berkas {name} maksimal 10 MB",
-      "fileFormat": "Format berkas {name} harus jpg, jpeg, png, pdf, doc, atau docx",
-      "fileCount": "Lampiran maksimal {max} berkas",
       "majorsMin": "Pilih setidaknya satu jurusan",
       "expiresBeforePublished": "Tanggal berakhir tidak boleh sebelum tanggal terbit"
     }

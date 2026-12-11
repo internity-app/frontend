@@ -45,7 +45,7 @@ const schema = computed(() => z.object({
   is_active: z.enum(['active', 'inactive']),
 }));
 
-const { handleSubmit, values } = useZodForm({
+const { handleSubmit, setValues, values } = useZodForm({
   schema,
   initialValues: {
     document_type: props.format?.document_type as LetterDocumentType | undefined,
@@ -148,7 +148,7 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div class="space-y-2">
         <Label>{{ t('schoolLetterNumbering.form.currentCounter') }}</Label>
-        <Input type="number" min="0" :model-value="values.current_counter" @update:model-value="(v) => { values.current_counter = (v === '' ? undefined : Number(v)) as number; }" />
+        <Input type="number" min="0" :model-value="values.current_counter" @update:model-value="(v) => setValues({ current_counter: v === '' ? undefined : Number(v) })" />
         <p class="text-xs text-slate-500">{{ t('schoolLetterNumbering.form.counterHint') }}</p>
       </div>
     </div>

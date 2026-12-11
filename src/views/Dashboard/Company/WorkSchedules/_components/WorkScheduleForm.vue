@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import InfoNote from '@/components/shared/InfoNote.vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
-import { useAuthStore } from '@/lib/stores/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TimeInput } from '@/components/ui/time-input';
 import { Label } from '@/components/ui/label';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useBranchesQuery } from '@/hooks/Company/Branches/branch.queries';
+import BranchOptionSelect from '@/components/ui/async-select/BranchOptionSelect.vue';
 import { Loader2, Save, X } from '@lucide/vue';
-import type { BranchFilters } from '@/types/Company/Branches/branch';
 import {
   WORK_SCHEDULE_DAYS,
   type WorkSchedule,
@@ -33,16 +30,7 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const { t } = useI18n();
-const authStore = useAuthStore();
 
-const branchSearch = ref('');
-const branchFilters = computed<BranchFilters>(() => ({ per_page: 20, search: branchSearch.value || undefined }));
-const { data: branchesData, isFetching: isFetchingBranches } = authStore.hasPermission('company-branches:read') ? useBranchesQuery(branchFilters) : { data: ref(undefined), isFetching: ref(false) };
-
-const branchOptions = computed(() => (branchesData.value?.data?.data ?? []).map((branch) => {
-  const companyName = authStore.isCompanyUser ? null : branch.company?.name ?? null;
-  return { value: branch.id, label: companyName ? `${branch.name} - ${companyName}` : branch.name };
-}));
 
 const timeField = (requiredMessage: string) =>
   z.string({ message: requiredMessage }).min(1, requiredMessage).regex(/^\d{2}:\d{2}$/, t('companyOps.workSchedules.form.validation.timeFormat'));
@@ -134,14 +122,11 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2">
           <Label>{{ t('companyOps.shared.branch') }}</Label>
-          <AsyncSelect
-            v-model:search="branchSearch"
-            :model-value="values.company_branch_id ?? null"
-            :options="branchOptions"
+          <BranchOptionSelect
+            :model-value="values.company_branch_id ?? undefined"
             :selected-label="props.schedule?.company_branch?.name"
-            :loading="isFetchingBranches"
             :placeholder="t('companyOps.shared.selectBranch')"
-            @update:model-value="(val) => (values.company_branch_id = val === null ? null : Number(val))"
+            @update:model-value="(val) => (values.company_branch_id = val ?? null)"
           />
         </div>
 

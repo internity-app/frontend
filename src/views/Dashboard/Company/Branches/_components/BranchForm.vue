@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import InfoNote from '@/components/shared/InfoNote.vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -13,12 +13,10 @@ import MapPicker from '@/components/shared/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
-import { useCompanyOptionsQuery } from '@/hooks/Company/Branches/branch.queries';
+import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { Loader2, Save, X } from '@lucide/vue';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFormPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
-import type { CompanyFilters } from '@/types/School/Companies/company';
 
 const props = defineProps<{
   branch?: Branch | null;
@@ -40,17 +38,7 @@ const policyText = (value: string, field: 'label' | 'description') => {
 
 const isEdit = computed(() => !!props.branch);
 const needsCompanyField = computed(() => !isEdit.value && !authStore.isCompanyUser);
-const canLoadCompanies = computed(() => needsCompanyField.value && authStore.hasPermission('companies:read'));
 
-const companySearch = ref('');
-const companyFilters = computed<CompanyFilters>(() => ({
-  per_page: 20,
-  partnership_status: 'Active',
-  search: companySearch.value || undefined,
-}));
-const { data: companiesData, isFetching: isFetchingCompanies } = useCompanyOptionsQuery(companyFilters, canLoadCompanies);
-const companyOptions = computed(() => (companiesData.value?.data?.data ?? [])
-  .map((c) => ({ value: c.id, label: c.name })));
 
 const schema = computed(() => z.object({
   company_id: z.number().nullable().optional(),
@@ -140,14 +128,11 @@ const onSubmit = handleSubmit((formValues) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-if="needsCompanyField" class="space-y-2 md:col-span-2">
           <Label>{{ t('companyOps.shared.company') }} <span class="text-red-500">*</span></Label>
-          <AsyncSelect
-            v-model:search="companySearch"
-            :model-value="values.company_id ?? null"
-            :options="companyOptions"
-            :loading="isFetchingCompanies"
+          <CompanyOptionSelect
+            :model-value="values.company_id ?? undefined"
+            active-only
             :placeholder="t('companyOps.branches.form.companyPlaceholder')"
-            clearable
-            @update:model-value="(val) => (values.company_id = val === null ? null : Number(val))"
+            @update:model-value="(val) => (values.company_id = val ?? null)"
           />
         </div>
 

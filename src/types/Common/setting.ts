@@ -5,7 +5,9 @@ export type SettingKey =
   | 'trash_retention_days'
   | 'daily_report_backdate_grace_days'
   | 'guidance_backdate_grace_days'
-  | 'feedback_response_edit_grace_minutes';
+  | 'feedback_response_edit_grace_minutes'
+  | 'placement_draft_hold_days'
+  | 'attendance_offline_capture_max_hours';
 
 export type SettingScope = 'all' | 'school';
 export type SettingUnit = 'minutes' | 'hours' | 'days';
@@ -75,6 +77,22 @@ export const SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     max: 1440,
     defaultValue: 15,
     unit: 'minutes',
+  },
+  {
+    key: 'placement_draft_hold_days',
+    scope: 'school',
+    min: 1,
+    max: 30,
+    defaultValue: 7,
+    unit: 'days',
+  },
+  {
+    key: 'attendance_offline_capture_max_hours',
+    scope: 'school',
+    min: 0,
+    max: 168,
+    defaultValue: 72,
+    unit: 'hours',
   },
 ] as const;
 

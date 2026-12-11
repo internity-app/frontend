@@ -110,8 +110,7 @@
     "createGroup": "Buat Grup",
     "groupNameRequired": "Nama grup wajib diisi",
     "groupNameMax": "Nama grup maksimal 150 karakter",
-    "membersMin": "Pilih minimal satu anggota",
-    "avatarInvalid": "Foto grup harus berupa JPG, PNG, atau WEBP maksimal 2 MB"
+    "membersMin": "Pilih minimal satu anggota"
   },
   "roomInfo": {
     "title": "Info Percakapan",
@@ -172,7 +171,6 @@
     "disbandTitle": "Bubarkan Grup",
     "disbandMessage": "Grup dan seluruh percakapannya akan dibubarkan untuk semua anggota.",
     "groupNameRequired": "Nama grup wajib diisi",
-    "groupNameMax": "Nama grup maksimal 150 karakter",
-    "avatarInvalid": "Foto grup harus berupa JPG, PNG, atau WEBP maksimal 2 MB"
+    "groupNameMax": "Nama grup maksimal 150 karakter"
   }
 }

@@ -3,6 +3,7 @@ import { ref, shallowRef, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
@@ -20,7 +21,7 @@ import { FileSignature, Eye } from '@lucide/vue';
 import type { CompanyMou, CompanyMouFilters } from '@/types/Company/Mous/mou';
 import type { PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
@@ -50,7 +51,7 @@ const { data: partnershipsData, isFetching: isFetchingSchools } = usePartnership
 const schoolOptions = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => ({ value: p.school.id, label: p.school.name })));
 
 const schoolName = (mou: CompanyMou) => mou.school?.name ?? '-';
-const statusLabel = (status: string) => (te(`companyPortal.mous.status.${status}`) ? t(`companyPortal.mous.status.${status}`) : status);
+const statusLabel = (status: string) => translateOr(`companyPortal.mous.status.${status}`, status);
 
 const hasActiveFilters = computed(() => schoolId.value !== null);
 

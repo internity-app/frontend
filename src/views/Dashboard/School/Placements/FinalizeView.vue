@@ -12,13 +12,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
+import MajorOptionSelect from '@/components/ui/async-select/MajorOptionSelect.vue';
+import ClassOptionSelect from '@/components/ui/async-select/ClassOptionSelect.vue';
 import PlacementOptionSelect from '@/components/ui/async-select/PlacementOptionSelect.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import { usePlacementsQuery, usePlacementFilterOptionsQuery } from '@/hooks/School/Placements/placement.queries';
 import { useFinalizePlacementMutation, useBulkFinalizePlacementMutation } from '@/hooks/School/Placements/placement.mutations';
-import { useSchoolMajorsListQuery } from '@/hooks/School/Majors/major.queries';
-import { useSchoolClassesQuery } from '@/hooks/School/Classes/schoolClass.queries';
 import { GraduationCap, CheckCheck, CheckCircle } from '@lucide/vue';
 import { usePagination } from '@/composables/Common/usePagination';
 import { BULK_MAX_ITEMS, useBulkSelection } from '@/composables/Common/useBulkSelection';
@@ -26,7 +25,6 @@ import { confirmDialog } from '@/lib/confirm';
 import { getDurationDays, getPlacementLocation, getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
 import { useAuthStore } from '@/lib/stores/auth';
 import type { BulkResult } from '@/types/api';
-import type { MajorFilters } from '@/types/School/Majors/major';
 import type { Placement, PlacementFilters } from '@/types/School/Placements/placement';
 
 const { t } = useI18n();
@@ -63,24 +61,11 @@ const queryFilters = computed(() => {
   return f;
 });
 
-const classSearch = ref('');
-const classQueryFilters = computed<Record<string, string | number>>(() => {
-  const f: Record<string, string | number> = { per_page: 20 };
-  if (filters.value.major_id) f.major_id = filters.value.major_id;
-  if (classSearch.value) f.search = classSearch.value;
-  return f;
-});
 
 const canReadPlacements = authStore.hasPermission('placements:read');
 const canReadClasses = authStore.hasPermission('classes:read');
 const { data, isLoading } = canReadPlacements ? usePlacementsQuery(queryFilters) : { data: ref(undefined), isLoading: ref(false) };
 const { data: filterOptions } = canReadPlacements ? usePlacementFilterOptionsQuery() : { data: ref(undefined) };
-const majorSearch = ref('');
-const majorFilters = computed<MajorFilters>(() => ({ per_page: 20, search: majorSearch.value || undefined }));
-const { data: majorsData, isFetching: isFetchingMajors } = canReadClasses ? useSchoolMajorsListQuery(undefined, majorFilters) : { data: ref(undefined), isFetching: ref(false) };
-const majorOptions = computed(() => (majorsData.value?.data?.data ?? []).map((m) => ({ value: m.id, label: m.name })));
-const { data: classesData, isFetching: isFetchingClasses } = canReadClasses ? useSchoolClassesQuery(classQueryFilters) : { data: ref(undefined), isFetching: ref(false) };
-const classOptions = computed(() => (classesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 const { mutate: finalizePlacement, isPending: isFinalizing } = useFinalizePlacementMutation();
 const { mutate: bulkFinalize, isPending: isBulkFinalizing } = useBulkFinalizePlacementMutation();
 
@@ -122,8 +107,7 @@ const handleResetFilters = () => {
   resetPage();
 };
 
-const handleMajorChange = (value: string | number | null) => {
-  filters.value.major_id = value === null ? undefined : Number(value);
+const handleMajorChange = () => {
   filters.value.class_id = undefined;
   resetPage();
 };
@@ -229,24 +213,19 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
             @update:model-value="resetPage"
           />
 
-          <AsyncSelect
-            v-model:search="majorSearch"
-            :model-value="filters.major_id ?? null"
-            :options="majorOptions"
-            :loading="isFetchingMajors"
+          <MajorOptionSelect
+            v-if="canReadClasses"
+            v-model="filters.major_id"
             :placeholder="t('schoolPlacement.placements.finalize.majorPlaceholder')"
-            clearable
             @update:model-value="handleMajorChange"
           />
 
-          <AsyncSelect
-            v-model:search="classSearch"
-            :model-value="filters.class_id ?? null"
-            :options="classOptions"
-            :loading="isFetchingClasses"
+          <ClassOptionSelect
+            v-if="canReadClasses"
+            v-model="filters.class_id"
+            :major-id="filters.major_id"
             :placeholder="t('schoolPlacement.placements.finalize.classPlaceholder')"
-            clearable
-            @update:model-value="(v) => { filters.class_id = v === null ? undefined : Number(v); resetPage(); }"
+            @update:model-value="resetPage"
           />
         </FilterContainer>
       </div>

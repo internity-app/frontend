@@ -20,8 +20,6 @@ import { Building2, Loader2, Save, X } from '@lucide/vue';
 import type { CreateCompanyPayload, PartnershipStatus } from '@/types/School/Companies/company';
 import type { Category } from '@/types/School/Categories/category';
 
-const MAX_MOU_FILE_SIZE = 20480 * 1024;
-
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -48,10 +46,7 @@ const schema = computed(() =>
     notes: z.string().max(1000, t('schoolPlacement.companies.form.validation.notesMax')).nullable().optional(),
     send_invitation: z.boolean().optional(),
     category_ids: z.array(z.number()).optional(),
-    mou_file: z.custom<File>((value) => value === undefined || value instanceof File)
-      .refine((file) => !file || /\.pdf$/i.test(file.name), t('schoolPlacement.companies.form.validation.mouFileInvalidFormat'))
-      .refine((file) => !file || file.size <= MAX_MOU_FILE_SIZE, t('schoolPlacement.companies.form.validation.mouFileTooLarge'))
-      .optional(),
+    mou_file: z.custom<File>((value) => value === undefined || value instanceof File).optional(),
   }).refine(
     (val) => !val.mou_starts_at || !val.mou_ends_at || val.mou_ends_at >= val.mou_starts_at,
     { message: t('schoolPlacement.companies.form.validation.mouEndBeforeStart'), path: ['mou_ends_at'] },

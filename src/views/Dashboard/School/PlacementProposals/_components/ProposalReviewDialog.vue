@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { toast } from '@/lib/toast';
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
@@ -15,8 +14,6 @@ import { useReceiveProposalMutation, useRejectProposalMutation } from '@/hooks/S
 import { Check, Loader2, X } from '@lucide/vue';
 
 type ReviewDecision = 'receive' | 'reject';
-
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const props = defineProps<{
   open: boolean;
@@ -53,18 +50,6 @@ watch(() => props.open, (isOpen) => {
 });
 
 const onLetterPicked = (file: File | null) => {
-  if (!file) {
-    letterFile.value = null;
-    return;
-  }
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
-    return;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
-    return;
-  }
   letterFile.value = file;
 };
 

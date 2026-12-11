@@ -3,6 +3,7 @@ import { confirmThen } from '@/lib/confirm';
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { useNotificationsQuery } from '@/hooks/Notifications/notification.queries';
 import { useBulkReadMutation, useBulkDeleteMutation, useDeleteNotificationMutation, useMarkAsReadMutation } from '@/hooks/Notifications/notification.mutations';
 import { useNotificationNavigation } from '@/composables/Notifications/useNotificationNavigation';
@@ -22,7 +23,7 @@ import { TablePagination } from '@/components/ui/table';
 import { useDebounce } from '@vueuse/core';
 import { NOTIFICATION_TYPES } from '@/types/Notifications/notification';
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const { handleNotificationClick: navigateToTarget } = useNotificationNavigation();
@@ -46,7 +47,7 @@ const handleResetFilters = () => {
   search.value = '';
   type.value = 'all';
 };
-const typeLabel = (value: string) => (te(`notifications.types.${value}`) ? t(`notifications.types.${value}`) : value);
+const typeLabel = (value: string) => translateOr(`notifications.types.${value}`, value);
 
 const { data: notificationsData, isLoading, isFetching } = useNotificationsQuery(filters);
 const notifications = computed(() => notificationsData.value?.data?.data || []);
@@ -127,12 +128,6 @@ const handlePageChange = (newPage: number) => {
 const handlePerPageChange = (value: number) => {
   setPerPage(value);
   selectedIds.value = [];
-};
-
-const formatDate = (dateStr: string | null) => {
-  if (!dateStr) return '-';
-  if (isNaN(new Date(dateStr).getTime())) return '-';
-  return formatDateTime(dateStr);
 };
 </script>
 
@@ -237,7 +232,7 @@ const formatDate = (dateStr: string | null) => {
                   </h4>
                 </div>
                 <Badge variant="outline" class="whitespace-nowrap self-start">
-                  {{ formatDate(notif.created_at) }}
+                  {{ formatDateTime(notif.created_at) || '-' }}
                 </Badge>
               </div>
               <p :class="['text-sm leading-relaxed mb-3 line-clamp-2', notif.is_read ? 'text-slate-500' : 'text-slate-600 font-medium']">

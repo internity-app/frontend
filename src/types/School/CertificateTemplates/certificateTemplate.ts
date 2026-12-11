@@ -51,11 +51,7 @@ export const paperRatio = (paper: CertificatePaperSize, orientation: Certificate
 export const CERTIFICATE_DEFAULT_PAPER: CertificatePaperSize = 'A4';
 export const CERTIFICATE_DEFAULT_ORIENTATION: CertificateOrientation = 'landscape';
 
-export const CERTIFICATE_BACKGROUND_EXTENSIONS = ['png', 'jpg', 'jpeg'];
-export const CERTIFICATE_BACKGROUND_MAX_SIZE = 10240 * 1024;
 export const CERTIFICATE_ROTATION_LIMIT = 360;
-export const CERTIFICATE_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg'];
-export const CERTIFICATE_IMAGE_MAX_SIZE = 10240 * 1024;
 
 export type CertificateTemplateField = typeof CERTIFICATE_TEMPLATE_FIELDS[number];
 type CertificateElementType = typeof CERTIFICATE_ELEMENT_TYPES[number];

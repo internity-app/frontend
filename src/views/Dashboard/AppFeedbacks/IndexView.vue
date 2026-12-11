@@ -17,12 +17,13 @@ import {
 } from '@/components/ui/table';
 import { useUserAppFeedbacksQuery } from '@/hooks/AppFeedbacks/appFeedback.queries';
 import { formatDate } from '@/lib/date';
+import { translateOr } from '@/lib/display';
 import { MessageSquare, Plus, Eye } from '@lucide/vue';
 import { APP_FEEDBACK_STATUS_VARIANTS } from '@/types/AppFeedbacks/appFeedback';
 import type { AppFeedback, AppFeedbackFilters } from '@/types/AppFeedbacks/appFeedback';
 
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, reset: resetPagination } = usePagination();
 
 const filters = ref<AppFeedbackFilters>({
@@ -57,8 +58,8 @@ const handleResetFilters = () => {
   resetPagination();
 };
 
-const getStatusLabel = (status: string): string => (te(`feedback.status.${status}`) ? t(`feedback.status.${status}`) : status);
-const getCategoryLabel = (category: string): string => (te(`feedback.category.${category}`) ? t(`feedback.category.${category}`) : category);
+const getStatusLabel = (status: string): string => translateOr(`feedback.status.${status}`, status);
+const getCategoryLabel = (category: string): string => translateOr(`feedback.category.${category}`, category);
 </script>
 
 <template>

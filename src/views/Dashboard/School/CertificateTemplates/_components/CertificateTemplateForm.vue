@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2, Save, X } from '@lucide/vue';
 import { resolveStorageUrl } from '@/lib/file';
 import {
-  CERTIFICATE_BACKGROUND_EXTENSIONS, CERTIFICATE_BACKGROUND_MAX_SIZE, CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
+  CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
   CERTIFICATE_ELEMENT_TYPES, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_ORIENTATIONS,
   CERTIFICATE_PAPER_SIZES, CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
   canvasForPaper, hasElementImage, normalizeElement, paperRatio,
@@ -79,9 +79,7 @@ const schema = computed(() => z.object({
   canvas_height: z.number({ error: t('schoolCertificateTemplates.validation.canvasHeightRange') }).int().min(400, t('schoolCertificateTemplates.validation.canvasHeightRange')).max(3000, t('schoolCertificateTemplates.validation.canvasHeightRange')),
   background_file: z.custom<File>((value) => value === undefined || value instanceof File)
     .optional()
-    .refine((file) => props.template !== undefined || file !== undefined, t('schoolCertificateTemplates.validation.backgroundRequired'))
-    .refine((file) => file === undefined || CERTIFICATE_BACKGROUND_EXTENSIONS.includes((file.name.split('.').pop() || '').toLowerCase()), t('schoolCertificateTemplates.validation.backgroundFormat'))
-    .refine((file) => file === undefined || file.size <= CERTIFICATE_BACKGROUND_MAX_SIZE, t('schoolCertificateTemplates.validation.backgroundTooLarge')),
+    .refine((file) => props.template !== undefined || file !== undefined, t('schoolCertificateTemplates.validation.backgroundRequired')),
   layout_elements: z.array(elementSchema.value).min(1, t('schoolCertificateTemplates.validation.elementsMin')),
 }));
 

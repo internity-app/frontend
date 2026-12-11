@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDateLong } from '@/lib/date';
-import { formatScore, getScoreVariant } from '@/lib/display';
+import { formatScore, getScoreVariant, translateOr } from '@/lib/display';
 import { toast } from '@/lib/toast';
 import { usePublicCertificateQuery } from '@/hooks/Public/CertificateVerification/certificateVerification.queries';
 import type { PublicCertificateSignature } from '@/types/Public/CertificateVerification/certificateVerification';
@@ -28,7 +28,7 @@ import {
 
 const route = useRoute();
 const router = useRouter();
-const { t, te } = useI18n();
+const { t } = useI18n();
 
 const verificationCode = computed(() => String(route.params.verificationCode ?? '').trim());
 const lookupInput = shallowRef('');
@@ -72,8 +72,8 @@ const SIGNATURE_STATUS_VARIANTS: Record<PublicCertificateSignature['status'], Ba
   failed: 'destructive',
 };
 
-const statusLabel = (status: string) => (te(`publicVerification.status.${status}`) ? t(`publicVerification.status.${status}`) : status);
-const typeLabel = (type: string) => (te(`publicVerification.type.${type}`) ? t(`publicVerification.type.${type}`) : type);
+const statusLabel = (status: string) => translateOr(`publicVerification.status.${status}`, status);
+const typeLabel = (type: string) => translateOr(`publicVerification.type.${type}`, type);
 
 watch(verificationCode, () => {
   lookupInput.value = '';

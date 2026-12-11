@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from 'vue';
-import { toast } from '@/lib/toast';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -21,8 +20,6 @@ import { useCreatePlacementProposalMutation } from '@/hooks/School/PlacementProp
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { FileText, Loader2, Save, X } from '@lucide/vue';
 import type { CreatePlacementProposalPayload } from '@/types/School/PlacementProposals/placementProposal';
-
-const MAX_LETTER_SIZE = 10 * 1024 * 1024;
 
 const router = useRouter();
 const { t } = useI18n();
@@ -61,6 +58,7 @@ const {
   companySearch,
   internshipPeriods,
   availableStudents,
+  studentLabel,
   companyList,
   isLoadingOptions,
   isFetchingStudents,
@@ -89,7 +87,7 @@ const studentOptions = computed(() => availableStudents.value
   .filter((o) => !values.student_ids.includes(o.id))
   .map((o) => ({
     value: o.id,
-    label: o.name || '-',
+    label: studentLabel(o),
   })));
 
 const addStudent = (val: string | number | null) => {
@@ -111,18 +109,6 @@ const removeStudent = (id: number) => {
 const letterFile = ref<File | null>(null);
 
 const onLetterPicked = (file: File | null) => {
-  if (!file) {
-    letterFile.value = null;
-    return;
-  }
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-    toast.error(t('schoolPlacement.proposals.detail.letterInvalidFormat'));
-    return;
-  }
-  if (file.size > MAX_LETTER_SIZE) {
-    toast.error(t('schoolPlacement.proposals.detail.letterTooLarge'));
-    return;
-  }
   letterFile.value = file;
 };
 

@@ -7,9 +7,9 @@ import { FileText, Loader2, Mic, Paperclip, Pencil, Send, Square, X } from '@luc
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/lib/toast';
-import { formatDuration, validateChatFiles } from '@/lib/domain/chat';
+import { formatDuration } from '@/lib/domain/chat';
 import { formatFileSize } from '@/lib/file';
-import { CHAT_MAX_ATTACHMENTS, CHAT_MAX_MESSAGE_LENGTH } from '@/types/Chat/chat';
+import { CHAT_MAX_MESSAGE_LENGTH } from '@/types/Chat/chat';
 import type { ChatMessage, SendChatMessagePayload } from '@/types/Chat/chat';
 
 const props = defineProps<{
@@ -63,12 +63,6 @@ const handleFilesSelected = (event: Event) => {
   const files = Array.from(input.files ?? []);
   input.value = '';
   if (files.length === 0) return;
-
-  const error = validateChatFiles(files, attachments.value.length);
-  if (error) {
-    toast.error(error);
-    return;
-  }
   attachments.value = [...attachments.value, ...files];
 };
 
@@ -138,11 +132,6 @@ const startRecording = async () => {
     if (cancelledRecording || recordedChunks.length === 0) return;
 
     const file = new File(recordedChunks, 'voice-note.webm', { type: recorder?.mimeType || 'audio/webm' });
-    const error = validateChatFiles([file], 0);
-    if (error) {
-      toast.error(error);
-      return;
-    }
     emit('send', { attachments: [file], is_voice_note: true, duration_seconds: duration });
   };
 
@@ -213,7 +202,7 @@ onBeforeUnmount(() => {
           size="icon-lg"
           class="rounded-full text-slate-500"
           :title="t('chats.composer.attach')"
-          :disabled="disabled || attachments.length >= CHAT_MAX_ATTACHMENTS"
+          :disabled="disabled"
           @click="fileInput?.click()"
         >
           <Paperclip />

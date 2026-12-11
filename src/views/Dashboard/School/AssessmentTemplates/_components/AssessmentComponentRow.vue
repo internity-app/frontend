@@ -15,7 +15,7 @@ export interface AssessmentComponentDraft {
   id?: number;
   name: string;
   assessor?: AssessorSide;
-  weight: number;
+  weight?: number;
   children: AssessmentComponentDraft[];
 }
 
@@ -58,7 +58,7 @@ const removeChild = (index: number) => props.component.children.splice(index, 1)
             class="pr-8"
             :placeholder="t('assessment.templates.form.weight')"
             :model-value="component.weight"
-            @update:model-value="(val) => (component.weight = val === '' ? (undefined as unknown as number) : Number(val))"
+            @update:model-value="(val) => (component.weight = val === '' ? undefined : Number(val))"
           />
           <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">%</span>
         </div>

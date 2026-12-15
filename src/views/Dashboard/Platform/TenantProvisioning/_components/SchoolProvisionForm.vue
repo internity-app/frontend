@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -8,7 +8,6 @@ import { nullableNumericInput as optionalNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
-import MapPicker from '@/components/shared/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2, Save, X } from '@lucide/vue';
@@ -16,6 +15,8 @@ import TimezoneSelect from '@/components/shared/TimezoneSelect.vue';
 import { SCHOOL_DEFAULT_TIMEZONE } from '@/types/School/Profile/schoolProfile';
 import type { ProvisionSchoolPayload } from '@/types/Platform/TenantProvisioning/tenantProvisioning';
 import type { MapCoordinate } from '@/types/map';
+
+const MapPicker = defineAsyncComponent(() => import('@/components/shared/MapPicker.vue'));
 
 defineProps<{
   isPending: boolean;

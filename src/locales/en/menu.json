@@ -17,6 +17,8 @@
     "system": "System Administration"
   },
   "items": {
+    "platformSchools": "Schools",
+    "platformCompanies": "Companies",
     "platformAddSchool": "Add School",
     "platformAddCompany": "Add Company",
     "appVersions": "App Versions",
@@ -40,7 +42,6 @@
     "placementProposals": "Placement Proposals",
     "placements": "Internship Placements",
     "companyMous": "School MoUs",
-    "companyPartnerships": "School Partnerships",
     "companyProposals": "School Internship Proposals",
     "companyStaff": "Industry Internship Supervisors",
     "companyBranches": "Internship Placement Locations",

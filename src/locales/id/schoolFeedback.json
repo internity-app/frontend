@@ -31,8 +31,8 @@
       "searchPlaceholder": "Cari judul survei...",
       "targetPlaceholder": "Target Responden",
       "allTargets": "Semua Target",
-      "statusPlaceholder": "Status",
-      "allStatuses": "Semua Status",
+      "statusPlaceholder": "Status Feedback",
+      "allStatuses": "Semua Status Feedback",
       "columns": {
         "title": "Judul Survei",
         "target": "Target Responden",
@@ -261,7 +261,7 @@
       "create": "Buat Baru",
       "searchPlaceholder": "Cari judul pengumuman...",
       "allTypes": "Semua Tipe",
-      "allStatuses": "Semua Status",
+      "allStatuses": "Semua Status Pengumuman",
       "columns": {
         "title": "Judul",
         "type": "Tipe",

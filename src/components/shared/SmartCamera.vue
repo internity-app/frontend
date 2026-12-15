@@ -1,7 +1,39 @@
+<script lang="ts">
+import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+
+const WASM_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+let cachedLandmarkerPromise: Promise<FaceLandmarker> | null = null;
+
+/** Cache singleton FaceLandmarker agar retake foto atau buka ulang kamera tidak mengunduh ulang WASM dan model. */
+const getSharedFaceLandmarker = (): Promise<FaceLandmarker> => {
+  if (!cachedLandmarkerPromise) {
+    cachedLandmarkerPromise = (async () => {
+      const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
+      const options = {
+        outputFaceBlendshapes: true,
+        runningMode: 'VIDEO' as const,
+        numFaces: 2,
+      };
+      try {
+        return await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' } });
+      } catch {
+        return await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' } });
+      }
+    })().catch((err) => {
+      cachedLandmarkerPromise = null;
+      throw err;
+    });
+  }
+  return cachedLandmarkerPromise;
+};
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
+import type { FaceLandmarkerResult } from '@mediapipe/tasks-vision';
 import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,9 +63,8 @@ const emit = defineEmits<{
   (e: 'capture', result: SmartCameraCapture): void;
 }>();
 
-const WASM_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/wasm';
-const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-
+/** Interval minimum inferensi (~15 FPS) agar CPU/GPU perangkat mobile tidak terbebani 60 FPS. */
+const DETECT_INTERVAL_MS = 66;
 /** Skor eyeBlink saat mata tertutup. */
 const BLINK_CLOSED = 0.6;
 /** Skor eyeBlink maksimum saat mata terbuka. */
@@ -71,6 +102,7 @@ let rafId = 0;
 let watchId: number | null = null;
 let lostFrames = 0;
 let lastVideoTime = -1;
+let lastInferTime = 0;
 let countdownTimer: ReturnType<typeof setTimeout> | null = null;
 let disposed = false;
 const motionSamples: number[] = [];
@@ -186,9 +218,11 @@ const processResult = (result: FaceLandmarkerResult) => {
 const loop = () => {
   if (disposed) return;
   const video = videoRef.value;
-  if (landmarker && video && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+  const now = performance.now();
+  if (landmarker && video && video.readyState >= 2 && video.currentTime !== lastVideoTime && now - lastInferTime >= DETECT_INTERVAL_MS) {
     lastVideoTime = video.currentTime;
-    processResult(landmarker.detectForVideo(video, performance.now()));
+    lastInferTime = now;
+    processResult(landmarker.detectForVideo(video, now));
   }
   rafId = requestAnimationFrame(loop);
 };
@@ -254,22 +288,9 @@ const startCamera = async () => {
 
 const loadModel = async () => {
   try {
-    const vision = await FilesetResolver.forVisionTasks(WASM_BASE);
-    const options = {
-      outputFaceBlendshapes: true,
-      runningMode: 'VIDEO' as const,
-      numFaces: 2,
-    };
-    try {
-      landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'GPU' } });
-    } catch {
-      landmarker = await FaceLandmarker.createFromOptions(vision, { ...options, baseOptions: { modelAssetPath: MODEL_URL, delegate: 'CPU' } });
-    }
-    if (disposed) {
-      landmarker.close();
-      landmarker = null;
-      return;
-    }
+    const instance = await getSharedFaceLandmarker();
+    if (disposed) return;
+    landmarker = instance;
     modelState.value = 'ready';
   } catch {
     modelState.value = 'error';
@@ -341,7 +362,6 @@ onBeforeUnmount(() => {
   stream?.getTracks().forEach((track) => track.stop());
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   window.removeEventListener('devicemotion', handleMotion);
-  landmarker?.close();
   landmarker = null;
 });
 

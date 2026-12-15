@@ -102,7 +102,7 @@
     "downloadZip": "Download Documentation (ZIP)",
     "searchPlaceholder": "Search student name, student ID, or description...",
     "statusFilter": "Journal Status",
-    "allStatus": "All Statuses",
+    "allStatus": "All Journal Statuses",
     "startDate": "Start date",
     "endDate": "End date",
     "dateRangeError": "End date cannot be before the start date",

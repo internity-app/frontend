@@ -31,8 +31,8 @@
       "searchPlaceholder": "Search survey title...",
       "targetPlaceholder": "Target Respondent",
       "allTargets": "All Targets",
-      "statusPlaceholder": "Status",
-      "allStatuses": "All Statuses",
+      "statusPlaceholder": "Feedback Status",
+      "allStatuses": "All Feedback Statuses",
       "columns": {
         "title": "Survey Title",
         "target": "Target Respondent",
@@ -261,7 +261,7 @@
       "create": "Create New",
       "searchPlaceholder": "Search announcement title...",
       "allTypes": "All Types",
-      "allStatuses": "All Statuses",
+      "allStatuses": "All Announcement Statuses",
       "columns": {
         "title": "Title",
         "type": "Type",

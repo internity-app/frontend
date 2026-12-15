@@ -4,8 +4,8 @@
     "subtitle": "Kelola perjanjian kerja sama sekolah dengan perusahaan.",
     "create": "Buat MoU",
     "searchPlaceholder": "Cari nomor atau judul...",
-    "statusPlaceholder": "Semua status",
-    "allStatuses": "Semua status",
+    "statusPlaceholder": "Status MoU",
+    "allStatuses": "Semua Status MoU",
     "companyPlaceholder": "Cari perusahaan...",
     "view": "Lihat",
     "columns": {

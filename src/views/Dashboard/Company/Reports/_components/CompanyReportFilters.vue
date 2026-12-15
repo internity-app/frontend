@@ -103,13 +103,20 @@ const handleReset = () => {
       </SelectContent>
     </Select>
 
-    <div>
-      <label class="text-xs font-medium text-slate-600" for="company-report-start-date">{{ t('companyAdmin.reports.filters.startDate') }}</label>
-      <DateInput id="company-report-start-date" v-model="startDate" @update:model-value="emit('change')" />
-    </div>
-    <div>
-      <label class="text-xs font-medium text-slate-600" for="company-report-end-date">{{ t('companyAdmin.reports.filters.endDate') }}</label>
-      <DateInput id="company-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="emit('change')" />
+    <div class="filter-date-pair">
+      <DateInput
+        id="company-report-start-date"
+        v-model="startDate"
+        :prefix="t('companyAdmin.reports.filters.startDate')"
+        @update:model-value="emit('change')"
+      />
+      <DateInput
+        id="company-report-end-date"
+        v-model="endDate"
+        :min="startDate || undefined"
+        :prefix="t('companyAdmin.reports.filters.endDate')"
+        @update:model-value="emit('change')"
+      />
     </div>
   </FilterContainer>
 </template>

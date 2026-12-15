@@ -232,13 +232,20 @@ const canModify = (report: DailyReport) =>
             </SelectContent>
           </Select>
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('studentJournal.dailyReports.index.startDate') }}</label>
-            <DateInput id="daily-report-start-date" v-model="startDate" @update:model-value="resetPage" />
-          </div>
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('studentJournal.dailyReports.index.endDate') }}</label>
-            <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="daily-report-start-date"
+              v-model="startDate"
+              :prefix="t('studentJournal.dailyReports.index.startDate')"
+              @update:model-value="resetPage"
+            />
+            <DateInput
+              id="daily-report-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('studentJournal.dailyReports.index.endDate')"
+              @update:model-value="resetPage"
+            />
           </div>
         </FilterContainer>
       </div>

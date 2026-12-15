@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
-import SmartCamera, { type SmartCameraCapture } from '@/components/shared/SmartCamera.vue';
+import type { SmartCameraCapture } from '@/components/shared/SmartCamera.vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -20,6 +20,7 @@ import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attenda
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
 const { t } = useI18n();
+const SmartCamera = defineAsyncComponent(() => import('@/components/shared/SmartCamera.vue'));
 const route = useRoute();
 const router = useRouter();
 const isMobile = isMobileDevice();

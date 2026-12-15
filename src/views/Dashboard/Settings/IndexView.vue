@@ -2,7 +2,7 @@
 import { confirmDialog, confirmThen } from '@/lib/confirm';
 import { getRoleTypeVariant } from '@/lib/display';
 import { resolveStorageUrl } from '@/lib/file';
-import { ref, computed } from 'vue';
+import { ref, computed, defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
@@ -11,16 +11,17 @@ import { useMasterSignatureQuery } from '@/hooks/Authentication/settings.queries
 import { useProfileQuery } from '@/hooks/Authentication/auth.queries';
 import { Settings, Lock, Shield, Save, Phone, Mail, UserCheck, Trash2, PenTool, RefreshCw, Link2, Ban, Loader2, Upload } from '@lucide/vue';
 import type { CallbackTypes } from 'vue3-google-login';
-import ProfileForm from './_components/ProfileForm.vue';
-import PasswordForm from './_components/PasswordForm.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
-import SignaturePad from '@/components/shared/SignaturePad.vue';
-import ImageAttachmentPicker from '@/components/shared/ImageAttachmentPicker.vue';
-import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
+
+const ProfileForm = defineAsyncComponent(() => import('./_components/ProfileForm.vue'));
+const PasswordForm = defineAsyncComponent(() => import('./_components/PasswordForm.vue'));
+const SignaturePad = defineAsyncComponent(() => import('@/components/shared/SignaturePad.vue'));
+const ImageAttachmentPicker = defineAsyncComponent(() => import('@/components/shared/ImageAttachmentPicker.vue'));
+const ImagePreviewDialog = defineAsyncComponent(() => import('@/components/shared/ImagePreviewDialog.vue'));
 
 const { t } = useI18n();
 const { open: previewOpen, images: previewImages, startIndex: previewStart, show: showPreview } = useImagePreview();
@@ -43,7 +44,8 @@ const { isLoading: isLoadingProfile } = useProfileQuery();
 
 const { mutateAsync: uploadSignature, isPending: isUploadingSignature } = useUploadSignatureMutation();
 const { mutateAsync: deleteSignature, isPending: isDeletingSignature } = useDeleteSignatureMutation();
-const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery();
+const isSignatureTab = computed(() => activeTab.value === 'signature');
+const { data: signatureUrl, isLoading: isFetchingSignature } = useMasterSignatureQuery(isSignatureTab);
 
 const { mutate: linkGoogle, isPending: isLinkingGoogle } = useLinkGoogleMutation();
 const { mutate: unlinkGoogle, isPending: isUnlinkingGoogle } = useUnlinkGoogleMutation();

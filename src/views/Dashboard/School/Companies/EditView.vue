@@ -73,6 +73,9 @@ watch(detailData, (newVal) => {
 
 const onSubmit = handleSubmit((values) => {
   const payload: UpdateCompanyPayload = {
+    name: values.name.trim(),
+    email: values.email?.trim() || null,
+    website: values.website?.trim() || null,
     partnership_status: values.partnership_status ?? null,
     student_quota: typeof values.student_quota === 'number' ? values.student_quota : null,
     mou_number: values.mou_number?.trim() || null,
@@ -105,19 +108,31 @@ const onSubmit = handleSubmit((values) => {
     <form v-else @submit.prevent="onSubmit" class="bg-white rounded-md border shadow-sm p-6 space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('schoolPlacement.companies.form.name') }}</Label>
-          <Input :model-value="values.name ?? ''" :placeholder="t('schoolPlacement.companies.form.namePlaceholder')" disabled />
-          <p class="text-xs text-slate-500">{{ t('schoolPlacement.companies.form.globalFieldsHint') }}</p>
+          <Label>{{ t('schoolPlacement.companies.form.name') }} <span class="text-red-500">*</span></Label>
+          <Input
+            :model-value="values.name ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.namePlaceholder')"
+            @update:model-value="(val) => (values.name = String(val ?? ''))"
+          />
         </div>
 
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.companies.form.email') }}</Label>
-          <Input type="email" :model-value="values.email ?? ''" :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')" disabled />
+          <Input
+            type="email"
+            :model-value="values.email ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.emailPlaceholder')"
+            @update:model-value="(val) => (values.email = String(val ?? ''))"
+          />
         </div>
 
         <div class="space-y-2">
           <Label>{{ t('schoolPlacement.companies.form.website') }}</Label>
-          <Input :model-value="values.website ?? ''" :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')" disabled />
+          <Input
+            :model-value="values.website ?? ''"
+            :placeholder="t('schoolPlacement.companies.form.websitePlaceholder')"
+            @update:model-value="(val) => (values.website = String(val ?? ''))"
+          />
         </div>
 
         <div class="space-y-2">

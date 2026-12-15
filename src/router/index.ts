@@ -157,12 +157,6 @@ const router = createRouter({
         },
 
         {
-          path: 'school/companies/connect',
-          name: 'school.companies.connect',
-          component: () => import('@/views/Dashboard/School/Companies/ConnectPartnerView.vue'),
-          meta: { permission: ['companies:create', 'companies:update'], roleType: ['School'] }
-        },
-        {
           path: 'school/companies/invitations',
           name: 'school.companies.invitations',
           component: () => import('@/views/Dashboard/School/CompanyInvitations/IndexView.vue'),
@@ -972,12 +966,6 @@ const router = createRouter({
           meta: { permission: 'mous:read', roleType: ['Company'] }
         },
         {
-          path: 'company/partnerships',
-          name: 'company.partnerships',
-          component: () => import('@/views/Dashboard/Company/Partnerships/IndexView.vue'),
-          meta: { permission: 'partnerships:read', roleType: ['Company'] }
-        },
-        {
           path: 'company/proposals',
           name: 'company.proposals',
           component: () => import('@/views/Dashboard/Company/Proposals/IndexView.vue'),
@@ -1133,16 +1121,52 @@ const router = createRouter({
           meta: { permission: 'app-versions:update', roleType: ['Admin'] }
         },
         {
+          path: 'platform/schools',
+          name: 'platform.schools',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/SchoolsIndexView.vue'),
+          meta: { permission: 'platform-schools:read', roleType: ['Admin'] }
+        },
+        {
           path: 'platform/schools/create',
           name: 'platform.schools.create',
           component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateSchoolView.vue'),
           meta: { permission: 'platform-schools:create', roleType: ['Admin'] }
         },
         {
+          path: 'platform/schools/:id(\\d+)',
+          name: 'platform.schools.detail',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/SchoolDetailView.vue'),
+          meta: { permission: 'platform-schools:read', roleType: ['Admin'] }
+        },
+        {
+          path: 'platform/schools/:id(\\d+)/edit',
+          name: 'platform.schools.edit',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/EditSchoolView.vue'),
+          meta: { permission: 'platform-schools:update', roleType: ['Admin'] }
+        },
+        {
+          path: 'platform/companies',
+          name: 'platform.companies',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CompaniesIndexView.vue'),
+          meta: { permission: 'platform-companies:read', roleType: ['Admin'] }
+        },
+        {
           path: 'platform/companies/create',
           name: 'platform.companies.create',
           component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CreateCompanyView.vue'),
           meta: { permission: 'platform-companies:create', roleType: ['Admin'] }
+        },
+        {
+          path: 'platform/companies/:id(\\d+)',
+          name: 'platform.companies.detail',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/CompanyDetailView.vue'),
+          meta: { permission: 'platform-companies:read', roleType: ['Admin'] }
+        },
+        {
+          path: 'platform/companies/:id(\\d+)/edit',
+          name: 'platform.companies.edit',
+          component: () => import('@/views/Dashboard/Platform/TenantProvisioning/EditCompanyView.vue'),
+          meta: { permission: 'platform-companies:update', roleType: ['Admin'] }
         },
         {
           path: 'platform/legal-documents',

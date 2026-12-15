@@ -20,7 +20,7 @@ const authStore = useAuthStore()
 const canUpdate = computed(() => authStore.hasPermission('auth:update'))
 
 const notificationFilters = ref({ page: 1, per_page: 5 })
-const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(notificationFilters)
+const { data: notificationsData, isLoading: isLoadingNotifications } = useNotificationsQuery(notificationFilters, open)
 const { data: unreadCountData } = useUnreadCountQuery()
 const { mutate: markAllAsRead, isPending: isMarkingAllRead } = useBulkReadMutation()
 const { handleNotificationClick: navigateToNotificationTarget } = useNotificationNavigation()

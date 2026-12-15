@@ -119,13 +119,18 @@ const openDetail = (log: AuditLog) => {
           </Select>
           <SearchInput v-model="tableName" :placeholder="t('system.security.audit.tablePlaceholder')" />
           <UserFilterSelect v-if="canFilterUser" v-model="userId" />
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="audit-start-date">{{ t('system.security.audit.startDate') }}</label>
-            <DateInput id="audit-start-date" v-model="startDate" />
-          </div>
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="audit-end-date">{{ t('system.security.audit.endDate') }}</label>
-            <DateInput id="audit-end-date" v-model="endDate" :min="startDate || undefined" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="audit-start-date"
+              v-model="startDate"
+              :prefix="t('system.security.audit.startDate')"
+            />
+            <DateInput
+              id="audit-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('system.security.audit.endDate')"
+            />
           </div>
         </FilterContainer>
         <div v-if="canExport" class="flex justify-end">

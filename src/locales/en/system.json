@@ -13,7 +13,7 @@
     "refresh": "Refresh",
     "download": "Download",
     "allTypes": "All Types",
-    "allStatuses": "All Statuses",
+    "allStatuses": "All Export Statuses",
     "columns": {
       "type": "Type",
       "status": "Status",
@@ -105,10 +105,8 @@
     "columns": {
       "name": "Role Name",
       "type": "Group Type",
-      "school": "School",
       "description": "Description"
     },
-    "scopeGlobal": "Global",
     "managePermissions": "Manage Permissions",
     "delete": "Delete Role",
     "create": {
@@ -118,9 +116,6 @@
       "namePlaceholder": "E.g.: school-admin, supervisor, etc.",
       "roleType": "Role Group Type",
       "roleTypePlaceholder": "Select Group Type",
-      "school": "School (Optional)",
-      "schoolPlaceholder": "Global (applies to all schools)",
-      "schoolHint": "Leave empty for a global role, or pick a school to scope this role to that tenant only.",
       "description": "Description (Optional)",
       "descriptionPlaceholder": "Write a short description of this role...",
       "submit": "Save Role"

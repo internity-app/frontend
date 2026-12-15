@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/lib/stores/auth';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,8 @@ import {
 
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
+const authTargetRoute = computed(() => ({ name: authStore.isAuthenticated ? 'dashboard' : 'login' }));
 const { t } = useI18n();
 
 const verificationCode = computed(() => String(route.params.verificationCode ?? '').trim());
@@ -144,10 +147,10 @@ const submitLookup = () => {
           <div class="flex items-center gap-3">
             <LocaleSwitcher />
             <RouterLink
-              :to="{ name: 'login' }"
+              :to="authTargetRoute"
               class="inline-flex cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 py-2 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-internity sm:text-base"
             >
-              {{ t('landing.nav.login') }}
+              {{ authStore.isAuthenticated ? t('landing.nav.dashboard') : t('landing.nav.login') }}
             </RouterLink>
           </div>
         </div>

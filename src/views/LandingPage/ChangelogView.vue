@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/lib/stores/auth';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { formatDateLong as formatDate } from '@/lib/date';
 import { ArrowLeft, Calendar, Download, Loader2, PackageOpen, Rocket } from '@lucide/vue';
@@ -11,6 +12,8 @@ import type { AppVersionChangelogParams, AppVersionPlatform } from '@/types/Plat
 import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const authTargetRoute = computed(() => ({ name: authStore.isAuthenticated ? 'dashboard' : 'login' }));
 const platform = ref<AppVersionPlatform | undefined>(undefined);
 const params = computed<AppVersionChangelogParams>(() => (platform.value ? { platform: platform.value } : {}));
 
@@ -31,10 +34,10 @@ const releases = computed(() => data.value?.data ?? []);
           <div class="flex items-center gap-3">
             <LocaleSwitcher />
             <RouterLink
-              :to="{ name: 'login' }"
+              :to="authTargetRoute"
               class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none sm:text-base"
             >
-              {{ t('landing.nav.login') }}
+              {{ authStore.isAuthenticated ? t('landing.nav.dashboard') : t('landing.nav.login') }}
             </RouterLink>
           </div>
         </div>

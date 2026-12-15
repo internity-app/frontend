@@ -11,7 +11,8 @@
     "testimonials": "Testimonials",
     "faq": "FAQ",
     "impact": "Measurable Impact",
-    "login": "Log in"
+    "login": "Log in",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "titleLine1": "Unlock Your",
@@ -19,6 +20,7 @@
     "description": "Internity empowers students' internship journeys with geolocation, smart journals, and industry synchronization.",
     "connected": "Connected",
     "ctaPrimary": "Sign in to Internity",
+    "ctaDashboard": "Go to Dashboard",
     "ctaSecondary": "See Features"
   },
   "phone": {
@@ -37,6 +39,7 @@
     "criteriaProblemSolving": "Problem Solving",
     "ourDashboard": "OUR DASHBOARD",
     "signInToLearnMore": "Sign in to learn more",
+    "openDashboard": "Open your dashboard",
     "marqueeLabel": "Featured Internity Capabilities",
     "mainFeaturesTitle": "Internity Core Features",
     "cards": {

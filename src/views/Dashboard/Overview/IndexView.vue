@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Loader2 } from '@lucide/vue';
 import { useDashboardQuery } from '@/hooks/Dashboard/Overview/overview.queries';
 import DashboardFilters from './_components/shared/DashboardFilters.vue';
-import StudentDashboard from './_components/StudentDashboard.vue';
-import GuardianDashboard from './_components/GuardianDashboard.vue';
-import CompanyDashboard from './_components/CompanyDashboard.vue';
-import SchoolDashboard from './_components/SchoolDashboard.vue';
-import GenericDashboard from './_components/GenericDashboard.vue';
 import type { DashboardParams, DashboardRole } from '@/types/Dashboard/Overview/common';
+
+const StudentDashboard = defineAsyncComponent(() => import('./_components/StudentDashboard.vue'));
+const GuardianDashboard = defineAsyncComponent(() => import('./_components/GuardianDashboard.vue'));
+const CompanyDashboard = defineAsyncComponent(() => import('./_components/CompanyDashboard.vue'));
+const SchoolDashboard = defineAsyncComponent(() => import('./_components/SchoolDashboard.vue'));
+const GenericDashboard = defineAsyncComponent(() => import('./_components/GenericDashboard.vue'));
 
 const { t } = useI18n();
 const periodId = ref<number | undefined>(undefined);

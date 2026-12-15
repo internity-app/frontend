@@ -1,64 +1,36 @@
 <script setup lang="ts">
-import { ref, shallowRef, computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import { translateOr } from '@/lib/display';
-import { useAuthStore } from '@/lib/stores/auth';
 import { usePagination } from '@/composables/Common/usePagination';
 import PageHeader from '@/components/shared/PageHeader.vue';
-import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import AsyncSelect from '@/components/ui/async-select/AsyncSelect.vue';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { useCompanyMousQuery } from '@/hooks/Company/Mous/mou.queries';
-import { usePartnershipsQuery } from '@/hooks/Company/Partnerships/partnership.queries';
 import { MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 import { FileSignature, Eye } from '@lucide/vue';
 import type { CompanyMou, CompanyMouFilters } from '@/types/Company/Mous/mou';
-import type { PartnershipFilters } from '@/types/Company/Partnerships/partnership';
 
 const { t } = useI18n();
 const router = useRouter();
-const authStore = useAuthStore();
 
-const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } = usePagination();
-const schoolId = ref<number | null>(null);
+const { pageIndex, perPage, handlePageChange, handlePerPageChange } = usePagination();
 
-watch(schoolId, resetPage);
-
-const queryFilters = computed<CompanyMouFilters>(() => {
-  const f: CompanyMouFilters = { page: pageIndex.value, per_page: perPage.value };
-  if (schoolId.value) f.school_id = schoolId.value;
-  return f;
-});
+const queryFilters = computed<CompanyMouFilters>(() => ({
+  page: pageIndex.value,
+  per_page: perPage.value,
+}));
 
 const { data, isLoading } = useCompanyMousQuery(queryFilters);
 const items = computed<CompanyMou[]>(() => data.value?.data?.data ?? []);
 
-const canReadPartnerships = computed(() => authStore.hasPermission('partnerships:read'));
-const schoolDropdownOpened = shallowRef(false);
-const schoolSearch = ref('');
-const schoolOptionFilters = computed<PartnershipFilters>(() => ({
-  per_page: 20,
-  search: schoolSearch.value || undefined,
-}));
-const shouldLoadSchools = computed(() => canReadPartnerships.value && schoolDropdownOpened.value);
-const { data: partnershipsData, isFetching: isFetchingSchools } = usePartnershipsQuery(schoolOptionFilters, shouldLoadSchools);
-const schoolOptions = computed(() => (partnershipsData.value?.data?.data ?? []).map((p) => ({ value: p.school.id, label: p.school.name })));
-
 const schoolName = (mou: CompanyMou) => mou.school?.name ?? '-';
 const statusLabel = (status: string) => translateOr(`companyPortal.mous.status.${status}`, status);
-
-const hasActiveFilters = computed(() => schoolId.value !== null);
-
-const handleResetFilters = () => {
-  schoolId.value = null;
-  resetPage();
-};
 </script>
 
 <template>
@@ -70,21 +42,6 @@ const handleResetFilters = () => {
     />
 
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
-      <div v-if="canReadPartnerships" class="mb-4">
-        <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <AsyncSelect
-            v-model:search="schoolSearch"
-            :model-value="schoolId"
-            :options="schoolOptions"
-            :loading="isFetchingSchools"
-            :placeholder="t('companyPortal.mous.index.schoolPlaceholder')"
-            clearable
-            @open="schoolDropdownOpened = true"
-            @update:model-value="(v) => schoolId = v === null ? null : Number(v)"
-          />
-        </FilterContainer>
-      </div>
-
       <div class="overflow-hidden rounded-xl border border-slate-200">
         <Table :loading="isLoading">
           <TableHeader>

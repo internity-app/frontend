@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { watch, computed, ref, type Component } from 'vue';
+import { watch, computed, defineAsyncComponent, ref, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
-import MapPicker from '@/components/shared/MapPicker.vue';
 import SettingsPanel from '@/components/shared/SettingsPanel.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +22,7 @@ import type { SettingKey, UpdateSettingPayload } from '@/types/Common/setting';
 import type { MapCoordinate } from '@/types/map';
 
 const { t } = useI18n();
+const MapPicker = defineAsyncComponent(() => import('@/components/shared/MapPicker.vue'));
 const authStore = useAuthStore();
 const canUpdate = computed(() => authStore.hasPermission('school-profile:update'));
 

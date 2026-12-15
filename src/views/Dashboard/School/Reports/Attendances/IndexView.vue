@@ -221,14 +221,20 @@ const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: Badge
             @update:model-value="resetPage"
           />
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="attendance-start-date">{{ t('schoolReports.reports.attendances.startDate') }}</label>
-            <DateInput id="attendance-start-date" v-model="startDate" @update:model-value="resetPage" />
-          </div>
-
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="attendance-end-date">{{ t('schoolReports.reports.attendances.endDate') }}</label>
-            <DateInput id="attendance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="attendance-start-date"
+              v-model="startDate"
+              :prefix="t('schoolReports.reports.attendances.startDate')"
+              @update:model-value="resetPage"
+            />
+            <DateInput
+              id="attendance-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('schoolReports.reports.attendances.endDate')"
+              @update:model-value="resetPage"
+            />
           </div>
         </FilterContainer>
       </div>

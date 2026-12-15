@@ -3,14 +3,10 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
-import { Building2, CalendarRange, FileText, Gauge, Globe, Handshake, MapPin, UserCog, UserX } from '@lucide/vue';
+import { Building2, CalendarRange, FileText, Gauge, Globe, Handshake, MapPin, UserCog } from '@lucide/vue';
 
-import { useAuthStore } from '@/lib/stores/auth';
-import { confirmThen } from '@/lib/confirm';
 import { useCompanyDetailQuery } from '@/hooks/School/Companies/company.queries';
-import { useSeverCompanyAdminMutation } from '@/hooks/School/Companies/company.mutations';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import FileAttachmentLink from '@/components/shared/FileAttachmentLink.vue';
 import {
   DetailCallout,
@@ -29,24 +25,11 @@ import { PARTNERSHIP_STATUS_BADGE } from '@/types/School/Companies/company';
 
 const { t, te } = useI18n();
 const route = useRoute();
-const authStore = useAuthStore();
 const companyId = computed(() => Number(route.params.id));
 
 const { data, isLoading } = useCompanyDetailQuery(companyId);
-const { mutate: severAdmin, isPending: isSeveringAdmin } = useSeverCompanyAdminMutation();
 
 const company = computed(() => data.value?.data);
-
-const canSeverAdmin = computed(() => authStore.hasPermission('companies:update') && !!company.value?.admin_supervisor_id);
-
-const handleSeverAdmin = () => {
-  const current = company.value;
-  if (!current) return;
-  confirmThen({
-    title: t('schoolPlacement.companies.detail.severConfirm.title'),
-    message: t('schoolPlacement.companies.detail.severConfirm.message', { name: current.name })
-  }, () => severAdmin(current.id));
-};
 
 const partnershipBadge = computed(() => {
   const status = company.value?.partnership_status;
@@ -162,12 +145,6 @@ const mouPeriodText = computed(() => {
                 :value="company.admin_supervisor?.full_name || t('schoolPlacement.companies.detail.noAdmin')"
               />
             </DetailFieldGrid>
-            <template v-if="canSeverAdmin" #footer>
-              <Button variant="destructive" size="sm" :disabled="isSeveringAdmin" @click="handleSeverAdmin">
-                <UserX class="w-4 h-4" />
-                {{ t('schoolPlacement.companies.detail.severAdmin') }}
-              </Button>
-            </template>
           </DetailSection>
 
           <DetailSection

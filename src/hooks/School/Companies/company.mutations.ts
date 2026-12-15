@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import { CompanyService } from '@/services/School/Companies/company.service';
 import { toast } from '@/lib/toast';
 import { saveDownloadedFile } from '@/lib/file';
-import type { CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
+import type { CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 import type { ApiErrorResponse, ImportFileFormat } from '@/types/api';
 import type { AxiosError } from 'axios';
 import { i18n } from '@/lib/plugins/i18n';
@@ -28,7 +28,6 @@ export const useExportCompaniesMutation = () => {
 const invalidateCompanies = (queryClient: ReturnType<typeof useQueryClient>) => {
   queryClient.invalidateQueries({ queryKey: ['school-companies'] });
   queryClient.invalidateQueries({ queryKey: ['school-company-detail'] });
-  queryClient.invalidateQueries({ queryKey: ['school-companies-directory'] });
 };
 
 export const useCreateCompanyMutation = () => {
@@ -67,37 +66,6 @@ export const useDeleteCompanyMutation = () => {
 
   return useMutation({
     mutationFn: (id: number) => CompanyService.deleteCompany(id),
-    onSuccess: (res) => {
-      toast.success(res.message);
-      invalidateCompanies(queryClient);
-    },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-    }
-  });
-};
-
-export const useConnectPartnerMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: ConnectPartnerPayload }) =>
-      CompanyService.connectPartner(id, payload),
-    onSuccess: (res) => {
-      toast.success(res.message);
-      invalidateCompanies(queryClient);
-    },
-    onError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-    }
-  });
-};
-
-export const useSeverCompanyAdminMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: number) => CompanyService.severAdmin(id),
     onSuccess: (res) => {
       toast.success(res.message);
       invalidateCompanies(queryClient);

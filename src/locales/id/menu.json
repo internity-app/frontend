@@ -17,6 +17,8 @@
     "system": "Administrasi Sistem"
   },
   "items": {
+    "platformSchools": "Manajemen Sekolah",
+    "platformCompanies": "Manajemen Perusahaan",
     "platformAddSchool": "Tambah Sekolah",
     "platformAddCompany": "Tambah Perusahaan",
     "appVersions": "Versi Aplikasi",
@@ -40,7 +42,6 @@
     "placementProposals": "Pengajuan PKL",
     "placements": "Penempatan PKL",
     "companyMous": "MoU Sekolah",
-    "companyPartnerships": "Kemitraan Sekolah",
     "companyProposals": "Pengajuan PKL Sekolah",
     "companyStaff": "Pembimbing Industri PKL",
     "companyBranches": "Lokasi Penempatan PKL",

@@ -4,8 +4,8 @@
     "subtitle": "Manage the school's cooperation agreements with companies.",
     "create": "Create MoU",
     "searchPlaceholder": "Search number or title...",
-    "statusPlaceholder": "All statuses",
-    "allStatuses": "All statuses",
+    "statusPlaceholder": "MoU Status",
+    "allStatuses": "All MoU Statuses",
     "companyPlaceholder": "Search company...",
     "view": "View",
     "columns": {

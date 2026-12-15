@@ -324,7 +324,7 @@
         "message": "Apakah Anda yakin ingin membatalkan proses impor data yang sedang berjalan ini?"
       },
       "perfect": "Sempurna",
-      "filters": { "allTypes": "Semua Jenis", "allStatuses": "Semua Status" },
+      "filters": { "allTypes": "Semua Jenis", "allStatuses": "Semua Status Impor" },
       "types": { "students": "Siswa", "schoolUsers": "Pengguna Sekolah", "companies": "Perusahaan" },
       "statuses": { "pending": "Menunggu", "processing": "Diproses", "completed": "Selesai", "failed": "Gagal", "cancelled": "Dibatalkan" }
     },

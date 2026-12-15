@@ -6,8 +6,8 @@
       "create": "Tambah Kuesioner",
       "searchPlaceholder": "Cari judul kuesioner...",
       "companyPlaceholder": "Perusahaan",
-      "statusPlaceholder": "Status",
-      "allStatuses": "Semua Status",
+      "statusPlaceholder": "Status Kuesioner",
+      "allStatuses": "Semua Status Kuesioner",
       "active": "Aktif",
       "inactive": "Nonaktif",
       "columns": {

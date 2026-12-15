@@ -14,7 +14,7 @@ const { t } = useI18n()
 const router = useRouter()
 
 const announcementFilters = ref({ page: 1 })
-const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters)
+const { data: announcementsData, isLoading: isLoadingAnnouncements } = useSchoolAnnouncementsQuery(announcementFilters, open)
 const announcements = computed(() => (announcementsData.value?.data?.data || []).slice(0, 3))
 
 const goToAll = () => {

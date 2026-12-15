@@ -14,7 +14,7 @@ const { mutate: provisionSchool, isPending } = useProvisionSchoolMutation();
 const handleSubmit = (payload: ProvisionSchoolPayload) => {
   provisionSchool(payload, {
     onSuccess: () => {
-      router.push({ name: 'dashboard' });
+      router.push({ name: 'platform.schools' });
     },
   });
 };
@@ -25,7 +25,7 @@ const handleSubmit = (payload: ProvisionSchoolPayload) => {
     <SubpageHeader
       :title="t('platform.tenantProvisioning.createSchool.title')"
       :subtitle="t('platform.tenantProvisioning.createSchool.subtitle')"
-      back-url="/dashboard"
+      back-url="/dashboard/platform/schools"
       :icon="School"
     />
 

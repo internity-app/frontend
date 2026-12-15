@@ -288,13 +288,20 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
             @update:model-value="resetPage"
           />
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="attendance-history-start">{{ t('studentAttendance.attendances.index.startDate') }}</label>
-            <DateInput id="attendance-history-start" v-model="startDate" @update:model-value="resetPage" />
-          </div>
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="attendance-history-end">{{ t('studentAttendance.attendances.index.endDate') }}</label>
-            <DateInput id="attendance-history-end" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="attendance-history-start"
+              v-model="startDate"
+              :prefix="t('studentAttendance.attendances.index.startDate')"
+              @update:model-value="resetPage"
+            />
+            <DateInput
+              id="attendance-history-end"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('studentAttendance.attendances.index.endDate')"
+              @update:model-value="resetPage"
+            />
           </div>
         </FilterContainer>
       </div>

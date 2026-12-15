@@ -13,7 +13,7 @@
     "refresh": "Segarkan",
     "download": "Unduh",
     "allTypes": "Semua Jenis",
-    "allStatuses": "Semua Status",
+    "allStatuses": "Semua Status Ekspor",
     "columns": {
       "type": "Jenis",
       "status": "Status",
@@ -105,10 +105,8 @@
     "columns": {
       "name": "Nama Peran",
       "type": "Tipe Grup",
-      "school": "Sekolah",
       "description": "Deskripsi"
     },
-    "scopeGlobal": "Global",
     "managePermissions": "Kelola Hak Akses",
     "delete": "Hapus Peran",
     "create": {
@@ -118,9 +116,6 @@
       "namePlaceholder": "Contoh: admin-sekolah, pembimbing, dll",
       "roleType": "Tipe Grup Peran",
       "roleTypePlaceholder": "Pilih Tipe Grup",
-      "school": "Sekolah (Opsional)",
-      "schoolPlaceholder": "Global (berlaku untuk semua sekolah)",
-      "schoolHint": "Kosongkan bila peran berlaku global, atau pilih sekolah tertentu agar peran hanya muncul di sekolah tersebut.",
       "description": "Deskripsi (Opsional)",
       "descriptionPlaceholder": "Tuliskan deskripsi singkat mengenai peran ini...",
       "submit": "Simpan Peran"

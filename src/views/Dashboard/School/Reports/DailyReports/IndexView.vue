@@ -231,16 +231,6 @@ const statusLabel = (status: DailyReportStatus): string => {
             @update:model-value="resetPage"
           />
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="daily-report-start-date">{{ t('schoolReports.dailyReports.startDate') }}</label>
-            <DateInput id="daily-report-start-date" v-model="startDate" />
-          </div>
-
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="daily-report-end-date">{{ t('schoolReports.dailyReports.endDate') }}</label>
-            <DateInput id="daily-report-end-date" v-model="endDate" :min="startDate || undefined" />
-          </div>
-
           <Select
             :model-value="filters.report_status ?? 'all'"
             @update:model-value="(v) => { filters.report_status = v === 'all' ? undefined : (String(v) as DailyReportStatus); resetPage(); }"
@@ -253,6 +243,20 @@ const statusLabel = (status: DailyReportStatus): string => {
               </SelectItem>
             </SelectContent>
           </Select>
+
+          <div class="filter-date-pair">
+            <DateInput
+              id="daily-report-start-date"
+              v-model="startDate"
+              :prefix="t('schoolReports.dailyReports.startDate')"
+            />
+            <DateInput
+              id="daily-report-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('schoolReports.dailyReports.endDate')"
+            />
+          </div>
         </FilterContainer>
       </div>
 

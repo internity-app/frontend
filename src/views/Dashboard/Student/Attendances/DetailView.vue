@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, type Component } from 'vue';
+import { ref, computed, defineAsyncComponent, type Component } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
-import MapPicker from '@/components/shared/MapPicker.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -23,6 +22,8 @@ import {
 import ImagePreviewDialog from '@/components/shared/ImagePreviewDialog.vue';
 import { useImagePreview } from '@/composables/Common/useImagePreview';
 import type { PreviewImage } from '@/types/Common/imagePreview';
+
+const MapPicker = defineAsyncComponent(() => import('@/components/shared/MapPicker.vue'));
 import type { DetailStep } from '@/types/Common/detail';
 import { useAttendanceDetailQuery } from '@/hooks/Student/Attendances/attendance.queries';
 import VerifyAttendanceDialog from './_components/VerifyAttendanceDialog.vue';

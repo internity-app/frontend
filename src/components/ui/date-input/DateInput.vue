@@ -40,6 +40,7 @@ const props = withDefaults(defineProps<{
   max?: string;
   disabled?: boolean;
   id?: string;
+  prefix?: string;
   class?: HTMLAttributes['class'];
 }>(), {
   modelValue: '',
@@ -48,6 +49,7 @@ const props = withDefaults(defineProps<{
   max: undefined,
   disabled: false,
   id: undefined,
+  prefix: undefined,
   class: undefined,
 });
 
@@ -71,7 +73,7 @@ const maxDate = computed(() => {
   return max ? toCalendarDate(max) : undefined;
 });
 
-const ariaLabel = computed(() => (typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : undefined));
+const ariaLabel = computed(() => (typeof attrs['aria-label'] === 'string' ? attrs['aria-label'] : props.prefix));
 
 const isCalendarOpen = ref(false);
 
@@ -114,6 +116,12 @@ const segmentClass = (part: string) => (part === 'literal'
     @focusout="handleFocusOut"
   >
     <div :class="cn(fieldBoxClass, 'min-w-0 flex-1 pl-3 pr-1')">
+      <span
+        v-if="prefix"
+        class="mr-1.5 shrink-0 border-r border-slate-200 pr-2 text-xs font-medium text-slate-500 select-none"
+      >
+        {{ prefix }}
+      </span>
       <DateFieldRoot
         :id="id"
         v-slot="{ segments }"

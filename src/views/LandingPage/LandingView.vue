@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/lib/stores/auth';
 import { ArrowRight, Building2, Check, GraduationCap, HelpCircle, MapPin, Menu, Minus, Plus, Quote, SlidersHorizontal, Smartphone, Sparkles, Square, Star, Users, X } from '@lucide/vue';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/lib/toast';
-import TestimonialsPhysics, { type TestimonialPillItem } from './_components/TestimonialsPhysics.vue';
+import type { TestimonialPillItem } from './_components/TestimonialsPhysics.vue';
+
+const TestimonialsPhysics = defineAsyncComponent(() => import('./_components/TestimonialsPhysics.vue'));
 import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg';
 import mascotInternity from '@/assets/famale-internity-mascot.png';
 import heroPhoneBg from '@/assets/hero-phone-bg.png';
@@ -16,8 +20,23 @@ import ctaBgVector from '@/assets/cta-bg-vector.svg';
 import ctaPhoneMockup from '@/assets/cta-phone-mockup.png';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const authTargetRoute = computed(() => ({ name: authStore.isAuthenticated ? 'dashboard' : 'login' }));
 const isMobileMenuOpen = shallowRef(false);
 const activeFeatureIndex = shallowRef(0);
+const testimonialsSectionRef = ref<HTMLElement | null>(null);
+const shouldMountTestimonials = shallowRef(false);
+
+const { stop: stopTestimonialsObserver } = useIntersectionObserver(
+  testimonialsSectionRef,
+  ([entry]) => {
+    if (entry?.isIntersecting) {
+      shouldMountTestimonials.value = true;
+      stopTestimonialsObserver();
+    }
+  },
+  { rootMargin: '200px' },
+);
 
 const closeMobileMenu = () => {
   isMobileMenuOpen.value = false;
@@ -214,10 +233,10 @@ const scrollToSection = (href: string) => {
           <div class="hidden items-center gap-3 md:flex">
             <LocaleSwitcher />
             <RouterLink
-              :to="{ name: 'login' }"
+              :to="authTargetRoute"
               class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none lg:text-base"
             >
-              {{ t('landing.nav.login') }}
+              {{ authStore.isAuthenticated ? t('landing.nav.dashboard') : t('landing.nav.login') }}
             </RouterLink>
           </div>
 
@@ -258,11 +277,11 @@ const scrollToSection = (href: string) => {
             </div>
             <div class="mt-2.5 border-t border-slate-100 pt-3">
               <RouterLink
-                :to="{ name: 'login' }"
+                :to="authTargetRoute"
                 class="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-base font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:bg-teal-deep-internity active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 @click="closeMobileMenu"
               >
-                {{ t('landing.nav.login') }}
+                {{ authStore.isAuthenticated ? t('landing.nav.dashboard') : t('landing.nav.login') }}
               </RouterLink>
             </div>
           </nav>
@@ -288,10 +307,10 @@ const scrollToSection = (href: string) => {
 
             <div class="flex flex-wrap items-center gap-4 pt-1">
               <RouterLink
-                :to="{ name: 'login' }"
+                :to="authTargetRoute"
                 class="group inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-teal-internity px-6 text-sm font-semibold uppercase tracking-wider text-white shadow-brutal-white transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-hover-internity active:translate-x-1 active:translate-y-1 active:shadow-none sm:text-lg"
               >
-                {{ t('landing.hero.ctaPrimary') }}
+                {{ authStore.isAuthenticated ? t('landing.hero.ctaDashboard') : t('landing.hero.ctaPrimary') }}
                 <ArrowRight class="size-4 transition-transform duration-200 group-hover:translate-x-1" />
               </RouterLink>
               <a
@@ -472,10 +491,10 @@ const scrollToSection = (href: string) => {
               <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-internity/40 to-transparent"></div>
               <div class="absolute inset-x-4 bottom-4 flex justify-center sm:inset-x-6 sm:bottom-5">
                 <RouterLink
-                  :to="{ name: 'login' }"
+                  :to="authTargetRoute"
                   class="inline-flex w-full cursor-pointer items-center justify-center gap-2 border-2 border-white bg-teal-internity px-5 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-white shadow-brutal-navy-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-hover-internity active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:text-sm"
                 >
-                  {{ t('landing.features.signInToLearnMore') }}
+                  {{ authStore.isAuthenticated ? t('landing.features.openDashboard') : t('landing.features.signInToLearnMore') }}
                   <ArrowRight class="size-4" />
                 </RouterLink>
               </div>
@@ -707,7 +726,7 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <section id="kata-mereka" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section id="kata-mereka" ref="testimonialsSectionRef" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       <div class="flex flex-col items-center text-center">
         <h2 class="text-hero-mobile font-extrabold leading-tight tracking-tight text-navy-internity sm:text-7xl lg:text-hero">
           <span class="block">{{ t('landing.testimonials.titleLine1') }}</span>
@@ -720,7 +739,8 @@ const scrollToSection = (href: string) => {
         </p>
       </div>
 
-      <TestimonialsPhysics :items="TESTIMONIALS" @select="openTestimonialDialog" />
+      <TestimonialsPhysics v-if="shouldMountTestimonials" :items="TESTIMONIALS" @select="openTestimonialDialog" />
+      <div v-else class="mt-8 h-96" aria-hidden="true" />
     </section>
 
     <Dialog v-model:open="isTestimonialDialogOpen">

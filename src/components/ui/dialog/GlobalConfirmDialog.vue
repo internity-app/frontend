@@ -44,18 +44,18 @@ onBeforeUnmount(() => {
   <Dialog :open="isOpen" @update:open="val => { if (!val) handleCancel(); }">
     <DialogContent class="z-70 sm:max-w-md" overlay-class="z-70">
       <div class="flex items-start gap-4">
-        <span :class="['flex size-11 shrink-0 items-center justify-center rounded-xl', isDestructive ? 'bg-red-50 text-red-600' : 'bg-teal-internity/10 text-teal-internity']">
+        <span :class="['flex size-11 shrink-0 items-center justify-center rounded-xl ring-1', isDestructive ? 'bg-red-50 text-red-600 ring-red-100' : 'bg-teal-internity/10 text-teal-internity ring-teal-internity/20']">
           <Trash2 v-if="isDestructive" class="size-5" />
           <CircleAlert v-else class="size-5" />
         </span>
-        <DialogHeader class="pr-6 text-left">
+        <DialogHeader class="border-b-0 pb-0 pr-10">
           <DialogTitle>{{ options?.title || t('ui.confirm.title') }}</DialogTitle>
           <DialogDescription>
             {{ options?.message }}
           </DialogDescription>
         </DialogHeader>
       </div>
-      <DialogFooter class="mt-2 gap-2 border-t border-slate-100 pt-4 sm:justify-end">
+      <DialogFooter>
         <Button variant="outline" @click="handleCancel">
           {{ options?.cancelText || t('ui.confirm.cancel') }}
         </Button>

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
 import { Calendar, CalendarDays, Clock } from '@lucide/vue';
-import AcademicYearsTab from './_components/AcademicYearsTab.vue';
-import InternshipPeriodsTab from './_components/InternshipPeriodsTab.vue';
+
+const AcademicYearsTab = defineAsyncComponent(() => import('./_components/AcademicYearsTab.vue'));
+const InternshipPeriodsTab = defineAsyncComponent(() => import('./_components/InternshipPeriodsTab.vue'));
 
 type AcademicTab = 'academic_years' | 'internship_periods';
 

@@ -11,7 +11,8 @@
     "testimonials": "Kata Mereka",
     "faq": "FAQ",
     "impact": "Dampak Terukur",
-    "login": "Masuk"
+    "login": "Masuk",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "titleLine1": "Wujudkan",
@@ -19,6 +20,7 @@
     "description": "Internity memberdayakan perjalanan Praktek Kerja Lapangan siswa dengan integrasi geolokasi, jurnal cerdas, dan sinkronisasi industri.",
     "connected": "Terhubung",
     "ctaPrimary": "Masuk ke Internity",
+    "ctaDashboard": "Buka Dashboard",
     "ctaSecondary": "Lihat Fitur"
   },
   "phone": {
@@ -37,6 +39,7 @@
     "criteriaProblemSolving": "Pemecahan Masalah",
     "ourDashboard": "OUR DASHBOARD",
     "signInToLearnMore": "Masuk untuk mengetahui lebih lanjut",
+    "openDashboard": "Buka dashboard Anda",
     "marqueeLabel": "Fitur unggulan Internity",
     "mainFeaturesTitle": "Fitur Utama Internity",
     "cards": {

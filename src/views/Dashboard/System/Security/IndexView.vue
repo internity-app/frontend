@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, defineAsyncComponent, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
 import { Database, ShieldCheck, UserRound } from '@lucide/vue';
-import AuditLogsTab from './_components/AuditLogsTab.vue';
-import LoginHistoriesTab from './_components/LoginHistoriesTab.vue';
+
+const AuditLogsTab = defineAsyncComponent(() => import('./_components/AuditLogsTab.vue'));
+const LoginHistoriesTab = defineAsyncComponent(() => import('./_components/LoginHistoriesTab.vue'));
 
 type SecurityTab = 'audit_logs' | 'login_histories';
 

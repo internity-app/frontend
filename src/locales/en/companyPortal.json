@@ -3,7 +3,6 @@
     "index": {
       "title": "MoUs with Schools",
       "subtitle": "Cooperation agreements that schools have approved, including those that have ended.",
-      "schoolPlaceholder": "All schools",
       "view": "View details"
     },
     "periodRange": "{start} - {end}",
@@ -50,26 +49,6 @@
       "superseded": "Superseded"
     }
   },
-  "partnerships": {
-    "index": {
-      "title": "School Partnerships",
-      "subtitle": "Schools partnered with your company, with their quota and MoU validity."
-    },
-    "columns": {
-      "no": "No",
-      "school": "School",
-      "status": "Status",
-      "quota": "Quota",
-      "mou": "MoU",
-      "notes": "Notes"
-    },
-    "status": {
-      "Active": "Active",
-      "Pending": "Pending",
-      "Expired": "Expired",
-      "Suspended": "Suspended"
-    }
-  },
   "proposals": {
     "status": {
       "Submitted": "Submitted",
@@ -96,8 +75,8 @@
       "detail": "View details",
       "periodPlaceholder": "All periods",
       "allPeriods": "All periods",
-      "statusPlaceholder": "All statuses",
-      "allStatuses": "All statuses"
+      "statusPlaceholder": "Proposal Status",
+      "allStatuses": "All Proposal Statuses"
     },
     "detail": {
       "title": "Proposal Details",

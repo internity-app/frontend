@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/lib/stores/auth'
@@ -11,10 +11,11 @@ import Sidebar from './Sidebar.vue'
 import CompanyLockedState from './CompanyLockedState.vue'
 import PlatformAnnouncementBanner from './PlatformAnnouncementBanner.vue'
 import Topbar from './Topbar.vue'
-import LegalConsentModal from './LegalConsentModal.vue'
 import JobProgressToast from './JobProgressToast.vue'
 import { useChatRealtime } from '@/composables/Chat/useChatRealtime'
 import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg'
+
+const LegalConsentModal = defineAsyncComponent(() => import('./LegalConsentModal.vue'))
 
 const { t } = useI18n()
 const route = useRoute()
@@ -71,7 +72,7 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
         </div>
       </footer>
     </main>
-    <LegalConsentModal />
+    <LegalConsentModal v-if="authStore.pendingLegalDocuments.length > 0" />
     <JobProgressToast />
   </div>
 </template>

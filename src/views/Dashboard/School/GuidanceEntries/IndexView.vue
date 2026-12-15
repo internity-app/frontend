@@ -163,13 +163,20 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
             </SelectContent>
           </Select>
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="guidance-start-date">{{ t('guidanceJournal.filters.startDate') }}</label>
-            <DateInput id="guidance-start-date" v-model="startDate" @update:model-value="resetPage" />
-          </div>
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="guidance-end-date">{{ t('guidanceJournal.filters.endDate') }}</label>
-            <DateInput id="guidance-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="guidance-start-date"
+              v-model="startDate"
+              :prefix="t('guidanceJournal.filters.startDate')"
+              @update:model-value="resetPage"
+            />
+            <DateInput
+              id="guidance-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('guidanceJournal.filters.endDate')"
+              @update:model-value="resetPage"
+            />
           </div>
         </FilterContainer>
       </div>

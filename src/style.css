@@ -190,6 +190,76 @@
     letter-spacing: 0.03em;
     cursor: url('/cursor.svg') 4 3, auto;
   }
+
+  input[type="checkbox"]:not(.sr-only) {
+    --checkbox-icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+    --checkbox-icon-dash: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><line x1='5' y1='12' x2='19' y2='12'></line></svg>");
+
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 0.3125rem;
+    border: 1.5px solid var(--color-slate-300);
+    background-color: var(--color-white);
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  input[type="checkbox"]:not(.sr-only)::before {
+    content: "";
+    inline-size: 0.6875rem;
+    block-size: 0.6875rem;
+    background-color: var(--color-white);
+    mask: var(--checkbox-icon, var(--checkbox-icon-check)) no-repeat center / contain;
+    scale: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    input[type="checkbox"]:not(.sr-only)::before {
+      transition: scale 150ms ease;
+    }
+  }
+
+  @media (forced-colors: active) {
+    input[type="checkbox"]:not(.sr-only)::before {
+      background-color: CanvasText;
+    }
+  }
+
+  input[type="checkbox"]:not(.sr-only):hover:not(:disabled) {
+    border-color: var(--color-teal-internity);
+  }
+
+  input[type="checkbox"]:not(.sr-only):checked {
+    --checkbox-icon: var(--checkbox-icon-check);
+    border-color: var(--color-teal-internity);
+    background-color: var(--color-teal-internity);
+  }
+
+  input[type="checkbox"]:not(.sr-only):indeterminate {
+    --checkbox-icon: var(--checkbox-icon-dash);
+    border-color: var(--color-teal-internity);
+    background-color: var(--color-teal-internity);
+  }
+
+  input[type="checkbox"]:not(.sr-only):is(:checked, :indeterminate)::before {
+    scale: 1;
+  }
+
+  input[type="checkbox"]:not(.sr-only):focus-visible {
+    outline: 2px solid var(--color-teal-internity);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"]:not(.sr-only):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 .filter-grid {
@@ -228,6 +298,19 @@
   .filter-grid > :last-child:nth-child(3n + 2),
   .filter-grid > :nth-last-child(2):nth-child(3n + 1) {
     grid-column: span 3;
+  }
+}
+
+.filter-grid > .filter-date-pair {
+  grid-column: span 6;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .filter-grid > .filter-date-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

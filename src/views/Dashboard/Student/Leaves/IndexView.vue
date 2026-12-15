@@ -244,13 +244,20 @@ const handleDelete = (leave: Leave) => {
             </SelectContent>
           </Select>
 
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="leave-start-date">{{ t('studentServices.leaves.index.startDate') }}</label>
-            <DateInput id="leave-start-date" v-model="startDate" @update:model-value="resetPage" />
-          </div>
-          <div>
-            <label class="text-xs font-medium text-slate-600" for="leave-end-date">{{ t('studentServices.leaves.index.endDate') }}</label>
-            <DateInput id="leave-end-date" v-model="endDate" :min="startDate || undefined" @update:model-value="resetPage" />
+          <div class="filter-date-pair">
+            <DateInput
+              id="leave-start-date"
+              v-model="startDate"
+              :prefix="t('studentServices.leaves.index.startDate')"
+              @update:model-value="resetPage"
+            />
+            <DateInput
+              id="leave-end-date"
+              v-model="endDate"
+              :min="startDate || undefined"
+              :prefix="t('studentServices.leaves.index.endDate')"
+              @update:model-value="resetPage"
+            />
           </div>
         </FilterContainer>
       </div>

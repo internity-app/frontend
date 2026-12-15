@@ -14,7 +14,7 @@ const { mutate: provisionCompany, isPending } = useProvisionCompanyMutation();
 const handleSubmit = (payload: ProvisionCompanyPayload) => {
   provisionCompany(payload, {
     onSuccess: () => {
-      router.push({ name: 'dashboard' });
+      router.push({ name: 'platform.companies' });
     },
   });
 };
@@ -25,7 +25,7 @@ const handleSubmit = (payload: ProvisionCompanyPayload) => {
     <SubpageHeader
       :title="t('platform.tenantProvisioning.createCompany.title')"
       :subtitle="t('platform.tenantProvisioning.createCompany.subtitle')"
-      back-url="/dashboard"
+      back-url="/dashboard/platform/companies"
       :icon="Building2"
     />
 

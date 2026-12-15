@@ -20,7 +20,7 @@ import {
 import { useMousQuery } from '@/hooks/School/Mous/mou.queries';
 import { useSubmitMouMutation } from '@/hooks/School/Mous/mou.mutations';
 import { confirmThen } from '@/lib/confirm';
-import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
+import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { MOU_STATUS_OPTIONS, MOU_STATUS_VARIANTS } from '@/types/School/Mous/mou';
 import { FileSignature, Plus, Eye, Send } from '@lucide/vue';
 import type { Mou, MouFilters, MouStatus } from '@/types/School/Mous/mou';
@@ -59,10 +59,12 @@ watch([debouncedSearch, filterStatus, companyId], resetPage);
 
 const { data, isLoading } = useMousQuery(queryFilters);
 const items = computed<Mou[]>(() => data.value?.data?.data ?? []);
-const { data: companiesData, isFetching: isFetchingCompanies } = canReadCompanies.value
-  ? useSearchCompanyDirectoryQuery(companySearch, 10, 0)
-  : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+const companyFilters = computed(() => ({
+  per_page: 20,
+  ...(companySearch.value.trim() ? { search: companySearch.value.trim() } : {}),
+}));
+const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const hasActiveFilters = computed(() => search.value.trim() !== '' || filterStatus.value !== 'all' || companyId.value !== null);
 

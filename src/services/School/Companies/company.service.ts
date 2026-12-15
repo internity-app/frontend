@@ -3,7 +3,7 @@ import { toDownloadedFile, unwrapBlobError } from '@/lib/file';
 import type { ApiResponse, ApiPaginationResponse, DownloadedFile, ImportFileFormat } from '@/types/api';
 import type { ImportBatch } from '@/types/School/Imports/importBatch';
 import type { ExportBatch } from '@/types/System/BackgroundJobs/job';
-import type { Company, CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ConnectPartnerPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
+import type { Company, CompanyExportParams, CreateCompanyPayload, UpdateCompanyPayload, ImportCompanyPayload } from '@/types/School/Companies/company';
 
 export const CompanyService = {
   async getCompanies(params?: Record<string, string | number | boolean | unknown>) {
@@ -43,21 +43,6 @@ export const CompanyService = {
 
   async deleteCompany(id: number) {
     const response = await api.delete<ApiResponse<void>>(`v1/school/companies/${id}`);
-    return response.data;
-  },
-
-  async searchDirectory(q: string, limit?: number) {
-    const response = await api.get<ApiResponse<Company[]>>('v1/school/companies/search-directory', { params: { q, limit } });
-    return response.data;
-  },
-
-  async connectPartner(id: number, payload: ConnectPartnerPayload) {
-    const response = await api.post<ApiResponse<Company>>(`v1/school/companies/${id}/connect-partner`, payload);
-    return response.data;
-  },
-
-  async severAdmin(id: number) {
-    const response = await api.post<ApiResponse<void>>(`v1/school/companies/${id}/sever-admin`);
     return response.data;
   },
 

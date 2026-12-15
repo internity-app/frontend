@@ -102,7 +102,7 @@
     "downloadZip": "Unduh Dokumentasi (ZIP)",
     "searchPlaceholder": "Cari nama siswa, NIS, atau uraian...",
     "statusFilter": "Status Jurnal",
-    "allStatus": "Semua Status",
+    "allStatus": "Semua Status Jurnal",
     "startDate": "Tanggal mulai",
     "endDate": "Tanggal akhir",
     "dateRangeError": "Tanggal akhir tidak boleh sebelum tanggal mulai",

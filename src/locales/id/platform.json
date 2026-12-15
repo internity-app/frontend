@@ -20,7 +20,7 @@
       "create": "Buat Baru",
       "allTypes": "Semua Tipe",
       "allSeverities": "Semua Keparahan",
-      "allStatuses": "Semua Status",
+      "allStatuses": "Semua Status Pengumuman",
       "allBlocking": "Semua Pemblokiran",
       "blocking": "Memblokir",
       "nonBlocking": "Tidak Memblokir",
@@ -102,7 +102,7 @@
       "subtitle": "Kelola dan tanggapi laporan bug serta saran dari pengguna.",
       "searchPlaceholder": "Cari umpan balik...",
       "allCategories": "Semua Kategori",
-      "allStatuses": "Semua Status",
+      "allStatuses": "Semua Status Masukan",
       "allClients": "Semua Klien",
       "respond": "Tanggapi",
       "viewDetail": "Lihat Detail",
@@ -153,7 +153,7 @@
       "checkVersion": "Uji Cek Versi",
       "add": "Tambah Rilis",
       "allPlatforms": "Semua Platform",
-      "allStatuses": "Semua Status",
+      "allStatuses": "Semua Status Rilis",
       "active": "Aktif",
       "inactive": "Nonaktif",
       "forced": "Wajib",
@@ -283,7 +283,7 @@
       "noticeDescription": "Kelola versi dokumen resmi Syarat & Ketentuan serta Kebijakan Privasi platform. Anda dapat menambah draf, mengedit, melihat pratinjau, dan mempublikasikan versi baru sesuai kebutuhan.",
       "create": "Buat Draft Baru",
       "allTypes": "Semua Tipe",
-      "allStatuses": "Semua Status",
+      "allStatuses": "Semua Status Dokumen",
       "activePublished": "Aktif (Published)",
       "active": "Aktif",
       "draft": "Draft",
@@ -354,6 +354,89 @@
     }
   },
   "tenantProvisioning": {
+    "schoolsIndex": {
+      "title": "Manajemen Sekolah",
+      "subtitle": "Kelola daftar sekolah yang terdaftar di platform, termasuk sekolah produksi dan demo.",
+      "add": "Tambah Sekolah",
+      "searchPlaceholder": "Cari nama sekolah atau NPSN...",
+      "actionDetail": "Detail Sekolah",
+      "actionEdit": "Edit Sekolah",
+      "actionDelete": "Hapus Sekolah",
+      "deleteConfirm": {
+        "title": "Hapus Sekolah",
+        "message": "Yakin ingin menghapus sekolah {name}? Seluruh akun pengguna sekolah ini akan dinonaktifkan dan sesi loginnya dicabut."
+      },
+      "columns": {
+        "no": "No",
+        "school": "Sekolah",
+        "admin": "Admin Utama",
+        "timezone": "Zona Waktu",
+        "users": "Pengguna",
+        "createdAt": "Dibuat",
+        "actions": "Aksi"
+      }
+    },
+    "schoolDetail": {
+      "title": "Detail Sekolah",
+      "subtitle": "Informasi profil, lokasi geofence, dan administrator utama sekolah.",
+      "createdSince": "Terdaftar sejak {date}",
+      "companiesCount": "Perusahaan Mitra",
+      "notFoundTitle": "Sekolah tidak ditemukan",
+      "notFoundDescription": "Data sekolah mungkin sudah dihapus atau tidak tersedia.",
+      "sections": {
+        "profile": "Profil & Lokasi Sekolah",
+        "profileDescription": "Identitas sekolah, alamat, zona waktu, dan titik geofence.",
+        "admin": "Admin Utama & Ringkasan",
+        "adminDescription": "Akun administrator awal dan ringkasan data sekolah."
+      }
+    },
+    "editSchool": {
+      "title": "Edit Sekolah",
+      "subtitle": "Perbarui profil, alamat, zona waktu, dan koordinat geofence sekolah.",
+      "submit": "Simpan Perubahan"
+    },
+    "companiesIndex": {
+      "title": "Manajemen Perusahaan",
+      "subtitle": "Kelola seluruh data perusahaan yang terdaftar di platform.",
+      "add": "Tambah Perusahaan",
+      "searchPlaceholder": "Cari nama atau email perusahaan...",
+      "actionDetail": "Detail Perusahaan",
+      "actionEdit": "Edit Perusahaan",
+      "actionDelete": "Hapus Perusahaan",
+      "deleteConfirm": {
+        "title": "Hapus Perusahaan",
+        "message": "Yakin ingin menghapus perusahaan {name}? Perusahaan tidak dapat dihapus jika masih memiliki penempatan PKL aktif."
+      },
+      "columns": {
+        "no": "No",
+        "company": "Perusahaan",
+        "admin": "Admin Perusahaan",
+        "branches": "Cabang",
+        "partnerships": "Kemitraan",
+        "createdAt": "Dibuat",
+        "actions": "Aksi"
+      }
+    },
+    "companyDetail": {
+      "title": "Detail Perusahaan",
+      "subtitle": "Informasi profil, admin utama, dan daftar cabang perusahaan.",
+      "createdSince": "Terdaftar sejak {date}",
+      "notFoundTitle": "Perusahaan tidak ditemukan",
+      "notFoundDescription": "Data perusahaan mungkin sudah dihapus atau tidak tersedia.",
+      "sections": {
+        "profile": "Profil Perusahaan",
+        "profileDescription": "Kontak dan deskripsi perusahaan.",
+        "admin": "Admin & Ringkasan",
+        "adminDescription": "Akun admin perusahaan dan jumlah cabang.",
+        "branches": "Daftar Cabang",
+        "branchesDescription": "Lokasi cabang yang dimiliki perusahaan."
+      }
+    },
+    "editCompany": {
+      "title": "Edit Perusahaan",
+      "subtitle": "Perbarui nama, email, website, dan deskripsi perusahaan.",
+      "submit": "Simpan Perubahan"
+    },
     "createCompany": {
       "title": "Tambah Perusahaan",
       "subtitle": "Daftarkan perusahaan baru beserta kantor pusat dan akun admin utamanya."

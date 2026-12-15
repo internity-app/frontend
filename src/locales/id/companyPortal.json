@@ -3,7 +3,6 @@
     "index": {
       "title": "MoU dengan Sekolah",
       "subtitle": "Perjanjian kerja sama yang sudah disetujui sekolah, termasuk yang telah berakhir.",
-      "schoolPlaceholder": "Semua sekolah",
       "view": "Lihat detail"
     },
     "periodRange": "{start} - {end}",
@@ -50,26 +49,6 @@
       "superseded": "Digantikan"
     }
   },
-  "partnerships": {
-    "index": {
-      "title": "Kemitraan Sekolah",
-      "subtitle": "Sekolah yang bermitra dengan perusahaan Anda beserta kuota dan masa berlaku MoU-nya."
-    },
-    "columns": {
-      "no": "No",
-      "school": "Sekolah",
-      "status": "Status",
-      "quota": "Kuota",
-      "mou": "MoU",
-      "notes": "Catatan"
-    },
-    "status": {
-      "Active": "Aktif",
-      "Pending": "Menunggu",
-      "Expired": "Kedaluwarsa",
-      "Suspended": "Ditangguhkan"
-    }
-  },
   "proposals": {
     "status": {
       "Submitted": "Diajukan",
@@ -96,8 +75,8 @@
       "detail": "Lihat detail",
       "periodPlaceholder": "Semua periode",
       "allPeriods": "Semua periode",
-      "statusPlaceholder": "Semua status",
-      "allStatuses": "Semua status"
+      "statusPlaceholder": "Status Proposal",
+      "allStatuses": "Semua Status Proposal"
     },
     "detail": {
       "title": "Detail Pengajuan",

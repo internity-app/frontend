@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import InfoNote from '@/components/shared/InfoNote.vue';
-import { computed } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
@@ -9,7 +9,6 @@ import { useAuthStore } from '@/lib/stores/auth';
 import { numericInput } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import MapPicker from '@/components/shared/MapPicker.vue';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -17,6 +16,8 @@ import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelec
 import { Loader2, Save, X } from '@lucide/vue';
 import { HOLIDAY_POLICY_OPTIONS, type Branch, type BranchFormPayload, type HolidayPolicy } from '@/types/Company/Branches/branch';
 import type { MapCoordinate } from '@/types/map';
+
+const MapPicker = defineAsyncComponent(() => import('@/components/shared/MapPicker.vue'));
 
 const props = defineProps<{
   branch?: Branch | null;

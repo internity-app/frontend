@@ -54,17 +54,17 @@ const COMMON_MENUS: MenuItem[] = [
     name: "menu.groups.platform",
     icon: FileText,
     show: (_checkRole, checkPerm, checkRoleType) => checkRoleType?.('Admin') === true
-      && (checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:create') || checkPerm('platform-settings:read')),
+      && (checkPerm('platform-app-feedbacks:read') || checkPerm('platform-announcements:read') || checkPerm('legal-documents:read') || checkPerm('app-versions:read') || checkPerm('platform-schools:read') || checkPerm('platform-schools:create') || checkPerm('platform-companies:read') || checkPerm('platform-companies:create') || checkPerm('platform-settings:read')),
     subItems: [
       {
-        name: "menu.items.platformAddSchool",
-        href: "/dashboard/platform/schools/create",
-        show: (_checkRole, checkPerm) => checkPerm('platform-schools:create')
+        name: "menu.items.platformSchools",
+        href: "/dashboard/platform/schools",
+        show: (_checkRole, checkPerm) => checkPerm('platform-schools:read')
       },
       {
-        name: "menu.items.platformAddCompany",
-        href: "/dashboard/platform/companies/create",
-        show: (_checkRole, checkPerm) => checkPerm('platform-companies:create')
+        name: "menu.items.platformCompanies",
+        href: "/dashboard/platform/companies",
+        show: (_checkRole, checkPerm) => checkPerm('platform-companies:read')
       },
       {
         name: "menu.items.appVersions",
@@ -170,7 +170,7 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.companiesPlacements",
     icon: Building2,
-    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('mous:read') || checkPerm('placements:read') || checkPerm('partnerships:read') || checkPerm('company-proposals:read'),
+    show: (_checkRole, checkPerm) => checkPerm('companies:read') || checkPerm('mous:read') || checkPerm('placements:read') || checkPerm('company-proposals:read'),
     subItems: [
       {
         name: "menu.items.companyProposals",
@@ -181,11 +181,6 @@ const COMMON_MENUS: MenuItem[] = [
         name: "menu.items.companyMous",
         href: "/dashboard/company/mous",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('mous:read') && checkRoleType?.('Company') === true
-      },
-      {
-        name: "menu.items.companyPartnerships",
-        href: "/dashboard/company/partnerships",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('partnerships:read') && checkRoleType?.('Company') === true
       },
       {
         name: "menu.items.partnerCompanies",

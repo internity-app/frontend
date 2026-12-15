@@ -89,12 +89,3 @@ export interface ImportCompanyPayload {
   file: File;
   duplicate_strategy: DuplicateStrategy;
 }
-
-export interface ConnectPartnerPayload {
-  student_quota?: number | null;
-  partnership_status?: PartnershipStatus | null;
-  mou_number?: string | null;
-  mou_starts_at?: string | null;
-  mou_ends_at?: string | null;
-  notes?: string | null;
-}

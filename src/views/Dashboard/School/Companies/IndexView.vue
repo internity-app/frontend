@@ -16,7 +16,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDebounce } from '@vueuse/core';
 import { useAuthStore } from '@/lib/stores/auth';
-import { Plus, Search, Edit, Trash2, Upload, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
+import { Plus, Edit, Trash2, Upload, Eye, MailPlus, Globe, Mail } from '@lucide/vue';
 import ImportCompanyModal from './_components/ImportCompanyModal.vue';
 
 import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
@@ -36,7 +36,6 @@ const authStore = useAuthStore();
 const canCreate = computed(() => authStore.hasPermission('companies:create'));
 const canUpdate = computed(() => authStore.hasPermission('companies:update'));
 const canDelete = computed(() => authStore.hasPermission('companies:delete'));
-const canConnect = computed(() => canCreate.value || canUpdate.value);
 const canExport = computed(() => authStore.hasPermission('companies:export'));
 const isImportModalOpen = ref(false);
 
@@ -163,10 +162,6 @@ const getPartnershipLabel = (status: PartnershipStatus) => {
         <Button v-if="canCreate" variant="gradientNavy" @click="isImportModalOpen = true">
           <Upload class="w-4 h-4" />
           {{ t('schoolPlacement.companies.index.importExcel') }}
-        </Button>
-        <Button v-if="canConnect" variant="outline" @click="$router.push({ name: 'school.companies.connect' })">
-          <Search class="w-4 h-4" />
-          {{ t('schoolPlacement.companies.index.searchDirectory') }}
         </Button>
       </template>
     </PageHeader>

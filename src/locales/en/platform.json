@@ -20,7 +20,7 @@
       "create": "Create New",
       "allTypes": "All Types",
       "allSeverities": "All Severities",
-      "allStatuses": "All Statuses",
+      "allStatuses": "All Announcement Statuses",
       "allBlocking": "All Blocking Modes",
       "blocking": "Blocking",
       "nonBlocking": "Non-blocking",
@@ -102,7 +102,7 @@
       "subtitle": "Manage and respond to bug reports and suggestions from users.",
       "searchPlaceholder": "Search feedback...",
       "allCategories": "All Categories",
-      "allStatuses": "All Statuses",
+      "allStatuses": "All Feedback Statuses",
       "allClients": "All Clients",
       "respond": "Respond",
       "viewDetail": "View Details",
@@ -153,7 +153,7 @@
       "checkVersion": "Test Version Check",
       "add": "Add Release",
       "allPlatforms": "All Platforms",
-      "allStatuses": "All Statuses",
+      "allStatuses": "All Release Statuses",
       "active": "Active",
       "inactive": "Inactive",
       "forced": "Required",
@@ -283,7 +283,7 @@
       "noticeDescription": "Manage official versions of the platform's Terms & Conditions and Privacy Policy. You can create drafts, edit, preview, and publish new versions as needed.",
       "create": "Create New Draft",
       "allTypes": "All Types",
-      "allStatuses": "All Statuses",
+      "allStatuses": "All Document Statuses",
       "activePublished": "Active (Published)",
       "active": "Active",
       "draft": "Draft",
@@ -354,6 +354,89 @@
     }
   },
   "tenantProvisioning": {
+    "schoolsIndex": {
+      "title": "Schools",
+      "subtitle": "Manage all schools registered on the platform, including production and demo schools.",
+      "add": "Add School",
+      "searchPlaceholder": "Search school name or NPSN...",
+      "actionDetail": "School Details",
+      "actionEdit": "Edit School",
+      "actionDelete": "Delete School",
+      "deleteConfirm": {
+        "title": "Delete School",
+        "message": "Are you sure you want to delete {name}? All user accounts belonging to this school will be deactivated and their active sessions revoked."
+      },
+      "columns": {
+        "no": "No",
+        "school": "School",
+        "admin": "Primary Admin",
+        "timezone": "Time Zone",
+        "users": "Users",
+        "createdAt": "Created",
+        "actions": "Actions"
+      }
+    },
+    "schoolDetail": {
+      "title": "School Details",
+      "subtitle": "Profile information, geofence location, and primary school administrator.",
+      "createdSince": "Registered on {date}",
+      "companiesCount": "Partner Companies",
+      "notFoundTitle": "School not found",
+      "notFoundDescription": "This school may have been deleted or is unavailable.",
+      "sections": {
+        "profile": "School Profile & Location",
+        "profileDescription": "School identity, address, time zone, and geofence coordinates.",
+        "admin": "Primary Admin & Summary",
+        "adminDescription": "Initial administrator account and school data summary."
+      }
+    },
+    "editSchool": {
+      "title": "Edit School",
+      "subtitle": "Update school profile, address, time zone, and geofence coordinates.",
+      "submit": "Save Changes"
+    },
+    "companiesIndex": {
+      "title": "Companies",
+      "subtitle": "Manage all companies registered on the platform.",
+      "add": "Add Company",
+      "searchPlaceholder": "Search company name or email...",
+      "actionDetail": "Company Details",
+      "actionEdit": "Edit Company",
+      "actionDelete": "Delete Company",
+      "deleteConfirm": {
+        "title": "Delete Company",
+        "message": "Are you sure you want to delete {name}? A company cannot be deleted while it still has active internship placements."
+      },
+      "columns": {
+        "no": "No",
+        "company": "Company",
+        "admin": "Company Admin",
+        "branches": "Branches",
+        "partnerships": "Partnerships",
+        "createdAt": "Created",
+        "actions": "Actions"
+      }
+    },
+    "companyDetail": {
+      "title": "Company Details",
+      "subtitle": "Profile information, primary administrator, and company branches.",
+      "createdSince": "Registered on {date}",
+      "notFoundTitle": "Company not found",
+      "notFoundDescription": "This company may have been deleted or is unavailable.",
+      "sections": {
+        "profile": "Company Profile",
+        "profileDescription": "Contact details and company description.",
+        "admin": "Admin & Summary",
+        "adminDescription": "Primary company admin account and branch count.",
+        "branches": "Branches",
+        "branchesDescription": "Locations registered under this company."
+      }
+    },
+    "editCompany": {
+      "title": "Edit Company",
+      "subtitle": "Update company name, email, website, and description.",
+      "submit": "Save Changes"
+    },
     "createCompany": {
       "title": "Add Company",
       "subtitle": "Register a new company along with its headquarters and primary admin account."

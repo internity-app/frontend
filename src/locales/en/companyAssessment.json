@@ -6,8 +6,8 @@
       "create": "Add Questionnaire",
       "searchPlaceholder": "Search questionnaire title...",
       "companyPlaceholder": "Company",
-      "statusPlaceholder": "Status",
-      "allStatuses": "All Statuses",
+      "statusPlaceholder": "Questionnaire Status",
+      "allStatuses": "All Questionnaire Statuses",
       "active": "Active",
       "inactive": "Inactive",
       "columns": {

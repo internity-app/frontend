@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useZodForm } from '@/composables/Common/useZodForm'
 import { useElementSize } from '@vueuse/core'
 import * as z from 'zod'
 import { ArrowLeft, ArrowRight, Loader2, ScanQrCode } from '@lucide/vue'
-import QrScannerDialog from '@/components/shared/QrScannerDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
@@ -17,6 +16,7 @@ import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
 
 const { t } = useI18n()
+const QrScannerDialog = defineAsyncComponent(() => import('@/components/shared/QrScannerDialog.vue'))
 
 const loginSchema = computed(() => z.object({
   login: z.string().min(1, t('auth.login.validation.loginRequired')),
@@ -146,7 +146,7 @@ const onSubmit = form.handleSubmit((values) => {
         <ScanQrCode class="size-4" />
         {{ t('auth.login.connectGuardian') }}
       </Button>
-      <QrScannerDialog v-model:open="isScannerOpen" @scan="onGuardianScan" />
+      <QrScannerDialog v-if="isScannerOpen" v-model:open="isScannerOpen" @scan="onGuardianScan" />
     </div>
 
     <template #footer>

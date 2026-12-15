@@ -324,7 +324,7 @@
         "message": "Are you sure you want to cancel this ongoing data import job?"
       },
       "perfect": "Perfect",
-      "filters": { "allTypes": "All Types", "allStatuses": "All Statuses" },
+      "filters": { "allTypes": "All Types", "allStatuses": "All Import Statuses" },
       "types": { "students": "Students", "schoolUsers": "School Users", "companies": "Companies" },
       "statuses": { "pending": "Pending", "processing": "Processing", "completed": "Completed", "failed": "Failed", "cancelled": "Cancelled" }
     },

@@ -29,15 +29,3 @@ export const useCompanyDetailQuery = (id: Ref<number>) => {
     }
   });
 };
-
-export const useSearchCompanyDirectoryQuery = (search: Ref<string>, limit?: number, minLength = 2) => {
-  return useQuery({
-    queryKey: ['school-companies-directory', search, limit],
-    queryFn: () => CompanyService.searchDirectory(search.value.trim(), limit),
-    enabled: () => search.value.trim().length >= minLength,
-    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
-      toast.error(error.response?.data?.message as string);
-      return false;
-    }
-  });
-};

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/lib/stores/auth';
 import { ArrowLeft, Calendar, FileText, Loader2, ShieldCheck } from '@lucide/vue';
 import LocaleSwitcher from '@/components/layout/LocaleSwitcher.vue';
 import { formatDateLong } from '@/lib/date';
@@ -13,6 +14,8 @@ import internityLogoTransparent from '@/assets/InternityLogoTransparant.svg';
 
 const route = useRoute();
 const { t } = useI18n();
+const authStore = useAuthStore();
+const authTargetRoute = computed(() => ({ name: authStore.isAuthenticated ? 'dashboard' : 'login' }));
 
 const LEGAL_TYPE_ALIAS: Record<string, LegalDocumentType> = {
   privacy: 'privacy_policy',
@@ -48,10 +51,10 @@ usePageTitle(pageTitle);
           <div class="flex items-center gap-3">
             <LocaleSwitcher />
             <RouterLink
-              :to="{ name: 'login' }"
+              :to="authTargetRoute"
               class="inline-flex h-9 cursor-pointer items-center justify-center rounded-full bg-navy-internity px-5 text-sm font-semibold text-white shadow-brutal-teal-sm transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-teal-deep-internity active:translate-x-1 active:translate-y-1 active:shadow-none sm:text-base"
             >
-              {{ t('landing.nav.login') }}
+              {{ authStore.isAuthenticated ? t('landing.nav.dashboard') : t('landing.nav.login') }}
             </RouterLink>
           </div>
         </div>

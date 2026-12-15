@@ -5,7 +5,6 @@ import type {
   StoreRolePayload,
   SyncPermissionsPayload,
   ModuleResponse,
-  PlatformSchoolOption,
 } from '@/types/System/Roles/role';
 
 export const RoleService = {
@@ -36,16 +35,6 @@ export const RoleService = {
 
   async syncRolePermissions(id: number | string, payload: SyncPermissionsPayload): Promise<ApiResponse<void>> {
     const response = await api.put<ApiResponse<void>>(`/v1/system/roles/${id}/permissions`, payload);
-    return response.data;
-  },
-
-  async getPlatformSchools(search?: string): Promise<ApiResponse<PlatformSchoolOption[]>> {
-    const response = await api.get<ApiResponse<PlatformSchoolOption[]>>('/v1/platform/schools', {
-      params: {
-        search: search || undefined,
-        limit: 20,
-      },
-    });
     return response.data;
   }
 };

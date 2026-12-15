@@ -67,7 +67,6 @@ const roleTypeLabel = (roleType: string | null | undefined): string => {
               <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
               <TableHead>{{ t('system.roles.columns.name') }}</TableHead>
               <TableHead>{{ t('system.roles.columns.type') }}</TableHead>
-              <TableHead v-if="authStore.isSuperAdmin">{{ t('system.roles.columns.school') }}</TableHead>
               <TableHead>{{ t('system.roles.columns.description') }}</TableHead>
               <TableHead>{{ t('system.common.action') }}</TableHead>
             </TableRow>
@@ -83,10 +82,6 @@ const roleTypeLabel = (roleType: string | null | undefined): string => {
                   <Badge :variant="getRoleTypeVariant(row.role_type)" class="px-2.5 py-1">
                     {{ roleTypeLabel(row.role_type) }}
                   </Badge>
-                </TableCell>
-                <TableCell v-if="authStore.isSuperAdmin">
-                  <span v-if="row.school?.name" class="text-sm font-medium text-navy-internity">{{ row.school.name }}</span>
-                  <Badge v-else variant="neutralSoft">{{ t('system.roles.scopeGlobal') }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm text-slate-500">{{ row.description || '-' }}</span>

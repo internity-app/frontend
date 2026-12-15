@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DateInput } from '@/components/ui/date-input';
-import { useSearchCompanyDirectoryQuery } from '@/hooks/School/Companies/company.queries';
+import { useSchoolCompaniesQuery } from '@/hooks/School/Companies/company.queries';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Loader2, Save, Send, X } from '@lucide/vue';
 import type { Mou, MouPayload, MouSubmitAction } from '@/types/School/Mous/mou';
@@ -55,10 +55,13 @@ const { handleSubmit, values } = useZodForm({
 
 const companySearch = ref('');
 const authStore = useAuthStore();
-const { data: companiesData, isFetching: isFetchingCompanies } = authStore.hasPermission('companies:read')
-  ? useSearchCompanyDirectoryQuery(companySearch, 10, 0)
-  : { data: ref(undefined), isFetching: ref(false) };
-const companyOptions = computed(() => (companiesData.value?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
+const canReadCompanies = computed(() => authStore.hasPermission('companies:read'));
+const companyFilters = computed(() => ({
+  per_page: 20,
+  ...(companySearch.value.trim() ? { search: companySearch.value.trim() } : {}),
+}));
+const { data: companiesData, isFetching: isFetchingCompanies } = useSchoolCompaniesQuery(companyFilters, canReadCompanies);
+const companyOptions = computed(() => (companiesData.value?.data?.data ?? []).map((c) => ({ value: c.id, label: c.name })));
 
 const onFilePicked = (files: File[]) => {
   values.mou_file = files[0];

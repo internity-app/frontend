@@ -6,6 +6,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -168,12 +169,9 @@ const onSubmit = handleSubmit((formValues) => {
         </div>
 
         <div class="md:col-span-2 flex items-center gap-2">
-          <input
+          <Checkbox
             id="guardian-active"
-            type="checkbox"
-            :checked="values.is_active"
-            class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-            @change="(e) => (values.is_active = (e.target as HTMLInputElement).checked)"
+            v-model="values.is_active"
           />
           <label for="guardian-active" class="text-sm font-medium cursor-pointer">{{ t('schoolPeople.guardians.form.activeAccount') }}</label>
         </div>

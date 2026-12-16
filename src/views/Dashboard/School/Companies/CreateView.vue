@@ -8,6 +8,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import FileAttachmentPicker from '@/components/shared/FileAttachmentPicker.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -222,12 +223,10 @@ const onSubmit = handleSubmit((values) => {
           <Loader2 v-if="isLoadingCategories" class="w-4 h-4 animate-spin text-teal-internity" />
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label v-for="category in allCategories" :key="category.id" class="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                class="size-4 accent-teal-internity"
-                :checked="(values.category_ids ?? []).includes(category.id)"
+              <Checkbox
+                :model-value="(values.category_ids ?? []).includes(category.id)"
                 :disabled="isPending"
-                @change="toggleCategory(category.id)"
+                @update:model-value="toggleCategory(category.id)"
               />
               {{ category.name }}
             </label>
@@ -244,13 +243,11 @@ const onSubmit = handleSubmit((values) => {
         </div>
 
         <div class="md:col-span-2 flex items-start gap-2">
-          <input
+          <Checkbox
             id="send_invitation"
-            type="checkbox"
-            class="mt-1 size-4 accent-teal-internity"
-            :checked="values.send_invitation"
+            v-model="values.send_invitation"
+            class="mt-1"
             :disabled="isPending"
-            @change="values.send_invitation = ($event.target as HTMLInputElement).checked"
           />
           <div class="space-y-1">
             <Label for="send_invitation">{{ t('schoolPlacement.companies.form.sendInvitation') }}</Label>

@@ -7,6 +7,7 @@ import * as z from 'zod';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import type { SmartCameraCapture } from '@/components/shared/SmartCamera.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import MobileOnlyNotice from './_components/MobileOnlyNotice.vue';
@@ -177,13 +178,11 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div v-if="canDeclareOvertime" class="space-y-3 rounded-xl border border-slate-200 p-3">
         <div class="flex items-start gap-2">
-          <input
+          <Checkbox
             id="is_overtime_declared"
-            type="checkbox"
-            class="mt-1 size-4 accent-teal-internity"
-            :checked="values.is_overtime_declared"
+            v-model="values.is_overtime_declared"
+            class="mt-1"
             :disabled="isSubmitting"
-            @change="values.is_overtime_declared = ($event.target as HTMLInputElement).checked"
           />
           <div class="space-y-1">
             <Label for="is_overtime_declared">{{ t('studentAttendance.attendances.camera.overtimeDeclare') }}</Label>

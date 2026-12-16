@@ -12,7 +12,8 @@ import { usePagination } from '@/composables/Common/usePagination';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { Bell, BellDot, Trash2, CheckCheck, Loader2, ChevronRight, ExternalLink } from '@lucide/vue';
 import { extractNotificationLinks, stripNotificationLinks } from '@/lib/domain/notification';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/shared/PageHeader.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
@@ -193,12 +194,11 @@ const handlePerPageChange = (value: number) => {
           </div>
 
           <div v-if="canUpdate" class="flex items-center p-4 bg-slate-50/50">
-            <input 
-              type="checkbox"
-              :checked="isAllSelected" 
-              @change="(e) => toggleSelectAll((e.target as HTMLInputElement).checked)" 
+            <Checkbox
               id="select-all"
-              class="mr-4 w-4 h-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity cursor-pointer"
+              :model-value="isAllSelected"
+              class="mr-4"
+              @update:model-value="(checked) => toggleSelectAll(checked)"
             />
             <label for="select-all" class="text-sm font-semibold text-slate-600 cursor-pointer">{{ t('notifications.selectAll') }}</label>
           </div>
@@ -213,11 +213,10 @@ const handlePerPageChange = (value: number) => {
             ]"
           >
             <div v-if="canUpdate" class="pt-1 shrink-0" @click.stop>
-              <input 
-                type="checkbox"
-                :checked="selectedIds.includes(Number(notif.id))" 
-                @change="() => toggleSelection(Number(notif.id))" 
-                class="w-4 h-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity cursor-pointer mt-1"
+              <Checkbox
+                :model-value="selectedIds.includes(Number(notif.id))"
+                class="mt-1"
+                @update:model-value="() => toggleSelection(Number(notif.id))"
               />
             </div>
             

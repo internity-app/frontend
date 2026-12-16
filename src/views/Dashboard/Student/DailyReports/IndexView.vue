@@ -17,6 +17,7 @@ import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import PlacementFilter from '@/components/shared/PlacementFilter.vue';
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
@@ -255,14 +256,12 @@ const canModify = (report: DailyReport) =>
           <TableHeader>
             <TableRow>
               <TableHead v-if="canVerify" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
                   :title="t('studentJournal.dailyReports.index.selectAllPending')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('studentJournal.dailyReports.index.columns.no') }}</TableHead>
@@ -278,13 +277,11 @@ const canModify = (report: DailyReport) =>
             <template v-if="reports.length">
               <TableRow v-for="(row, idx) in reports" :key="row.id">
                 <TableCell v-if="canVerify" class="text-center">
-                  <input
+                  <Checkbox
                     v-if="isSelectableReport(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

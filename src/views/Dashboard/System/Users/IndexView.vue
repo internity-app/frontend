@@ -12,6 +12,7 @@ import BulkActionBar from '@/components/shared/BulkActionBar.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -204,14 +205,12 @@ const handleUnsuspend = (user: User) => {
           <TableHeader>
             <TableRow>
               <TableHead v-if="canSuspend" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allUsersSelected"
+                <Checkbox
+                  :model-value="allUsersSelected"
                   :indeterminate="someUsersSelected"
                   :disabled="selectableUserIds.length === 0"
                   :title="t('system.users.index.selectAll')"
-                  @change="selection.toggleAll(selectableUserIds)"
+                  @update:model-value="selection.toggleAll(selectableUserIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('system.common.no') }}</TableHead>
@@ -226,13 +225,11 @@ const handleUnsuspend = (user: User) => {
             <template v-if="users.length">
               <TableRow v-for="(row, idx) in users" :key="row.id">
                 <TableCell v-if="canSuspend" class="text-center">
-                  <input
+                  <Checkbox
                     v-if="isSelectableUser(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

@@ -15,6 +15,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -115,8 +116,6 @@ const openSignDialog = (id: number) => {
   signEntryId.value = id;
   showSignDialog.value = true;
 };
-
-const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cursor-pointer';
 </script>
 
 <template>
@@ -186,14 +185,12 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
           <TableHeader>
             <TableRow>
               <TableHead v-if="canApprove" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  :class="checkboxClass"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
                   :aria-label="t('guidanceJournal.school.index.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('guidanceJournal.columns.number') }}</TableHead>
@@ -209,13 +206,11 @@ const checkboxClass = 'h-4 w-4 rounded border-slate-300 accent-navy-internity cu
             <template v-if="entries.length">
               <TableRow v-for="(row, idx) in entries" :key="row.id">
                 <TableCell v-if="canApprove" class="text-center">
-                  <input
-                    type="checkbox"
-                    :class="checkboxClass"
-                    :checked="selection.isSelected(row.id)"
+                  <Checkbox
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="!isSignable(row) || !selection.canSelect(row.id)"
                     :aria-label="t('guidanceJournal.school.index.selectRow')"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

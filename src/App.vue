@@ -93,7 +93,13 @@ watch(() => authStore.isAuthenticated, (isAuth) => {
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-slot="{ Component, route: currentRoute }">
+    <Transition name="page">
+      <div v-if="Component" :key="currentRoute.matched[0]?.path ?? currentRoute.path">
+        <component :is="Component" />
+      </div>
+    </Transition>
+  </RouterView>
   <GlobalToastManager />
   <GlobalConfirmDialog />
   <LoadingScreen />

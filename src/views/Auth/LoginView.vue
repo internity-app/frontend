@@ -7,6 +7,7 @@ import { useElementSize } from '@vueuse/core'
 import * as z from 'zod'
 import { ArrowLeft, ArrowRight, Loader2, ScanQrCode } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/ui/password-input'
 import AuthSplitLayout from '@/components/layout/AuthSplitLayout.vue'
@@ -92,12 +93,9 @@ const onSubmit = form.handleSubmit((values) => {
 
         <div class="flex items-center justify-between gap-3 pt-0.5">
           <label for="remember_me" class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-600 select-none">
-            <input
+            <Checkbox
               id="remember_me"
-              type="checkbox"
-              :checked="form.values.remember_me"
-              class="size-4 cursor-pointer rounded-sm border-slate-300 accent-teal-internity"
-              @change="form.values.remember_me = ($event.target as HTMLInputElement).checked"
+              v-model="form.values.remember_me"
             />
             <span>{{ t('auth.login.rememberMe') }}</span>
           </label>

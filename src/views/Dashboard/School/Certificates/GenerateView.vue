@@ -10,6 +10,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -264,14 +265,12 @@ const onSubmit = () => {
           <TableHeader>
             <TableRow>
               <TableHead class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isPending"
                   :title="t('schoolPlacement.certificates.generate.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead>{{ t('schoolPlacement.certificates.generate.columns.student') }}</TableHead>
@@ -284,13 +283,11 @@ const onSubmit = () => {
             <template v-if="rows.length">
               <TableRow v-for="(row, idx) in rows" :key="row.id ?? row.student?.id ?? idx">
                 <TableCell class="text-center">
-                  <input
+                  <Checkbox
                     v-if="row.id !== null && isSelectable(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="isPending || !selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell>

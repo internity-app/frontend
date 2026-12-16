@@ -59,7 +59,17 @@ onBeforeUnmount(() => window.clearTimeout(autoStartTimer))
       <div :class="['flex-1 px-4 pt-4 pb-8', isFullHeightPage ? 'flex min-h-0 flex-col overflow-hidden' : '']">
         <CompanyLockedState v-if="isCompanyLocked" />
         <RequiredSetupGate v-else-if="isLocked && pending" :step="pending" />
-        <RouterView v-else />
+        <RouterView v-else v-slot="{ Component, route: childRoute }">
+          <Transition name="page">
+            <div
+              v-if="Component"
+              :key="childRoute.path"
+              :class="isFullHeightPage ? 'flex min-h-0 flex-1 flex-col' : ''"
+            >
+              <component :is="Component" />
+            </div>
+          </Transition>
+        </RouterView>
       </div>
 
       <footer v-if="!isFullHeightPage" class="mx-4 border-t border-slate-200/80 py-4">

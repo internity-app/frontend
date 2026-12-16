@@ -7,6 +7,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toLocalDatetime } from '@/lib/date';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -157,11 +158,9 @@ const onSubmit = handleSubmit((formValues) => {
           :key="major.id"
           class="flex items-center space-x-2 bg-white p-2 rounded border cursor-pointer hover:bg-slate-50"
         >
-          <input
-            type="checkbox"
-            class="rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-            :checked="(values.major_ids || []).includes(major.id)"
-            @change="toggleMajor(major.id)"
+          <Checkbox
+            :model-value="(values.major_ids || []).includes(major.id)"
+            @update:model-value="toggleMajor(major.id)"
           />
           <span class="text-sm">{{ major.name }}</span>
         </label>

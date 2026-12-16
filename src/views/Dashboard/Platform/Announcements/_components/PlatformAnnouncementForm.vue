@@ -6,6 +6,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { toLocalDatetime } from '@/lib/date';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -153,10 +154,9 @@ const onSubmit = form.handleSubmit((values) => {
           class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
           :class="form.values.is_blocking ? 'border-amber-500 bg-amber-50/40 shadow-xs ring-1 ring-amber-500/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
         >
-          <input
+          <Checkbox
             v-model="form.values.is_blocking"
-            type="checkbox"
-            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-600 accent-amber-600 cursor-pointer shrink-0"
+            class="mt-0.5 data-[state=checked]:border-amber-600 data-[state=checked]:bg-amber-600"
           />
           <div class="space-y-1">
             <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.blockingLabel') }}</p>
@@ -168,10 +168,9 @@ const onSubmit = form.handleSubmit((values) => {
           class="flex cursor-pointer items-start gap-3.5 rounded-lg border p-4 transition-all"
           :class="form.values.is_active ? 'border-teal-internity bg-teal-50/30 shadow-xs ring-1 ring-teal-internity/20' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'"
         >
-          <input
+          <Checkbox
             v-model="form.values.is_active"
-            type="checkbox"
-            class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity accent-teal-internity cursor-pointer shrink-0"
+            class="mt-0.5"
           />
           <div class="space-y-1">
             <p class="text-sm font-semibold text-navy-internity leading-none">{{ t('platform.announcements.form.activeLabel') }}</p>

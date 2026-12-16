@@ -13,6 +13,7 @@ import BulkActionBar from '@/components/shared/BulkActionBar.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -221,14 +222,12 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
           <TableHeader>
             <TableRow>
               <TableHead v-if="canResend" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
                   :title="t('schoolPeople.companyInvitations.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
@@ -244,13 +243,11 @@ const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'
             <template v-if="invitations.length">
               <TableRow v-for="(row, idx) in invitations" :key="row.id">
                 <TableCell v-if="canResend" class="text-center">
-                  <input
+                  <Checkbox
                     v-if="canResendRow(row) || canCancelRow(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

@@ -10,6 +10,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import MajorOptionSelect from '@/components/ui/async-select/MajorOptionSelect.vue';
@@ -235,14 +236,12 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
           <TableHeader>
             <TableRow>
               <TableHead class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isProcessing"
                   :title="t('schoolPlacement.placements.finalize.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead>{{ t('schoolPlacement.placements.columns.student') }}</TableHead>
@@ -257,13 +256,11 @@ const durationOf = (row: Placement) => getDurationDays(row.start_date, row.end_d
             <template v-if="placements.length">
               <TableRow v-for="row in placements" :key="row.id">
                 <TableCell class="text-center">
-                  <input
+                  <Checkbox
                     v-if="isSelectable(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="isProcessing || !selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell>

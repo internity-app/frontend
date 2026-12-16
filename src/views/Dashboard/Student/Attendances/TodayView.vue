@@ -76,16 +76,6 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
 
     <MobileOnlyNotice v-if="!isMobile" />
 
-    <div v-else-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
-    </div>
-
-    <div v-else-if="!today" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-      <TriangleAlert class="w-10 h-10 text-amber-500" />
-      <p class="font-bold text-navy-internity">{{ t('studentAttendance.attendances.today.noPlacementTitle') }}</p>
-      <p class="max-w-sm text-sm text-slate-500">{{ t('studentAttendance.attendances.today.noPlacementDescription') }}</p>
-    </div>
-
     <template v-else>
       <section v-if="hasMultiplePlacements" class="space-y-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm font-semibold text-navy-internity">{{ t('studentAttendance.attendances.today.placementLabel') }}</p>
@@ -96,6 +86,18 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
           </SelectContent>
         </Select>
       </section>
+
+      <div v-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
+        <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
+      </div>
+
+      <div v-else-if="!today" class="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+        <TriangleAlert class="w-10 h-10 text-amber-500" />
+        <p class="font-bold text-navy-internity">{{ t('studentAttendance.attendances.today.noPlacementTitle') }}</p>
+        <p class="max-w-sm text-sm text-slate-500">{{ t('studentAttendance.attendances.today.noPlacementDescription') }}</p>
+      </div>
+
+      <template v-else>
 
       <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex items-center gap-2">
@@ -202,6 +204,7 @@ const startAttendance = async (extraQuery: Record<string, string> = {}) => {
           </Button>
         </div>
       </section>
+      </template>
     </template>
   </div>
 </template>

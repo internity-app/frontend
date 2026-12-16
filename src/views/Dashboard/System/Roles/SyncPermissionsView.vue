@@ -4,7 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
-import { Key, Loader2, Save, X, CheckCircle2, ChevronDown, ChevronUp } from '@lucide/vue';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Key, Loader2, Save, X, ChevronDown, ChevronUp } from '@lucide/vue';
 import { usePermissionsCatalogQuery, useRolePermissionsQuery } from '@/hooks/System/Roles/role.queries';
 import { useSyncRolePermissionsMutation } from '@/hooks/System/Roles/role.mutations';
 import { useAuthStore } from '@/lib/stores/auth';
@@ -124,17 +125,11 @@ const handleSync = () => {
                   :key="perm.id"
                   class="flex items-start gap-2.5 cursor-pointer group"
                 >
-                  <div class="relative flex items-center justify-center mt-0.5">
-                    <input 
-                      type="checkbox" 
-                      :checked="isPermissionSelected(perm.id)"
-                      @change="togglePermission(perm.id)"
-                      class="peer sr-only"
-                    />
-                    <div class="w-4 h-4 rounded border border-slate-300 bg-white transition-colors peer-checked:bg-teal-internity peer-checked:border-teal-internity flex items-center justify-center group-hover:border-teal-internity">
-                      <CheckCircle2 v-if="isPermissionSelected(perm.id)" class="w-3 h-3 text-white" />
-                    </div>
-                  </div>
+                  <Checkbox
+                    :model-value="isPermissionSelected(perm.id)"
+                    class="mt-0.5"
+                    @update:model-value="togglePermission(perm.id)"
+                  />
                   <div class="flex flex-col">
                     <span class="text-sm font-medium text-slate-700 group-hover:text-teal-900 transition-colors leading-tight">
                       {{ perm.action.charAt(0).toUpperCase() + perm.action.slice(1) }}

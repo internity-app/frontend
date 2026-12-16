@@ -7,6 +7,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { formatClock } from '@/lib/date';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { TimeInput } from '@/components/ui/time-input';
 import { Label } from '@/components/ui/label';
@@ -90,8 +91,8 @@ const { handleSubmit, values } = useZodForm<WorkScheduleFormValues>({
 
 const hasWorkingDay = computed(() => WORK_SCHEDULE_DAYS.some((day) => values[day.key]));
 
-const toggleDay = (key: WorkScheduleDayKey, event: Event) => {
-  values[key] = (event.target as HTMLInputElement).checked;
+const toggleDay = (key: WorkScheduleDayKey, checked: boolean) => {
+  values[key] = checked;
 };
 
 const onSubmit = handleSubmit((formValues) => {
@@ -162,12 +163,10 @@ const onSubmit = handleSubmit((formValues) => {
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.workSchedules.form.workDays') }}</h3>
       <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
         <div v-for="day in WORK_SCHEDULE_DAYS" :key="day.key" class="flex items-center gap-2">
-          <input
+          <Checkbox
             :id="`schedule-${day.key}`"
-            type="checkbox"
-            :checked="values[day.key]"
-            class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-            @change="(e) => toggleDay(day.key, e)"
+            :model-value="values[day.key]"
+            @update:model-value="(checked) => toggleDay(day.key, checked)"
           />
           <label :for="`schedule-${day.key}`" class="text-sm font-medium cursor-pointer">{{ t(`companyOps.workSchedules.days.${day.key}.label`) }}</label>
         </div>
@@ -178,12 +177,9 @@ const onSubmit = handleSubmit((formValues) => {
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.workSchedules.form.statusSection') }}</h3>
       <div class="flex items-center gap-2">
-        <input
+        <Checkbox
           id="schedule-active"
-          type="checkbox"
-          :checked="values.is_active"
-          class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-          @change="(e) => (values.is_active = (e.target as HTMLInputElement).checked)"
+          v-model="values.is_active"
         />
         <label for="schedule-active" class="text-sm font-medium cursor-pointer">{{ t('companyOps.workSchedules.form.activeLabel') }}</label>
       </div>

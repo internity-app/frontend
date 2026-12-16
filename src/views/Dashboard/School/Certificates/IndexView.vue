@@ -10,6 +10,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -225,14 +226,12 @@ const getStatusLabel = (status: CertificateStatus) => {
           <TableHeader>
             <TableRow>
               <TableHead v-if="canSign" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0 || isBulkSigning"
                   :title="t('schoolPlacement.certificates.bulk.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('schoolPlacement.certificates.index.columns.no') }}</TableHead>
@@ -248,13 +247,11 @@ const getStatusLabel = (status: CertificateStatus) => {
             <template v-if="certificates.length">
               <TableRow v-for="(row, idx) in certificates" :key="row.id">
                 <TableCell v-if="canSign" class="text-center">
-                  <input
+                  <Checkbox
                     v-if="isSelectable(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="isBulkSigning || !selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

@@ -14,6 +14,7 @@ import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -159,14 +160,12 @@ const handleDelete = (id: number) => {
           <TableHeader>
             <TableRow>
               <TableHead v-if="canAssignRoles" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
                   :title="t('schoolPeople.supervisors.index.selectAll')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('schoolPeople.shared.no') }}</TableHead>
@@ -181,12 +180,10 @@ const handleDelete = (id: number) => {
             <template v-if="supervisors.length">
               <TableRow v-for="(row, idx) in supervisors" :key="row.id">
                 <TableCell v-if="canAssignRoles" class="text-center">
-                  <input
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.user_id)"
+                  <Checkbox
+                    :model-value="selection.isSelected(row.user_id)"
                     :disabled="!selection.canSelect(row.user_id)"
-                    @change="selection.toggle(row.user_id)"
+                    @update:model-value="selection.toggle(row.user_id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

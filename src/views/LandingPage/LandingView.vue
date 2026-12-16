@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, type ObjectDirective } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -18,6 +18,38 @@ import dashboardPreview from '@/assets/dashboard-preview.png';
 import pairingBgVector from '@/assets/pairing-bg-vector.svg';
 import ctaBgVector from '@/assets/cta-bg-vector.svg';
 import ctaPhoneMockup from '@/assets/cta-phone-mockup.png';
+
+const revealObserver = typeof IntersectionObserver !== 'undefined'
+  ? new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver?.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+    )
+  : null;
+
+const vReveal: ObjectDirective<HTMLElement> = {
+  mounted(el) {
+    el.classList.add('reveal-section');
+    if (!revealObserver) {
+      el.classList.add('is-visible');
+      return;
+    }
+    revealObserver.observe(el);
+  },
+  unmounted(el) {
+    revealObserver?.unobserve(el);
+  },
+};
+
+onBeforeUnmount(() => {
+  revealObserver?.disconnect();
+});
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -340,13 +372,15 @@ const scrollToSection = (href: string) => {
             </div>
           </div>
 
-          <div class="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-lg">
-            <div class="relative mx-auto w-full max-w-72 sm:ml-auto sm:mr-0 sm:w-80 sm:max-w-none">
-              <div class="relative -rotate-1 rounded-3xl border border-slate-200 bg-white p-4 text-navy-internity shadow-brutal-teal-sm sm:-rotate-2 sm:p-5 sm:shadow-brutal-teal">
+          <div class="relative mx-auto w-full max-w-sm sm:max-w-md lg:col-span-6 lg:max-w-lg">
+            <div class="relative mx-auto w-full sm:ml-auto sm:mr-0 sm:w-80">
+              <div class="relative rounded-3xl border border-slate-200 bg-white p-4 text-navy-internity shadow-brutal-teal-sm sm:-rotate-2 sm:p-5 sm:shadow-brutal-teal">
                 <div class="relative aspect-4/3 overflow-hidden rounded-2xl sm:aspect-auto">
                   <img
                     :src="heroPhoneBg"
                     alt="Internity Mobile Preview"
+                    fetchpriority="high"
+                    decoding="async"
                     class="h-full w-full object-cover object-bottom sm:h-56"
                   />
                   <span class="absolute top-3 left-3 rounded-full bg-navy-internity px-3 py-1 text-xs font-medium text-white sm:top-3.5 sm:left-3.5">
@@ -385,19 +419,21 @@ const scrollToSection = (href: string) => {
                 </div>
               </div>
 
-              <div class="relative z-20 mx-auto mt-2 w-fit sm:absolute sm:bottom-16 sm:-left-36 sm:mx-0 sm:mt-0 lg:-left-44">
+              <div class="relative z-20 mx-auto -mt-5 w-fit sm:absolute sm:bottom-14 sm:-left-36 sm:mx-0 sm:mt-0 lg:-left-44">
                 <img
                   :src="mascotInternity"
                   :alt="t('landing.logoAlt')"
-                  class="pointer-events-none relative z-0 ml-1 -mb-5 size-16 object-contain sm:-ml-3 sm:-mb-7 sm:size-24"
+                  loading="lazy"
+                  decoding="async"
+                  class="pointer-events-none relative z-0 hidden object-contain sm:-ml-3 sm:-mb-7 sm:block sm:size-24"
                 />
-                <div class="relative z-10 flex rotate-1 items-center gap-3 rounded-2xl border border-navy-internity bg-white px-5 py-3 text-navy-internity shadow-brutal-teal-sm sm:rotate-3 sm:gap-3.5 sm:px-6 sm:py-4">
-                  <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-soft-internity text-teal-internity sm:size-11">
-                    <Check class="size-5" />
+                <div class="relative z-10 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-navy-internity shadow-lg sm:rotate-2 sm:gap-3.5 sm:border-navy-internity sm:px-6 sm:py-4 sm:shadow-brutal-teal-sm">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-soft-internity text-teal-internity sm:size-11">
+                    <Check class="size-4 sm:size-5" />
                   </span>
                   <div class="whitespace-nowrap">
-                    <p class="text-lg font-extrabold text-navy-internity sm:text-xl">{{ t('landing.phone.journalApproved') }}</p>
-                    <p class="text-xs font-semibold text-slate-500">{{ t('landing.phone.byMentor') }}</p>
+                    <p class="text-sm font-extrabold text-navy-internity sm:text-xl">{{ t('landing.phone.journalApproved') }}</p>
+                    <p class="text-xs font-medium text-slate-500">{{ t('landing.phone.byMentor') }}</p>
                   </div>
                 </div>
               </div>
@@ -407,11 +443,11 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <div class="relative z-30 mx-auto -mt-10 max-w-5xl px-4 sm:px-6 md:-mt-12 lg:px-8">
+    <div v-reveal class="relative z-30 mx-auto -mt-10 max-w-5xl px-4 sm:px-6 md:-mt-12 lg:px-8">
       <div class="rounded-3xl border border-teal-internity bg-white px-5 py-4 shadow-brutal-teal md:rounded-full md:px-8 md:py-5">
         <div class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-0 md:divide-x md:divide-teal-internity">
           <div v-for="stat in STATS" :key="stat.key" class="flex flex-col items-center justify-center px-3 text-center">
-            <span class="text-3xl font-extrabold tracking-tight text-navy-internity text-brutal-teal sm:text-4xl lg:text-stat">
+            <span class="text-3xl font-extrabold tracking-tight text-navy-internity tabular-nums sm:text-4xl">
               {{ stat.value }}
             </span>
             <span class="mt-1 text-xs font-medium text-navy-internity sm:text-sm">
@@ -422,7 +458,7 @@ const scrollToSection = (href: string) => {
       </div>
     </div>
 
-    <section id="tentang" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section id="tentang" v-reveal class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="space-y-5 lg:col-span-6">
           <div class="inline-flex items-center gap-2 rounded-full border border-teal-internity/30 bg-teal-soft-internity/30 px-4 py-1.5 text-sm font-semibold text-teal-internity">
@@ -487,7 +523,7 @@ const scrollToSection = (href: string) => {
             </div>
 
             <div class="relative">
-              <img :src="dashboardPreview" :alt="t('landing.features.ourDashboard')" class="max-h-80 w-full object-cover object-top" />
+              <img :src="dashboardPreview" :alt="t('landing.features.ourDashboard')" loading="lazy" decoding="async" class="max-h-80 w-full object-cover object-top" />
               <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy-internity/40 to-transparent"></div>
               <div class="absolute inset-x-4 bottom-4 flex justify-center sm:inset-x-6 sm:bottom-5">
                 <RouterLink
@@ -530,7 +566,7 @@ const scrollToSection = (href: string) => {
       </div>
     </div>
 
-    <section id="fitur" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section id="fitur" v-reveal class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       <h2 class="text-center text-hero-mobile font-extrabold tracking-tight text-navy-internity sm:text-7xl lg:text-hero">
         {{ t('landing.features.mainFeaturesTitle') }}
       </h2>
@@ -611,7 +647,7 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <section id="cara-kerja" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+    <section id="cara-kerja" v-reveal class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
       <div class="flex flex-col items-center text-center">
         <h2 class="text-hero-mobile font-extrabold leading-tight tracking-tight text-navy-internity sm:text-7xl lg:text-hero">
           <span class="block">{{ t('landing.howItWorks.titleLine1') }}</span>
@@ -652,12 +688,14 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+    <section v-reveal class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
       <div class="relative overflow-hidden rounded-3xl border-2 border-teal-internity bg-navy-internity p-6 text-white sm:p-10 lg:p-12">
         <img
           :src="pairingBgVector"
           aria-hidden="true"
           alt=""
+          loading="lazy"
+          decoding="async"
           class="pointer-events-none absolute inset-0 m-auto h-full w-full object-contain"
         />
 
@@ -726,7 +764,7 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <section id="kata-mereka" ref="testimonialsSectionRef" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section id="kata-mereka" ref="testimonialsSectionRef" v-reveal class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       <div class="flex flex-col items-center text-center">
         <h2 class="text-hero-mobile font-extrabold leading-tight tracking-tight text-navy-internity sm:text-7xl lg:text-hero">
           <span class="block">{{ t('landing.testimonials.titleLine1') }}</span>
@@ -788,7 +826,7 @@ const scrollToSection = (href: string) => {
       </div>
     </div>
 
-    <section id="faq" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <section id="faq" v-reveal class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
       <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="space-y-4 lg:col-span-5">
           <div class="inline-flex items-center gap-2 rounded-full border border-teal-internity/30 bg-teal-soft-internity/30 px-4 py-1.5 text-sm font-semibold text-teal-internity">
@@ -840,12 +878,14 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 md:pt-20 md:pb-28 lg:px-8">
+    <section v-reveal class="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 md:pt-20 md:pb-28 lg:px-8">
       <div class="relative overflow-visible rounded-3xl bg-teal-internity p-8 text-white shadow-brutal-navy-lg sm:p-12 lg:px-14 lg:py-16">
         <img
           :src="ctaBgVector"
           aria-hidden="true"
           alt=""
+          loading="lazy"
+          decoding="async"
           class="pointer-events-none absolute inset-0 h-full w-full rounded-3xl object-cover"
         />
 
@@ -874,6 +914,8 @@ const scrollToSection = (href: string) => {
             <img
               :src="ctaPhoneMockup"
               alt="Internity App Preview"
+              loading="lazy"
+              decoding="async"
               class="w-64 cursor-pointer object-contain drop-shadow-2xl transition-transform duration-500 ease-out hover:-translate-y-4 hover:-rotate-3 hover:scale-105 sm:w-72 lg:-my-28 lg:w-80"
             />
           </div>
@@ -881,37 +923,37 @@ const scrollToSection = (href: string) => {
       </div>
     </section>
 
-    <footer class="rounded-t-3xl border-x-8 border-t-8 border-teal-internity bg-navy-internity text-white md:rounded-t-hero">
-      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+    <footer class="border-t border-white/10 bg-navy-internity text-white">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-14 lg:px-8">
         <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div class="space-y-4 md:col-span-6">
-            <div class="inline-flex items-center gap-2.5 border-2 border-navy-internity bg-teal-internity px-4 py-2 shadow-brutal-white">
-              <img :src="internityLogoTransparent" :alt="t('landing.logoAlt')" class="size-6 brightness-0 invert" />
-              <span class="text-lg font-extrabold tracking-wide uppercase text-navy-internity">{{ t('landing.brand') }}</span>
-            </div>
+            <RouterLink to="/" class="inline-flex items-center gap-2.5">
+              <img :src="internityLogoTransparent" :alt="t('landing.logoAlt')" loading="lazy" decoding="async" class="size-7 brightness-0 invert" />
+              <span class="text-xl font-extrabold tracking-tight text-white">{{ t('landing.brand') }}</span>
+            </RouterLink>
 
-            <p class="max-w-sm text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p class="max-w-sm text-sm leading-relaxed text-slate-300">
               {{ t('landing.footer.description') }}
             </p>
           </div>
 
           <div class="grid grid-cols-2 gap-8 md:col-span-6 md:justify-items-end">
             <div class="space-y-3">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-teal-internity sm:text-base">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-teal-internity">
                 {{ t('landing.footer.platform') }}
               </h3>
-              <ul class="space-y-2 text-sm text-slate-300">
+              <ul class="space-y-2.5 text-sm text-slate-300">
                 <li>
                   <a
                     href="#fitur"
-                    class="cursor-pointer uppercase transition-colors hover:text-white"
+                    class="cursor-pointer transition-colors hover:text-white"
                     @click.prevent="scrollToSection('#fitur')"
                   >
                     {{ t('landing.footer.features') }}
                   </a>
                 </li>
                 <li>
-                  <RouterLink :to="{ name: 'changelog.public' }" class="uppercase transition-colors hover:text-white">
+                  <RouterLink :to="{ name: 'changelog.public' }" class="transition-colors hover:text-white">
                     {{ t('landing.footer.changelog') }}
                   </RouterLink>
                 </li>
@@ -919,17 +961,17 @@ const scrollToSection = (href: string) => {
             </div>
 
             <div class="space-y-3">
-              <h3 class="text-sm font-extrabold uppercase tracking-wider text-teal-internity sm:text-base">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-teal-internity">
                 {{ t('landing.footer.legal') }}
               </h3>
-              <ul class="space-y-2 text-sm text-slate-300">
+              <ul class="space-y-2.5 text-sm text-slate-300">
                 <li>
-                  <RouterLink :to="{ name: 'legal.public', params: { type: 'privacy' } }" class="uppercase transition-colors hover:text-white">
+                  <RouterLink :to="{ name: 'legal.public', params: { type: 'privacy' } }" class="transition-colors hover:text-white">
                     {{ t('landing.footer.privacy') }}
                   </RouterLink>
                 </li>
                 <li>
-                  <RouterLink :to="{ name: 'legal.public', params: { type: 'terms' } }" class="uppercase transition-colors hover:text-white">
+                  <RouterLink :to="{ name: 'legal.public', params: { type: 'terms' } }" class="transition-colors hover:text-white">
                     {{ t('landing.footer.terms') }}
                   </RouterLink>
                 </li>
@@ -938,7 +980,7 @@ const scrollToSection = (href: string) => {
           </div>
         </div>
 
-        <div class="mt-10 border-t border-white/20 pt-6 text-center text-xs text-slate-400 sm:text-sm">
+        <div class="mt-10 border-t border-white/10 pt-6 text-center text-xs text-slate-400 sm:text-sm">
           {{ t('landing.footer.copyright') }}
         </div>
       </div>

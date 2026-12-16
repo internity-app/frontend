@@ -14,6 +14,7 @@ import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
 import { Badge } from '@/components/ui/badge';
@@ -267,14 +268,12 @@ const handleDelete = (leave: Leave) => {
           <TableHeader>
             <TableRow>
               <TableHead v-if="canVerify" class="w-10 text-center">
-                <input
-                  type="checkbox"
-                  class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                  :checked="allSelected"
+                <Checkbox
+                  :model-value="allSelected"
                   :indeterminate="someSelected"
                   :disabled="selectableIds.length === 0"
                   :title="t('studentServices.leaves.index.selectAllPending')"
-                  @change="selection.toggleAll(selectableIds)"
+                  @update:model-value="selection.toggleAll(selectableIds)"
                 />
               </TableHead>
               <TableHead class="text-center">{{ t('studentServices.leaves.index.columns.number') }}</TableHead>
@@ -291,13 +290,11 @@ const handleDelete = (leave: Leave) => {
             <template v-if="leaves.length">
               <TableRow v-for="(row, idx) in leaves" :key="row.id">
                 <TableCell v-if="canVerify" class="text-center">
-                  <input
+                  <Checkbox
                     v-if="isSelectableLeave(row)"
-                    type="checkbox"
-                    class="size-4 cursor-pointer rounded border-slate-300 text-teal-internity focus:ring-teal-internity disabled:cursor-not-allowed disabled:opacity-40"
-                    :checked="selection.isSelected(row.id)"
+                    :model-value="selection.isSelected(row.id)"
                     :disabled="!selection.canSelect(row.id)"
-                    @change="selection.toggle(row.id)"
+                    @update:model-value="selection.toggle(row.id)"
                   />
                 </TableCell>
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>

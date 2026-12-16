@@ -10,6 +10,7 @@ import * as z from 'zod';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -204,12 +205,9 @@ const handleDelete = (id: number) => {
           </div>
 
           <div class="flex items-center gap-2">
-            <input
+            <Checkbox
               id="ay-active"
-              type="checkbox"
-              :checked="values.is_active"
-              @change="(e) => (values.is_active = (e.target as HTMLInputElement).checked)"
-              class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
+              v-model="values.is_active"
             />
             <Label for="ay-active" class="cursor-pointer">{{ t('schoolAcademic.academic.years.form.activeLabel') }}</Label>
           </div>

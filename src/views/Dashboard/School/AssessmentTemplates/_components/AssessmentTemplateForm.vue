@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -273,13 +274,13 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div v-if="showMajors(values.assessor_mode)" class="space-y-3">
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input v-model="values.is_all_majors" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" />
+              <Checkbox v-model="values.is_all_majors" />
               {{ t('assessment.templates.form.allMajors') }}
             </label>
             <div v-if="!values.is_all_majors" class="space-y-2">
               <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
                 <label v-for="major in majorOptions" :key="major.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" :checked="values.major_ids?.includes(major.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('major_ids', major.id, ($event.target as HTMLInputElement).checked)" />
+                  <Checkbox :model-value="values.major_ids?.includes(major.id)" @update:model-value="(checked) => toggleId('major_ids', major.id, checked)" />
                   {{ major.name }}
                 </label>
               </div>
@@ -288,13 +289,13 @@ const onSubmit = handleSubmit((formValues) => {
 
           <div v-if="showCompanies(values.assessor_mode)" class="space-y-3">
             <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input v-model="values.is_all_companies" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" />
+              <Checkbox v-model="values.is_all_companies" />
               {{ t('assessment.templates.form.allCompanies') }}
             </label>
             <div v-if="!values.is_all_companies" class="space-y-2">
               <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
                 <label v-for="company in companyOptions" :key="company.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="checkbox" :checked="values.company_ids?.includes(company.id)" class="h-4 w-4 rounded border-slate-300 accent-navy-internity" @change="toggleId('company_ids', company.id, ($event.target as HTMLInputElement).checked)" />
+                  <Checkbox :model-value="values.company_ids?.includes(company.id)" @update:model-value="(checked) => toggleId('company_ids', company.id, checked)" />
                   {{ company.name }}
                 </label>
               </div>
@@ -330,11 +331,9 @@ const onSubmit = handleSubmit((formValues) => {
 
     <div class="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-slate-100">
       <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-        <input
-          type="checkbox"
-          :checked="readonly ? template?.is_active : values.is_active"
-          class="h-4 w-4 rounded border-slate-300 accent-navy-internity"
-          @change="(event) => readonly ? emit('toggleActive', (event.target as HTMLInputElement).checked) : (values.is_active = (event.target as HTMLInputElement).checked)"
+        <Checkbox
+          :model-value="readonly ? Boolean(template?.is_active) : values.is_active"
+          @update:model-value="(checked) => readonly ? emit('toggleActive', checked) : (values.is_active = checked)"
         />
         {{ t('assessment.templates.form.active') }}
       </label>

@@ -6,6 +6,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useAssignableRolesQuery } from '@/hooks/System/Users/user.queries';
 import { useBulkAssignRolesMutation } from '@/hooks/System/Users/user.mutations';
 import { confirmThen } from '@/lib/confirm';
@@ -90,11 +91,9 @@ const onSubmit = handleSubmit((formValues) => {
               class="flex cursor-pointer items-center gap-3 rounded-md border p-3 transition-colors"
               :class="values.role_ids?.includes(role.id) ? 'border-teal-internity bg-teal-50' : 'border-slate-200 bg-white hover:bg-slate-50'"
             >
-              <input
-                type="checkbox"
-                class="size-4 accent-teal-internity cursor-pointer"
-                :checked="values.role_ids?.includes(role.id)"
-                @change="toggleRole(role.id)"
+              <Checkbox
+                :model-value="values.role_ids?.includes(role.id)"
+                @update:model-value="toggleRole(role.id)"
               />
               <span class="text-sm font-semibold text-navy-internity">{{ role.name }}</span>
             </label>

@@ -6,6 +6,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { usePagination } from '@/composables/Common/usePagination';
@@ -98,12 +99,10 @@ const handleSubmit = () => {
             :key="student.id"
             :class="['flex items-center gap-3 px-3 py-2 text-sm', isLinked(student.id) ? 'bg-slate-50 opacity-70' : 'cursor-pointer hover:bg-slate-50']"
           >
-            <input
-              type="checkbox"
-              class="h-4 w-4 rounded border-slate-300 text-teal-internity focus:ring-teal-internity"
-              :checked="isLinked(student.id) || selectedIds.includes(student.id)"
+            <Checkbox
+              :model-value="isLinked(student.id) || selectedIds.includes(student.id)"
               :disabled="isLinked(student.id)"
-              @change="toggle(student.id)"
+              @update:model-value="toggle(student.id)"
             />
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
               <span class="font-bold text-navy-internity">{{ student.full_name || '-' }}</span>

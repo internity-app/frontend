@@ -8,6 +8,7 @@ import { Building2, Tag, Save, X, RefreshCw, Info, Search, Loader2 } from '@luci
 
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import AsyncMultiSelect, { type AsyncMultiSelectOption } from '@/components/ui/async-select/AsyncMultiSelect.vue';
@@ -184,7 +185,7 @@ const onSubmit = handleSubmit((formValues) => {
             :placeholder="t('schoolAcademic.categories.mapCompanies.selectPlaceholder')"
           />
           <label class="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-            <input v-model="onlyUnmapped" type="checkbox" class="size-4 accent-teal-internity cursor-pointer" :disabled="isSaving" />
+            <Checkbox v-model="onlyUnmapped" :disabled="isSaving" />
             {{ t('schoolAcademic.categories.mapCompanies.onlyUnmapped') }}
           </label>
           <p v-if="pickedCompanies.length > 1" class="text-xs text-amber-700">{{ t('schoolAcademic.categories.mapCompanies.bulkNote') }}</p>

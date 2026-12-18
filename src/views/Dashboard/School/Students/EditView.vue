@@ -6,6 +6,7 @@ import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import { Button } from '@/components/ui/button';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -32,6 +33,8 @@ const schema = computed(() => z.object({
   phone_number: z.string().max(30, t('schoolPeople.shared.validation.phoneMax')).nullable().optional(),
   password: z.string().min(8, t('schoolPeople.shared.validation.passwordMin')).optional().or(z.literal('')),
   student_number: z.string().min(1, t('schoolPeople.students.form.validation.nisRequired')).max(50, t('schoolPeople.students.form.validation.nisMax')),
+  birth_place: z.string().trim().min(1, t('schoolPeople.students.form.validation.birthPlaceRequired')).max(100, t('schoolPeople.students.form.validation.birthPlaceMax')),
+  birth_date: z.string().min(1, t('schoolPeople.students.form.validation.birthDateRequired')),
   class_id: z.number().nullable().optional(),
   status: z.enum(['Active', 'Alumni', 'Inactive']).nullable().optional(),
   is_active: z.boolean(),
@@ -54,6 +57,8 @@ watch(studentDetail, (newVal) => {
         email: d.email ?? '',
         phone_number: d.phone_number || null,
         student_number: d.student_number ?? '',
+        birth_place: d.birth_place ?? '',
+        birth_date: d.birth_date ?? '',
         class_id: d.class?.id ?? null,
         status: d.status,
         is_active: d.is_active,
@@ -68,6 +73,8 @@ const onSubmit = handleSubmit((formValues) => {
     username: formValues.username.trim(),
     full_name: formValues.full_name.trim(),
     student_number: formValues.student_number.trim(),
+    birth_place: formValues.birth_place.trim(),
+    birth_date: formValues.birth_date,
     email: formValues.email?.trim() || null,
     phone_number: formValues.phone_number?.trim() || null,
     is_active: formValues.is_active,
@@ -107,6 +114,16 @@ const onSubmit = handleSubmit((formValues) => {
         <div class="space-y-2">
           <Label>{{ t('schoolPeople.shared.form.fullName') }}</Label>
           <Input v-model="values.full_name" :placeholder="t('schoolPeople.shared.form.fullNamePlaceholder')" />
+        </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.students.form.birthPlace') }}</Label>
+          <Input v-model="values.birth_place" :placeholder="t('schoolPeople.students.form.birthPlacePlaceholder')" />
+        </div>
+
+        <div class="space-y-2">
+          <Label>{{ t('schoolPeople.students.form.birthDate') }}</Label>
+          <DateInput v-model="values.birth_date" />
         </div>
 
         <div class="space-y-2">

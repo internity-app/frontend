@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useJobStatusPolling } from '@/hooks/System/BackgroundJobs/job.queries';
 import { FileUp, FileDown, CheckCircle, XCircle, Loader2, X, Download, TriangleAlert } from '@lucide/vue';
@@ -42,6 +42,8 @@ const openErrorLog = (job: TrackedJob) => {
   isErrorLogOpen.value = true;
 };
 
+const autoDownloadedIds = new Set<number>();
+
 const handleDownload = async (id: number) => {
   try {
     saveDownloadedFile(await JobTrackingService.downloadExport(id));
@@ -49,6 +51,19 @@ const handleDownload = async (id: number) => {
     toast.error((error as AxiosError<ApiErrorResponse>).response?.data?.message as string);
   }
 };
+
+watch(
+  () => jobStore.activeJobs,
+  (jobs) => {
+    for (const job of jobs) {
+      if (job.type === 'export' && job.status === 'completed' && !autoDownloadedIds.has(job.id)) {
+        autoDownloadedIds.add(job.id);
+        void handleDownload(job.id);
+      }
+    }
+  },
+  { deep: true, immediate: true }
+);
 </script>
 
 <template>

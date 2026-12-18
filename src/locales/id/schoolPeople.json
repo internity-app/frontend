@@ -82,6 +82,9 @@
       "editTitle": "Edit Siswa",
       "editSubtitle": "Perbarui informasi data siswa.",
       "nisPlaceholder": "Masukkan NIS...",
+      "birthPlace": "Tempat Lahir",
+      "birthPlacePlaceholder": "Contoh: Bogor",
+      "birthDate": "Tanggal Lahir",
       "passwordKeepPlaceholder": "Kosongkan jika tidak ingin mengubah sandi...",
       "class": "Kelas",
       "classOptional": "Kelas (Opsional)",
@@ -91,6 +94,9 @@
       "validation": {
         "nisRequired": "NIS wajib diisi",
         "nisMax": "NIS maksimal 50 karakter",
+        "birthPlaceRequired": "Tempat lahir wajib diisi",
+        "birthPlaceMax": "Tempat lahir maksimal 100 karakter",
+        "birthDateRequired": "Tanggal lahir wajib diisi",
         "classRequired": "Kelas wajib dipilih"
       }
     },
@@ -102,6 +108,7 @@
       "tabGuardians": "Wali ({count})",
       "accountStatus": "Status Akun",
       "studentStatus": "Status Siswa",
+      "birthPlaceDate": "Tempat, Tanggal Lahir",
       "sections": {
         "contact": "Kontak dan Akun",
         "contactDescription": "Data kontak dan akun masuk siswa.",

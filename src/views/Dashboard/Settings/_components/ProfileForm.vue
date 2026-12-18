@@ -6,6 +6,7 @@ import * as z from 'zod';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useUpdateProfileMutation } from '@/hooks/Authentication/settings.mutations';
 import { resolveStorageUrl } from '@/lib/file';
+import { DateInput } from '@/components/ui/date-input';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -22,6 +23,7 @@ const canUpdate = computed(() => authStore.hasPermission('auth:update'));
 const fullName = computed(() => authStore.user?.full_name || '');
 const email = computed(() => authStore.user?.email || '');
 const username = computed(() => authStore.user?.username || '');
+const isStudent = computed(() => authStore.user?.profile?.type === 'student');
 
 const identityNumber = computed(() => {
   const profile = authStore.user?.profile;
@@ -32,6 +34,8 @@ const identityNumber = computed(() => {
 
 const formSchema = computed(() => z.object({
   phone_number: z.string().trim().max(20, t('settings.profile.validation.phoneMax')),
+  birth_place: z.string().trim().max(100, t('settings.profile.validation.birthPlaceMax')).nullable().optional(),
+  birth_date: z.string().nullable().optional(),
   locale: z.enum(['id', 'en']),
   avatar: z.custom<File | null>().nullable().optional(),
 }));
@@ -40,6 +44,8 @@ const form = useZodForm({
   schema: formSchema,
   initialValues: {
     phone_number: authStore.user?.phone_number || '',
+    birth_place: authStore.user?.profile?.birth_place ?? null,
+    birth_date: authStore.user?.profile?.birth_date ?? null,
     locale: (authStore.user?.locale ?? 'id') as AppLocale,
     avatar: null as File | null,
   },
@@ -47,6 +53,13 @@ const form = useZodForm({
 
 watch(() => authStore.user?.locale, (locale) => {
   if (locale) form.values.locale = locale;
+});
+
+watch(() => authStore.user?.profile, (profile) => {
+  if (profile?.type === 'student') {
+    form.values.birth_place = profile.birth_place ?? null;
+    form.values.birth_date = profile.birth_date ?? null;
+  }
 });
 
 const avatarPreview = ref<string | null>(null);
@@ -86,6 +99,12 @@ const onSubmit = form.handleSubmit((values) => {
     {
       phone_number: values.phone_number,
       locale: values.locale,
+      ...(isStudent.value
+        ? {
+          birth_place: values.birth_place?.trim() || null,
+          birth_date: values.birth_date || null,
+        }
+        : {}),
       avatar: values.avatar ?? (removeAvatar.value ? null : undefined),
     },
     {
@@ -146,6 +165,16 @@ const onSubmit = form.handleSubmit((values) => {
       <div class="space-y-2">
         <Label>{{ t('settings.profile.phone') }}</Label>
         <Input v-model="form.values.phone_number" type="tel" :disabled="!canUpdate" :placeholder="t('settings.profile.phonePlaceholder')" />
+      </div>
+
+      <div v-if="isStudent" class="space-y-2">
+        <Label>{{ t('settings.profile.birthPlace') }}</Label>
+        <Input v-model="form.values.birth_place" :disabled="!canUpdate" :placeholder="t('settings.profile.birthPlacePlaceholder')" />
+      </div>
+
+      <div v-if="isStudent" class="space-y-2">
+        <Label>{{ t('settings.profile.birthDate') }}</Label>
+        <DateInput v-model="form.values.birth_date" :disabled="!canUpdate" />
       </div>
 
       <div class="space-y-2">

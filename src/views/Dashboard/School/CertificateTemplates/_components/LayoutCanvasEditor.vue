@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ImageIcon, Plus, QrCode, RotateCw, Trash2 } from '@lucide/vue';
 import {
   CERTIFICATE_DEFAULTS, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_LEGACY_FONT_FAMILIES,
-  CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, elementTypeForField, normalizeElement,
+  CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, CERTIFICATE_TEXT_DECORATIONS,
+  elementTypeForField, isDynamicImageField, normalizeElement,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type { LayoutElement } from '@/types/School/CertificateTemplates/certificateTemplate';
 
@@ -35,6 +36,7 @@ const current = computed(() => elements.value[selected.value]);
 const kindOf = (element: LayoutElement) => normalizeElement(element).type ?? 'text';
 const isQr = computed(() => !!current.value && kindOf(current.value) === 'qr_code');
 const isImage = computed(() => !!current.value && kindOf(current.value) === 'image');
+const isStaticImage = computed(() => isImage.value && !isDynamicImageField(current.value?.field));
 
 const weightOptions = computed(() => CERTIFICATE_FONT_WEIGHTS.filter((weight) => weight !== 'semibold' || current.value?.font_weight === 'semibold'));
 
@@ -185,7 +187,9 @@ const sampleText = (field: string) => t(`schoolCertificateTemplates.sample.${fie
 const isTextElement = (element: LayoutElement) => !!element.text || !element.field;
 const TEXT_LABEL_LENGTH = 24;
 const elementLabel = (element: LayoutElement) => {
-  if (kindOf(element) === 'image') return label('imageElement');
+  if (kindOf(element) === 'image') {
+    return isDynamicImageField(element.field) ? fieldLabel(element.field as string) : label('imageElement');
+  }
   return isTextElement(element)
     ? (element.text?.trim().slice(0, TEXT_LABEL_LENGTH) || label('textElement'))
     : fieldLabel(element.field as string);
@@ -195,7 +199,7 @@ const elementPreview = (element: LayoutElement) => (isTextElement(element)
   : sampleText(element.field as string));
 
 const contentKind = (element: LayoutElement) => {
-  if (kindOf(element) === 'image') return 'image';
+  if (kindOf(element) === 'image' && !isDynamicImageField(element.field)) return 'image';
   return isTextElement(element) ? 'text' : 'field';
 };
 
@@ -224,7 +228,10 @@ const onImagePicked = (files: File[]) => {
 
 const setField = (field: LayoutElement['field']) => {
   const type = elementTypeForField(field);
-  update(selected.value, { field, type, ...(type === kindOf(current.value) ? {} : { width: null, height: null }) });
+  const sizePatch = isDynamicImageField(field)
+    ? { width: current.value?.width ?? 210, height: current.value?.height ?? 105 }
+    : (type === kindOf(current.value) ? {} : { width: null, height: null });
+  update(selected.value, { field, type, ...NO_IMAGE, ...sizePatch });
 };
 
 const { width: canvasPixelWidth } = useElementSize(canvas);
@@ -269,6 +276,7 @@ const elementStyle = (element: LayoutElement) => {
     fontSize: px(element.font_size ?? CERTIFICATE_DEFAULTS.font_size),
     fontFamily: FONT_FAMILY_CSS[element.font_family ?? CERTIFICATE_DEFAULTS.font_family],
     fontWeight: element.font_weight === 'bold' ? 'bold' : 'normal',
+    textDecoration: element.text_decoration === 'underline' ? 'underline' : undefined,
     color: element.color || CERTIFICATE_DEFAULTS.color,
     lineHeight: 1.25,
     width: element.width ? px(element.width) : undefined,
@@ -315,6 +323,7 @@ const qrStyle = (element: LayoutElement) => ({
           </span>
           <template v-else-if="kindOf(element) === 'image'">
             <img v-if="element.image_preview" :src="element.image_preview" alt="" class="size-full object-contain" draggable="false" />
+            <span v-else-if="isDynamicImageField(element.field)" class="flex size-full items-center justify-center bg-white/80 px-1 text-center text-xs italic text-slate-500">{{ fieldLabel(element.field as string) }}</span>
             <span v-else class="flex size-full items-center justify-center bg-white text-slate-400"><ImageIcon class="w-1/2 h-1/2" /></span>
           </template>
           <template v-else>{{ elementPreview(element) }}</template>
@@ -381,7 +390,7 @@ const qrStyle = (element: LayoutElement) => ({
             </Select>
           </div>
 
-          <div v-if="isImage" class="col-span-2 space-y-2">
+          <div v-if="isStaticImage" class="col-span-2 space-y-2">
             <Label>{{ label('image.file') }}</Label>
             <ImageAttachmentPicker
               :model-value="current.image_file ? [current.image_file] : []"
@@ -461,6 +470,17 @@ const qrStyle = (element: LayoutElement) => ({
                 <SelectContent>
                   <SelectItem :value="UNSET">{{ defaultLabel(`schoolCertificateTemplates.fontFamily.${CERTIFICATE_DEFAULTS.font_family}`) }}</SelectItem>
                   <SelectItem v-for="family in familyOptions" :key="family" :value="family">{{ t(`schoolCertificateTemplates.fontFamily.${family}`) }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div class="col-span-2 space-y-2">
+              <Label>{{ label('textDecoration') }}</Label>
+              <Select :model-value="current.text_decoration ?? UNSET" @update:model-value="(v) => update(selected, { text_decoration: toChoice(v) })">
+                <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="UNSET">{{ defaultLabel('schoolCertificateTemplates.textDecoration.none') }}</SelectItem>
+                  <SelectItem v-for="decoration in CERTIFICATE_TEXT_DECORATIONS" :key="decoration" :value="decoration">{{ t(`schoolCertificateTemplates.textDecoration.${decoration}`) }}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

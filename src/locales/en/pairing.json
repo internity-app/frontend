@@ -27,7 +27,9 @@
     "cameraDenied": "Camera permission was denied. Allow camera access in your browser, or enter the code manually.",
     "cameraUnavailable": "The camera could not be opened on this device. Enter the code manually.",
     "notPairingCode": "This QR is not an Internity pairing code. Try scanning the QR from the student's Pairing page.",
-    "manual": "Enter the code manually"
+    "manual": "Enter the code manually",
+    "switchCamera": "Switch Camera",
+    "toggleFlash": "Toggle Flash"
   },
   "invalid": {
     "title": "Link Cannot Be Used",
@@ -37,6 +39,13 @@
   },
   "preview": {
     "valid": "Valid"
+  },
+  "modal": {
+    "scanQr": "Scan QR",
+    "checkStudent": "Check Student",
+    "school": "School",
+    "class": "Class",
+    "alreadyHaveAccount": "I Already Have an Account"
   },
   "authenticated": {
     "signedInAs": "You are signed in as {name}. Link this account as the guardian of the student above?",

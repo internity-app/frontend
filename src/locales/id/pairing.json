@@ -27,7 +27,9 @@
     "cameraDenied": "Izin kamera ditolak. Aktifkan izin kamera di browser, atau masukkan kode secara manual.",
     "cameraUnavailable": "Kamera tidak dapat dibuka di perangkat ini. Masukkan kode secara manual.",
     "notPairingCode": "QR ini bukan kode pairing Internity. Coba pindai QR dari halaman Pairing siswa.",
-    "manual": "Masukkan kode secara manual"
+    "manual": "Masukkan kode secara manual",
+    "switchCamera": "Ganti Kamera",
+    "toggleFlash": "Lampu Kilat"
   },
   "invalid": {
     "title": "Tautan Tidak Dapat Dipakai",
@@ -37,6 +39,13 @@
   },
   "preview": {
     "valid": "Valid"
+  },
+  "modal": {
+    "scanQr": "Pindai QR",
+    "checkStudent": "Cek Siswa",
+    "school": "Sekolah",
+    "class": "Kelas",
+    "alreadyHaveAccount": "Sudah Punya Akun"
   },
   "authenticated": {
     "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai wali dari siswa di atas?",

@@ -82,6 +82,9 @@
       "editTitle": "Edit Student",
       "editSubtitle": "Update student information.",
       "nisPlaceholder": "Enter student ID...",
+      "birthPlace": "Place of Birth",
+      "birthPlacePlaceholder": "Example: Bogor",
+      "birthDate": "Date of Birth",
       "passwordKeepPlaceholder": "Leave blank to keep the current password...",
       "class": "Class",
       "classOptional": "Class (Optional)",
@@ -91,6 +94,9 @@
       "validation": {
         "nisRequired": "Student ID is required",
         "nisMax": "Student ID must be at most 50 characters",
+        "birthPlaceRequired": "Place of birth is required",
+        "birthPlaceMax": "Place of birth must be at most 100 characters",
+        "birthDateRequired": "Date of birth is required",
         "classRequired": "Class is required"
       }
     },
@@ -102,6 +108,7 @@
       "tabGuardians": "Guardians ({count})",
       "accountStatus": "Account Status",
       "studentStatus": "Student Status",
+      "birthPlaceDate": "Place & Date of Birth",
       "sections": {
         "contact": "Contact and Account",
         "contactDescription": "The student's contact details and login account.",

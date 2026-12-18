@@ -17,7 +17,7 @@ import { resolveStorageUrl } from '@/lib/file';
 import {
   CERTIFICATE_DEFAULT_ORIENTATION, CERTIFICATE_DEFAULT_PAPER,
   CERTIFICATE_ELEMENT_TYPES, CERTIFICATE_FONT_FAMILIES, CERTIFICATE_FONT_WEIGHTS, CERTIFICATE_ORIENTATIONS,
-  CERTIFICATE_PAPER_SIZES, CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS,
+  CERTIFICATE_PAPER_SIZES, CERTIFICATE_ROTATION_LIMIT, CERTIFICATE_TEMPLATE_FIELDS, CERTIFICATE_TEXT_ALIGNS, CERTIFICATE_TEXT_DECORATIONS,
   canvasForPaper, hasElementImage, normalizeElement, paperRatio,
 } from '@/types/School/CertificateTemplates/certificateTemplate';
 import type {
@@ -51,6 +51,7 @@ const elementSchema = computed(() => z.object({
   font_family: z.enum(CERTIFICATE_FONT_FAMILIES).nullable().optional(),
   color: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, t('schoolCertificateTemplates.validation.colorFormat')).nullable().optional(),
   text_align: z.enum(CERTIFICATE_TEXT_ALIGNS).nullable().optional(),
+  text_decoration: z.enum(CERTIFICATE_TEXT_DECORATIONS).nullable().optional(),
   max_width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   width: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),
   height: optionalNumber(10, null, t('schoolCertificateTemplates.validation.sizeMin')),

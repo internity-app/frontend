@@ -249,8 +249,13 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.activities",
     icon: BookOpen,
-    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkPerm('health-insurances:read') || checkPerm('guidance-journals:read') || checkRoleType?.('Student') === true,
+    show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') || checkPerm('attendances:read') || checkPerm('daily-reports:read') || checkPerm('leaves:read') || checkPerm('health-insurances:read') || checkPerm('guidance-journals:read') || checkRoleType?.('Student') === true,
     subItems: [
+      {
+        name: "menu.items.coachingMonitoring",
+        href: "/dashboard/school/coaching-monitoring",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') && checkRoleType?.('School') === true
+      },
       {
         name: "menu.items.attendanceToday",
         href: "/dashboard/student/attendances/today",
@@ -306,13 +311,8 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.reports",
     icon: BarChart3,
-    show: (_checkRole, checkPerm) => checkPerm('coaching-monitoring:read') || checkPerm('rekap-attendances:read') || checkPerm('rekap-daily-reports:read') || checkPerm('school-assessments:read'),
+    show: (_checkRole, checkPerm) => checkPerm('rekap-attendances:read') || checkPerm('rekap-daily-reports:read') || checkPerm('school-assessments:read'),
     subItems: [
-      {
-        name: "menu.items.coachingMonitoring",
-        href: "/dashboard/school/coaching-monitoring",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') && checkRoleType?.('School') === true
-      },
       {
         name: "menu.items.reportAttendances",
         href: "/dashboard/school/reports/attendances",

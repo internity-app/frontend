@@ -13,6 +13,8 @@ export type RoleType = 'student' | 'school' | 'company' | 'guardian' | 'admin';
 export interface UserProfile {
   type: RoleType;
   nis?: string | null;
+  birth_place?: string | null;
+  birth_date?: string | null;
   company_id?: number | null;
   company_name?: string | null;
   position?: string | null;
@@ -33,6 +35,8 @@ export interface SignatureFile {
 export interface UpdateProfilePayload {
   phone_number?: string;
   locale?: AppLocale;
+  birth_place?: string | null;
+  birth_date?: string | null;
   /** `null` removes the current photo. */
   avatar?: File | null;
 }

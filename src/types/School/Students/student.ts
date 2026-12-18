@@ -5,6 +5,8 @@ export interface Student {
   id: number;
   user_id: number;
   student_number: string;
+  birth_place: string | null;
+  birth_date: string | null;
   status: StudentStatus | null;
   full_name: string | null;
   username: string | null;
@@ -68,6 +70,8 @@ export interface StudentPayload {
   password?: string;
   class_id: number;
   student_number: string;
+  birth_place: string;
+  birth_date: string;
   status?: StudentStatus | null;
 }
 

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useZodForm } from '@/composables/Common/useZodForm'
 import { useElementSize } from '@vueuse/core'
 import * as z from 'zod'
-import { ArrowLeft, ArrowRight, Loader2, ScanQrCode } from '@lucide/vue'
+import { ArrowLeft, ArrowRight, Loader2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -17,6 +17,7 @@ import type { LoginPayload } from '@/types/Authentication/Auth'
 import type { CallbackTypes } from 'vue3-google-login'
 
 const { t } = useI18n()
+const GuardianConnectDialog = defineAsyncComponent(() => import('./_components/GuardianConnectDialog.vue'))
 const QrScannerDialog = defineAsyncComponent(() => import('@/components/shared/QrScannerDialog.vue'))
 
 const loginSchema = computed(() => z.object({
@@ -38,11 +39,31 @@ const { mutate: loginMutation, isPending: isLoading } = useLoginMutation()
 const { mutate: googleLoginMutation } = useGoogleLoginMutation()
 
 const router = useRouter()
+const isGuardianDialogOpen = ref(false)
 const isScannerOpen = ref(false)
+const scannedPairingCode = ref('')
 
-const onGuardianScan = (code: string) => {
+const openGuardianDialog = () => {
+  scannedPairingCode.value = ''
+  isGuardianDialogOpen.value = true
+}
+
+const onGuardianCode = (code: string) => {
+  isGuardianDialogOpen.value = false
   isScannerOpen.value = false
+  scannedPairingCode.value = ''
   router.push({ name: 'pairing.claim', params: { code } })
+}
+
+const onGuardianQrScanned = (code: string) => {
+  isScannerOpen.value = false
+  scannedPairingCode.value = code
+  isGuardianDialogOpen.value = true
+}
+
+const openGuardianScanner = () => {
+  isGuardianDialogOpen.value = false
+  isScannerOpen.value = true
 }
 
 const googleBox = ref<HTMLElement | null>(null)
@@ -135,16 +156,29 @@ const onSubmit = form.handleSubmit((values) => {
         />
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        class="mt-3 h-11 w-full rounded-xl border-teal-internity/30 bg-teal-soft-internity/25 text-sm font-semibold text-teal-dark-internity hover:bg-teal-soft-internity/45 hover:text-teal-darker-internity"
-        @click="isScannerOpen = true"
-      >
-        <ScanQrCode class="size-4" />
-        {{ t('auth.login.connectGuardian') }}
-      </Button>
-      <QrScannerDialog v-if="isScannerOpen" v-model:open="isScannerOpen" @scan="onGuardianScan" />
+      <p class="mt-5 flex items-center justify-center gap-1.5 text-sm text-slate-500">
+        <span>{{ t('auth.login.guardianPrompt') }}</span>
+        <button
+          type="button"
+          class="cursor-pointer font-semibold text-teal-internity transition-colors hover:text-teal-dark-internity hover:underline underline-offset-4"
+          @click="openGuardianDialog"
+        >
+          {{ t('auth.login.guardianAction') }}
+        </button>
+      </p>
+      <GuardianConnectDialog
+        v-if="isGuardianDialogOpen"
+        v-model:open="isGuardianDialogOpen"
+        :initial-code="scannedPairingCode"
+        @submit="onGuardianCode"
+        @scan-qr="openGuardianScanner"
+      />
+      <QrScannerDialog
+        v-if="isScannerOpen"
+        v-model:open="isScannerOpen"
+        @scan="onGuardianQrScanned"
+        @manual="openGuardianDialog"
+      />
     </div>
 
     <template #footer>

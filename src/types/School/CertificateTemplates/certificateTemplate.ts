@@ -1,9 +1,18 @@
 import type { FileAttachment } from '@/types/api';
 
 export const CERTIFICATE_TEMPLATE_FIELDS = [
-  'student_name', 'nisn', 'school_name', 'company_name', 'major_name',
-  'certificate_number', 'final_score', 'predicate', 'issue_date', 'verification_qr',
+  'student_name', 'nisn', 'birth_place', 'birth_date', 'birth_place_date',
+  'school_name', 'company_name', 'major_name', 'skill_program_name', 'academic_year',
+  'start_date', 'end_date', 'certificate_number', 'verification_code',
+  'final_score', 'final_score_words', 'predicate', 'issue_city', 'issue_date',
+  'signatory_role_label', 'company_supervisor_name', 'company_supervisor_signature',
+  'headmaster_name', 'headmaster_nip', 'headmaster_signature', 'verification_qr',
 ] as const;
+export const CERTIFICATE_DYNAMIC_IMAGE_FIELDS = [
+  'company_supervisor_signature',
+  'headmaster_signature',
+] as const;
+export const CERTIFICATE_TEXT_DECORATIONS = ['none', 'underline'] as const;
 export const CERTIFICATE_FONT_WEIGHTS = ['normal', 'bold', 'semibold'] as const;
 export const CERTIFICATE_FONT_FAMILIES = ['serif', 'sans-serif', 'monospace', 'times', 'arial', 'georgia', 'helvetica', 'inter', 'poppins'] as const;
 export const CERTIFICATE_LEGACY_FONT_FAMILIES: readonly string[] = ['georgia', 'helvetica', 'inter', 'poppins'];
@@ -66,6 +75,7 @@ export interface LayoutElement {
   font_family?: typeof CERTIFICATE_FONT_FAMILIES[number] | null;
   color?: string | null;
   text_align?: typeof CERTIFICATE_TEXT_ALIGNS[number] | null;
+  text_decoration?: typeof CERTIFICATE_TEXT_DECORATIONS[number] | null;
   max_width?: number | null;
   width?: number | null;
   height?: number | null;
@@ -76,9 +86,17 @@ export interface LayoutElement {
   image_preview?: string | null;
 }
 
-export const hasElementImage = (element: Pick<LayoutElement, 'image_file' | 'image_file_id'>) => !!element.image_file || !!element.image_file_id;
+export const isDynamicImageField = (field: CertificateTemplateField | null | undefined): boolean =>
+  !!field && (CERTIFICATE_DYNAMIC_IMAGE_FIELDS as readonly string[]).includes(field);
 
-export const elementTypeForField = (field: CertificateTemplateField | null | undefined): CertificateElementType => (field === 'verification_qr' ? 'qr_code' : 'text');
+export const hasElementImage = (element: Pick<LayoutElement, 'image_file' | 'image_file_id' | 'field'>) =>
+  !!element.image_file || !!element.image_file_id || isDynamicImageField(element.field);
+
+export const elementTypeForField = (field: CertificateTemplateField | null | undefined): CertificateElementType => {
+  if (field === 'verification_qr') return 'qr_code';
+  if (isDynamicImageField(field)) return 'image';
+  return 'text';
+};
 
 export const normalizeElement = (element: LayoutElement): LayoutElement => {
   if (element.type) return element;

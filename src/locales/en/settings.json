@@ -27,12 +27,16 @@
     "employeeNumber": "Employee ID (NIP)",
     "phone": "Phone Number",
     "phonePlaceholder": "Example: 0812xxxxxxxx",
+    "birthPlace": "Place of Birth",
+    "birthPlacePlaceholder": "Example: Bogor",
+    "birthDate": "Date of Birth",
     "email": "Email",
     "language": "Language",
     "languagePlaceholder": "Choose a language",
     "save": "Save Profile",
     "validation": {
-      "phoneMax": "Phone number must be at most 20 characters"
+      "phoneMax": "Phone number must be at most 20 characters",
+      "birthPlaceMax": "Place of birth must be at most 100 characters"
     }
   },
   "password": {

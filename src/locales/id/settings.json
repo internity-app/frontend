@@ -27,12 +27,16 @@
     "employeeNumber": "NIP",
     "phone": "Nomor Telepon",
     "phonePlaceholder": "Contoh: 0812xxxxxxxx",
+    "birthPlace": "Tempat Lahir",
+    "birthPlacePlaceholder": "Contoh: Bogor",
+    "birthDate": "Tanggal Lahir",
     "email": "Email",
     "language": "Bahasa",
     "languagePlaceholder": "Pilih bahasa",
     "save": "Simpan Profil",
     "validation": {
-      "phoneMax": "Nomor telepon maksimal 20 karakter"
+      "phoneMax": "Nomor telepon maksimal 20 karakter",
+      "birthPlaceMax": "Tempat lahir maksimal 100 karakter"
     }
   },
   "password": {

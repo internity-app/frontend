@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { useTabQuery } from '@/composables/Common/useTabQuery';
 import { confirmThen } from '@/lib/confirm';
+import { formatDateLong } from '@/lib/date';
 import { getGuardianRelationshipLabel, getInitials } from '@/lib/display';
 import PageTabs from '@/components/shared/PageTabs.vue';
 import {
@@ -67,6 +68,13 @@ const statusLabel = (status: StudentStatus) => t(`schoolPeople.students.status.$
 
 const accountStatusText = computed(() => (student.value?.is_active ? t('schoolPeople.shared.active') : t('schoolPeople.shared.inactive')));
 
+const birthPlaceDateText = computed(() => {
+  const place = student.value?.birth_place?.trim() || '';
+  const date = student.value?.birth_date ? formatDateLong(student.value.birth_date) : '';
+  if (place && date) return `${place}, ${date}`;
+  return place || date || '-';
+});
+
 const handleRevoke = (guardian: Guardian) => {
   confirmThen({
     title: t('schoolPeople.students.detail.revokeConfirm.title'),
@@ -128,6 +136,7 @@ const handleRevoke = (guardian: Guardian) => {
             <DetailField :label="t('schoolPeople.shared.form.username')" :value="student.username" />
             <DetailField :label="t('schoolPeople.shared.form.email')" :value="student.email" />
             <DetailField :label="t('schoolPeople.shared.phone')" :value="student.phone_number" />
+            <DetailField :label="t('schoolPeople.students.detail.birthPlaceDate')" :value="birthPlaceDateText" />
             <DetailField :label="t('schoolPeople.students.detail.accountStatus')">
               <Badge :variant="student.is_active ? 'success' : 'destructive'">{{ accountStatusText }}</Badge>
             </DetailField>

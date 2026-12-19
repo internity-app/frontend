@@ -730,6 +730,18 @@ const router = createRouter({
         },
 
         {
+          path: 'student/placements',
+          name: 'student.placements',
+          component: () => import('@/views/Dashboard/Student/Placements/IndexView.vue'),
+          meta: { permission: 'placements:read', roleType: ['Student', 'Guardian'] }
+        },
+        {
+          path: 'student/placements/:id',
+          name: 'student.placements.detail',
+          component: () => import('@/views/Dashboard/Student/Placements/DetailView.vue'),
+          meta: { permission: 'placements:read', roleType: ['Student', 'Guardian'] }
+        },
+        {
           path: 'student/schedules',
           name: 'student.schedules',
           component: () => import('@/views/Dashboard/Student/Schedules/IndexView.vue'),

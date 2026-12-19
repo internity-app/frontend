@@ -231,6 +231,10 @@
   }
 }
 
+.filter-grid > .filter-full {
+  grid-column: span 6;
+}
+
 .filter-grid > .filter-date-pair {
   grid-column: span 6;
   display: grid;
@@ -239,7 +243,11 @@
 }
 
 @media (min-width: 40rem) {
-  .filter-grid > .filter-date-pair {
+  .filter-grid > .filter-full {
+  grid-column: span 6;
+}
+
+.filter-grid > .filter-date-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

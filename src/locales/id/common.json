@@ -9,7 +9,7 @@
     "school": "Sekolah",
     "company": "Perusahaan",
     "student": "Siswa",
-    "guardian": "Wali"
+    "guardian": "Orang Tua"
   },
   "placementStatus": {
     "Draft": "Draf",

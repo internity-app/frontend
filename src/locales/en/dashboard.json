@@ -70,7 +70,6 @@
     "location": "Placement location",
     "startDate": "Start date",
     "endDate": "End date",
-    "noPlacement": "No active placement yet",
     "otherPlacements": "Other active placements",
     "shownPlacement": "Placement shown",
     "latestPlacementNote": "Latest placement. The attendance and journal summaries come from this placement."
@@ -84,7 +83,6 @@
     "studentLabel": "Internship participant",
     "placement": "Placement",
     "period": "Period",
-    "noPlacement": "No placement yet",
     "latestPlacementNote": "Latest placement. The summary comes from this placement."
   },
   "today": {

@@ -151,7 +151,6 @@
       }
     },
     "calendar": {
-      "subtitle": "Jadwal kerja harian dan override siswa",
       "workingDays": "{count} hari kerja",
       "viewGrid": "Tampilan Grid",
       "grid": "Grid",

@@ -81,7 +81,6 @@
       "subtitle": "Student assessments with their major score, company score, and final score.",
       "create": "Add Assessment",
       "searchPlaceholder": "Search student name or ID",
-      "templateFilter": "Assessment template",
       "correct": "Correct scores"
     },
     "create": {
@@ -115,9 +114,7 @@
       "title": "Student Assessments",
       "subtitle": "Assessments you have already submitted for internship students.",
       "create": "Add Assessment",
-      "searchPlaceholder": "Search student name or ID",
-      "templateFilter": "Assessment template",
-      "allTemplates": "All templates"
+      "searchPlaceholder": "Search student name or ID"
     },
     "create": {
       "title": "Add Assessment",

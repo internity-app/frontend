@@ -18,7 +18,8 @@ import {
 } from '@/components/ui/table';
 import CompanyOptionSelect from '@/components/ui/async-select/CompanyOptionSelect.vue';
 import { useAllocationsQuery, useAllocationFilterOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
-import { UserCheck, Edit } from '@lucide/vue';
+import AllocationStatusDialog from './_components/AllocationStatusDialog.vue';
+import { Edit, UserCheck, UserX } from '@lucide/vue';
 import type { Placement } from '@/types/School/Placements/placement';
 import type { AllocationFilters, AllocationFilterOptionsParams } from '@/types/Company/Allocations/allocation';
 
@@ -97,9 +98,24 @@ const hasActiveFilters = computed(() =>
 const handleResetFilters = () => {
   search.value = '';
   status.value = undefined;
-  periodId.value = undefined;
+  periodId.value = defaultPeriod.value?.id;
   companyId.value = undefined;
   resetPage();
+};
+
+const showDropDialog = ref(false);
+const selectedPlacement = ref<Placement | null>(null);
+
+const canDropStudent = (row: Placement) =>
+  canUpdate.value
+  && (row.status === 'Active' || row.status === 'Pending')
+  && Boolean(row.company_supervisor?.id)
+  && Boolean(row.company_branch?.id)
+  && Boolean(row.default_work_schedule_id);
+
+const openDropDialog = (row: Placement) => {
+  selectedPlacement.value = row;
+  showDropDialog.value = true;
 };
 </script>
 
@@ -213,7 +229,7 @@ const handleResetFilters = () => {
                   <Badge :variant="getPlacementStatusVariant(row.status)">{{ getPlacementStatusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
-                  <div class="flex gap-2">
+                  <div class="flex flex-wrap gap-2">
                     <Button
                       v-if="canUpdate"
                       variant="outline"
@@ -222,6 +238,15 @@ const handleResetFilters = () => {
                       @click="router.push({ name: 'company.allocations.edit', params: { id: row.id } })"
                     >
                       <Edit class="w-4 h-4 text-amber-600" />
+                    </Button>
+                    <Button
+                      v-if="canDropStudent(row)"
+                      variant="destructive"
+                      size="icon"
+                      :title="t('companyOps.allocations.statusAction.Dropped.title')"
+                      @click="openDropDialog(row)"
+                    >
+                      <UserX class="w-4 h-4" />
                     </Button>
                   </div>
                 </TableCell>
@@ -244,5 +269,10 @@ const handleResetFilters = () => {
         @update:per-page="handlePerPageChange"
       />
     </div>
+
+    <AllocationStatusDialog
+      v-model:open="showDropDialog"
+      :placement="selectedPlacement"
+    />
   </div>
 </template>

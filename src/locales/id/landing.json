@@ -71,15 +71,15 @@
     "guideUnavailable": "Panduan belum tersedia."
   },
   "guardianPairing": {
-    "badge": "Khusus Orang Tua & Wali",
-    "cardTitle": "Hubungkan Akun Wali",
+    "badge": "Khusus Orang Tua",
+    "cardTitle": "Hubungkan Ke Orang Tua",
     "cardSubtitle": "Masukkan kode pairing dari sekolah",
     "exampleLabel": "Contoh kode pairing",
     "singleUse": "Satu kode, satu kali pemakaian",
     "headingLine1": "Tetap terlibat,",
     "headingLine2": "di setiap langkah anak.",
-    "description": "Pantau kehadiran, jurnal, dan nilai PKL anak Anda. Cukup hubungkan akun wali menggunakan kode pairing yang diberikan oleh sekolah.",
-    "cta": "Hubungkan akun wali",
+    "description": "Pantau kehadiran, jurnal, dan nilai PKL anak Anda. Cukup hubungkan akun orang tua menggunakan kode pairing yang diberikan oleh sekolah.",
+    "cta": "Hubungkan ke orang tua",
     "footnote": "*Kode berlaku 7 hari dan hanya dapat digunakan sekali."
   },
   "testimonials": {
@@ -103,7 +103,7 @@
       "rezaQuote": "Koordinasi jadwal shift kerja siswa dan penanganan izin ketidakhadiran jauh lebih jelas untuk tim kami.",
       "dimasRole": "Ketua Program Keahlian",
       "dimasQuote": "Kustomisasi rubrik penilaian memudahkan penyelarasan standar kompetensi antara sekolah dan DUDI.",
-      "bagasRole": "Wali Murid",
+      "bagasRole": "Orang Tua",
       "bagasQuote": "Sebagai orang tua, saya merasa tenang karena dapat memantau kehadiran dan perkembangan anak selama PKL.",
       "amandaRole": "Siswa XI SIJA · Peserta PKL",
       "amandaQuote": "Tampilan aplikasinya ringan, mudah dipahami, dan catatan bimbingan dari guru langsung terlihat.",
@@ -122,11 +122,11 @@
       "q1": "Apa itu Internity?",
       "a1": "Internity adalah portal pengelolaan PKL yang menghubungkan siswa, sekolah, perusahaan, dan orang tua dalam satu platform.",
       "q2": "Siapa yang dapat menggunakan Internity?",
-      "a2": "Internity dirancang untuk Admin Sekolah, Guru Pembimbing, Pembimbing & Admin Perusahaan (DUDI), Siswa peserta PKL, serta Orang Tua/Wali.",
+      "a2": "Internity dirancang untuk Admin Sekolah, Guru Pembimbing, Pembimbing & Admin Perusahaan (DUDI), Siswa peserta PKL, serta Orang Tua.",
       "q3": "Bagaimana cara mendapatkan akun?",
       "a3": "Akun siswa, guru pembimbing, dan mitra perusahaan disiapkan langsung oleh pihak Admin Sekolah. Anda tinggal masuk menggunakan kredensial yang diberikan.",
       "q4": "Bagaimana orang tua memantau anak?",
-      "a4": "Orang tua cukup meminta kode pairing unik dari sekolah dan memasukkannya pada halaman Hubungkan Akun Wali untuk melihat kehadiran, jurnal, dan nilai anak."
+      "a4": "Orang tua cukup meminta kode pairing unik dari sekolah dan memasukkannya pada halaman Hubungkan Ke Orang Tua untuk melihat kehadiran, jurnal, dan nilai anak."
     }
   },
   "ctaBanner": {

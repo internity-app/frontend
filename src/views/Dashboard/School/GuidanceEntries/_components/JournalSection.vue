@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { useAuthStore } from '@/lib/stores/auth';
 import { confirmThen } from '@/lib/confirm';
 import { formatDateTimeShort } from '@/lib/date';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DetailCallout, DetailSection } from '@/components/ui/detail';
@@ -15,7 +17,7 @@ import {
   useSignSchoolGuidanceJournalMutation,
   useUpdateSchoolGuidanceReportTitleMutation,
 } from '@/hooks/School/GuidanceEntries/guidanceEntry.mutations';
-import { BookCheck, Download, Loader2, Save, Stamp } from '@lucide/vue';
+import { BookCheck, BookOpen, Download, Loader2, Pencil, Save, Stamp } from '@lucide/vue';
 import { GUIDANCE_REPORT_TITLE_MAX_LENGTH } from '@/types/Student/GuidanceEntries/guidanceEntry';
 import type { GuidanceJournalStatus } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
@@ -37,6 +39,10 @@ const canEditTitle = computed(() => canApprove.value
 const isSigned = computed(() => !!props.status?.is_signed);
 const canSignJournal = computed(() => canApprove.value && (props.status?.can_sign ?? !isSigned.value));
 const hasActions = computed(() => canRead.value || canSignJournal.value);
+const isEditable = computed(() => canEditTitle.value && !isSigned.value);
+const displayTitle = computed(() => props.reportTitle?.trim() || '');
+
+const isEditDialogOpen = ref(false);
 
 const schema = computed(() => z.object({
   report_title: z
@@ -51,6 +57,12 @@ const { handleSubmit, resetForm, values } = useZodForm<{ report_title: string }>
   initialValues: { report_title: props.reportTitle ?? '' },
 });
 
+watch(isEditDialogOpen, (open) => {
+  if (open) {
+    resetForm({ values: { report_title: props.reportTitle ?? '' } });
+  }
+});
+
 const { mutate: updateTitle, isPending: isSavingTitle } = useUpdateSchoolGuidanceReportTitleMutation();
 const { mutate: signJournal, isPending: isSigning } = useSignSchoolGuidanceJournalMutation();
 const { mutate: exportPdf, isPending: isExporting } = useExportSchoolGuidancePdfMutation();
@@ -61,6 +73,7 @@ const onSaveTitle = handleSubmit((formValues) => {
     {
       onSuccess: (res) => {
         resetForm({ values: { report_title: res.data.report_title ?? formValues.report_title.trim() } });
+        isEditDialogOpen.value = false;
       },
     },
   );
@@ -77,22 +90,42 @@ const handleSignJournal = () => {
 
 <template>
   <DetailSection :title="t('guidanceJournal.journal.title')" :description="t('guidanceJournal.journal.subtitle')" :icon="BookCheck">
-    <div class="space-y-5">
-      <form v-if="canEditTitle && !isSigned" class="flex flex-col gap-3 md:flex-row md:items-start" @submit.prevent="onSaveTitle">
-        <div class="flex-1 space-y-2">
-          <Label>{{ t('guidanceJournal.reportTitle.label') }}</Label>
-          <Input v-model="values.report_title" :placeholder="t('guidanceJournal.reportTitle.placeholder')" />
+    <div class="space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="flex size-7 items-center justify-center rounded-lg bg-teal-soft-internity/35 text-teal-internity">
+              <BookOpen class="size-4" />
+            </span>
+            <span class="text-xs font-semibold text-slate-500">{{ t('guidanceJournal.reportTitle.label') }}</span>
+          </div>
+          <Badge :variant="isSigned ? 'success' : 'warning'">
+            {{ isSigned ? t('guidanceJournal.journal.approved') : t('guidanceJournal.journal.notApproved') }}
+          </Badge>
         </div>
-        <Button type="submit" variant="navy" class="md:mt-6" :disabled="isSavingTitle">
-          <Loader2 v-if="isSavingTitle" class="w-4 h-4 animate-spin" />
-          <Save v-else class="w-4 h-4" />
-          {{ t('guidanceJournal.journal.saveTitle') }}
-        </Button>
-      </form>
 
-      <div v-else-if="reportTitle" class="space-y-1 rounded-md border border-slate-200 bg-slate-50 p-3">
-        <p class="text-xs font-medium text-slate-500">{{ t('guidanceJournal.reportTitle.label') }}</p>
-        <p class="text-sm font-semibold text-navy-internity">{{ reportTitle }}</p>
+        <button
+          v-if="isEditable"
+          type="button"
+          class="mt-3 flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-slate-50"
+          @click="isEditDialogOpen = true"
+        >
+          <span
+            class="text-sm leading-relaxed"
+            :class="displayTitle ? 'font-semibold text-navy-internity' : 'italic text-slate-400'"
+          >
+            {{ displayTitle || t('guidanceJournal.journal.titleNotSet') }}
+          </span>
+          <Pencil class="mt-0.5 size-4 shrink-0 text-teal-internity" />
+        </button>
+
+        <p
+          v-else
+          class="mt-3 px-2 py-1 text-sm leading-relaxed"
+          :class="displayTitle ? 'font-semibold text-navy-internity' : 'italic text-slate-400'"
+        >
+          {{ displayTitle || '-' }}
+        </p>
       </div>
 
       <DetailCallout :variant="isSigned ? 'success' : 'warning'" :title="t('guidanceJournal.journal.statusLabel')">
@@ -121,4 +154,36 @@ const handleSignJournal = () => {
       </div>
     </template>
   </DetailSection>
+
+  <Dialog v-model:open="isEditDialogOpen">
+    <DialogContent class="sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle>{{ t('guidanceJournal.reportTitle.label') }}</DialogTitle>
+        <DialogDescription>{{ t('guidanceJournal.journal.editTitleDescription') }}</DialogDescription>
+      </DialogHeader>
+
+      <form class="space-y-4" @submit.prevent="onSaveTitle">
+        <div class="space-y-2">
+          <Label for="school_guidance_report_title">{{ t('guidanceJournal.reportTitle.label') }}</Label>
+          <Input
+            id="school_guidance_report_title"
+            v-model="values.report_title"
+            :maxlength="GUIDANCE_REPORT_TITLE_MAX_LENGTH"
+            :placeholder="t('guidanceJournal.reportTitle.placeholder')"
+          />
+        </div>
+
+        <DialogFooter>
+          <Button type="button" variant="outline" :disabled="isSavingTitle" @click="isEditDialogOpen = false">
+            {{ t('common.actions.cancel') }}
+          </Button>
+          <Button type="submit" variant="navy" :disabled="isSavingTitle">
+            <Loader2 v-if="isSavingTitle" class="w-4 h-4 animate-spin" />
+            <Save v-else class="w-4 h-4" />
+            {{ t('guidanceJournal.journal.saveTitle') }}
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>

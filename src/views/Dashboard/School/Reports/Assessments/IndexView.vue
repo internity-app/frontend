@@ -27,13 +27,12 @@ import {
 } from '@/hooks/School/Reports/Assessments/assessmentReport.queries';
 import { useExportAssessmentReportMutation, useExportStudentSummaryMutation } from '@/hooks/School/Reports/Assessments/assessmentReport.mutations';
 import ExportFormatMenu from '@/components/shared/ExportFormatMenu.vue';
-import { ClipboardCheck, Download, Eye } from '@lucide/vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, ClipboardCheck, Download, Eye } from '@lucide/vue';
 import type { ReportExportFormat } from '@/types/api';
 import { useAuthStore } from '@/lib/stores/auth';
 import {
   ASSESSMENT_EVALUATION_VARIANTS,
   EVALUATION_STATUS_OPTIONS,
-  ASSESSMENT_SORT_OPTIONS,
 } from '@/types/School/Reports/Assessments/assessmentReport';
 import type {
   AssessmentReportFilters,
@@ -175,8 +174,10 @@ const labelOrRaw = (key: string, raw: string): string => (te(key) ? t(key) : raw
 const evaluationStatusLabel = (status: AssessmentEvaluationStatus): string =>
   labelOrRaw(`schoolReports.reports.assessments.evaluationStatusLabels.${status}`, status);
 
-const sortLabel = (sort: AssessmentReportSortBy): string =>
-  labelOrRaw(`schoolReports.reports.assessments.sortLabels.${sort}`, sort);
+const toggleSort = (primary: AssessmentReportSortBy, secondary: AssessmentReportSortBy) => {
+  filters.value.sort_by = filters.value.sort_by === primary ? secondary : primary;
+  resetPage();
+};
 </script>
 
 <template>
@@ -305,18 +306,6 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
             :placeholder="t('schoolReports.reports.assessments.predicate')"
             @update:model-value="resetPage"
           />
-
-          <Select
-            :model-value="filters.sort_by ?? 'latest'"
-            @update:model-value="(v) => { filters.sort_by = v as AssessmentReportSortBy; resetPage(); }"
-          >
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('schoolReports.reports.assessments.sortBy')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="so in ASSESSMENT_SORT_OPTIONS" :key="so" :value="so">
-                {{ sortLabel(so) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
         </FilterContainer>
       </div>
 
@@ -324,13 +313,49 @@ const sortLabel = (sort: AssessmentReportSortBy): string =>
         <Table :loading="isLoading">
           <TableHeader>
             <TableRow>
-              <TableHead class="text-center">{{ t('schoolReports.shared.no') }}</TableHead>
-              <TableHead>{{ t('schoolReports.shared.student') }}</TableHead>
+              <TableHead class="text-center">
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1 font-semibold hover:text-navy-internity"
+                  :title="t('schoolReports.reports.assessments.sortBy')"
+                  @click="toggleSort('latest', 'oldest')"
+                >
+                  {{ t('schoolReports.shared.no') }}
+                  <ArrowDown v-if="filters.sort_by === 'latest'" class="size-3.5 text-teal-internity" />
+                  <ArrowUp v-else-if="filters.sort_by === 'oldest'" class="size-3.5 text-teal-internity" />
+                  <ArrowUpDown v-else class="size-3.5 text-slate-400" />
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 font-semibold hover:text-navy-internity"
+                  :title="t('schoolReports.reports.assessments.sortBy')"
+                  @click="toggleSort('student_name_asc', 'student_name_desc')"
+                >
+                  {{ t('schoolReports.shared.student') }}
+                  <ArrowUp v-if="filters.sort_by === 'student_name_asc'" class="size-3.5 text-teal-internity" />
+                  <ArrowDown v-else-if="filters.sort_by === 'student_name_desc'" class="size-3.5 text-teal-internity" />
+                  <ArrowUpDown v-else class="size-3.5 text-slate-400" />
+                </button>
+              </TableHead>
               <TableHead>{{ t('schoolReports.shared.classMajor') }}</TableHead>
               <TableHead>{{ t('schoolReports.shared.placement') }}</TableHead>
               <TableHead class="text-right">{{ t('schoolReports.reports.assessments.schoolScore') }}</TableHead>
               <TableHead class="text-right">{{ t('schoolReports.reports.assessments.companyScore') }}</TableHead>
-              <TableHead class="text-right">{{ t('schoolReports.reports.assessments.finalScore') }}</TableHead>
+              <TableHead class="text-right">
+                <button
+                  type="button"
+                  class="ml-auto inline-flex items-center justify-end gap-1 font-semibold hover:text-navy-internity"
+                  :title="t('schoolReports.reports.assessments.sortBy')"
+                  @click="toggleSort('score_desc', 'score_asc')"
+                >
+                  {{ t('schoolReports.reports.assessments.finalScore') }}
+                  <ArrowDown v-if="filters.sort_by === 'score_desc'" class="size-3.5 text-teal-internity" />
+                  <ArrowUp v-else-if="filters.sort_by === 'score_asc'" class="size-3.5 text-teal-internity" />
+                  <ArrowUpDown v-else class="size-3.5 text-slate-400" />
+                </button>
+              </TableHead>
               <TableHead>{{ t('schoolReports.reports.assessments.predicate') }}</TableHead>
               <TableHead>{{ t('schoolReports.reports.assessments.evaluationStatus') }}</TableHead>
               <TableHead>{{ t('schoolReports.shared.actions') }}</TableHead>

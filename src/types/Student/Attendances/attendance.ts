@@ -125,6 +125,7 @@ export interface AttendanceFilters {
   internship_period_id?: number;
   start_date?: string;
   end_date?: string;
+  status?: AttendanceStatus;
   internship_placement_id?: number;
 }
 

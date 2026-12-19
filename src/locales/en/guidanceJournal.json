@@ -32,9 +32,7 @@
     "index": {
       "title": "Internship Guidance Journal",
       "subtitle": "Record your internship guidance sessions and track advice and initials from your school supervisor.",
-      "subtitleWithTitle": "Report title: {title}",
       "create": "Add Note",
-      "editTitle": "Report Title",
       "downloadPdf": "Download PDF",
       "deleteTitle": "Delete this guidance note?",
       "deleteMessage": "The guidance note dated {date} will be deleted and cannot be restored.",
@@ -145,6 +143,8 @@
     "title": "Guidance Sheet",
     "subtitle": "Report title, approval, and PDF for this student's placement.",
     "saveTitle": "Save Title",
+    "titleNotSet": "Not set yet (Tap to edit)",
+    "editTitleDescription": "Update the internship report title for this student's guidance sheet.",
     "statusLabel": "Approval status",
     "approved": "Approved",
     "notApproved": "Not approved",

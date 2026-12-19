@@ -77,15 +77,6 @@
         "pending_company": "Awaiting Company Score",
         "ungraded": "Not Yet Graded"
       },
-      "sortLabels": {
-        "latest": "Newest",
-        "oldest": "Oldest",
-        "score_desc": "Highest Final Score",
-        "score_asc": "Lowest Final Score",
-        "student_name_asc": "Student Name (A-Z)",
-        "student_name_desc": "Student Name (Z-A)",
-        "nis_asc": "Lowest Student ID"
-      },
       "detail": {
         "noAssessment": "No assessment yet.",
         "notFoundTitle": "Assessment not found",

@@ -54,7 +54,6 @@
     "show": "Show password"
   },
   "camera": {
-    "capture": "Take Photo",
     "loadingModel": "Loading face detector...",
     "modelError": "The face detector failed to load. Check your internet connection and try again.",
     "reload": "Reload",
@@ -66,10 +65,6 @@
     "moveDevice": "Move your phone slightly",
     "holding": "Hold still, taking the photo...",
     "verified": "Face verified",
-    "checklist": {
-      "face": "Face detected",
-      "blink": "Blinked"
-    },
     "gpsUnsupported": "Your browser does not support GPS.",
     "gpsDenied": "Location access denied. Enable GPS and allow location in your browser.",
     "httpsRequired": "The camera cannot be accessed (an HTTPS connection is required).",

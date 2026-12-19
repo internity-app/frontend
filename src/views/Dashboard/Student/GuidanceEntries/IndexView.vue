@@ -25,7 +25,7 @@ import {
 import { useOwnActivePlacementsQuery } from '@/hooks/Student/Placements/ownPlacement.queries';
 import type { ActivePlacementOption } from '@/hooks/Student/Placements/ownPlacement.queries';
 import ReportTitleDialog from './_components/ReportTitleDialog.vue';
-import { BookOpenCheck, Download, Edit, Eye, Loader2, Plus, Trash2, Type } from '@lucide/vue';
+import { BookOpen, BookOpenCheck, Download, Edit, Eye, Loader2, Pencil, Plus, Trash2 } from '@lucide/vue';
 import type { GuidanceEntry, GuidanceEntryFilters } from '@/types/Student/GuidanceEntries/guidanceEntry';
 
 type SignedFilter = 'all' | 'signed' | 'unsigned';
@@ -76,9 +76,8 @@ const isJournalSigned = computed(() => topLevelJournal.value?.is_signed ?? false
 const canMutateJournal = computed(() => Boolean(topLevelJournal.value?.can_edit));
 const isEntryLocked = useGuidanceEntryLock();
 const currentTitle = computed(() => (topLevelJournal.value ? topLevelJournal.value.report_title : null));
-const subtitle = computed(() => (currentTitle.value
-  ? t('guidanceJournal.student.index.subtitleWithTitle', { title: currentTitle.value })
-  : t('guidanceJournal.student.index.subtitle')));
+const signedCount = computed(() => entries.value.filter((entry) => entry.is_signed).length);
+const subtitle = computed(() => t('guidanceJournal.student.index.subtitle'));
 
 const hasActiveFilters = computed(() =>
   startDate.value !== '' || endDate.value !== '' || signedFilter.value !== 'all' || placementId.value !== undefined
@@ -122,9 +121,6 @@ const handleDelete = (entry: GuidanceEntry) => {
         <Button v-if="canCreate && canMutateJournal" variant="navy" @click="router.push({ name: 'student.guidance-entries.create' })">
           <Plus class="w-4 h-4" /> {{ t('guidanceJournal.student.index.create') }}
         </Button>
-        <Button v-if="canEditTitle && canMutateJournal" variant="outline" @click="withPlacement(() => { showTitleDialog = true; })">
-          <Type class="w-4 h-4" /> {{ t('guidanceJournal.student.index.editTitle') }}
-        </Button>
         <Button variant="gradientTeal" :disabled="isExporting" @click="withPlacement(() => exportPdf(placementId))">
           <Loader2 v-if="isExporting" class="w-4 h-4 animate-spin" />
           <Download v-else class="w-4 h-4" />
@@ -132,6 +128,41 @@ const handleDelete = (entry: GuidanceEntry) => {
         </Button>
       </template>
     </PageHeader>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="flex size-7 items-center justify-center rounded-lg bg-teal-internity/10 text-teal-internity">
+            <BookOpen class="size-4" />
+          </span>
+          <span class="text-xs font-semibold text-slate-600">{{ t('guidanceJournal.reportTitle.label') }}</span>
+        </div>
+        <Badge v-if="isJournalSigned" variant="success">
+          {{ t('guidanceJournal.journal.signedStatus') }}
+        </Badge>
+        <Badge v-else-if="entries.length" :variant="signedCount === entries.length ? 'success' : 'tealSoft'">
+          {{ signedCount }}/{{ entries.length }} {{ t('guidanceJournal.status.signed') }}
+        </Badge>
+      </div>
+
+      <button
+        v-if="canEditTitle && canMutateJournal"
+        type="button"
+        class="group mt-3 flex w-full items-start justify-between gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-internity"
+        @click="withPlacement(() => { showTitleDialog = true; })"
+      >
+        <span :class="currentTitle ? 'text-sm font-semibold text-navy-internity md:text-base' : 'text-sm italic text-slate-400 md:text-base'">
+          {{ currentTitle || t('guidanceJournal.journal.notSet') }}
+        </span>
+        <Pencil class="mt-0.5 size-4 shrink-0 text-teal-internity transition-transform group-hover:scale-105" />
+      </button>
+      <p
+        v-else
+        :class="['mt-3 px-2 py-1.5 text-sm md:text-base', currentTitle ? 'font-semibold text-navy-internity' : 'italic text-slate-400']"
+      >
+        {{ currentTitle || t('guidanceJournal.journal.notSet') }}
+      </p>
+    </div>
 
     <InfoNote>{{ isJournalSigned ? t('guidanceJournal.student.index.lockedNotice') : t('guidanceJournal.journal.pdfNote') }}</InfoNote>
 

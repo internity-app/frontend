@@ -29,16 +29,6 @@ export const EVALUATION_STATUS_OPTIONS: AssessmentEvaluationStatus[] = [
   'ungraded',
 ];
 
-export const ASSESSMENT_SORT_OPTIONS: AssessmentReportSortBy[] = [
-  'latest',
-  'oldest',
-  'score_desc',
-  'score_asc',
-  'student_name_asc',
-  'student_name_desc',
-  'nis_asc',
-];
-
 export interface AssessmentReportFilters {
   page?: number;
   per_page?: number;

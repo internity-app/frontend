@@ -34,10 +34,10 @@ const getSharedFaceLandmarker = (): Promise<FaceLandmarker> => {
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { FaceLandmarkerResult } from '@mediapipe/tasks-vision';
-import { AlertCircle, Camera, CheckCircle2, Circle, Loader2, MapPin, ScanFace, Smartphone } from '@lucide/vue';
-import { Badge } from '@/components/ui/badge';
+import { AlertCircle, Camera, CheckCircle2, Eye, Loader2, MapPin, ScanFace, Smartphone } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { isMobileDevice } from '@/lib/domain/device';
+import type { AttendanceGeofence } from '@/types/Student/Attendances/attendance';
 
 export interface SmartCameraCapture {
   file: File;
@@ -50,11 +50,11 @@ export interface SmartCameraCapture {
 const props = withDefaults(defineProps<{
   isLoading?: boolean;
   autoCapture?: boolean;
-  captureLabel?: string;
+  geofences?: AttendanceGeofence[];
 }>(), {
   isLoading: false,
   autoCapture: true,
-  captureLabel: undefined,
+  geofences: () => [],
 });
 
 const { t } = useI18n();
@@ -107,6 +107,30 @@ let countdownTimer: ReturnType<typeof setTimeout> | null = null;
 let disposed = false;
 const motionSamples: number[] = [];
 
+const haversineMeters = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const earthRadius = 6371000;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+const closestGeofence = computed(() => {
+  const loc = location.value;
+  if (!loc || props.geofences.length === 0) return null;
+  let best: { geofence: AttendanceGeofence; distance: number } | null = null;
+  for (const geofence of props.geofences) {
+    const distance = haversineMeters(loc.latitude, loc.longitude, geofence.latitude, geofence.longitude);
+    if (!best || distance < best.distance) best = { geofence, distance };
+  }
+  return best;
+});
+
+const isInsideGeofence = computed(() =>
+  closestGeofence.value ? closestGeofence.value.distance <= closestGeofence.value.geofence.radius_meter : null
+);
+
 const resetChallenge = () => {
   eyesSeenOpen.value = false;
   blinked.value = false;
@@ -154,14 +178,9 @@ const instruction = computed(() => {
   }
 });
 
-const checklist = computed(() => [
-  { label: t('ui.camera.checklist.face'), done: faceCount.value === 1 && !faceTooSmall.value },
-  { label: t('ui.camera.checklist.blink'), done: blinked.value },
-]);
-
 const ovalClass = computed(() => {
   if (faceCount.value > 1) return 'border-red-500';
-  if (step.value === 'ready') return 'border-emerald-400';
+  if (step.value === 'ready') return 'border-teal-internity';
   if (faceCount.value === 1) return 'border-amber-300';
   return 'border-white/40';
 });
@@ -369,16 +388,16 @@ const reload = () => window.location.reload();
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="relative w-full overflow-hidden rounded-2xl bg-slate-900 aspect-3/4 md:aspect-video">
+  <div class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 shadow-md">
+    <div class="relative w-full overflow-hidden aspect-3/4 md:aspect-video">
       <video ref="videoRef" class="absolute inset-0 h-full w-full object-cover -scale-x-100" playsinline muted />
       <canvas ref="canvasRef" class="hidden" />
 
-      <div v-if="modelState === 'loading'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-900 text-white/80">
-        <Loader2 class="w-8 h-8 animate-spin" />
+      <div v-if="modelState === 'loading'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950 text-white/80">
+        <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
         <span class="text-sm">{{ t('ui.camera.loadingModel') }}</span>
       </div>
-      <div v-else-if="modelState === 'error'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-900 px-6 text-center text-white/80">
+      <div v-else-if="modelState === 'error'" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950 px-6 text-center text-white/80">
         <AlertCircle class="w-8 h-8 text-red-400" />
         <span class="text-sm">{{ t('ui.camera.modelError') }}</span>
         <Button variant="outline" size="sm" @click="reload">{{ t('ui.camera.reload') }}</Button>
@@ -388,55 +407,73 @@ const reload = () => window.location.reload();
         <div class="h-3/4 aspect-3/4 rounded-full border-4 border-dashed transition-colors duration-300" :class="ovalClass" />
       </div>
 
-      <div v-if="modelState === 'ready'" class="absolute inset-x-0 top-3 z-20 flex flex-col items-center gap-2 px-3 text-center">
-        <Badge v-if="cameraError" variant="destructive" class="px-3 py-1.5">
-          <AlertCircle class="w-3.5 h-3.5" /> {{ t(cameraError) }}
-        </Badge>
-        <Badge v-else-if="locationError" variant="destructive" class="px-3 py-1.5">
-          <MapPin class="w-3.5 h-3.5" /> {{ t(locationError) }}
-        </Badge>
-        <Badge
-          v-if="!cameraError"
-          :variant="step === 'ready' ? 'teal' : faceCount > 1 ? 'destructive' : 'navy'"
-          class="px-3 py-1.5 text-sm font-semibold"
+      <div v-if="modelState === 'ready'" class="absolute inset-x-4 top-4 z-20 flex flex-col items-center gap-2 text-center">
+        <div
+          v-if="cameraError || locationError"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-red-600/90 px-3.5 py-2 text-xs font-semibold text-white shadow-sm backdrop-blur-xs"
         >
-          <Loader2 v-if="isCountingDown" class="w-4 h-4 animate-spin" />
-          <CheckCircle2 v-else-if="step === 'ready'" class="w-4 h-4" />
-          <ScanFace v-else class="w-4 h-4" />
-          {{ instruction }}
-        </Badge>
+          <AlertCircle class="size-4 shrink-0" />
+          <span>{{ t(cameraError || locationError) }}</span>
+        </div>
+
+        <div
+          v-if="!cameraError"
+          class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-md backdrop-blur-xs transition-colors"
+          :class="step === 'ready' ? 'bg-teal-internity' : faceCount > 1 ? 'bg-red-600/90' : 'bg-navy-internity/85'"
+        >
+          <Loader2 v-if="isCountingDown" class="size-4 animate-spin" />
+          <Camera v-else-if="step === 'ready'" class="size-4" />
+          <Eye v-else-if="faceCount === 1 && !faceTooSmall" class="size-4" />
+          <ScanFace v-else class="size-4" />
+          <span>{{ instruction }}</span>
+        </div>
       </div>
     </div>
 
-    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <li
-        v-for="item in checklist"
-        :key="item.label"
-        class="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
-        :class="item.done ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'"
-      >
-        <CheckCircle2 v-if="item.done" class="w-4 h-4 shrink-0" />
-        <Circle v-else class="w-4 h-4 shrink-0" />
-        {{ item.label }}
-      </li>
-    </ul>
+    <div class="space-y-4 rounded-t-3xl bg-white p-5">
+      <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium"
+          :class="location ? (isInsideGeofence === false ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') : 'bg-amber-50 text-amber-700'"
+        >
+          <MapPin class="size-3.5 shrink-0" />
+          <template v-if="location && closestGeofence">
+            {{ closestGeofence.geofence.name }} · {{ Math.round(closestGeofence.distance) }} m / {{ closestGeofence.geofence.radius_meter }} m
+          </template>
+          <template v-else-if="location">
+            {{ t('ui.camera.gpsActive', { accuracy: Math.round(location.accuracy) }) }}
+          </template>
+          <template v-else>{{ t('ui.camera.searchingGps') }}</template>
+        </span>
+        <span
+          v-if="isMobile"
+          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium"
+          :class="motionValid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+        >
+          <Smartphone class="size-3.5 shrink-0" />
+          {{ motionValid ? t('ui.camera.motionVerified') : t('ui.camera.motionHint') }}
+        </span>
+      </div>
 
-    <div class="flex flex-wrap gap-2 text-xs">
-      <span class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="location ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
-        <MapPin class="w-3.5 h-3.5" />
-        <template v-if="location">{{ t('ui.camera.gpsActive', { accuracy: Math.round(location.accuracy) }) }}</template>
-        <template v-else>{{ t('ui.camera.searchingGps') }}</template>
-      </span>
-      <span v-if="isMobile" class="flex items-center gap-1.5 rounded-full px-3 py-1" :class="motionValid ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
-        <Smartphone class="w-3.5 h-3.5" />
-        {{ motionValid ? t('ui.camera.motionVerified') : t('ui.camera.motionHint') }}
-      </span>
+      <div class="flex flex-col items-center gap-2">
+        <button
+          type="button"
+          :disabled="!canCapture"
+          class="flex size-20 items-center justify-center rounded-full border-4 transition-all"
+          :class="canCapture ? 'cursor-pointer border-navy-internity active:scale-95' : 'cursor-not-allowed border-slate-200'"
+          @click="capture"
+        >
+          <span
+            class="flex size-15 items-center justify-center rounded-full transition-colors"
+            :class="canCapture ? 'bg-teal-internity text-white' : 'bg-slate-200 text-slate-400'"
+          >
+            <Loader2 v-if="isLoading || isCountingDown" class="size-6 animate-spin" />
+            <CheckCircle2 v-else-if="canCapture" class="size-6" />
+            <Eye v-else class="size-6" />
+          </span>
+        </button>
+        <p class="text-xs font-semibold text-slate-500">{{ instruction }}</p>
+      </div>
     </div>
-
-    <Button v-if="!autoCapture" variant="navy" class="w-full" :disabled="!canCapture" @click="capture">
-      <Loader2 v-if="isLoading" class="w-4 h-4 animate-spin" />
-      <Camera v-else class="w-4 h-4" />
-      {{ captureLabel || t('ui.camera.capture') }}
-    </Button>
   </div>
 </template>

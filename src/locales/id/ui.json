@@ -54,7 +54,6 @@
     "show": "Tampilkan password"
   },
   "camera": {
-    "capture": "Ambil Foto",
     "loadingModel": "Memuat pendeteksi wajah...",
     "modelError": "Pendeteksi wajah gagal dimuat. Periksa koneksi internet lalu coba lagi.",
     "reload": "Muat Ulang",
@@ -66,10 +65,6 @@
     "moveDevice": "Gerakkan HP Anda sedikit",
     "holding": "Tahan posisi, foto diambil...",
     "verified": "Wajah terverifikasi",
-    "checklist": {
-      "face": "Wajah terdeteksi",
-      "blink": "Berkedip"
-    },
     "gpsUnsupported": "Peramban tidak mendukung GPS.",
     "gpsDenied": "Akses lokasi ditolak. Aktifkan GPS dan izinkan lokasi pada peramban.",
     "httpsRequired": "Kamera tidak dapat diakses (membutuhkan koneksi HTTPS).",

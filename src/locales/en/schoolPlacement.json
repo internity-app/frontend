@@ -130,7 +130,7 @@
       }
     },
     "form": {
-      "statusHintCreate": "Draft is not running yet, Pending is waiting to be activated. School placements set to Pending automatically become Active.",
+      "statusHintCreate": "Save as Draft if the placement has not started yet, or submit directly so the placement is immediately Active.",
       "sections": {
         "basic":"Basic & School Information",
         "partner": "Partner Information",
@@ -212,8 +212,6 @@
       "searchPlaceholder": "Search proposal number or notes...",
       "statusPlaceholder": "Proposal Status",
       "allStatuses": "All Proposal Statuses",
-      "allSentStates": "All Deliveries",
-      "sentToCompany": "Sent to company",
       "companyPlaceholder": "All companies",
       "majorPlaceholder": "All majors",
       "allMajors": "All Majors"

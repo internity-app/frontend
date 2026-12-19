@@ -231,7 +231,7 @@ const submitForm = (status?: PlacementStatus) => handleSubmit((formValues) => {
     <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
   </div>
 
-  <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="submitForm(isDraftMode ? 'Pending' : undefined)">
+  <form v-else class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="submitForm(isDraftMode ? 'Active' : undefined)">
     <div class="space-y-4">
       <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('schoolPlacement.placements.form.sections.basic') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

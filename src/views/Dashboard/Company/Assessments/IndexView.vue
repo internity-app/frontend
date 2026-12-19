@@ -12,7 +12,6 @@ import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
@@ -32,7 +31,6 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange, re
 const filters = ref<CompanyAssessmentFilters>({
   search: '',
   internship_period_id: undefined,
-  assessment_template_id: undefined,
 });
 const academicYearId = ref<number | undefined>(undefined);
 
@@ -43,7 +41,6 @@ const queryFilters = computed(() => {
   const f: CompanyAssessmentFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
   if (filters.value.internship_period_id) f.internship_period_id = filters.value.internship_period_id;
-  if (filters.value.assessment_template_id) f.assessment_template_id = filters.value.assessment_template_id;
   return f;
 });
 
@@ -51,35 +48,10 @@ const { data, isLoading } = useCompanyAssessmentsQuery(queryFilters);
 const { data: filterOptions } = useCompanyAssessmentFilterOptionsQuery();
 const items = computed<PlacementAssessment[]>(() => data.value?.data?.data ?? []);
 
-const templateOptions = computed(() => {
-  const list = filterOptions.value?.data?.assessment_templates ?? [];
-  return filters.value.internship_period_id
-    ? list.filter((tpl) => tpl.internship_period_id === filters.value.internship_period_id)
-    : list;
-});
-
-const handlePeriodChange = () => {
-  if (
-    filters.value.assessment_template_id
-    && !templateOptions.value.some((tpl) => tpl.id === filters.value.assessment_template_id)
-  ) {
-    filters.value.assessment_template_id = undefined;
-  }
-  resetPage();
-};
-
-const handleTemplateChange = (value: unknown) => {
-  filters.value.assessment_template_id = value === 'all' ? undefined : Number(value);
-  resetPage();
-};
-
-const hasActiveFilters = computed(() =>
-  (filters.value.search ?? '').trim() !== ''
-  || filters.value.assessment_template_id !== undefined
-);
+const hasActiveFilters = computed(() => (filters.value.search ?? '').trim() !== '');
 
 const handleResetFilters = () => {
-  filters.value = { search: '', internship_period_id: undefined, assessment_template_id: undefined };
+  filters.value = { search: '', internship_period_id: undefined };
   academicYearId.value = undefined;
   resetPagination();
 };
@@ -102,32 +74,19 @@ const handleResetFilters = () => {
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
       <div class="mb-4">
         <FilterContainer embedded :has-active-filters="hasActiveFilters" @reset="handleResetFilters">
-          <AcademicPeriodFilter
-            :academic-years="filterOptions?.data?.academic_years || []"
-            :periods="filterOptions?.data?.internship_periods || []"
-            v-model:academic-year-id="academicYearId"
-            v-model:period-id="filters.internship_period_id"
-            @update:period-id="handlePeriodChange"
-          />
-
-          <Select
-            v-if="templateOptions.length"
-            :model-value="filters.assessment_template_id ? String(filters.assessment_template_id) : 'all'"
-            @update:model-value="handleTemplateChange"
-          >
-            <SelectTrigger>
-              <SelectValue :placeholder="t('assessment.company.index.templateFilter')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('assessment.company.index.allTemplates') }}</SelectItem>
-              <SelectItem v-for="tpl in templateOptions" :key="tpl.id" :value="String(tpl.id)">
-                {{ tpl.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <div class="filter-date-pair">
+            <AcademicPeriodFilter
+              :academic-years="filterOptions?.data?.academic_years || []"
+              :periods="filterOptions?.data?.internship_periods || []"
+              v-model:academic-year-id="academicYearId"
+              v-model:period-id="filters.internship_period_id"
+              @update:period-id="resetPage"
+            />
+          </div>
 
           <Input
             v-model="filters.search"
+            class="filter-full"
             :placeholder="t('assessment.company.index.searchPlaceholder')"
           />
         </FilterContainer>

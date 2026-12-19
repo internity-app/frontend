@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/lib/date';
 import type { GuardianDashboardData } from '@/types/Dashboard/Overview/guardian';
 import type { StudentPlacement, StudentSnapshot } from '@/types/Dashboard/Overview/student';
-import { Users, Building2, MapPin, AlertCircle, Calendar, ClipboardList, BookOpen } from '@lucide/vue';
+import { Users, Building2, MapPin, Calendar, ClipboardList, BookOpen } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
+import NoPlacementState from '@/components/shared/NoPlacementState.vue';
 import PageTabs from '@/components/shared/PageTabs.vue';
 import { placementDisplay } from '@/lib/domain/dashboard';
 import ChatAvatar from '@/views/Dashboard/General/Chats/_components/ChatAvatar.vue';
@@ -166,10 +167,7 @@ const childPlacementName = computed(() => {
                 </p>
               </div>
             </div>
-            <div v-else class="mt-5 flex items-center gap-2 rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-700">
-              <AlertCircle :size="16" />
-              {{ t('dashboard.guardian.noPlacement') }}
-            </div>
+            <NoPlacementState v-else variant="card" :student-name="activeChild.name" class="mt-5" />
           </div>
         </div>
 

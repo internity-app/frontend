@@ -16,7 +16,7 @@ import { useCheckInMutation, useCheckOutMutation } from '@/hooks/Student/Attenda
 import { isMobileDevice } from '@/lib/domain/device';
 import { formatClock } from '@/lib/date';
 import { getAttendanceLabel } from '@/lib/display';
-import { Camera, Loader2, MapPin, RotateCcw, Send, TriangleAlert } from '@lucide/vue';
+import { Camera, Check, Loader2, MapPin, RotateCcw, TriangleAlert } from '@lucide/vue';
 import { ATTENDANCE_LOCATION_OPTIONS } from '@/types/Student/Attendances/attendance';
 import type { AttendanceLocation } from '@/types/Student/Attendances/attendance';
 
@@ -36,6 +36,11 @@ const requestedPlacementId = computed<number | undefined>(() => {
   return value ? Number(value) : undefined;
 });
 
+const initialNotes = computed(() => {
+  const value = Array.isArray(route.query.notes) ? route.query.notes[0] : route.query.notes;
+  return value ?? '';
+});
+
 const isOvertimeSession = computed(() => route.query.session_type === 'Overtime');
 const isOvertimeCheckOut = computed(() => route.query.step === 'out');
 
@@ -47,7 +52,9 @@ const isCheckedOut = computed(() => !isOvertimeSession.value && !!attendance.val
 const locationType = computed<AttendanceLocation>(() => (isOvertimeSession.value ? requestedLocation.value : attendance.value?.attendance_location ?? requestedLocation.value));
 
 watch([isLoading, isCheckedOut, today], () => {
-  if (!isLoading.value && (isCheckedOut.value || !today.value)) router.replace({ name: 'student.attendances.today', query: { internship_placement_id: requestedPlacementId.value } });
+  if (!isLoading.value && (isCheckedOut.value || !today.value)) {
+    router.replace({ name: 'student.attendances.today', query: { internship_placement_id: requestedPlacementId.value } });
+  }
 });
 
 const captured = ref<SmartCameraCapture | null>(null);
@@ -98,7 +105,7 @@ const schema = computed(() => z.object({
 
 const { handleSubmit, values } = useZodForm({
   schema,
-  initialValues: { notes: '', is_overtime_declared: false, overtime_notes: '' },
+  initialValues: { notes: initialNotes.value, is_overtime_declared: false, overtime_notes: '' },
 });
 
 const { mutate: checkIn, isPending: isCheckingIn } = useCheckInMutation();
@@ -134,7 +141,7 @@ const onSubmit = handleSubmit((formValues) => {
 </script>
 
 <template>
-  <div class="space-y-6 w-full">
+  <div class="space-y-5 w-full">
     <SubpageHeader
       :title="pageTitle"
       :subtitle="t('studentAttendance.attendances.camera.subtitle', { location: getAttendanceLabel('location', locationType) })"
@@ -144,67 +151,72 @@ const onSubmit = handleSubmit((formValues) => {
 
     <MobileOnlyNotice v-if="!isMobile" />
 
-    <div v-else-if="isLoading" class="flex justify-center p-12 bg-white rounded-2xl border shadow-sm">
+    <div v-else-if="isLoading" class="flex justify-center rounded-2xl border bg-white p-12 shadow-sm">
       <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <section v-else-if="!captured" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <SmartCamera :is-loading="isSubmitting" @capture="handleCapture" />
-    </section>
+    <SmartCamera
+      v-else-if="!captured"
+      :is-loading="isSubmitting"
+      :geofences="today?.geofences ?? []"
+      @capture="handleCapture"
+    />
 
-    <form v-else class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" @submit.prevent="onSubmit">
-      <div class="overflow-hidden rounded-xl bg-slate-900">
-        <img v-if="previewUrl" :src="previewUrl" :alt="t('studentAttendance.attendances.camera.photoAlt')" class="mx-auto max-h-96 w-full object-contain" />
+    <form v-else class="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 shadow-md" @submit.prevent="onSubmit">
+      <div class="relative overflow-hidden aspect-3/4 md:aspect-video">
+        <img v-if="previewUrl" :src="previewUrl" :alt="t('studentAttendance.attendances.camera.photoAlt')" class="h-full w-full object-cover" />
       </div>
 
-      <div class="flex flex-wrap gap-2 text-xs">
-        <span class="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-600">
-          <MapPin class="w-3.5 h-3.5" /> {{ t('studentAttendance.attendances.camera.gpsAccuracy', { meters: Math.round(captured.accuracy) }) }}
-        </span>
-      </div>
+      <div class="space-y-4 rounded-t-3xl bg-white p-5">
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 font-medium text-emerald-700">
+            <MapPin class="size-3.5" /> {{ t('studentAttendance.attendances.camera.gpsAccuracy', { meters: Math.round(captured.accuracy) }) }}
+          </span>
+        </div>
 
-      <div class="space-y-2">
-        <Label>
-          {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
-          <span v-if="notesRequired" class="text-red-500">*</span>
-        </Label>
-        <p v-if="notesHint" class="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-          {{ notesHint }}
-        </p>
-        <Textarea v-model="values.notes" rows="3" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
-        <p class="text-sm text-muted-foreground">{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</p>
-      </div>
+        <div class="space-y-2">
+          <Label>
+            {{ t('studentAttendance.attendances.camera.notesLabelOptional') }}
+            <span v-if="notesRequired" class="text-red-500">*</span>
+          </Label>
+          <p v-if="notesHint" class="flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
+            {{ notesHint }}
+          </p>
+          <Textarea v-model="values.notes" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.notesPlaceholder')" />
+          <p class="text-right text-xs text-slate-400">{{ t('studentAttendance.attendances.camera.charCount', { count: values.notes?.length ?? 0 }) }}</p>
+        </div>
 
-      <div v-if="canDeclareOvertime" class="space-y-3 rounded-xl border border-slate-200 p-3">
-        <div class="flex items-start gap-2">
-          <Checkbox
-            id="is_overtime_declared"
-            v-model="values.is_overtime_declared"
-            class="mt-1"
-            :disabled="isSubmitting"
-          />
-          <div class="space-y-1">
-            <Label for="is_overtime_declared">{{ t('studentAttendance.attendances.camera.overtimeDeclare') }}</Label>
-            <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.camera.overtimeHint') }}</p>
+        <div v-if="canDeclareOvertime" class="space-y-3 rounded-2xl border border-slate-200 p-3.5">
+          <div class="flex items-start gap-2.5">
+            <Checkbox
+              id="is_overtime_declared"
+              v-model="values.is_overtime_declared"
+              class="mt-0.5"
+              :disabled="isSubmitting"
+            />
+            <div class="space-y-0.5">
+              <Label for="is_overtime_declared">{{ t('studentAttendance.attendances.camera.overtimeDeclare') }}</Label>
+              <p class="text-xs text-slate-500">{{ t('studentAttendance.attendances.camera.overtimeHint') }}</p>
+            </div>
+          </div>
+
+          <div v-if="values.is_overtime_declared" class="space-y-1.5">
+            <Label>{{ t('studentAttendance.attendances.camera.overtimeNotesLabel') }}</Label>
+            <Textarea v-model="values.overtime_notes" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.overtimeNotesPlaceholder')" />
           </div>
         </div>
 
-        <div v-if="values.is_overtime_declared" class="space-y-2">
-          <Label>{{ t('studentAttendance.attendances.camera.overtimeNotesLabel') }}</Label>
-          <Textarea v-model="values.overtime_notes" rows="2" :disabled="isSubmitting" :placeholder="t('studentAttendance.attendances.camera.overtimeNotesPlaceholder')" />
+        <div class="grid grid-cols-2 gap-3">
+          <Button type="button" variant="outline" size="lg" class="rounded-xl" :disabled="isSubmitting" @click="handleRetake">
+            <RotateCcw class="w-4 h-4" /> {{ t('studentAttendance.attendances.camera.retake') }}
+          </Button>
+          <Button type="submit" variant="teal" size="lg" class="rounded-xl" :disabled="isSubmitting">
+            <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+            <Check v-else class="w-4 h-4" />
+            {{ t('studentAttendance.attendances.camera.submit') }}
+          </Button>
         </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <Button type="button" variant="outline" size="lg" :disabled="isSubmitting" @click="handleRetake">
-          <RotateCcw class="w-4 h-4" /> {{ t('studentAttendance.attendances.camera.retake') }}
-        </Button>
-        <Button type="submit" variant="navy" size="lg" :disabled="isSubmitting">
-          <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin" />
-          <Send v-else class="w-4 h-4" />
-          {{ t('studentAttendance.attendances.camera.submit') }}
-        </Button>
       </div>
     </form>
   </div>

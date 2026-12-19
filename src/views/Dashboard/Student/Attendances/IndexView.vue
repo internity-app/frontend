@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
@@ -40,7 +41,14 @@ import {
   ATTENDANCE_STATUS_VARIANTS,
   ATTENDANCE_VERIFICATION_VARIANTS,
 } from '@/types/Student/Attendances/attendance';
-import type { Attendance, AttendanceExportPdfParams, AttendanceFilterOptionsParams, AttendanceFilters, AttendanceLocation } from '@/types/Student/Attendances/attendance';
+import type {
+  Attendance,
+  AttendanceExportPdfParams,
+  AttendanceFilterOptionsParams,
+  AttendanceFilters,
+  AttendanceLocation,
+  AttendanceStatus,
+} from '@/types/Student/Attendances/attendance';
 import type { BulkResult } from '@/types/api';
 
 const { t } = useI18n();
@@ -67,6 +75,7 @@ const periodId = ref<number | undefined>(undefined);
 const placementId = ref<number | undefined>(undefined);
 const startDate = ref('');
 const endDate = ref('');
+const statusFilter = ref<AttendanceStatus | 'all'>('all');
 const majorId = ref<number | undefined>(undefined);
 const classId = ref<number | undefined>(undefined);
 const companyId = ref<number | undefined>(undefined);
@@ -96,6 +105,7 @@ const queryFilters = computed<AttendanceFilters>(() => {
   if (classId.value) f.class_id = classId.value;
   if (companyId.value) f.company_id = companyId.value;
   if (branchId.value) f.company_branch_id = branchId.value;
+  if (statusFilter.value !== 'all') f.status = statusFilter.value;
   if (isDateRangeValid.value) {
     if (startDate.value) f.start_date = startDate.value;
     if (endDate.value) f.end_date = endDate.value;
@@ -115,18 +125,26 @@ const pdfParams = computed<AttendanceExportPdfParams>(() => {
 
 const { mutate: exportPdf, isPending: isExportingPdf } = useExportStudentAttendancePdfMutation();
 
-const optionParams = computed<AttendanceFilterOptionsParams>(() => (academicYearId.value ? { academic_year_id: academicYearId.value } : {}));
+const optionParams = computed<AttendanceFilterOptionsParams>(() => ({}));
 
 const { data, isLoading } = useAttendancesQuery(queryFilters);
 const { data: filterOptions } = useAttendanceFilterOptionsQuery(optionParams);
 const academicYears = computed(() => filterOptions.value?.data?.academic_years ?? []);
 const periods = computed(() => filterOptions.value?.data?.internship_periods ?? []);
+const DEFAULT_ATTENDANCE_STATUSES: AttendanceStatus[] = ['Present', 'Late', 'Absent', 'Leave', 'Compensation'];
+const statusOptions = computed(() =>
+  (filterOptions.value?.data?.statuses.map((item) => item.value) ?? DEFAULT_ATTENDANCE_STATUSES).map((value) => ({
+    value,
+    label: getAttendanceLabel('status', value),
+  })),
+);
 
 const { options: placementOptions } = authStore.hasPermission('placements:read') ? useOwnActivePlacementsQuery() : { options: computed(() => []) };
 const showPlacementFilter = computed(() => isStudent.value && placementOptions.value.length > 1);
 
 const hasActiveFilters = computed(() =>
   search.value.trim() !== '' ||
+  statusFilter.value !== 'all' ||
   placementId.value !== undefined ||
   majorId.value !== undefined ||
   classId.value !== undefined ||
@@ -147,6 +165,7 @@ const handleResetFilters = () => {
   classId.value = undefined;
   companyId.value = undefined;
   branchId.value = undefined;
+  statusFilter.value = 'all';
   startDate.value = '';
   endDate.value = '';
   resetPage();
@@ -258,6 +277,18 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
           />
 
           <Input v-model="search" :placeholder="t('studentAttendance.attendances.index.searchPlaceholder')" />
+
+          <Select v-model="statusFilter" @update:model-value="resetPage">
+            <SelectTrigger>
+              <SelectValue :placeholder="t('studentAttendance.attendances.index.statusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('studentAttendance.attendances.index.allStatuses') }}</SelectItem>
+              <SelectItem v-for="option in statusOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
 
           <MajorOptionSelect
             v-if="canFilterClass"

@@ -15,7 +15,7 @@
   "feedbacks": {
     "targetRole": {
       "Student": "Siswa",
-      "Parent": "Orang Tua / Wali",
+      "Parent": "Orang Tua",
       "SchoolSupervisor": "Guru Pembimbing",
       "CompanySupervisor": "Pembimbing Industri PKL"
     },

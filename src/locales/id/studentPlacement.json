@@ -1,0 +1,43 @@
+{
+  "empty": {
+    "title": "Belum Ada Penempatan PKL",
+    "description": "Silakan hubungi koordinator sekolah untuk info penempatan PKL.",
+    "historyDescription": "Riwayat penempatan PKL Anda akan tercatat di sini saat Anda telah ditempatkan di industri."
+  },
+  "index": {
+    "title": "Riwayat Penempatan",
+    "subtitleStudent": "Daftar penempatan PKL yang pernah atau sedang Anda jalani.",
+    "subtitleGuardian": "Pantau riwayat penempatan PKL siswa yang terhubung dengan akun Anda.",
+    "studentPlaceholder": "Pilih Siswa",
+    "allStudents": "Semua Siswa",
+    "statusPlaceholder": "Status Penempatan",
+    "allStatuses": "Semua Status Penempatan",
+    "viewDetail": "Lihat Detail"
+  },
+  "detail": {
+    "title": "Detail Penempatan",
+    "subtitle": "Informasi lengkap lokasi, periode, jadwal, dan pembimbing PKL.",
+    "notFoundTitle": "Data Penempatan Tidak Ditemukan",
+    "notFoundDescription": "Data penempatan tidak tersedia atau Anda tidak memiliki akses untuk melihatnya.",
+    "sections": {
+      "period": "Periode PKL",
+      "periodDescription": "Rentang waktu pelaksanaan praktik kerja lapangan.",
+      "location": "Lokasi Penempatan",
+      "locationDescription": "Instansi atau sekolah tempat pelaksanaan PKL.",
+      "mentors": "Pembimbing PKL",
+      "mentorsDescription": "Daftar pembimbing dari perusahaan dan sekolah."
+    },
+    "period": "Periode",
+    "duration": "Durasi",
+    "actualEndDate": "Tanggal Selesai Aktual",
+    "company": "Perusahaan",
+    "school": "Sekolah",
+    "branch": "Cabang",
+    "student": "Siswa",
+    "companySupervisor": "Pembimbing Perusahaan",
+    "supervisorPhone": "No. Telepon Pembimbing",
+    "schoolSupervisor": "Pembimbing Sekolah",
+    "supervisorNip": "NIP Pembimbing",
+    "notes": "Catatan"
+  }
+}

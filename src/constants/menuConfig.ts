@@ -257,6 +257,11 @@ const COMMON_MENUS: MenuItem[] = [
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('coaching-monitoring:read') && checkRoleType?.('School') === true
       },
       {
+        name: "menu.items.placementHistory",
+        href: "/dashboard/student/placements",
+        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('placements:read') && (checkRoleType?.('Student') === true || checkRoleType?.('Guardian') === true)
+      },
+      {
         name: "menu.items.attendanceToday",
         href: "/dashboard/student/attendances/today",
         show: (_checkRole, checkPerm, checkRoleType) => checkPerm('attendances:create') && checkPerm('attendances:read') && checkRoleType?.('Student') === true

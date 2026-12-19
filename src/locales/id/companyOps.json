@@ -56,13 +56,8 @@
       "supervisorPlaceholder": "Pilih Pembimbing",
       "workSchedule": "Jadwal Kerja",
       "schedulePlaceholder": "Pilih Jadwal Kerja",
-      "placementStatus": "Status Penempatan",
-      "status": "Status",
-      "statusPlaceholder": "Pilih Status",
-      "statusTerminalHint": "Status penempatan ini sudah final dan tidak dapat diubah lagi.",
       "reason": "Alasan Perubahan Status",
-      "reasonOptional": "Alasan Perubahan Status (opsional)",
-      "reasonPlaceholder": "Contoh: Penyesuaian penempatan",
+      "reasonPlaceholder": "Contoh: Siswa mengundurkan diri atau melanggar tata tertib perusahaan",
       "save": "Simpan Alokasi",
       "validation": {
         "branchRequired": "Lokasi wajib dipilih",
@@ -70,6 +65,13 @@
         "scheduleRequired": "Jadwal kerja wajib dipilih",
         "reasonRequired": "Alasan perubahan status wajib diisi",
         "reasonMax": "Alasan maksimal 255 karakter"
+      }
+    },
+    "statusAction": {
+      "Dropped": {
+        "title": "Keluarkan Siswa dari Perusahaan",
+        "description": "Keluarkan {student} dari perusahaan ini? Status penempatan akan berubah menjadi Dikeluarkan dan bersifat final.",
+        "confirm": "Keluarkan Siswa"
       }
     },
     "additionalLocations": {

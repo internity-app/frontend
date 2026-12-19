@@ -1,9 +1,9 @@
 {
-  "title": "Hubungkan Akun Wali",
-  "registerTitle": "Daftar Akun Wali",
+  "title": "Hubungkan Ke Orang Tua",
+  "registerTitle": "Daftar Akun Orang Tua",
   "subtitle": "Pastikan data siswa di bawah ini sesuai sebelum melanjutkan.",
   "heroTitle": "Pantau Progres Anak",
-  "heroDescription": "Hubungkan akun wali dengan kode pairing 6 karakter resmi dari sekolah.",
+  "heroDescription": "Hubungkan akun orang tua dengan kode pairing 6 karakter resmi dari sekolah.",
   "heroTitleRegister": "Tetap Terlibat di Setiap Langkah",
   "heroDescriptionRegister": "Pantau kehadiran, jurnal harian, dan nilai PKL anak secara real-time.",
   "code": {
@@ -48,19 +48,19 @@
     "alreadyHaveAccount": "Sudah Punya Akun"
   },
   "authenticated": {
-    "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai wali dari siswa di atas?",
+    "signedInAs": "Anda masuk sebagai {name}. Hubungkan akun ini sebagai orang tua dari siswa di atas?",
     "defaultUser": "pengguna",
-    "connect": "Hubungkan Sebagai Wali"
+    "connect": "Hubungkan Sebagai Orang Tua"
   },
   "guest": {
-    "haveAccount": "Sudah punya akun wali?",
+    "haveAccount": "Sudah punya akun orang tua?",
     "login": "Masuk di sini"
   },
   "register": {
-    "fullName": "Nama Lengkap Wali",
+    "fullName": "Nama Lengkap Orang Tua",
     "fullNamePlaceholder": "Masukkan nama Anda",
     "email": "Email",
-    "emailPlaceholder": "wali{'@'}email.com",
+    "emailPlaceholder": "orangtua{'@'}email.com",
     "phone": "Nomor Telepon",
     "phonePlaceholder": "08xxxxxxxxxx",
     "relationship": "Hubungan dengan Siswa",

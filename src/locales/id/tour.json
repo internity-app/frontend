@@ -123,7 +123,7 @@
     "systemUsers": { "all": "Akun pengguna di sekolah, seperti pembimbing dan staf." },
     "students": { "all": "Data siswa di sekolah." },
     "supervisors": { "all": "Data akun guru dan staf sekolah." },
-    "guardians": { "all": "Data orang tua atau wali murid." },
+    "guardians": { "all": "Data orang tua siswa." },
     "roles": { "all": "Izin untuk tiap peran di sekolah. Perubahan berlaku untuk semua pengguna peran itu." },
     "security": { "all": "Jejak aktivitas dan riwayat login pengguna." },
     "imports": { "all": "Riwayat impor data dan catatan kesalahannya." },
@@ -142,7 +142,7 @@
       "guardian": "Sertifikat PKL anak Anda."
     },
     "attendanceToday": { "all": "Tempat mencatat presensi masuk dan pulang Anda. Presensi hanya bisa dilakukan dari ponsel." },
-    "pairing": { "all": "Hubungkan akun Anda dengan orang tua atau wali agar mereka bisa memantau PKL Anda." },
+    "pairing": { "all": "Hubungkan akun Anda dengan orang tua agar mereka bisa memantau PKL Anda." },
     "studentSurveys": {
       "student": "Survei dan kuesioner PKL dari sekolah dan perusahaan.",
       "guardian": "Survei dari sekolah yang ditujukan untuk orang tua."

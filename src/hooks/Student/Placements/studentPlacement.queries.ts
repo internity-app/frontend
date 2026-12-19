@@ -16,3 +16,15 @@ export const useStudentPlacementsQuery = (filters: Ref<StudentPlacementFilters>)
     }
   });
 };
+
+export const useStudentPlacementDetailQuery = (id: Ref<number>) => {
+  return useQuery({
+    queryKey: ['student-placements', id],
+    queryFn: () => StudentPlacementService.getPlacementById(id.value),
+    enabled: () => !!id.value,
+    throwOnError: (error: AxiosError<ApiErrorResponse>) => {
+      toast.error(error.response?.data?.message as string);
+      return false;
+    }
+  });
+};

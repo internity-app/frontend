@@ -33,7 +33,7 @@
     "school": "Sekolah",
     "company": "Perusahaan",
     "student": "Siswa",
-    "guardian": "Wali Murid"
+    "guardian": "Orang Tua"
   },
   "filters": {
     "view": "Tampilan Dashboard",
@@ -70,21 +70,19 @@
     "location": "Lokasi penempatan",
     "startDate": "Tanggal mulai",
     "endDate": "Tanggal berakhir",
-    "noPlacement": "Belum ada penempatan aktif",
     "otherPlacements": "Penempatan aktif lainnya",
     "shownPlacement": "Penempatan yang ditampilkan",
     "latestPlacementNote": "Penempatan terakhir. Ringkasan presensi dan jurnal berasal dari penempatan ini."
   },
   "guardian": {
-    "defaultName": "Wali Murid",
-    "badge": "Dashboard Wali Murid",
+    "defaultName": "Orang Tua",
+    "badge": "Dashboard Orang Tua",
     "subtitle": "Memantau aktivitas PKL dari {count} anak",
     "emptyTitle": "Belum ada data anak",
     "emptyDescription": "Tunggu pihak sekolah untuk menautkan akun anak dengan Anda atau data belum tersedia.",
     "studentLabel": "Peserta PKL",
     "placement": "Penempatan",
     "period": "Periode",
-    "noPlacement": "Belum ada penempatan",
     "latestPlacementNote": "Penempatan terakhir. Ringkasan berasal dari penempatan ini."
   },
   "today": {

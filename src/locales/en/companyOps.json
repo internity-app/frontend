@@ -56,13 +56,8 @@
       "supervisorPlaceholder": "Select Supervisor",
       "workSchedule": "Work Schedule",
       "schedulePlaceholder": "Select Work Schedule",
-      "placementStatus": "Placement Status",
-      "status": "Status",
-      "statusPlaceholder": "Select Status",
-      "statusTerminalHint": "This placement status is final and can no longer be changed.",
       "reason": "Reason for Status Change",
-      "reasonOptional": "Reason for Status Change (optional)",
-      "reasonPlaceholder": "Example: Placement adjustment",
+      "reasonPlaceholder": "Example: Student withdrew or violated company regulations",
       "save": "Save Allocation",
       "validation": {
         "branchRequired": "Location is required",
@@ -70,6 +65,13 @@
         "scheduleRequired": "Work schedule is required",
         "reasonRequired": "Reason for status change is required",
         "reasonMax": "Reason must be at most 255 characters"
+      }
+    },
+    "statusAction": {
+      "Dropped": {
+        "title": "Remove Student from Company",
+        "description": "Remove {student} from this company? The placement status will be marked as Dropped and cannot be reverted.",
+        "confirm": "Remove Student"
       }
     },
     "additionalLocations": {

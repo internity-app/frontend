@@ -151,7 +151,6 @@
       }
     },
     "calendar": {
-      "subtitle": "Daily work schedule and student overrides",
       "workingDays": "{count} working days",
       "viewGrid": "Grid View",
       "grid": "Grid",

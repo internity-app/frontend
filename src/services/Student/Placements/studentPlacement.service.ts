@@ -8,4 +8,8 @@ export const StudentPlacementService = {
     const response = await api.get<ApiResponse<ApiPaginationResponse<Placement>>>('v1/student/placements', { params });
     return response.data;
   },
+  getPlacementById: async (id: number) => {
+    const response = await api.get<ApiResponse<Placement>>(`v1/student/placements/${id}`);
+    return response.data;
+  },
 };

@@ -130,7 +130,7 @@
       }
     },
     "form": {
-      "statusHintCreate": "Draft belum berjalan, Pending menunggu diaktifkan. Penempatan tipe Sekolah dengan status Pending otomatis menjadi Aktif.",
+      "statusHintCreate": "Simpan sebagai Draft bila penempatan belum dimulai, atau kirim langsung agar penempatan langsung berstatus Aktif.",
       "sections": {
         "basic":"Informasi Dasar & Sekolah",
         "partner": "Informasi Mitra",
@@ -212,8 +212,6 @@
       "searchPlaceholder": "Cari nomor pengajuan atau catatan...",
       "statusPlaceholder": "Status Proposal",
       "allStatuses": "Semua Status Proposal",
-      "allSentStates": "Semua Pengiriman",
-      "sentToCompany": "Sudah dikirim ke perusahaan",
       "companyPlaceholder": "Semua perusahaan",
       "majorPlaceholder": "Semua jurusan",
       "allMajors": "Semua Jurusan"

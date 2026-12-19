@@ -93,7 +93,7 @@
       "school": "Sekolah",
       "company": "Perusahaan",
       "student": "Siswa",
-      "guardian": "Wali"
+      "guardian": "Orang Tua"
     },
     "index": {
       "title": "Manajemen Peran & Akses",
@@ -124,7 +124,7 @@
       "student": "Student (Siswa)",
       "school": "School (Sekolah)",
       "company": "Company (DUDI)",
-      "guardian": "Guardian (Wali)"
+      "guardian": "Guardian (Orang Tua)"
     },
     "validation": {
       "nameRequired": "Nama peran wajib diisi",

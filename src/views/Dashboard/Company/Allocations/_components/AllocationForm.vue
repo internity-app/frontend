@@ -7,14 +7,12 @@ import * as z from 'zod';
 import { toStr } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAllocationFormOptionsQuery } from '@/hooks/Company/Allocations/allocation.queries';
 import { Loader2, Save, X } from '@lucide/vue';
 import { formatDate } from '@/lib/date';
 import { getPlacementStatusLabel, getPlacementStatusVariant } from '@/lib/display';
-import { PLACEMENT_STATUS_TRANSITIONS, type PlacementStatus } from '@/types/School/Placements/placement';
 import type { Allocation, AllocationPayload } from '@/types/Company/Allocations/allocation';
 
 const props = defineProps<{
@@ -31,37 +29,16 @@ const { t } = useI18n();
 
 const a = props.allocation;
 
-const statusOptions = computed<PlacementStatus[]>(() => {
-  const current = props.allocation.status;
-  const reachable = PLACEMENT_STATUS_TRANSITIONS[current].filter(
-    (st) => st !== 'Completed' && st !== 'Draft',
-  );
-  return [current, ...reachable];
-});
-const canChangeStatus = computed(() => statusOptions.value.length > 1);
-
 const schema = computed(() => z.object({
   company_branch_id: z.number({ message: t('companyOps.allocations.form.validation.branchRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.branchRequired')),
   company_supervisor_id: z.number({ message: t('companyOps.allocations.form.validation.supervisorRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.supervisorRequired')),
   default_work_schedule_id: z.number({ message: t('companyOps.allocations.form.validation.scheduleRequired') }).nullable().refine((val) => val !== null, t('companyOps.allocations.form.validation.scheduleRequired')),
-  status: z.enum(['Draft', 'Pending', 'Active', 'Completed', 'Cancelled', 'Dropped']),
-  status_reason: z.string().trim().max(255, t('companyOps.allocations.form.validation.reasonMax')),
-}).superRefine((data, ctx) => {
-  if (data.status !== props.allocation.status && !data.status_reason.trim()) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['status_reason'],
-      message: t('companyOps.allocations.form.validation.reasonRequired'),
-    });
-  }
 }));
 
 interface AllocationFormValues {
   company_branch_id: number | null;
   company_supervisor_id: number | null;
   default_work_schedule_id: number | null;
-  status: PlacementStatus;
-  status_reason: string;
 }
 
 const { handleSubmit, values } = useZodForm<AllocationFormValues>({
@@ -70,8 +47,6 @@ const { handleSubmit, values } = useZodForm<AllocationFormValues>({
     company_branch_id: a.company_branch?.id ?? null,
     company_supervisor_id: a.company_supervisor?.id ?? null,
     default_work_schedule_id: a.default_work_schedule_id ?? null,
-    status: a.status,
-    status_reason: '',
   },
 });
 
@@ -117,8 +92,6 @@ const schedules = computed(() => {
   return list;
 });
 
-const statusChanged = computed(() => values.status !== props.allocation.status);
-
 const handleBranchChange = (val: unknown) => {
   values.company_branch_id = Number(val);
   values.company_supervisor_id = null;
@@ -136,9 +109,7 @@ const onSubmit = handleSubmit((formValues) => {
     company_branch_id: formValues.company_branch_id,
     company_supervisor_id: formValues.company_supervisor_id,
     default_work_schedule_id: formValues.default_work_schedule_id,
-    status: formValues.status,
   };
-  if (formValues.status_reason.trim()) payload.status_reason = formValues.status_reason.trim();
 
   emit('submit', payload);
 });
@@ -225,35 +196,6 @@ const onSubmit = handleSubmit((formValues) => {
                 </SelectItem>
               </SelectContent>
             </Select>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-4">
-        <h3 class="text-lg font-bold text-slate-800 border-b pb-2">{{ t('companyOps.allocations.form.placementStatus') }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-2">
-            <Label>{{ t('companyOps.allocations.form.status') }}</Label>
-            <Select
-              :model-value="values.status"
-              :disabled="!canChangeStatus"
-              @update:model-value="(val) => (values.status = val as PlacementStatus)"
-            >
-              <SelectTrigger class="w-full"><SelectValue :placeholder="t('companyOps.allocations.form.statusPlaceholder')" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="st in statusOptions" :key="st" :value="st">
-                  {{ getPlacementStatusLabel(st) }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="!canChangeStatus" class="text-xs text-slate-500">
-              {{ t('companyOps.allocations.form.statusTerminalHint') }}
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ statusChanged ? t('companyOps.allocations.form.reason') : t('companyOps.allocations.form.reasonOptional') }}</Label>
-            <Textarea v-model="values.status_reason" :placeholder="t('companyOps.allocations.form.reasonPlaceholder')" class="w-full" />
           </div>
         </div>
       </div>

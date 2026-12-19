@@ -32,9 +32,7 @@
     "index": {
       "title": "Jurnal Bimbingan PKL",
       "subtitle": "Catat bimbingan PKL Anda dan pantau saran serta paraf dari pembimbing sekolah.",
-      "subtitleWithTitle": "Judul laporan: {title}",
       "create": "Tambah Catatan",
-      "editTitle": "Judul Laporan",
       "downloadPdf": "Unduh PDF",
       "deleteTitle": "Hapus catatan bimbingan?",
       "deleteMessage": "Catatan bimbingan tanggal {date} akan dihapus dan tidak bisa dikembalikan.",
@@ -145,6 +143,8 @@
     "title": "Lembar Bimbingan",
     "subtitle": "Judul laporan, pengesahan, dan PDF untuk penempatan siswa ini.",
     "saveTitle": "Simpan Judul",
+    "titleNotSet": "Belum ditentukan (Ketuk untuk mengatur)",
+    "editTitleDescription": "Perbarui judul laporan PKL untuk lembar bimbingan siswa ini.",
     "statusLabel": "Status pengesahan",
     "approved": "Sudah disahkan",
     "notApproved": "Belum disahkan",

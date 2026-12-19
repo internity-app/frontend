@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import { formatDate } from '@/lib/date';
 import type { StudentDashboardData } from '@/types/Dashboard/Overview/student';
-import { Building2, Clock, FileCheck2, AlertCircle, CalendarOff, UserCheck, Camera, BookOpen } from '@lucide/vue';
+import { Building2, Clock, FileCheck2, CalendarOff, UserCheck, Camera, BookOpen } from '@lucide/vue';
 import { useAuthStore } from '@/lib/stores/auth';
 import PageHeader from '@/components/shared/PageHeader.vue';
+import NoPlacementState from '@/components/shared/NoPlacementState.vue';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { placementDisplay } from '@/lib/domain/dashboard';
@@ -134,10 +135,7 @@ const otherPlacements = computed(() =>
             <div class="text-sm font-bold text-navy-internity">{{ formatDate(shownPlacement.end_date) }}</div>
           </div>
         </div>
-        <div v-else class="mt-5 flex items-center gap-2 rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-700">
-          <AlertCircle :size="18" />
-          {{ t('dashboard.student.noPlacement') }}
-        </div>
+        <NoPlacementState v-else variant="card" class="mt-5" />
 
         <div v-if="otherPlacements.length" class="mt-6 space-y-2 border-t border-slate-100 pt-4">
           <div class="text-xs font-medium text-slate-500">{{ t('dashboard.student.otherPlacements') }}</div>

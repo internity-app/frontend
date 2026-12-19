@@ -81,7 +81,6 @@
       "subtitle": "Daftar penilaian siswa beserta nilai jurusan, nilai perusahaan, dan nilai akhirnya.",
       "create": "Beri Penilaian",
       "searchPlaceholder": "Cari nama atau NIS siswa",
-      "templateFilter": "Template penilaian",
       "correct": "Koreksi nilai"
     },
     "create": {
@@ -115,9 +114,7 @@
       "title": "Penilaian Siswa",
       "subtitle": "Daftar penilaian yang sudah Anda kirim untuk siswa PKL.",
       "create": "Beri Penilaian",
-      "searchPlaceholder": "Cari nama atau NIS siswa",
-      "templateFilter": "Template penilaian",
-      "allTemplates": "Semua template"
+      "searchPlaceholder": "Cari nama atau NIS siswa"
     },
     "create": {
       "title": "Beri Penilaian",

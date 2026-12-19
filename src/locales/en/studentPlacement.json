@@ -1,0 +1,43 @@
+{
+  "empty": {
+    "title": "No Internship Placement Yet",
+    "description": "Please contact your school coordinator for internship placement information.",
+    "historyDescription": "Your internship placement history will appear here once you have been placed."
+  },
+  "index": {
+    "title": "Placement History",
+    "subtitleStudent": "List of internship placements you have completed or are currently undertaking.",
+    "subtitleGuardian": "Monitor the internship placement history of students linked to your account.",
+    "studentPlaceholder": "Select Student",
+    "allStudents": "All Students",
+    "statusPlaceholder": "Placement Status",
+    "allStatuses": "All Placement Statuses",
+    "viewDetail": "View Details"
+  },
+  "detail": {
+    "title": "Placement Details",
+    "subtitle": "Complete information on location, period, schedule, and internship supervisors.",
+    "notFoundTitle": "Placement Not Found",
+    "notFoundDescription": "This placement record is unavailable or you do not have permission to view it.",
+    "sections": {
+      "period": "Internship Period",
+      "periodDescription": "Scheduled duration of the internship placement.",
+      "location": "Placement Location",
+      "locationDescription": "Company or school where the internship takes place.",
+      "mentors": "Supervisors",
+      "mentorsDescription": "Assigned company and school supervisors."
+    },
+    "period": "Period",
+    "duration": "Duration",
+    "actualEndDate": "Actual End Date",
+    "company": "Company",
+    "school": "School",
+    "branch": "Branch",
+    "student": "Student",
+    "companySupervisor": "Company Supervisor",
+    "supervisorPhone": "Supervisor Phone",
+    "schoolSupervisor": "School Supervisor",
+    "supervisorNip": "Supervisor Employee ID",
+    "notes": "Notes"
+  }
+}

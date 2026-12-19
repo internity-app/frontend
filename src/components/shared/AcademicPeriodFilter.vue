@@ -72,11 +72,18 @@ watch(isNonDefault, (active) => setFilterActive?.(active), { immediate: true });
 onBeforeUnmount(() => setFilterActive?.(false));
 
 watch(
-  () => [props.periods, props.periodId, props.disabled] as const,
+  () => [props.periods, props.academicYears, props.periodId, props.academicYearId, props.disabled] as const,
   () => {
-    if (!props.disabled && props.periodId === undefined) select(pickDefault(props.periods));
+    if (props.disabled) return;
+    if (props.periodId === undefined) {
+      select(pickDefault(props.periods));
+      return;
+    }
+    if (props.academicYearId === undefined && selectedPeriod.value) {
+      emit('update:academicYearId', selectedPeriod.value.academic_year_id);
+    }
   },
-  { immediate: true }
+  { immediate: true, flush: 'post' }
 );
 </script>
 

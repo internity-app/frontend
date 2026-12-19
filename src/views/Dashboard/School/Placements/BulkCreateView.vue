@@ -159,7 +159,7 @@ const submitForm = (status: PlacementStatus) => handleSubmit((formValues) => {
       <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <form v-else class="space-y-6" @submit.prevent="submitForm('Pending')">
+    <form v-else class="space-y-6" @submit.prevent="submitForm('Active')">
       <div class="bg-white rounded-md border shadow-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="space-y-2 md:col-span-2">
           <Label>{{ t('schoolPlacement.proposals.form.period') }} <span class="text-red-500">*</span></Label>

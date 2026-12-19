@@ -102,10 +102,10 @@
     },
     "detail": {
       "title": "Detail Siswa",
-      "subtitle": "Informasi siswa dan wali yang terhubung.",
+      "subtitle": "Informasi siswa dan orang tua yang terhubung.",
       "tabProfile": "Profil",
-      "tabGuardiansLabel": "Wali",
-      "tabGuardians": "Wali ({count})",
+      "tabGuardiansLabel": "Orang Tua",
+      "tabGuardians": "Orang Tua ({count})",
       "accountStatus": "Status Akun",
       "studentStatus": "Status Siswa",
       "birthPlaceDate": "Tempat, Tanggal Lahir",
@@ -114,18 +114,18 @@
         "contactDescription": "Data kontak dan akun masuk siswa.",
         "academic": "Akademik",
         "academicDescription": "Kelas dan jurusan siswa.",
-        "guardians": "Wali Siswa",
-        "guardiansDescription": "Wali yang terhubung ke siswa ini."
+        "guardians": "Orang Tua Siswa",
+        "guardiansDescription": "Orang tua yang terhubung ke siswa ini."
       },
       "notFoundTitle": "Data siswa tidak ditemukan",
       "notFoundDescription": "Siswa mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "columns": {
-        "guardian": "Wali"
+        "guardian": "Orang Tua"
       },
       "revokeConfirm": {
-        "title": "Cabut Wali",
+        "title": "Cabut Orang Tua",
         "message": "Cabut {name} dari siswa ini?",
-        "fallbackName": "wali ini",
+        "fallbackName": "orang tua ini",
         "confirm": "Cabut"
       }
     },
@@ -143,32 +143,32 @@
     "relationship": {
       "Ayah": "Ayah",
       "Ibu": "Ibu",
-      "Wali": "Wali Lainnya",
+      "Wali": "Orang Tua Lainnya",
       "Saudara": "Saudara"
     },
     "index": {
-      "title": "Manajemen Wali Murid",
-      "subtitle": "Kelola data wali, kontak, dan tautan ke siswa.",
+      "title": "Manajemen Orang Tua",
+      "subtitle": "Kelola data orang tua, kontak, dan tautan ke siswa.",
       "pairingStatus": "Status Pairing",
-      "add": "Tambah Wali",
+      "add": "Tambah Orang Tua",
       "searchPlaceholder": "Cari nama atau email...",
-      "defaultRelationship": "Wali",
+      "defaultRelationship": "Orang Tua",
       "studentsCount": "{count} Siswa",
       "columns": {
-        "name": "Nama Wali",
+        "name": "Nama Orang Tua",
         "students": "Siswa Terikat"
       },
       "deleteConfirm": {
-        "title": "Hapus Wali Murid",
-        "message": "Hapus {name}? Wali yang masih terhubung ke siswa tidak dapat dihapus.",
-        "fallbackName": "wali ini"
+        "title": "Hapus Orang Tua",
+        "message": "Hapus {name}? Orang tua yang masih terhubung ke siswa tidak dapat dihapus.",
+        "fallbackName": "orang tua ini"
       }
     },
     "form": {
-      "createTitle": "Tambah Wali Murid",
-      "createSubtitle": "Masukkan data wali baru.",
-      "editTitle": "Edit Wali Murid",
-      "editSubtitle": "Perbarui informasi data wali murid.",
+      "createTitle": "Tambah Orang Tua",
+      "createSubtitle": "Masukkan data orang tua baru.",
+      "editTitle": "Edit Orang Tua",
+      "editSubtitle": "Perbarui informasi data orang tua.",
       "passwordKeepPlaceholder": "Kosongkan jika tidak diubah...",
       "relationshipOptional": "Hubungan (Opsional)",
       "relationshipPlaceholder": "Pilih Hubungan",
@@ -181,56 +181,56 @@
       }
     },
     "detail": {
-      "title": "Detail Wali Murid",
-      "subtitle": "Informasi wali dan siswa yang terhubung.",
+      "title": "Detail Orang Tua",
+      "subtitle": "Informasi orang tua dan siswa yang terhubung.",
       "attach": "Tautkan Siswa",
       "address": "Alamat",
       "linkedStudents": "Siswa Terhubung",
-      "linkedStudentsDescription": "Siswa yang berada di bawah wali ini.",
+      "linkedStudentsDescription": "Siswa yang berada di bawah orang tua ini.",
       "accountStatus": "Status Akun",
       "sections": {
         "contact": "Kontak dan Akun",
-        "contactDescription": "Data kontak dan akun masuk wali."
+        "contactDescription": "Data kontak dan akun masuk orang tua."
       },
-      "notFoundTitle": "Data wali tidak ditemukan",
-      "notFoundDescription": "Wali mungkin sudah dihapus atau Anda tidak memiliki akses.",
+      "notFoundTitle": "Data orang tua tidak ditemukan",
+      "notFoundDescription": "Orang tua mungkin sudah dihapus atau Anda tidak memiliki akses.",
       "columns": {
         "student": "Siswa"
       },
       "detachConfirm": {
         "title": "Lepas Siswa",
-        "message": "Lepas {name} dari wali ini?",
+        "message": "Lepas {name} dari orang tua ini?",
         "fallbackName": "siswa ini"
       },
       "detachTitle": "Lepas Siswa"
     },
     "pairing": {
-      "title": "Status Pairing Wali",
-      "subtitle": "Pantau siswa per kelas yang sudah atau belum terhubung ke wali, dan bagikan tautan pairing.",
-      "backToList": "Daftar Wali Murid",
+      "title": "Status Pairing Orang Tua",
+      "subtitle": "Pantau siswa per kelas yang sudah atau belum terhubung ke orang tua, dan bagikan tautan pairing.",
+      "backToList": "Daftar Orang Tua",
       "classPlaceholder": "Pilih Kelas",
       "statusPlaceholder": "Status Pairing",
       "allStatuses": "Semua Status Pairing",
       "linked": "Terhubung",
       "unlinked": "Belum Terhubung",
       "searchPlaceholder": "Cari nama atau NIS siswa...",
-      "selectClassFirst": "Pilih kelas terlebih dahulu untuk melihat status pairing wali.",
+      "selectClassFirst": "Pilih kelas terlebih dahulu untuk melihat status pairing orang tua.",
       "verifiedAt": "Verifikasi {date}",
       "shareTitle": "Bagikan Tautan Pairing",
-      "revokeTitle": "Cabut Wali",
+      "revokeTitle": "Cabut Orang Tua",
       "columns": {
         "student": "Siswa",
-        "guardians": "Wali Terhubung"
+        "guardians": "Orang Tua Terhubung"
       },
       "revokeConfirm": {
-        "title": "Cabut Wali",
+        "title": "Cabut Orang Tua",
         "message": "Cabut {guardian} dari siswa {student}?",
-        "fallbackGuardian": "wali ini"
+        "fallbackGuardian": "orang tua ini"
       }
     },
     "attach": {
       "title": "Tautkan Siswa",
-      "description": "Pilih satu atau lebih siswa untuk dihubungkan ke wali ini. Satu siswa dapat memiliki maksimal {max} wali.",
+      "description": "Pilih satu atau lebih siswa untuk dihubungkan ke orang tua ini. Satu siswa dapat memiliki maksimal {max} orang tua.",
       "searchPlaceholder": "Cari nama atau NIS siswa...",
       "notFound": "Siswa tidak ditemukan.",
       "alreadyLinked": "Sudah terhubung",
@@ -242,7 +242,7 @@
     },
     "share": {
       "title": "Bagikan Tautan Pairing",
-      "description": "Buat tautan agar orang tua / wali dari {name} dapat menghubungkan akunnya ke siswa ini.",
+      "description": "Buat tautan agar orang tua dari {name} dapat menghubungkan akunnya ke siswa ini.",
       "phoneLabel": "Nomor WhatsApp Tujuan (Opsional)",
       "phonePlaceholder": "Contoh: 08123456789",
       "phoneMax": "Nomor telepon maksimal 30 karakter",

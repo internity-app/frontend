@@ -5,7 +5,7 @@ import { FileText, UserCheck } from '@lucide/vue';
 import type { AttendanceSummary, JournalSummary } from '@/types/Dashboard/Overview/student';
 import DashboardCardHeader from './DashboardCardHeader.vue';
 
-type Tone = 'good' | 'warning' | 'info' | 'danger' | 'neutral';
+type Tone = 'good' | 'warning' | 'info' | 'danger' | 'teal';
 
 const props = defineProps<{
   kind: 'attendance' | 'journal';
@@ -17,11 +17,11 @@ const { t } = useI18n();
 
 /** Order is fixed so adjacent segments stay distinguishable under colour-vision deficiency. */
 const TONES: Record<Tone, string> = {
-  good: 'bg-teal-internity',
+  good: 'bg-green-500',
   warning: 'bg-amber-500',
-  info: 'bg-sky-700',
-  danger: 'bg-red-600',
-  neutral: 'bg-slate-400',
+  info: 'bg-blue-600',
+  danger: 'bg-red-500',
+  teal: 'bg-teal-internity',
 };
 
 const segments = computed<{ key: string; label: string; value: number; tone: Tone }[]>(() => {
@@ -32,7 +32,7 @@ const segments = computed<{ key: string; label: string; value: number; tone: Ton
       { key: 'late', label: t('dashboard.breakdown.late'), value: s?.late ?? 0, tone: 'warning' },
       { key: 'leave', label: t('dashboard.breakdown.leaveSick'), value: (s?.permission ?? 0) + (s?.sick ?? 0), tone: 'info' },
       { key: 'alfa', label: t('dashboard.breakdown.alfa'), value: s?.alfa ?? 0, tone: 'danger' },
-      { key: 'compensation', label: t('dashboard.breakdown.compensation'), value: s?.compensation ?? 0, tone: 'neutral' },
+      { key: 'compensation', label: t('dashboard.breakdown.compensation'), value: s?.compensation ?? 0, tone: 'teal' },
     ];
   }
   const s = props.journal;

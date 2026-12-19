@@ -19,7 +19,7 @@ import {
   DetailTopBar,
 } from '@/components/ui/detail';
 import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScoreEditor.vue';
-import { Award, BookOpen, Building2, ClipboardList, Download, GraduationCap, IdCard, Loader2, School, Users } from '@lucide/vue';
+import { Award, BookOpen, Building2, ClipboardList, Download, GraduationCap, IdCard, Loader2, NotebookPen, School, Users } from '@lucide/vue';
 import type { PlacementAssessment } from '@/types/School/Assessments/assessment';
 
 const { t } = useI18n();
@@ -84,14 +84,12 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
         :title="t('schoolReports.reports.assessments.detail.noAssessment')"
       />
 
-      <DetailSection
-        v-for="assessment in item.assessments"
-        :key="assessment.id"
-        :title="assessment.assessment_template?.name || '-'"
-        :description="t('schoolReports.reports.assessments.detail.templateDescription')"
-        :icon="ClipboardList"
-      >
-        <div class="space-y-4">
+      <template v-for="assessment in item.assessments" :key="assessment.id">
+        <DetailSection
+          :title="assessment.assessment_template?.name || '-'"
+          :description="t('schoolReports.reports.assessments.detail.templateDescription')"
+          :icon="Award"
+        >
           <AssessmentScoreEditor
             :components="assessment.assessment_template?.components ?? []"
             :editable-sides="[]"
@@ -100,14 +98,26 @@ const originalScores = (scores: PlacementAssessment['scores']) =>
             :originals="originalScores(assessment.scores)"
             :summary="{ school: assessment.school_score, company: assessment.company_score, total: assessment.total_score }"
           />
-          <DetailCallout v-if="assessment.school_notes" variant="info">
-            {{ t('schoolReports.reports.assessments.detail.schoolNotes', { notes: assessment.school_notes }) }}
-          </DetailCallout>
-          <DetailCallout v-if="assessment.company_notes">
-            {{ t('schoolReports.reports.assessments.detail.companyNotes', { notes: assessment.company_notes }) }}
-          </DetailCallout>
-        </div>
-      </DetailSection>
+        </DetailSection>
+
+        <DetailSection
+          v-if="assessment.school_notes || assessment.company_notes"
+          :title="t('assessment.detail.notes')"
+          :icon="NotebookPen"
+        >
+          <div
+            class="grid grid-cols-1 gap-4"
+            :class="assessment.school_notes && assessment.company_notes ? 'md:grid-cols-2' : ''"
+          >
+            <DetailCallout v-if="assessment.school_notes" variant="info" :title="t('assessment.school.detail.schoolNotes')">
+              {{ assessment.school_notes }}
+            </DetailCallout>
+            <DetailCallout v-if="assessment.company_notes" :title="t('assessment.school.detail.companyNotes')">
+              {{ assessment.company_notes }}
+            </DetailCallout>
+          </div>
+        </DetailSection>
+      </template>
     </template>
 
     <DetailEmptyState

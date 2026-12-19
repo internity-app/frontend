@@ -294,7 +294,7 @@ const getStatusLabel = (status: CertificateStatus) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'outline'">{{ getStatusLabel(row.status) }}</Badge>
+                  <Badge :variant="CERTIFICATE_STATUS_VARIANTS[row.status] ?? 'secondary'">{{ getStatusLabel(row.status) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <div class="flex gap-2">

@@ -7,7 +7,7 @@ export const ASSESSOR_MODES: AssessorMode[] = ['school', 'company', 'all'];
 export const ASSESSOR_SIDES: AssessorSide[] = ['school', 'company'];
 
 export const ASSESSOR_SIDE_VARIANTS: Record<AssessorSide, BadgeVariants['variant']> = {
-  school: 'navy',
+  school: 'secondary',
   company: 'teal',
 };
 

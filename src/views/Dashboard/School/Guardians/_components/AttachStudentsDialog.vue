@@ -119,7 +119,7 @@ const handleSubmit = () => {
                 <span class="text-slate-600">{{ student.class.major.name }}</span>
               </span>
             </div>
-            <Badge v-if="isLinked(student.id)" variant="successSoft">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
+            <Badge v-if="isLinked(student.id)" variant="success">{{ t('schoolPeople.guardians.attach.alreadyLinked') }}</Badge>
           </label>
         </div>
 

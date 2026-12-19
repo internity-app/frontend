@@ -94,7 +94,7 @@ const handleSubmit = (payload: StoreAlumniTracerPayload) => {
         </div>
         <div class="space-y-1">
           <p class="text-xs text-slate-500">{{ t('studentServices.alumni.index.status') }}</p>
-          <Badge :variant="isAlumni ? 'success' : 'neutralSoft'">{{ studentStatusLabel(profile.status) }}</Badge>
+          <Badge :variant="isAlumni ? 'success' : 'secondary'">{{ studentStatusLabel(profile.status) }}</Badge>
           <p class="text-xs text-slate-500">
             {{ t('studentServices.alumni.index.placements', { count: profile.placements_count }) }} &middot; {{ profile.academic_year || t('studentServices.alumni.index.academicYearFallback') }}
           </p>

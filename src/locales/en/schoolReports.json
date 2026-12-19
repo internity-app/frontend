@@ -81,9 +81,7 @@
         "noAssessment": "No assessment yet.",
         "notFoundTitle": "Assessment not found",
         "notFoundDescription": "The assessment data for this student is not available.",
-        "templateDescription": "Score breakdown for each assessment component.",
-        "schoolNotes": "Major notes: {notes}",
-        "companyNotes": "Company notes: {notes}"
+        "templateDescription": "Score breakdown for each assessment component."
       }
     }
   },

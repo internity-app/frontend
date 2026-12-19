@@ -399,7 +399,7 @@ const toggleSort = (primary: AssessmentReportSortBy, secondary: AssessmentReport
                 <TableCell>
                   <Badge
                     v-if="row.evaluation_status"
-                    :variant="ASSESSMENT_EVALUATION_VARIANTS[row.evaluation_status ?? 'ungraded'] ?? 'outline'"
+                    :variant="ASSESSMENT_EVALUATION_VARIANTS[row.evaluation_status ?? 'ungraded'] ?? 'secondary'"
                   >
                     {{ evaluationStatusLabel(row.evaluation_status) }}
                   </Badge>

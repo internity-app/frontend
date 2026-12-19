@@ -151,7 +151,7 @@ const getHolidayPolicyLabel = (policy: string | null | undefined) => {
                   <span class="text-sm text-slate-700">{{ row.geofence_radius ? t('companyOps.branches.index.radiusMeters', { radius: row.geofence_radius }) : '-' }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge v-if="getHolidayPolicyLabel(row.holiday_policy)" variant="outline">
+                  <Badge v-if="getHolidayPolicyLabel(row.holiday_policy)" variant="secondary">
                     {{ getHolidayPolicyLabel(row.holiday_policy) }}
                   </Badge>
                   <span v-else class="text-sm text-slate-400">-</span>

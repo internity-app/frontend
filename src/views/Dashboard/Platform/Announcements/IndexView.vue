@@ -240,17 +240,17 @@ const severityLabel = (value: string) => translateOr(`platform.announcements.sev
                   <span class="capitalize">{{ typeLabel(row.type) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS[row.severity] ?? 'outline'">
+                  <Badge :variant="PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS[row.severity] ?? 'secondary'">
                     {{ severityLabel(row.severity) }}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.status === 'active' ? 'success' : 'outline'">
+                  <Badge :variant="row.status === 'active' ? 'success' : 'secondary'">
                     {{ row.status === 'active' ? t('platform.announcements.index.active') : t('platform.announcements.index.inactive') }}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_blocking ? 'destructive' : 'outline'">
+                  <Badge :variant="row.is_blocking ? 'destructive' : 'secondary'">
                     {{ row.is_blocking ? t('platform.announcements.index.blocking') : t('platform.announcements.index.nonBlocking') }}
                   </Badge>
                 </TableCell>

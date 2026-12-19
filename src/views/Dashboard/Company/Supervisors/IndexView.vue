@@ -125,7 +125,7 @@ const handleDelete = (supervisor: Supervisor) => {
                 </TableCell>
                 <TableCell>
                   <div v-if="row.company_branches.length" class="flex flex-wrap gap-1">
-                    <Badge v-for="b in row.company_branches" :key="b.id" variant="tealOutline">{{ b.name }}</Badge>
+                    <Badge v-for="b in row.company_branches" :key="b.id" variant="teal">{{ b.name }}</Badge>
                   </div>
                   <span v-else class="text-sm text-slate-500">-</span>
                 </TableCell>
@@ -134,7 +134,7 @@ const handleDelete = (supervisor: Supervisor) => {
                   <span v-else class="text-sm text-slate-400">-</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ row.is_active ? t('companyAdmin.supervisors.index.active') : t('companyAdmin.supervisors.index.inactive') }}
                   </Badge>
                 </TableCell>

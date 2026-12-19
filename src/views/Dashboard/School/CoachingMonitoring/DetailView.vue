@@ -85,7 +85,7 @@ const openPhoto = (attachment: CoachingMonitoringAttachment) => {
         <section class="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-navy-internity">{{ t('schoolFeedback.coachingMonitoring.detail.content') }}</h3>
-            <Badge :variant="badge?.variant ?? 'outline'" class="gap-1.5 px-2.5 py-1">
+            <Badge :variant="badge?.variant ?? 'secondary'" class="gap-1.5 px-2.5 py-1">
               <component :is="badge.icon" v-if="badge" class="size-3.5" />
               {{ getCoachingCategoryLabel(record.category) }}
             </Badge>

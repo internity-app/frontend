@@ -60,7 +60,7 @@ const getStatusLabel = (status: string): string => translateOrRaw(`feedback.stat
         :icon="MessageSquare"
       >
         <template #badges>
-          <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'outline'">
+          <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'secondary'">
             {{ getStatusLabel(feedbackData.data.status) }}
           </Badge>
         </template>

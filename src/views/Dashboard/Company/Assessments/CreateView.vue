@@ -85,31 +85,33 @@ const handleSubmit = (payload: { assessment_template_id: number; scores: { compo
       :icon="ClipboardCheck"
     />
 
-    <div class="bg-white rounded-md border shadow-sm p-6 space-y-8">
-      <div class="grid grid-cols-1 gap-4 pb-6 border-b border-slate-100 md:grid-cols-3">
-        <div class="space-y-2">
-          <Label>{{ t('assessment.form.placementStatus') }}</Label>
-          <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
-            <SelectTrigger class="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="status in ASSESSABLE_STATUSES" :key="status" :value="status">{{ getPlacementStatusLabel(status) }}</SelectItem>
-            </SelectContent>
-          </Select>
+    <div class="space-y-6">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div class="space-y-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.form.placementStatus') }}</Label>
+            <Select :model-value="placementStatus" @update:model-value="handlePlacementStatusChange">
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="status in ASSESSABLE_STATUSES" :key="status" :value="status">{{ getPlacementStatusLabel(status) }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-2 md:col-span-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.form.placement') }}</Label>
+            <AsyncSelect
+              v-model:search="placementSearch"
+              v-model="placementId"
+              :options="placementSelectOptions"
+              :loading="isFetchingPlacements"
+              :placeholder="t('assessment.form.placementPlaceholder')"
+            />
+            <p class="text-xs text-slate-500">{{ t('assessment.company.create.onceOnly') }}</p>
+          </div>
         </div>
-        <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('assessment.form.placement') }}</Label>
-          <AsyncSelect
-            v-model:search="placementSearch"
-            v-model="placementId"
-            :options="placementSelectOptions"
-            :loading="isFetchingPlacements"
-            :placeholder="t('assessment.form.placementPlaceholder')"
-          />
-          <p class="text-xs text-slate-500">{{ t('assessment.company.create.onceOnly') }}</p>
-        </div>
-      </div>
+      </section>
 
       <AssessmentSubmitForm
         side="company"

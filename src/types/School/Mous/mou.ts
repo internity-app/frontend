@@ -6,12 +6,12 @@ export type MouStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'expir
 export const MOU_STATUS_OPTIONS: MouStatus[] = ['draft', 'in_review', 'approved', 'rejected', 'expired', 'superseded'];
 
 export const MOU_STATUS_VARIANTS: Record<MouStatus, BadgeVariants['variant']> = {
-  draft: 'navyOutline',
+  draft: 'secondary',
   in_review: 'warning',
   approved: 'success',
   rejected: 'destructive',
-  expired: 'destructiveSoft',
-  superseded: 'outline',
+  expired: 'destructive',
+  superseded: 'secondary',
 };
 
 export interface Mou {

@@ -91,7 +91,11 @@ const router = createRouter({
           path: 'school/imports',
           name: 'school.imports',
           component: () => import('@/views/Dashboard/School/Imports/IndexView.vue'),
-          meta: { permission: ['students:create', 'companies:create', 'school-users:create'], roleType: ['School'] }
+          meta: {
+            permission: ['students:create', 'companies:create', 'school-users:create'],
+            roles: ['Admin Sekolah'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/profile',
@@ -282,7 +286,11 @@ const router = createRouter({
           path: 'school/certificate-templates',
           name: 'school.certificate-templates',
           component: () => import('@/views/Dashboard/School/CertificateTemplates/IndexView.vue'),
-          meta: { permission: 'certificate-templates:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['certificate-templates:read'],
+            permission: ['certificate-templates:create', 'certificate-templates:update'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/certificate-templates/create',
@@ -300,7 +308,11 @@ const router = createRouter({
           path: 'school/letter-numbering-formats',
           name: 'school.letter-numbering-formats',
           component: () => import('@/views/Dashboard/School/LetterNumbering/IndexView.vue'),
-          meta: { permission: 'letter-numbering-formats:read', roleType: ['School'] }
+          meta: {
+            permissionAll: ['letter-numbering-formats:read'],
+            permission: ['letter-numbering-formats:create', 'letter-numbering-formats:update'],
+            roleType: ['School']
+          }
         },
         {
           path: 'school/letter-numbering-formats/create',
@@ -344,7 +356,7 @@ const router = createRouter({
           component: () => import('@/views/Dashboard/School/AssessmentTemplates/IndexView.vue'),
           meta: {
             permissionAll: ['school-assessment-templates:read'],
-            permission: ['school-assessment-templates:create', 'school-assessment-templates:update', 'school-assessment-templates:delete', 'school-assessment-templates:export'],
+            permission: ['school-assessment-templates:create', 'school-assessment-templates:update'],
             roleType: ['School']
           }
         },
@@ -1031,7 +1043,15 @@ const router = createRouter({
           path: 'system/users',
           name: 'system.users.index',
           component: () => import('@/views/Dashboard/System/Users/IndexView.vue'),
-          meta: { permission: ['school-users:read', 'rbac:read'], roleType: ['School', 'Admin'] }
+          meta: {
+            permissionSets: [
+              ['school-users:read', 'school-users:create'],
+              ['school-users:read', 'school-users:update'],
+              ['rbac:read', 'rbac:create'],
+              ['rbac:read', 'rbac:update']
+            ],
+            roleType: ['School', 'Admin']
+          }
         },
         {
           path: 'system/users/create',
@@ -1265,6 +1285,20 @@ router.beforeEach(async (to) => {
   if (isAuthenticated && Array.isArray(to.meta.roleType)) {
     const hasAllowedRoleType = to.meta.roleType.some((roleType) => authStore.hasRoleType(String(roleType)))
     if (!hasAllowedRoleType) {
+      return { name: 'dashboard' }
+    }
+  }
+
+  if (isAuthenticated && Array.isArray(to.meta.roles)) {
+    const hasAllowedRole = to.meta.roles.some((role) => authStore.hasRole(String(role)))
+    if (!hasAllowedRole) {
+      return { name: 'dashboard' }
+    }
+  }
+
+  if (isAuthenticated && Array.isArray(to.meta.permissionSets)) {
+    const hasAnySet = (to.meta.permissionSets as string[][]).some((set) => set.every((p) => authStore.hasPermission(p)))
+    if (!hasAnySet) {
       return { name: 'dashboard' }
     }
   }

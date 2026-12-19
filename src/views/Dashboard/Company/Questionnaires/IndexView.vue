@@ -142,7 +142,7 @@ const handleDelete = (questionnaire: Questionnaire) => {
                   </span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ row.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
                   </Badge>
                 </TableCell>

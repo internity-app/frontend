@@ -124,14 +124,14 @@ const handleDelete = (schedule: SchoolWorkSchedule) => {
                     <Badge
                       v-for="day in WORK_SCHEDULE_DAYS"
                       :key="day.key"
-                      :variant="row[day.key] ? 'teal' : 'outline'"
+                      :variant="row[day.key] ? 'teal' : 'secondary'"
                     >
                       {{ t(`companyOps.workSchedules.days.${day.key}.short`) }}
                     </Badge>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ row.is_active ? t('companyOps.shared.active') : t('companyOps.shared.inactive') }}
                   </Badge>
                 </TableCell>

@@ -142,7 +142,7 @@ const approvalSteps = computed<DetailStep[]>(() => {
               <component :is="LEAVE_STATUS_ICON[leave.company_approval_status]" class="w-3.5 h-3.5" />
               {{ statusLabel(leave.company_approval_status) }}
             </Badge>
-            <Badge v-else variant="outline">{{ t('studentServices.leaves.notRequired') }}</Badge>
+            <Badge v-else variant="secondary">{{ t('studentServices.leaves.notRequired') }}</Badge>
           </DetailMetaItem>
         </template>
       </DetailHero>

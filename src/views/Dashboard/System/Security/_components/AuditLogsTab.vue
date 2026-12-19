@@ -6,7 +6,7 @@ import { usePagination } from '@/composables/Common/usePagination';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import SearchInput from '@/components/shared/SearchInput.vue';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeVariants } from '@/components/ui/badge';
 import { DateInput } from '@/components/ui/date-input';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
@@ -26,10 +26,10 @@ import type { AuditLog, AuditLogFilters } from '@/types/System/AuditLogs/auditLo
 
 const { t, te } = useI18n();
 
-const ACTION_BADGE_CLASS: Record<string, string> = {
-  created: 'border-transparent bg-green-100 text-green-700',
-  updated: 'border-transparent bg-teal-internity/10 text-navy-internity',
-  deleted: 'border-transparent bg-red-100 text-red-700',
+const ACTION_BADGE_VARIANT: Record<string, BadgeVariants['variant']> = {
+  created: 'success',
+  updated: 'teal',
+  deleted: 'destructive',
 };
 
 const actionLabel = (action: string) => {
@@ -163,7 +163,7 @@ const openDetail = (log: AuditLog) => {
                   <span class="font-semibold text-navy-internity">{{ row.table_name }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="neutralSoft" :class="`font-semibold ${ACTION_BADGE_CLASS[row.action] ?? ''}`">
+                  <Badge :variant="ACTION_BADGE_VARIANT[row.action] ?? 'secondary'">
                     {{ actionLabel(row.action) }}
                   </Badge>
                 </TableCell>
@@ -223,7 +223,7 @@ const openDetail = (log: AuditLog) => {
           <div class="grid grid-cols-1 gap-4 bg-slate-50 p-4 rounded-md border border-slate-100 sm:grid-cols-2">
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.columns.action') }}</p>
-              <Badge variant="outline" class="uppercase">{{ selectedLog.action }}</Badge>
+              <Badge variant="secondary" class="uppercase">{{ selectedLog.action }}</Badge>
             </div>
             <div>
               <p class="text-xs text-slate-500 uppercase font-semibold mb-1">{{ t('system.security.audit.tableRecord') }}</p>

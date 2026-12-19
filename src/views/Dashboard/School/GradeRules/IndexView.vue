@@ -98,7 +98,7 @@ const handleDelete = (id: number) => {
                   <span class="font-bold text-navy-internity">{{ row.predicate }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{{ row.min_score }} - {{ row.max_score }}</Badge>
+                  <Badge variant="secondary">{{ row.min_score }} - {{ row.max_score }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm text-slate-500">{{ row.description || '-' }}</span>

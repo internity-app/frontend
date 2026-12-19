@@ -41,7 +41,7 @@ const hasScore = computed(() => isSchool.value && props.certificate.final_score 
   <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
     <div :class="['space-y-4 p-5 text-white', isSchool ? 'bg-navy-internity' : 'bg-teal-internity']">
       <div class="flex items-center justify-between gap-2">
-        <Badge class="border-transparent bg-white/15 text-white">{{ typeLabel }}</Badge>
+        <Badge variant="secondary" class="bg-white/15 text-white">{{ typeLabel }}</Badge>
         <Badge :variant="statusVariant">{{ statusLabel }}</Badge>
       </div>
 
@@ -67,7 +67,7 @@ const hasScore = computed(() => isSchool.value && props.certificate.final_score 
           <p class="text-xs text-slate-500">{{ t('ui.certificate.finalScore') }}</p>
           <p class="text-2xl font-bold leading-none text-navy-internity">{{ certificate.final_score?.toFixed(1) }}</p>
         </div>
-        <Badge v-if="certificate.predicate" variant="navy">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
+        <Badge v-if="certificate.predicate" variant="teal">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
       </div>
 
       <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">

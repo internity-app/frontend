@@ -32,14 +32,14 @@
     "description": "Description",
     "descriptionPlaceholder": "Enter description (optional)",
     "status": "Status",
-    "statusHint": "Only one certificate template can be active per school. Activating this one deactivates the others. New certificates use the active template.",
+    "statusHint": "Only one template can be active per school; new certificates automatically use it.",
     "paperSize": "Paper size",
     "orientation": "Orientation",
     "orientations": {
       "portrait": "Portrait",
       "landscape": "Landscape"
     },
-    "canvasHint": "The design size is calculated automatically from the paper and orientation, and the items are scaled along when either changes. The background image should have the same ratio as the paper so it is not stretched.",
+    "canvasHint": "Canvas size follows the paper and orientation. Use a matching aspect ratio background so it does not stretch.",
     "canvasRatioWarning": "The design width to height ratio differs from the selected paper, so the background may be stretched in the PDF. Change the paper or orientation to recalculate the design size.",
     "background": "Background image",
     "backgroundHint": "PNG or JPG, maximum 10 MB.",
@@ -51,7 +51,7 @@
   },
   "editor": {
     "title": "Layout",
-    "hint": "Click an item in the preview to select it, then drag it to the position you want. Drag the small box at the bottom right corner to resize, and drag the circle above an item to rotate it.",
+    "hint": "Click an item to select, drag to move, pull the bottom-right corner to resize, or drag the top handle to rotate.",
     "defaultOption": "Default ({value})",
     "groups": {
       "content": "Content",
@@ -75,7 +75,7 @@
     "fixedWidth": "Fixed width",
     "maxWidth": "Maximum width",
     "autoWidth": "Automatic",
-    "textWidthHint": "Text wraps to the next line when it passes this width. Without a width, text is only limited by the page width left from its position, so a long name in the middle of the page can split into several lines.",
+    "textWidthHint": "Text wraps to the next line when it exceeds this width.",
     "textAlignHint": "Left: X is the left edge. Center: X is the middle. Right: X is the right edge.",
     "noBackgroundPreview": "Choose a background image to see the preview.",
     "addElement": "Add item",
@@ -87,7 +87,7 @@
     "kindText": "Your own text",
     "text": "Text",
     "textElement": "Text",
-    "textHint": "Text can include automatic data. Write the data name inside double curly braces, for example student_name for the student name or certificate_number for the certificate number. The verification code is written as verification_code. Older templates only print it once that text is added.",
+    "textHint": "Use double curly braces for dynamic fields, such as student_name or certificate_number.",
     "x": "Distance from left (X)",
     "y": "Distance from top (Y)",
     "fontSize": "Font size",

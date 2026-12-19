@@ -161,12 +161,12 @@ const statusLabel = (status: CompanyInvitationStatus) => {
 
 const statusVariant = (status: CompanyInvitationStatus): BadgeVariants['variant'] => {
   switch (status) {
-    case 'Accepted': return 'successSoft';
-    case 'Sent': return 'tealSoft';
-    case 'Pending': return 'neutralSoft';
-    case 'Expired': return 'warningSoft';
-    case 'Cancelled': return 'destructiveSoft';
-    default: return 'outline';
+    case 'Accepted': return 'success';
+    case 'Sent': return 'teal';
+    case 'Pending': return 'secondary';
+    case 'Expired': return 'warning';
+    case 'Cancelled': return 'destructive';
+    default: return 'secondary';
   }
 };
 </script>

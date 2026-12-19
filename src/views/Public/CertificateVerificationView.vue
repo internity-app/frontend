@@ -207,7 +207,7 @@ const submitLookup = () => {
             </p>
 
             <div v-if="!isLoading && certificate" class="flex flex-wrap items-center gap-2 pt-1">
-              <Badge :variant="STATUS_VARIANTS[certificate.status] ?? 'outline'" class="px-3 py-1 text-xs font-bold">
+              <Badge :variant="STATUS_VARIANTS[certificate.status] ?? 'secondary'" class="px-3 py-1 text-xs font-bold">
                 {{ statusLabel(certificate.status) }}
               </Badge>
               <span class="inline-flex items-center rounded-full border border-teal-soft-internity/40 bg-white/10 px-3 py-1 text-xs font-bold text-white print:border-navy-internity print:bg-transparent print:text-navy-internity">
@@ -412,7 +412,7 @@ const submitLookup = () => {
               </div>
 
               <div class="flex items-center justify-between gap-3 pl-8 sm:flex-col sm:items-end sm:gap-1 sm:pl-0 sm:text-right">
-                <Badge :variant="SIGNATURE_STATUS_VARIANTS[signature.status] ?? 'outline'">
+                <Badge :variant="SIGNATURE_STATUS_VARIANTS[signature.status] ?? 'secondary'">
                   {{ t(`ui.certificate.signatureStatus.${signature.status}`) }}
                 </Badge>
                 <p class="text-xs font-medium tabular-nums text-slate-600">

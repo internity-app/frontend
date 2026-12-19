@@ -117,7 +117,7 @@ const onSubmit = handleSubmit((formValues) => {
           {{ idx + 1 }}. {{ q.question }}
           <span v-if="q.is_required" class="text-red-600">*</span>
         </p>
-        <Badge variant="outline" class="shrink-0">{{ t(`ui.question.types.${q.question_type}.title`) }}</Badge>
+        <Badge variant="secondary" class="shrink-0">{{ t(`ui.question.types.${q.question_type}.title`) }}</Badge>
       </div>
 
       <template v-if="isReadonly">

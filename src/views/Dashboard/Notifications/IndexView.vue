@@ -230,7 +230,7 @@ const handlePerPageChange = (value: number) => {
                     {{ notif.title }}
                   </h4>
                 </div>
-                <Badge variant="outline" class="whitespace-nowrap self-start">
+                <Badge variant="secondary" class="whitespace-nowrap self-start">
                   {{ formatDateTime(notif.created_at) || '-' }}
                 </Badge>
               </div>

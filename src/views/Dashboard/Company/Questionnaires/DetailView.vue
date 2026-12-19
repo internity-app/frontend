@@ -96,7 +96,7 @@ const handleResetFilters = () => {
     <template v-else>
       <DetailHero :title="questionnaire.title" :icon="ClipboardList">
         <template #badges>
-          <Badge :variant="questionnaire.is_active ? 'success' : 'outline'">
+          <Badge :variant="questionnaire.is_active ? 'success' : 'secondary'">
             {{ questionnaire.is_active ? t('companyAssessment.questionnaires.index.active') : t('companyAssessment.questionnaires.index.inactive') }}
           </Badge>
         </template>
@@ -137,7 +137,7 @@ const handleResetFilters = () => {
           >
             <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <p class="min-w-0 break-words text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
-              <Badge variant="outline" class="shrink-0 self-start">{{ questionTypeLabel(item.type) }}</Badge>
+              <Badge variant="secondary" class="shrink-0 self-start">{{ questionTypeLabel(item.type) }}</Badge>
             </div>
             <p class="text-xs text-slate-500">{{ t('companyAssessment.questionnaires.detail.answersCount', { count: item.total_responses }) }}</p>
 
@@ -203,7 +203,7 @@ const handleResetFilters = () => {
                     <span class="text-sm text-slate-700">{{ row.student.class_name || '-' }}</span>
                   </TableCell>
                   <TableCell>
-                    <Badge :variant="row.status === 'answered' ? 'success' : 'outline'">
+                    <Badge :variant="row.status === 'answered' ? 'success' : 'secondary'">
                       {{ t(`companyAssessment.questionnaires.detail.status.${row.status}`) }}
                     </Badge>
                   </TableCell>

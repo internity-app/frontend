@@ -224,7 +224,7 @@ const handleDelete = (id: number) => {
                   <span class="font-semibold text-navy-internity">{{ row.name }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" class="border-slate-300 bg-white font-semibold text-navy-internity">
+                  <Badge variant="secondary" class="font-semibold text-navy-internity">
                     {{ t('schoolAcademic.classesConfig.classes.levelLabel', { level: row.level }) }}
                   </Badge>
                 </TableCell>

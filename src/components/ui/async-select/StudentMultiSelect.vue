@@ -59,7 +59,7 @@ const remove = (id: number) => {
       @update:selected-values="updateSelectedIds"
     />
     <div v-if="picked.length > 0" class="flex flex-wrap gap-2">
-      <Badge v-for="student in picked" :key="student.id" variant="tealOutline" class="gap-2 py-1">
+      <Badge v-for="student in picked" :key="student.id" variant="teal" class="gap-2 py-1">
         {{ student.label }}
         <button type="button" :aria-label="t('common.actions.delete')" @click="remove(student.id)">
           <X class="w-3 h-3" />

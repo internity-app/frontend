@@ -28,7 +28,7 @@ const resolvedDescription = computed(() => props.description ?? t('studentPlacem
   >
     <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
       <div class="z-10 max-w-md space-y-2">
-        <Badge v-if="studentName" variant="tealSoft" class="gap-1.5">
+        <Badge v-if="studentName" variant="teal" class="gap-1.5">
           <GraduationCap class="size-3.5" />
           {{ studentName }}
         </Badge>

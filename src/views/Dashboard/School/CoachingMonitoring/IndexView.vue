@@ -167,7 +167,7 @@ const openPhotos = (record: CoachingMonitoring) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="COACHING_MONITORING_CATEGORY_BADGE[row.category]?.variant ?? 'outline'" class="gap-1.5 px-2.5 py-1">
+                  <Badge :variant="COACHING_MONITORING_CATEGORY_BADGE[row.category]?.variant ?? 'secondary'" class="gap-1.5 px-2.5 py-1">
                     <component
                       :is="COACHING_MONITORING_CATEGORY_BADGE[row.category].icon"
                       v-if="COACHING_MONITORING_CATEGORY_BADGE[row.category]"

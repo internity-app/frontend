@@ -138,9 +138,9 @@ const handleDelete = (entry: GuidanceEntry) => {
           <span class="text-xs font-semibold text-slate-600">{{ t('guidanceJournal.reportTitle.label') }}</span>
         </div>
         <Badge v-if="isJournalSigned" variant="success">
-          {{ t('guidanceJournal.journal.signedStatus') }}
+          {{ t('guidanceJournal.journal.approved') }}
         </Badge>
-        <Badge v-else-if="entries.length" :variant="signedCount === entries.length ? 'success' : 'tealSoft'">
+        <Badge v-else-if="entries.length" :variant="signedCount === entries.length ? 'success' : 'teal'">
           {{ signedCount }}/{{ entries.length }} {{ t('guidanceJournal.status.signed') }}
         </Badge>
       </div>
@@ -152,7 +152,7 @@ const handleDelete = (entry: GuidanceEntry) => {
         @click="withPlacement(() => { showTitleDialog = true; })"
       >
         <span :class="currentTitle ? 'text-sm font-semibold text-navy-internity md:text-base' : 'text-sm italic text-slate-400 md:text-base'">
-          {{ currentTitle || t('guidanceJournal.journal.notSet') }}
+          {{ currentTitle || t('guidanceJournal.journal.titleNotSet') }}
         </span>
         <Pencil class="mt-0.5 size-4 shrink-0 text-teal-internity transition-transform group-hover:scale-105" />
       </button>
@@ -160,7 +160,7 @@ const handleDelete = (entry: GuidanceEntry) => {
         v-else
         :class="['mt-3 px-2 py-1.5 text-sm md:text-base', currentTitle ? 'font-semibold text-navy-internity' : 'italic text-slate-400']"
       >
-        {{ currentTitle || t('guidanceJournal.journal.notSet') }}
+        {{ currentTitle || t('guidanceJournal.journal.titleNotSet') }}
       </p>
     </div>
 

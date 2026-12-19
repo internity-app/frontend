@@ -3,7 +3,7 @@ import type { Category } from '@/types/School/Categories/category';
 
 export type PartnershipStatus = 'Active' | 'Pending' | 'Expired' | 'Suspended';
 
-export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'outline' }> = {
+export const PARTNERSHIP_STATUS_BADGE: Record<PartnershipStatus, { variant: 'success' | 'warning' | 'destructive' | 'secondary' }> = {
   Active: { variant: 'success' },
   Pending: { variant: 'warning' },
   Expired: { variant: 'destructive' },

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/lib/stores/auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -110,9 +111,7 @@ const handleSubmit = () => {
           <ClassOptionSelect v-model="classId" :placeholder="t('schoolPlacement.placements.export.allClasses')" />
         </div>
 
-        <p class="text-xs text-slate-500">
-          {{ t('schoolPlacement.placements.export.reportHint') }}
-        </p>
+        <InfoNote>{{ t('schoolPlacement.placements.export.reportHint') }}</InfoNote>
       </div>
 
       <div class="flex justify-end gap-2 mt-4">

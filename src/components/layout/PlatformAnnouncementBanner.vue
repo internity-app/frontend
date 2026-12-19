@@ -69,7 +69,7 @@ const handleDismiss = () => {
         <component :is="typeIcon" class="size-8" />
       </div>
       <div class="space-y-2">
-        <Badge variant="outline">{{ typeLabel(announcement.type) }}</Badge>
+        <Badge variant="secondary">{{ typeLabel(announcement.type) }}</Badge>
         <h2 id="platform-announcement-title" class="text-2xl font-bold text-navy-internity">{{ announcement.title }}</h2>
         <p class="text-sm text-slate-600 whitespace-pre-line">{{ announcement.message }}</p>
         <p v-if="periodText" class="text-xs text-slate-400">{{ periodText }}</p>
@@ -107,7 +107,7 @@ const handleDismiss = () => {
       <div class="min-w-0 flex-1 space-y-1">
         <div class="flex flex-wrap items-center gap-2">
           <p class="text-sm font-bold md:text-base">{{ announcement.title }}</p>
-          <Badge variant="outline" class="bg-white/70">{{ typeLabel(announcement.type) }}</Badge>
+          <Badge variant="secondary" class="bg-white/70">{{ typeLabel(announcement.type) }}</Badge>
           <Badge v-if="announcement.is_blocking" variant="destructive">{{ t('layout.announcementBanner.blocking') }}</Badge>
         </div>
         <p class="text-sm whitespace-pre-line opacity-90">{{ announcement.message }}</p>

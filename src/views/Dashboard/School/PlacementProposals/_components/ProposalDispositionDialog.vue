@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useZodForm } from '@/composables/Common/useZodForm';
 import * as z from 'zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -128,7 +129,7 @@ const onSubmit = handleSubmit((formValues) => {
               <DateInput v-model="values.end_date" />
             </div>
           </div>
-          <p class="text-xs text-slate-500">{{ t('schoolPlacement.proposals.disposition.autoHint') }}</p>
+          <InfoNote>{{ t('schoolPlacement.proposals.disposition.autoHint') }}</InfoNote>
         </template>
 
         <div class="space-y-2">

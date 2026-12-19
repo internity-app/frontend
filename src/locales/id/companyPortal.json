@@ -131,7 +131,7 @@
     "respond": {
       "title": "Jawab Pengajuan",
       "description": "Pilih terima atau tolak untuk siswa yang ingin Anda jawab sekarang. Siswa yang dilewati bisa dijawab di lain waktu.",
-      "finalDecisionNote": "Jawaban Anda tidak langsung membuat penempatan. Keputusan akhir penempatan tetap ada di sekolah. Jawaban yang sudah dikirim untuk seorang siswa tidak dapat diubah.",
+      "finalDecisionNote": "Keputusan akhir penempatan tetap di sekolah, dan jawaban yang sudah dikirim tidak dapat diubah.",
       "allAnswered": "Semua siswa pada pengajuan ini sudah dijawab.",
       "notOpen": "Pengajuan ini tidak dapat dijawab pada statusnya saat ini.",
       "accept": "Terima",

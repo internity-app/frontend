@@ -291,7 +291,7 @@ const handleExport = () => {
                   <TableCell>
                     <span v-if="row.conditions.length === 0" class="text-sm text-slate-500">-</span>
                     <div v-else class="flex flex-col items-start gap-1">
-                      <Badge v-for="condition in row.conditions" :key="condition.id" :variant="condition.is_major_aligned ? 'success' : 'outline'">
+                      <Badge v-for="condition in row.conditions" :key="condition.id" :variant="condition.is_major_aligned ? 'success' : 'secondary'">
                         {{ condition.is_major_aligned ? t('schoolPeople.tracerStudy.index.alignedBadge') : t('schoolPeople.tracerStudy.index.notAlignedBadge') }}
                       </Badge>
                     </div>

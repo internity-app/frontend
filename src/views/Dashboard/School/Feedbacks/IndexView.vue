@@ -170,13 +170,13 @@ const handleDelete = (feedback: Feedback) => {
                   <span class="text-xs text-slate-600">{{ row.internship_period?.name || '-' }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="tealSoft">{{ targetRoleLabel(row.target_role) }}</Badge>
+                  <Badge variant="teal">{{ targetRoleLabel(row.target_role) }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm">{{ t('schoolFeedback.feedbacks.index.questionsCount', { count: row.questions?.length ?? 0 }) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ row.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}
                   </Badge>
                 </TableCell>

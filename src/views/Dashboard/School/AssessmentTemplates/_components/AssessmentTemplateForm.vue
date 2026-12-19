@@ -17,7 +17,7 @@ import WeightMeter from './WeightMeter.vue';
 import { useAssessmentTemplateFormOptionsQuery } from '@/hooks/School/AssessmentTemplates/assessmentTemplate.queries';
 import { groupWeightsValid, isTotalHundred, sumWeights } from '@/lib/domain/assessment';
 import { numericInput } from '@/lib/utils';
-import { Loader2, Plus, Save, X } from '@lucide/vue';
+import { Building2, ClipboardList, Layers, Loader2, Plus, Save, School, SlidersHorizontal, Target, X } from '@lucide/vue';
 import {
   ASSESSOR_MODES,
   type AssessmentComponent,
@@ -216,121 +216,168 @@ const onSubmit = handleSubmit((formValues) => {
 </script>
 
 <template>
-  <form class="bg-white rounded-md border shadow-sm p-6 space-y-8" @submit.prevent="onSubmit">
+  <form class="space-y-6" @submit.prevent="onSubmit">
     <InfoNote v-if="readonly" variant="warning">{{ t('assessment.templates.form.readonlyNotice') }}</InfoNote>
 
-    <fieldset :disabled="readonly" class="min-w-0 space-y-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6 border-b border-slate-100">
-        <div class="space-y-2">
-          <Label>{{ t('assessment.templates.form.name') }}</Label>
-          <Input v-model="values.name" :placeholder="t('assessment.templates.form.namePlaceholder')" />
+    <fieldset :disabled="readonly" class="min-w-0 space-y-6">
+      <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-navy-internity/10 text-navy-internity">
+            <SlidersHorizontal class="size-4" />
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-navy-internity">{{ t('assessment.templates.form.basicInfoTitle') }}</h3>
+            <p class="text-xs text-slate-500">{{ t('assessment.templates.form.basicInfoHint') }}</p>
+          </div>
         </div>
 
-        <div class="space-y-2">
-          <Label>{{ t('assessment.templates.form.period') }}</Label>
-          <Select :model-value="values.internship_period_id ? String(values.internship_period_id) : undefined" @update:model-value="(item) => (values.internship_period_id = Number(item))">
-            <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.periodPlaceholder')" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div class="space-y-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.templates.form.name') }}</Label>
+            <Input v-model="values.name" :placeholder="t('assessment.templates.form.namePlaceholder')" />
+          </div>
+
+          <div class="space-y-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.templates.form.period') }}</Label>
+            <Select :model-value="values.internship_period_id ? String(values.internship_period_id) : undefined" @update:model-value="(item) => (values.internship_period_id = Number(item))">
+              <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.templates.form.periodPlaceholder')" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="period in periodOptions" :key="period.id" :value="String(period.id)">{{ period.name }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div class="space-y-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.templates.form.templateWeight') }}</Label>
+            <div class="relative">
+              <Input
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                class="pr-8 font-mono font-semibold"
+                :model-value="values.weight"
+                @update:model-value="(val) => setValues({ weight: val === '' ? undefined : Number(val) })"
+              />
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-semibold text-slate-400">%</span>
+            </div>
+            <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
+          </div>
+
+          <div class="space-y-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.templates.form.description') }}</Label>
+            <Textarea v-model="values.description" rows="2" :placeholder="t('assessment.templates.form.descriptionPlaceholder')" />
+          </div>
+
+          <div class="space-y-2 md:col-span-2">
+            <Label class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('assessment.templates.form.mode') }}</Label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <button
+                v-for="mode in ASSESSOR_MODES"
+                :key="mode"
+                type="button"
+                class="flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-all"
+                :class="values.assessor_mode === mode
+                  ? 'border-teal-internity bg-teal-soft-internity/45 ring-2 ring-teal-internity/20'
+                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'"
+                @click="values.assessor_mode = mode"
+              >
+                <div class="flex items-center gap-2">
+                  <span
+                    class="flex size-7 items-center justify-center rounded-lg"
+                    :class="values.assessor_mode === mode ? 'bg-teal-internity text-white' : 'bg-slate-100 text-slate-500'"
+                  >
+                    <Layers v-if="mode === 'all'" class="size-3.5" />
+                    <School v-else-if="mode === 'school'" class="size-3.5" />
+                    <Building2 v-else class="size-3.5" />
+                  </span>
+                  <span class="text-sm font-bold text-navy-internity">{{ t(`assessment.mode.${mode}`) }}</span>
+                </div>
+                <p class="text-xs leading-relaxed text-slate-500">{{ t(`assessment.templates.form.modeHint.${mode}`) }}</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-soft-internity text-teal-internity">
+            <Target class="size-4" />
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-navy-internity">{{ t('assessment.templates.form.targetTitle') }}</h3>
+            <p class="text-xs text-slate-500">{{ t('assessment.templates.form.targetHint') }}</p>
+          </div>
         </div>
 
-        <div class="space-y-2">
-          <Label>{{ t('assessment.templates.form.templateWeight') }}</Label>
-          <Input
-            type="number"
-            min="1"
-            max="100"
-            step="1"
-            :model-value="values.weight"
-            @update:model-value="(val) => setValues({ weight: val === '' ? undefined : Number(val) })"
-          />
-          <p class="text-xs text-slate-500">{{ t('assessment.templates.form.templateWeightHint') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('assessment.templates.form.mode') }}</Label>
-          <Select :model-value="values.assessor_mode" @update:model-value="(val) => (values.assessor_mode = val as AssessorMode)">
-            <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="mode in ASSESSOR_MODES" :key="mode" :value="mode">{{ t(`assessment.mode.${mode}`) }}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p class="text-xs text-slate-500">{{ t(`assessment.templates.form.modeHint.${values.assessor_mode}`) }}</p>
-        </div>
-
-        <div class="space-y-2 md:col-span-2">
-          <Label>{{ t('assessment.templates.form.description') }}</Label>
-          <Textarea v-model="values.description" rows="2" :placeholder="t('assessment.templates.form.descriptionPlaceholder')" />
-        </div>
-      </div>
-
-      <div class="space-y-4 pb-6 border-b border-slate-100">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.templates.form.targetTitle') }}</h3>
-          <p class="text-sm text-slate-500">{{ t('assessment.templates.form.targetHint') }}</p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div v-if="showMajors(values.assessor_mode)" class="space-y-3">
-            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div v-if="showMajors(values.assessor_mode)" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-navy-internity">
               <Checkbox v-model="values.is_all_majors" />
               {{ t('assessment.templates.form.allMajors') }}
             </label>
-            <div v-if="!values.is_all_majors" class="space-y-2">
-              <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
-                <label v-for="major in majorOptions" :key="major.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                  <Checkbox :model-value="values.major_ids?.includes(major.id)" @update:model-value="(checked) => toggleId('major_ids', major.id, checked)" />
-                  {{ major.name }}
-                </label>
-              </div>
+            <div v-if="!values.is_all_majors" class="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3">
+              <label v-for="major in majorOptions" :key="major.id" class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                <Checkbox :model-value="values.major_ids?.includes(major.id)" @update:model-value="(checked) => toggleId('major_ids', major.id, checked)" />
+                {{ major.name }}
+              </label>
             </div>
           </div>
 
-          <div v-if="showCompanies(values.assessor_mode)" class="space-y-3">
-            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+          <div v-if="showCompanies(values.assessor_mode)" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-navy-internity">
               <Checkbox v-model="values.is_all_companies" />
               {{ t('assessment.templates.form.allCompanies') }}
             </label>
-            <div v-if="!values.is_all_companies" class="space-y-2">
-              <div class="max-h-48 overflow-y-auto rounded-md border border-slate-200 p-3 space-y-2">
-                <label v-for="company in companyOptions" :key="company.id" class="flex items-center gap-2 text-sm cursor-pointer">
-                  <Checkbox :model-value="values.company_ids?.includes(company.id)" @update:model-value="(checked) => toggleId('company_ids', company.id, checked)" />
-                  {{ company.name }}
-                </label>
-              </div>
+            <div v-if="!values.is_all_companies" class="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-white p-3">
+              <label v-for="company in companyOptions" :key="company.id" class="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                <Checkbox :model-value="values.company_ids?.includes(company.id)" @update:model-value="(checked) => toggleId('company_ids', company.id, checked)" />
+                {{ company.name }}
+              </label>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="space-y-4">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.templates.form.componentsTitle') }}</h3>
-          <p class="text-sm text-slate-500">{{ t('assessment.templates.form.componentsHint') }}</p>
+      <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-start gap-3">
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-navy-internity/10 text-navy-internity">
+              <ClipboardList class="size-4" />
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-navy-internity">{{ t('assessment.templates.form.componentsTitle') }}</h3>
+              <p class="text-xs text-slate-500">{{ t('assessment.templates.form.componentsHint') }}</p>
+            </div>
+          </div>
+          <Button type="button" variant="outline" size="sm" @click="addRootComponent">
+            <Plus class="size-4" /> {{ t('assessment.templates.form.addComponent') }}
+          </Button>
         </div>
 
-        <WeightMeter :total="rootTotal" :label="t('assessment.templates.form.totalWeight')" />
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <WeightMeter :total="rootTotal" :label="t('assessment.templates.form.totalWeight')" />
+        </div>
 
         <ComponentColumnHeader :is-root="true" :show-assessor="values.assessor_mode === 'all'" />
 
-        <AssessmentComponentRow
-          v-for="(component, index) in values.components"
-          :key="component.id ?? index"
-          :component="component"
-          :depth="1"
-          :mode="values.assessor_mode ?? 'all'"
-          @remove="removeRootComponent(index)"
-        />
-
-        <Button type="button" variant="outline" size="sm" @click="addRootComponent">
-          <Plus class="w-4 h-4" /> {{ t('assessment.templates.form.addComponent') }}
-        </Button>
-      </div>
+        <div class="space-y-3">
+          <AssessmentComponentRow
+            v-for="(component, index) in values.components"
+            :key="component.id ?? index"
+            :component="component"
+            :depth="1"
+            :index-label="String(index + 1)"
+            :mode="values.assessor_mode ?? 'all'"
+            @remove="removeRootComponent(index)"
+          />
+        </div>
+      </section>
     </fieldset>
 
-    <div class="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-slate-100">
-      <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+    <div class="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-navy-internity">
         <Checkbox
           :model-value="readonly ? Boolean(template?.is_active) : values.is_active"
           @update:model-value="(checked) => readonly ? emit('toggleActive', checked) : (values.is_active = checked)"
@@ -340,12 +387,12 @@ const onSubmit = handleSubmit((formValues) => {
 
       <div class="flex justify-end gap-3">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessment-templates')">
-          <X class="w-4 h-4" />
+          <X class="size-4" />
           {{ t('assessment.common.cancel') }}
         </Button>
         <Button v-if="!readonly" type="submit" variant="navy" :disabled="pending || !weightsValid">
-          <Loader2 v-if="pending" class="w-4 h-4 mr-2 animate-spin" />
-          <Save v-else class="w-4 h-4" />
+          <Loader2 v-if="pending" class="size-4 animate-spin" />
+          <Save v-else class="size-4" />
           {{ t('assessment.templates.form.submit') }}
         </Button>
       </div>

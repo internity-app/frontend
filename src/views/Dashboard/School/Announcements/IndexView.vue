@@ -137,7 +137,7 @@ const handleDelete = (id: number) => {
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
                 <TableCell>{{ row.title }}</TableCell>
                 <TableCell>
-                  <Badge :variant="row.type === 'vacancy' ? 'teal' : 'navy'">
+                  <Badge :variant="row.type === 'vacancy' ? 'warning' : 'teal'">
                     {{ row.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
                   </Badge>
                 </TableCell>

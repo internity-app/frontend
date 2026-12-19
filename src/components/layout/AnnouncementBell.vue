@@ -48,7 +48,7 @@ const goToAll = () => {
           <button type="button" class="flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-slate-50" @click="goToAll">
             <span class="flex items-center justify-between gap-2">
               <span class="line-clamp-1 text-xs font-bold text-navy-internity">{{ ann.title }}</span>
-              <Badge :variant="ann.type === 'vacancy' ? 'teal' : 'navy'" class="whitespace-nowrap">
+              <Badge :variant="ann.type === 'vacancy' ? 'warning' : 'teal'" class="whitespace-nowrap">
                 {{ ann.type === 'vacancy' ? t('layout.topbar.announcementTypeVacancy') : t('layout.topbar.announcementTypeAnnouncement') }}
               </Badge>
             </span>

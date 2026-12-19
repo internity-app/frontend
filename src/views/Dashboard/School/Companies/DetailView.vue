@@ -72,7 +72,7 @@ const mouPeriodText = computed(() => {
         :icon="Building2"
       >
         <template #badges>
-          <Badge :variant="partnershipBadge?.variant ?? 'outline'">
+          <Badge :variant="partnershipBadge?.variant ?? 'secondary'">
             {{ partnershipBadge?.label ?? t('schoolPlacement.companies.partnershipUnknown') }}
           </Badge>
         </template>
@@ -95,7 +95,7 @@ const mouPeriodText = computed(() => {
             <DetailField :label="t('schoolPlacement.companies.detail.email')" :value="company.email" />
             <DetailField :label="t('schoolPlacement.companies.detail.categories')" full>
               <div v-if="company.categories?.length" class="flex flex-wrap gap-1.5">
-                <Badge v-for="category in company.categories" :key="category.id" variant="tealSoft">{{ category.name }}</Badge>
+                <Badge v-for="category in company.categories" :key="category.id" variant="teal">{{ category.name }}</Badge>
               </div>
               <span v-else class="font-normal text-slate-500">{{ t('schoolPlacement.companies.index.noCategory') }}</span>
             </DetailField>
@@ -109,7 +109,7 @@ const mouPeriodText = computed(() => {
         >
           <DetailFieldGrid>
             <DetailField :label="t('schoolPlacement.companies.detail.partnershipStatus')">
-              <Badge :variant="partnershipBadge?.variant ?? 'outline'">
+              <Badge :variant="partnershipBadge?.variant ?? 'secondary'">
                 {{ partnershipBadge?.label ?? t('schoolPlacement.companies.partnershipUnknown') }}
               </Badge>
             </DetailField>

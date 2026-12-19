@@ -129,7 +129,7 @@ const openDetail = (item: Placement) => {
           @click="openDetail(item)"
         >
           <div class="flex items-center justify-between gap-2">
-            <Badge variant="tealSoft">
+            <Badge variant="teal">
               {{ t(`schoolPlacement.placements.type.${item.placement_type}.label`) }}
             </Badge>
             <Badge :variant="getPlacementStatusVariant(item.status)">

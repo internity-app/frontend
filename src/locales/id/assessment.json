@@ -27,8 +27,8 @@
   },
   "score": {
     "weight": "Bobot {weight}%",
-    "componentScore": "Nilai {score}",
-    "placeholder": "Isi nilai 0 sampai 100",
+    "progress": "{filled} dari {total} komponen telah diisi",
+    "placeholder": "0",
     "correctionPlaceholder": "Isi bila ingin dikoreksi",
     "original": "Nilai asli: {score}",
     "corrected": "Dikoreksi",
@@ -38,7 +38,7 @@
       "school": "Nilai jurusan",
       "company": "Nilai perusahaan"
     },
-    "total": "Nilai akhir template"
+    "total": "Nilai Akhir"
   },
   "validation": {
     "templateRequired": "Template penilaian wajib dipilih",
@@ -77,7 +77,7 @@
   },
   "school": {
     "index": {
-      "title": "Penilaian Jurusan",
+      "title": "Penilaian Siswa",
       "subtitle": "Daftar penilaian siswa beserta nilai jurusan, nilai perusahaan, dan nilai akhirnya.",
       "create": "Beri Penilaian",
       "searchPlaceholder": "Cari nama atau NIS siswa",
@@ -176,6 +176,8 @@
       "subtitle": "Perbarui komponen dan sasaran template."
     },
     "form": {
+      "basicInfoTitle": "Informasi Dasar Template",
+      "basicInfoHint": "Atur nama, periode PKL, bobot template, dan jenis penilai.",
       "readonlyNotice": "Template ini sudah dipakai untuk menilai siswa, jadi isinya tidak bisa diubah. Anda hanya bisa mengaktifkan atau menonaktifkannya.",
       "name": "Nama template",
       "namePlaceholder": "Contoh: Penilaian PKL 2026/2027",

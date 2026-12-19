@@ -184,7 +184,7 @@ const handleGenerate = async () => {
             <div class="flex items-center gap-2">
               <UserRound class="w-4 h-4 text-teal-internity" />
               <span class="font-bold text-navy-internity">{{ guardian.full_name }}</span>
-              <Badge v-if="guardian.relationship" variant="tealOutline" class="ml-auto">{{ getGuardianRelationshipLabel(guardian.relationship) }}</Badge>
+              <Badge v-if="guardian.relationship" variant="teal" class="ml-auto">{{ getGuardianRelationshipLabel(guardian.relationship) }}</Badge>
             </div>
             <p v-if="guardian.email" class="flex items-center gap-2 text-xs text-slate-500"><Mail class="w-3.5 h-3.5" /> {{ guardian.email }}</p>
             <p v-if="guardian.phone_number" class="flex items-center gap-2 text-xs text-slate-500"><Phone class="w-3.5 h-3.5" /> {{ guardian.phone_number }}</p>

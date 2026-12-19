@@ -151,7 +151,7 @@ const handleSelect = (day: StudentScheduleDay) => {
           {{ monthTitle }}
         </h3>
 
-        <Badge v-if="days.length > 0" variant="tealSoft" class="gap-1">
+        <Badge v-if="days.length > 0" variant="teal" class="gap-1">
           <CalendarDays class="size-3.5" />
           {{ t('companyAdmin.studentSchedules.calendar.workingDays', { count: totalWorkingDays }) }}
         </Badge>
@@ -241,12 +241,12 @@ const handleSelect = (day: StudentScheduleDay) => {
             <Clock class="size-3.5 text-teal-internity" /> {{ timeRange(day) }}
           </span>
 
-          <Badge v-if="getState(day) === 'leave'" class="border-transparent bg-blue-100 text-blue-700">{{ leaveLabel(day) }}</Badge>
+          <Badge v-if="getState(day) === 'leave'" variant="teal">{{ leaveLabel(day) }}</Badge>
           <Badge v-else-if="getState(day) === 'off'" variant="destructive">{{ t('companyAdmin.studentSchedules.calendar.holiday') }}</Badge>
           <Badge v-else-if="getState(day) === 'override'" variant="warning">
             {{ day.override_source === 'student' ? t('companyAdmin.studentSchedules.calendar.overrideStudent') : t('companyAdmin.studentSchedules.calendar.overrideBranch') }}
           </Badge>
-          <Badge v-else variant="tealSoft">{{ t('companyAdmin.studentSchedules.calendar.regularBadge') }}</Badge>
+          <Badge v-else variant="teal">{{ t('companyAdmin.studentSchedules.calendar.regularBadge') }}</Badge>
         </div>
       </div>
     </div>

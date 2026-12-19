@@ -139,7 +139,7 @@ const getCategoryLabel = (category: string): string => translateOr(`feedback.cat
                 <TableCell>{{ row.title ?? t('feedback.untitled') }}</TableCell>
                 <TableCell>{{ getCategoryLabel(row.category) }}</TableCell>
                 <TableCell>
-                  <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[row.status] ?? 'outline'">
+                  <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[row.status] ?? 'secondary'">
                     {{ getStatusLabel(row.status) }}
                   </Badge>
                 </TableCell>

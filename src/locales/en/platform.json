@@ -280,7 +280,7 @@
       "title": "Legal Documents",
       "subtitle": "Manage, create, edit, publish, and delete Terms & Conditions and Privacy Policy document versions.",
       "noticeTitle": "Legal Document Management",
-      "noticeDescription": "Manage official versions of the platform's Terms & Conditions and Privacy Policy. You can create drafts, edit, preview, and publish new versions as needed.",
+      "noticeDescription": "Manage drafts, previews, and published versions of Terms & Conditions and Privacy Policy.",
       "create": "Create New Draft",
       "allTypes": "All Types",
       "allStatuses": "All Document Statuses",

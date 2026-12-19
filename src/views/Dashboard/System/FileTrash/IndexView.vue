@@ -145,7 +145,7 @@ const handleForceDelete = (id: number) => {
                   <span class="text-sm text-slate-600">{{ formatDate(row.deleted_at) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">
+                  <Badge variant="secondary">
                     {{ t('system.fileTrash.daysLeft', { days: row.days_remaining }) }}
                   </Badge>
                 </TableCell>

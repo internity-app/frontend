@@ -128,7 +128,7 @@ const handleActivate = (id: number) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ t(`schoolCertificateTemplates.status.${row.is_active ? 'active' : 'inactive'}`) }}
                   </Badge>
                 </TableCell>

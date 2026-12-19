@@ -8,25 +8,15 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-navy-internity/10 text-navy-internity",
-        secondary: "border-transparent bg-slate-100 text-slate-600",
-        destructive: "border-transparent bg-red-100 text-red-700 focus-visible:ring-destructive/20",
-        outline: "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        navy: "border-transparent bg-navy-internity text-white",
-        navyOutline: "text-navy-internity border-navy-internity",
-        teal: "border-transparent bg-teal-internity/10 text-teal-dark-internity",
-        tealOutline: "text-teal-internity border-teal-internity",
         success: "border-transparent bg-green-100 text-green-700",
         warning: "border-transparent bg-amber-100 text-amber-700",
-        neutralSoft: "border-transparent bg-slate-100 text-slate-700",
-        tealSoft: "border-transparent bg-teal-soft-internity text-teal-dark-hover-internity",
-        successSoft: "border-transparent bg-green-100 text-green-800",
-        warningSoft: "border-transparent bg-amber-100 text-amber-800",
-        destructiveSoft: "border-transparent bg-red-100 text-red-800",
+        destructive: "border-transparent bg-red-100 text-red-700 focus-visible:ring-destructive/20",
+        teal: "border-transparent bg-teal-internity/10 text-teal-dark-internity",
+        secondary: "border-transparent bg-slate-100 text-slate-600",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "secondary",
     },
   },
 )

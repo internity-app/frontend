@@ -32,7 +32,7 @@ export const translateOr = (key: string, fallback: string): string =>
   i18n.global.te(key) ? i18n.global.t(key) : fallback;
 
 export const getScoreVariant = (score: number | null): BadgeVariants['variant'] => {
-  if (score === null) return 'outline';
+  if (score === null) return 'secondary';
   if (score >= 85) return 'success';
   if (score >= 70) return 'teal';
   if (score >= 55) return 'warning';
@@ -43,7 +43,7 @@ export const formatScore = (value: number | null | undefined): string =>
   value === null || value === undefined ? '-' : value.toLocaleString(intlLocale(), { maximumFractionDigits: 2 });
 
 const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
-  admin: 'navy',
+  admin: 'teal',
   school: 'teal',
   company: 'warning',
   student: 'success',
@@ -51,7 +51,7 @@ const ROLE_TYPE_VARIANTS: Record<string, BadgeVariants['variant']> = {
 };
 
 export const getRoleTypeVariant = (roleType: string | null | undefined): BadgeVariants['variant'] =>
-  ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'outline';
+  ROLE_TYPE_VARIANTS[roleType?.toLowerCase() ?? ''] ?? 'secondary';
 
 export const getRoleTypeLabel = (roleType: string | null | undefined): string =>
   translateOr(`common.roleType.${roleType?.toLowerCase() ?? ''}`, roleType ?? '-');
@@ -65,15 +65,15 @@ export const getCoachingCategoryLabel = (value: string): string =>
 export const getGuardianRelationshipLabel = (relationship: string | null | undefined): string =>
   relationship ? translateOr(`schoolPeople.guardians.relationship.${relationship}`, relationship) : '-';
 
-export const getPlacementStatusVariant =(status: PlacementStatus): BadgeVariants['variant'] => {
+export const getPlacementStatusVariant = (status: PlacementStatus): BadgeVariants['variant'] => {
   switch (status) {
-    case 'Active': return 'success';
+    case 'Active': return 'teal';
     case 'Pending': return 'warning';
-    case 'Completed': return 'teal';
+    case 'Completed': return 'success';
     case 'Cancelled': return 'destructive';
     case 'Dropped': return 'destructive';
     case 'Draft':
-    default: return 'navyOutline';
+    default: return 'secondary';
   }
 };
 
@@ -113,10 +113,10 @@ export const getDurationDays = (start: string | null, end: string | null): numbe
 
 export const LEAVE_TYPE_BADGE: Record<LeaveType, { variant: BadgeVariants['variant']; icon: Component }> = {
   Sick: { variant: 'destructive', icon: HeartPulse },
-  Permission: { variant: 'navy', icon: ClipboardList },
+  Permission: { variant: 'teal', icon: ClipboardList },
   HalfDay: { variant: 'teal', icon: SunMedium },
-  LateArrival: { variant: 'tealOutline', icon: AlarmClock },
-  EarlyLeave: { variant: 'navyOutline', icon: LogOut },
+  LateArrival: { variant: 'warning', icon: AlarmClock },
+  EarlyLeave: { variant: 'secondary', icon: LogOut },
   Compensation: { variant: 'success', icon: Repeat },
 };
 
@@ -147,15 +147,15 @@ export const formatLeavePeriod = (leave: Leave): string => {
 };
 
 export const LOCATION_BADGE: Record<AttendanceLocation, { variant: BadgeVariants['variant']; icon: Component }> = {
-  Office: { variant: 'navy', icon: Building2 },
-  Field: { variant: 'teal', icon: MapPin },
-  Remote: { variant: 'tealOutline', icon: House },
+  Office: { variant: 'teal', icon: Building2 },
+  Field: { variant: 'warning', icon: MapPin },
+  Remote: { variant: 'secondary', icon: House },
 };
 
 export const COACHING_MONITORING_CATEGORY_BADGE: Record<CoachingMonitoringCategory, { variant: BadgeVariants['variant']; icon: Component }> = {
   Pengantaran: { variant: 'success', icon: LogIn },
   Monitoring: { variant: 'teal', icon: Eye },
-  Pembinaan: { variant: 'navy', icon: Users },
+  Pembinaan: { variant: 'secondary', icon: Users },
   Penjemputan: { variant: 'warning', icon: LogOut },
 };
 
@@ -163,9 +163,9 @@ export const getDailyReportStatusVariant = (status: DailyReportStatus | null): B
   switch (status) {
     case 'Approved': return 'success';
     case 'Submitted': return 'warning';
-    case 'Revision': return 'tealOutline';
+    case 'Revision': return 'teal';
     case 'Rejected': return 'destructive';
-    default: return 'navyOutline';
+    default: return 'secondary';
   }
 };
 

@@ -80,7 +80,7 @@ watch(isDialogOpen, (open) => {
         <CardHeader class="pb-3">
           <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
             <div class="flex flex-wrap gap-2">
-              <Badge :variant="announcement.type === 'vacancy' ? 'teal' : 'navy'">
+              <Badge :variant="announcement.type === 'vacancy' ? 'warning' : 'teal'">
                 {{ announcement.type === 'vacancy' ? t('schoolFeedback.announcements.type.vacancy') : t('schoolFeedback.announcements.type.announcement') }}
               </Badge>
               <Badge v-if="showStatus && announcement.status" :variant="ANNOUNCEMENT_STATUS_VARIANTS[announcement.status]">
@@ -209,7 +209,7 @@ watch(isDialogOpen, (open) => {
           <div v-if="detail.majors?.length" class="mt-5">
             <p class="mb-2 text-sm font-semibold text-navy-internity">{{ t('schoolFeedback.announcements.board.targetMajors') }}</p>
             <div class="flex flex-wrap gap-2">
-              <Badge v-for="major in detail.majors" :key="major.id" variant="outline">{{ major.name }}</Badge>
+              <Badge v-for="major in detail.majors" :key="major.id" variant="secondary">{{ major.name }}</Badge>
             </div>
           </div>
 

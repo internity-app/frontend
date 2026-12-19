@@ -2,10 +2,10 @@ export type HealthInsuranceType = 'BPJS' | 'Private' | 'Other';
 
 export const HEALTH_INSURANCE_TYPE_OPTIONS: HealthInsuranceType[] = ['BPJS', 'Private', 'Other'];
 
-export const HEALTH_INSURANCE_TYPE_BADGE: Record<HealthInsuranceType, 'success' | 'teal' | 'outline'> = {
+export const HEALTH_INSURANCE_TYPE_BADGE: Record<HealthInsuranceType, 'success' | 'teal' | 'secondary'> = {
   BPJS: 'success',
   Private: 'teal',
-  Other: 'outline',
+  Other: 'secondary',
 };
 
 export interface HealthInsurance {

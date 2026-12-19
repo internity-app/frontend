@@ -54,7 +54,7 @@ const handleResetFilters = () => {
 
 const PLATFORM_BADGE: Record<AppVersionPlatform, { variant: BadgeVariants['variant']; icon: Component }> = {
   Android: { variant: 'success', icon: Bot },
-  iOS: { variant: 'navy', icon: Apple },
+  iOS: { variant: 'secondary', icon: Apple },
   Web: { variant: 'teal', icon: Globe },
 };
 

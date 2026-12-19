@@ -261,7 +261,7 @@ const getPartnershipLabel = (status: PartnershipStatus) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.partnership_status ? PARTNERSHIP_STATUS_BADGE[row.partnership_status]?.variant ?? 'outline' : 'outline'">
+                  <Badge :variant="row.partnership_status ? PARTNERSHIP_STATUS_BADGE[row.partnership_status]?.variant ?? 'secondary' : 'secondary'">
                     {{ row.partnership_status ? getPartnershipLabel(row.partnership_status) : t('schoolPlacement.companies.notPartner') }}
                   </Badge>
                 </TableCell>
@@ -277,11 +277,11 @@ const getPartnershipLabel = (status: PartnershipStatus) => {
                     <Badge
                       v-for="category in row.categories.slice(0, MAX_VISIBLE_CATEGORIES)"
                       :key="category.id"
-                      variant="tealSoft"
+                      variant="teal"
                     >
                       {{ category.name }}
                     </Badge>
-                    <Badge v-if="row.categories.length > MAX_VISIBLE_CATEGORIES" variant="neutralSoft">
+                    <Badge v-if="row.categories.length > MAX_VISIBLE_CATEGORIES" variant="secondary">
                       +{{ row.categories.length - MAX_VISIBLE_CATEGORIES }}
                     </Badge>
                   </div>

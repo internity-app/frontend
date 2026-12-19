@@ -63,7 +63,7 @@ const durationText = computed(() => {
           <Badge :variant="getPlacementStatusVariant(placement.status)">
             {{ getPlacementStatusLabel(placement.status) }}
           </Badge>
-          <Badge variant="tealSoft">
+          <Badge variant="teal">
             {{ t(`schoolPlacement.placements.type.${placement.placement_type}.label`) }}
           </Badge>
         </template>

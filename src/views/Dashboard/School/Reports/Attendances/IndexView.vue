@@ -147,7 +147,7 @@ const getPlacementLabel = (row: AttendanceReport) => {
 const SUMMARY_BADGES: Array<{ key: keyof AttendanceReportSummary; variant: BadgeVariants['variant'] }> = [
   { key: 'present', variant: 'success' },
   { key: 'late', variant: 'warning' },
-  { key: 'compensation', variant: 'navyOutline' },
+  { key: 'compensation', variant: 'teal' },
   { key: 'sick', variant: 'teal' },
   { key: 'permission', variant: 'teal' },
   { key: 'alfa', variant: 'destructive' },

@@ -194,7 +194,7 @@ const handleDelete = (id: number) => {
                   </span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'successSoft' : 'neutralSoft'" class="font-semibold">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'" class="font-semibold">
                     {{ row.is_active ? t('schoolAcademic.academic.periods.status.active') : t('schoolAcademic.academic.periods.status.inactive') }}
                   </Badge>
                 </TableCell>

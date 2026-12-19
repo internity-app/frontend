@@ -168,8 +168,8 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
 
     <DetailHero v-else-if="feedback" :title="feedback.title" :icon="ClipboardList">
       <template #badges>
-        <Badge :variant="feedback.is_active ? 'success' : 'outline'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
-        <Badge variant="tealSoft">{{ targetRoleLabel(feedback.target_role) }}</Badge>
+        <Badge :variant="feedback.is_active ? 'success' : 'secondary'">{{ feedback.is_active ? t('schoolFeedback.common.active') : t('schoolFeedback.common.inactive') }}</Badge>
+        <Badge variant="teal">{{ targetRoleLabel(feedback.target_role) }}</Badge>
       </template>
       <template #meta>
         <DetailMetaItem :label="t('schoolFeedback.feedbacks.detail.periodLabel')" :value="feedback.internship_period?.name" :icon="CalendarRange" />
@@ -213,7 +213,7 @@ const formatDateTime = (value: string | null) => formatDateTimeLocale(value) || 
         >
           <div class="flex items-start justify-between gap-3">
             <p class="min-w-0 break-words text-sm font-bold text-navy-internity">{{ idx + 1 }}. {{ item.question_text }}</p>
-            <Badge variant="outline" class="shrink-0">{{ questionTypeLabel(item.type) }}</Badge>
+            <Badge variant="secondary" class="shrink-0">{{ questionTypeLabel(item.type) }}</Badge>
           </div>
           <p class="text-xs text-slate-500">{{ t('schoolFeedback.feedbacks.detail.answersCount', { count: item.total_responses }) }}</p>
 

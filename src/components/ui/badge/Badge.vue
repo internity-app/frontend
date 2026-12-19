@@ -7,10 +7,12 @@ import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "."
 
-const props = defineProps<PrimitiveProps & {
+const props = withDefaults(defineProps<PrimitiveProps & {
   variant?: BadgeVariants["variant"]
   class?: HTMLAttributes["class"]
-}>()
+}>(), {
+  as: "span",
+})
 
 const delegatedProps = reactiveOmit(props, "class")
 </script>

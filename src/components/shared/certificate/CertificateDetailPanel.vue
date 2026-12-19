@@ -68,7 +68,7 @@ const signatureSteps = computed<DetailStep[]>(() =>
     >
       <template #badges>
         <Badge :variant="CERTIFICATE_STATUS_VARIANTS[certificate.status]">{{ statusLabel }}</Badge>
-        <Badge variant="neutralSoft">{{ typeLabel }}</Badge>
+        <Badge variant="secondary">{{ typeLabel }}</Badge>
       </template>
       <template #meta>
         <DetailMetaItem :label="t('ui.certificate.student')" :value="studentName" :icon="UserRound" />
@@ -119,7 +119,7 @@ const signatureSteps = computed<DetailStep[]>(() =>
       <DetailSection v-if="hasScore" :title="t('ui.certificate.finalScore')" :icon="Medal">
         <div class="flex items-center gap-4">
           <p class="text-3xl font-bold text-navy-internity">{{ certificate.final_score?.toFixed(1) }}</p>
-          <Badge v-if="certificate.predicate" variant="navy" class="ml-auto">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
+          <Badge v-if="certificate.predicate" variant="teal" class="ml-auto">{{ t('ui.certificate.predicate', { value: certificate.predicate }) }}</Badge>
         </div>
       </DetailSection>
 

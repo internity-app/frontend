@@ -161,7 +161,7 @@ const getTypeName = (type: string): string => translateOr(`platform.legalDocumen
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
                 <TableCell>{{ row.title }}</TableCell>
                 <TableCell>
-                  <Badge variant="outline">{{ row.version }}</Badge>
+                  <Badge variant="secondary">{{ row.version }}</Badge>
                 </TableCell>
                 <TableCell>{{ getTypeName(row.type) }}</TableCell>
                 <TableCell>
@@ -233,11 +233,11 @@ const getTypeName = (type: string): string => translateOr(`platform.legalDocumen
       <DialogContent class="max-w-2xl flex flex-col">
         <DialogHeader class="border-b pb-4">
           <div class="flex items-center gap-2">
-            <Badge variant="outline">{{ selectedDocument?.version }}</Badge>
+            <Badge variant="secondary">{{ selectedDocument?.version }}</Badge>
             <Badge :variant="selectedDocument?.is_published ? 'success' : 'secondary'">
               {{ selectedDocument?.is_published ? t('platform.legalDocuments.index.active') : t('platform.legalDocuments.index.draft') }}
             </Badge>
-            <Badge variant="navy">{{ selectedDocument ? getTypeName(selectedDocument.type) : '' }}</Badge>
+            <Badge variant="teal">{{ selectedDocument ? getTypeName(selectedDocument.type) : '' }}</Badge>
           </div>
           <DialogTitle class="text-xl font-bold text-navy-internity mt-2">
             {{ selectedDocument?.title }}

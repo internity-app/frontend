@@ -22,13 +22,13 @@ interface SummaryRow {
 const statusRows = computed<SummaryRow[]>(() => [
   { key: 'employed', label: t('schoolPeople.tracerStudy.careerStatus.Employed'), variant: 'success' },
   { key: 'higher_education', label: t('schoolPeople.tracerStudy.careerStatus.HigherEducation'), variant: 'teal' },
-  { key: 'entrepreneur', label: t('schoolPeople.tracerStudy.careerStatus.Entrepreneur'), variant: 'navy' },
-  { key: 'other', label: t('schoolPeople.tracerStudy.careerStatus.Other'), variant: 'outline' },
+  { key: 'entrepreneur', label: t('schoolPeople.tracerStudy.careerStatus.Entrepreneur'), variant: 'warning' },
+  { key: 'other', label: t('schoolPeople.tracerStudy.careerStatus.Other'), variant: 'secondary' },
 ]);
 
 const highlightRows = computed<SummaryRow[]>(() => [
   { key: 'bmw_total', label: t('schoolPeople.tracerStudy.summary.bmw'), variant: 'success' },
-  { key: 'major_aligned', label: t('schoolPeople.tracerStudy.summary.majorAligned'), variant: 'tealOutline' },
+  { key: 'major_aligned', label: t('schoolPeople.tracerStudy.summary.majorAligned'), variant: 'teal' },
   { key: 'multi_condition', label: t('schoolPeople.tracerStudy.summary.multiCondition'), variant: 'teal' },
 ]);
 
@@ -91,7 +91,7 @@ const formatPercent = (value: number | undefined) => `${value ?? 0}%`;
 
     <div class="bg-white rounded-md border border-slate-200 p-6 flex items-center justify-between gap-4">
       <span class="text-sm text-slate-700">{{ t('schoolPeople.tracerStudy.summary.averageWaiting') }}</span>
-      <Badge variant="outline">{{ waitingLabel }}</Badge>
+      <Badge variant="secondary">{{ waitingLabel }}</Badge>
     </div>
   </div>
 

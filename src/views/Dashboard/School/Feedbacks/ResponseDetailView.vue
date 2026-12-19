@@ -56,7 +56,7 @@ const studentClass = computed(() => response.value?.placement?.student?.class ??
     <template v-else-if="response">
       <DetailHero :title="response.school_feedback?.title || '-'" :icon="ClipboardList">
         <template v-if="response.school_feedback" #badges>
-          <Badge variant="tealSoft">{{ targetRoleLabel(response.school_feedback.target_role) }}</Badge>
+          <Badge variant="teal">{{ targetRoleLabel(response.school_feedback.target_role) }}</Badge>
         </template>
         <template #meta>
           <DetailMetaItem :label="t('schoolFeedback.feedbacks.response.responder')" :value="response.responder?.full_name" :icon="UserRound" />

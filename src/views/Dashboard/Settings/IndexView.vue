@@ -147,7 +147,7 @@ const roleName = computed(() => {
               {{ authStore.user?.full_name || t('settings.defaultName') }}
             </h2>
             <div class="flex items-center justify-center gap-1.5" v-if="authStore.user?.username">
-              <Badge variant="outline">@{{ authStore.user?.username }}</Badge>
+              <Badge variant="secondary">@{{ authStore.user?.username }}</Badge>
             </div>
           </div>
 

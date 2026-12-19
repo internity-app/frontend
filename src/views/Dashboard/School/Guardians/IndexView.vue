@@ -120,7 +120,7 @@ const handleDelete = (guardian: Guardian) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{{ row.relationship ? getGuardianRelationshipLabel(row.relationship) : t('schoolPeople.guardians.index.defaultRelationship') }}</Badge>
+                  <Badge variant="secondary">{{ row.relationship ? getGuardianRelationshipLabel(row.relationship) : t('schoolPeople.guardians.index.defaultRelationship') }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="text-sm">{{ row.phone_number || '-' }}</span>

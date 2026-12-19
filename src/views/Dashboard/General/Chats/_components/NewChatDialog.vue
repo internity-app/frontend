@@ -129,7 +129,7 @@ const handleCreateGroup = form.handleSubmit((values) => {
         </div>
 
         <div v-if="selectedContacts.length > 0" class="flex flex-wrap gap-1.5">
-          <Badge v-for="contact in selectedContacts" :key="contact.id" variant="tealOutline" class="px-2.5 py-1">
+          <Badge v-for="contact in selectedContacts" :key="contact.id" variant="teal" class="px-2.5 py-1">
             {{ contact.full_name }}
             <Button type="button" variant="ghost" size="icon-xs" class="size-4" @click="toggleContact(contact)"><X class="size-3" /></Button>
           </Badge>

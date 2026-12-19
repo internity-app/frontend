@@ -60,13 +60,13 @@ const typeSummary = computed(() =>
     </header>
 
     <div class="flex flex-wrap items-center gap-2">
-      <Badge v-if="roleLabel" variant="tealSoft">{{ roleLabel }}</Badge>
+      <Badge v-if="roleLabel" variant="teal">{{ roleLabel }}</Badge>
       <template v-if="showStatus !== false">
         <Badge v-if="feedback.is_submitted" variant="teal">
           <CircleCheck class="size-3" />
           {{ t('schoolFeedback.feedbacks.fill.index.filledBefore') }}
         </Badge>
-        <Badge v-else variant="warningSoft">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
+        <Badge v-else variant="warning">{{ t('schoolFeedback.feedbacks.fill.index.notFilled') }}</Badge>
       </template>
     </div>
 

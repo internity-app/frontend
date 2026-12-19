@@ -73,7 +73,7 @@ const schoolSupervisorText = computed(() => {
       >
         <template #badges>
           <Badge :variant="getPlacementStatusVariant(placement.status)">{{ getPlacementStatusLabel(placement.status) }}</Badge>
-          <Badge variant="neutralSoft">{{ t(`schoolPlacement.placements.type.${placement.placement_type}.label`) }}</Badge>
+          <Badge variant="secondary">{{ t(`schoolPlacement.placements.type.${placement.placement_type}.label`) }}</Badge>
         </template>
         <template #meta>
           <DetailMetaItem :label="t('ui.studentIdentity.nis')" :value="placement.student?.student_number" :icon="IdCard" />

@@ -22,7 +22,7 @@ const companyId = computed(() => Number(route.params.id));
 const schema = computed(() => z.object({
   name: z.string().trim().min(1, t('platform.tenantProvisioning.company.validation.nameRequired')).max(150, t('platform.tenantProvisioning.company.validation.nameMax')),
   email: z.string().trim().email(t('platform.tenantProvisioning.common.validation.emailInvalid')).max(150, t('platform.tenantProvisioning.company.validation.emailMax')).nullable().optional().or(z.literal('')),
-  website: z.string().trim().url(t('platform.tenantProvisioning.company.validation.websiteUrl')).max(255, t('platform.tenantProvisioning.company.validation.websiteMax')).nullable().optional().or(z.literal('')),
+  website: z.string().trim().url(t('platform.tenantProvisioning.company.validation.urlInvalid')).max(255, t('platform.tenantProvisioning.company.validation.websiteMax')).nullable().optional().or(z.literal('')),
   description: z.string().nullable().optional(),
 }));
 

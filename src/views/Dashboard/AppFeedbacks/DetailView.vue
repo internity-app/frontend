@@ -59,10 +59,10 @@ const getClientLabel = (client: string): string => translateOr(`feedback.client.
         :icon="MessageSquare"
       >
         <template #badges>
-          <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'outline'">
+          <Badge :variant="APP_FEEDBACK_STATUS_VARIANTS[feedbackData.data.status] ?? 'secondary'">
             {{ getStatusLabel(feedbackData.data.status) }}
           </Badge>
-          <Badge variant="neutralSoft">{{ getCategoryLabel(feedbackData.data.category) }}</Badge>
+          <Badge variant="secondary">{{ getCategoryLabel(feedbackData.data.category) }}</Badge>
         </template>
       </DetailHero>
 

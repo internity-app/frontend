@@ -191,7 +191,7 @@ const onSubmit = handleSubmit((formValues) => {
             @update:model-value="addStudent"
           />
           <div v-if="pickedStudents.length > 0" class="flex flex-wrap gap-2">
-            <Badge v-for="student in pickedStudents" :key="student.id" variant="tealOutline" class="gap-2 py-1">
+            <Badge v-for="student in pickedStudents" :key="student.id" variant="teal" class="gap-2 py-1">
               {{ student.label }}
               <button type="button" :aria-label="t('common.actions.delete')" @click="removeStudent(student.id)">
                 <X class="w-3 h-3" />

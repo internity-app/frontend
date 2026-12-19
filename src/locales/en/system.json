@@ -55,7 +55,7 @@
     "title": "File Trash",
     "subtitle": "Manage deleted files. Files are permanently destroyed automatically once the retention period ends.",
     "retentionTitleGeneric": "File Retention Period",
-    "retentionDescription": "All files in this trash are only kept temporarily. You can restore them before the remaining time indicator runs out. After that, the data will be permanently removed from the server.",
+    "retentionDescription": "Files in trash are kept temporarily and permanently removed once the retention period ends.",
     "searchPlaceholder": "Search file name...",
     "allCategories": "All Categories",
     "allTypes": "All Types",

@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import SubpageHeader from '@/components/shared/SubpageHeader.vue';
 import FilterContainer from '@/components/shared/FilterContainer.vue';
 import BulkResultDialog from '@/components/shared/BulkResultDialog.vue';
+import InfoNote from '@/components/shared/InfoNote.vue';
 import {
   Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TablePagination, TableRow
 } from '@/components/ui/table';
@@ -13,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AcademicPeriodFilter from '@/components/shared/AcademicPeriodFilter.vue';
 import {
@@ -39,7 +39,6 @@ const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
 
-const USE_ACTIVE_TEMPLATE = 'active';
 const DEFAULT_STATUS: PlacementStatus = 'Active';
 const CERTIFICATE_STATUS_OPTIONS: PlacementStatus[] = ['Active', 'Completed'];
 
@@ -48,7 +47,6 @@ const { pageIndex, perPage, resetPage, handlePageChange, handlePerPageChange } =
 const search = ref('');
 const statusFilter = ref<PlacementStatus | undefined>(DEFAULT_STATUS);
 const debouncedSearch = useDebounce(search, 400);
-const templateChoice = ref(USE_ACTIVE_TEMPLATE);
 const selection = useBulkSelection();
 const { selectedIds } = selection;
 
@@ -94,9 +92,8 @@ const canReadTemplates = computed(() => authStore.hasPermission('certificate-tem
 const { data: templatesData } = useCertificateTemplateOptionsQuery(canReadTemplates);
 const templates = computed(() => templatesData.value?.data ?? []);
 
-const lacksActiveTemplate = computed(() => templatesData.value !== undefined
-  && templateChoice.value === USE_ACTIVE_TEMPLATE
-  && !templates.value.some((tpl) => tpl.is_active));
+const activeTemplate = computed(() => templates.value.find((tpl) => tpl.is_active) ?? null);
+const lacksActiveTemplate = computed(() => templatesData.value !== undefined && !activeTemplate.value);
 
 const { mutate: generateCertificate, isPending: isGenerating } = useGenerateCertificateMutation();
 const { mutate: bulkGenerate, isPending: isBulkGenerating } = useBulkGenerateCertificatesMutation();
@@ -139,14 +136,12 @@ const goToList = () => router.push({ name: 'school.certificates' });
 
 const onSubmit = () => {
   if (selectedIds.value.length === 0) return;
-  const certificateTemplateId = templateChoice.value !== USE_ACTIVE_TEMPLATE ? Number(templateChoice.value) : undefined;
-  const templatePayload = certificateTemplateId ? { certificate_template_id: certificateTemplateId } : {};
 
   if (selectedIds.value.length === 1) {
-    generateCertificate({ internship_placement_id: selectedIds.value[0], ...templatePayload }, { onSuccess: goToList });
+    generateCertificate({ internship_placement_id: selectedIds.value[0] }, { onSuccess: goToList });
     return;
   }
-  bulkGenerate({ internship_placement_ids: selectedIds.value, ...templatePayload }, {
+  bulkGenerate({ internship_placement_ids: selectedIds.value }, {
     onSuccess: (res) => {
       if (res.data.skipped.length === 0) {
         goToList();
@@ -169,25 +164,19 @@ const onSubmit = () => {
     />
 
     <section class="bg-white rounded-md border shadow-sm p-6 space-y-4">
-      <div v-if="canReadTemplates" class="space-y-2 w-full">
-        <Label>{{ t('schoolPlacement.certificates.generate.template') }}</Label>
-        <Select v-model="templateChoice">
-          <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem :value="USE_ACTIVE_TEMPLATE">{{ t('schoolPlacement.certificates.generate.useActiveTemplate') }}</SelectItem>
-            <SelectItem v-for="tpl in templates" :key="tpl.id" :value="String(tpl.id)">{{ tpl.title }}</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <p v-if="lacksActiveTemplate" class="text-sm font-medium text-amber-600">
+      <InfoNote v-if="lacksActiveTemplate" variant="warning">
         {{ t('schoolPlacement.certificates.generate.noActiveTemplate') }}
         <RouterLink :to="{ name: 'school.certificate-templates' }" class="font-semibold text-teal-internity hover:underline">
           {{ t('schoolPlacement.certificates.generate.openTemplates') }}
         </RouterLink>
-      </p>
+      </InfoNote>
 
-      <p class="text-xs text-slate-500">{{ t('schoolPlacement.certificates.generate.numberingHint') }}</p>
+      <InfoNote v-else>
+        <div class="flex flex-wrap items-center gap-2">
+          <span>{{ t('schoolPlacement.certificates.generate.numberingHint') }}</span>
+          <Badge v-if="activeTemplate" variant="teal">{{ activeTemplate.title }}</Badge>
+        </div>
+      </InfoNote>
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -320,7 +309,7 @@ const onSubmit = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_complete ? getScoreVariant(row.final_score) : 'warningSoft'">
+                  <Badge :variant="row.is_complete ? getScoreVariant(row.final_score) : 'warning'">
                     {{ t(row.is_complete ? 'schoolPlacement.certificates.generate.assessmentComplete' : 'schoolPlacement.certificates.generate.assessmentIncomplete') }}
                   </Badge>
                 </TableCell>

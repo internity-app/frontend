@@ -114,7 +114,7 @@ const canDownload = (batch: ExportBatch) => batch.status === 'completed';
                   <span class="font-semibold text-navy-internity">{{ typeLabel(row.type) }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="EXPORT_STATUS_VARIANTS[row.status] ?? 'outline'">
+                  <Badge :variant="EXPORT_STATUS_VARIANTS[row.status] ?? 'secondary'">
                     {{ statusLabel(row.status) }}
                   </Badge>
                 </TableCell>

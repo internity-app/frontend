@@ -21,6 +21,12 @@ export interface MenuItem {
 
 type PermissionChecker = (perm: string) => boolean;
 
+const canReadAndWrite = (checkPerm: PermissionChecker, resource: string) =>
+  checkPerm(`${resource}:read`) && (
+    checkPerm(`${resource}:create`) ||
+    checkPerm(`${resource}:update`)
+  );
+
 const canManage = (checkPerm: PermissionChecker, resource: string) =>
   checkPerm(`${resource}:read`) && (
     checkPerm(`${resource}:create`) ||
@@ -33,10 +39,15 @@ const canManageOrExport = (checkPerm: PermissionChecker, resource: string) =>
     checkPerm(`${resource}:read`) && checkPerm(`${resource}:export`)
   );
 
-const canViewSchoolImports = (checkPerm: PermissionChecker) =>
-  (checkPerm('students:read') && checkPerm('students:create')) ||
-  (checkPerm('companies:read') && checkPerm('companies:create')) ||
-  (checkPerm('school-users:read') && checkPerm('school-users:create'));
+const canManageSystemUsers = (checkPerm: PermissionChecker) =>
+  canReadAndWrite(checkPerm, 'school-users') || canReadAndWrite(checkPerm, 'rbac');
+
+const canViewSchoolImports = (checkRole: (role: string) => boolean, checkPerm: PermissionChecker) =>
+  checkRole('Admin Sekolah') && (
+    (checkPerm('students:read') && checkPerm('students:create')) ||
+    (checkPerm('companies:read') && checkPerm('companies:create')) ||
+    (checkPerm('school-users:read') && checkPerm('school-users:create'))
+  );
 
 const COMMON_MENUS: MenuItem[] = [
   {
@@ -96,18 +107,18 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.schoolManagement",
     icon: Megaphone,
-    show: (_checkRole, checkPerm, checkRoleType) => checkRoleType?.('School') === true && (
+    show: (checkRole, checkPerm, checkRoleType) => checkRoleType?.('School') === true && (
       canManage(checkPerm, 'announcements') ||
       checkPerm('school-profile:read') ||
       canManageOrExport(checkPerm, 'academic-years') ||
       canManageOrExport(checkPerm, 'classes') ||
       checkPerm('categories:read') ||
       canManageOrExport(checkPerm, 'grade-rules') ||
-      checkPerm('letter-numbering-formats:read') ||
-      checkPerm('certificate-templates:read') ||
-      canManageOrExport(checkPerm, 'school-assessment-templates') ||
+      canReadAndWrite(checkPerm, 'letter-numbering-formats') ||
+      canReadAndWrite(checkPerm, 'certificate-templates') ||
+      canReadAndWrite(checkPerm, 'school-assessment-templates') ||
       checkPerm('school-work-schedules:read') ||
-      canViewSchoolImports(checkPerm)
+      canViewSchoolImports(checkRole, checkPerm)
     ),
     subItems: [
       {
@@ -148,22 +159,22 @@ const COMMON_MENUS: MenuItem[] = [
       {
         name: "menu.items.letterNumbering",
         href: "/dashboard/school/letter-numbering-formats",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('letter-numbering-formats:read') && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => canReadAndWrite(checkPerm, 'letter-numbering-formats') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.schoolAssessmentTemplates",
         href: "/dashboard/school/assessment-templates",
-        show: (_checkRole, checkPerm, checkRoleType) => canManageOrExport(checkPerm, 'school-assessment-templates') && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => canReadAndWrite(checkPerm, 'school-assessment-templates') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.certificateTemplates",
         href: "/dashboard/school/certificate-templates",
-        show: (_checkRole, checkPerm, checkRoleType) => checkPerm('certificate-templates:read') && checkRoleType?.('School') === true
+        show: (_checkRole, checkPerm, checkRoleType) => canReadAndWrite(checkPerm, 'certificate-templates') && checkRoleType?.('School') === true
       },
       {
         name: "menu.items.imports",
         href: "/dashboard/school/imports",
-        show: (_checkRole, checkPerm, checkRoleType) => canViewSchoolImports(checkPerm) && checkRoleType?.('School') === true
+        show: (checkRole, checkPerm, checkRoleType) => canViewSchoolImports(checkRole, checkPerm) && checkRoleType?.('School') === true
       },
     ]
   },
@@ -422,12 +433,14 @@ const COMMON_MENUS: MenuItem[] = [
   {
     name: "menu.groups.users",
     icon: Users,
-    show: (_checkRole, checkPerm) => checkPerm('school-users:read') || checkPerm('rbac:read') || checkPerm('students:read') || checkPerm('guardians:read'),
+    show: (_checkRole, checkPerm, checkRoleType) =>
+      (canManageSystemUsers(checkPerm) && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)) ||
+      (checkRoleType?.('School') === true && (checkPerm('students:read') || checkPerm('school-users:read') || checkPerm('guardians:read'))),
     subItems: [
       {
         name: "menu.items.systemUsers",
         href: "/dashboard/system/users",
-        show: (_checkRole, checkPerm, checkRoleType) => (checkPerm('school-users:read') || checkPerm('rbac:read'))
+        show: (_checkRole, checkPerm, checkRoleType) => canManageSystemUsers(checkPerm)
           && (checkRoleType?.('School') === true || checkRoleType?.('Admin') === true)
       },
       {

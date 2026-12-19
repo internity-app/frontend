@@ -55,7 +55,7 @@
     "title": "Sampah File",
     "subtitle": "Kelola file yang dihapus. File akan dimusnahkan permanen secara otomatis setelah masa retensi berakhir.",
     "retentionTitleGeneric": "Masa Retensi File",
-    "retentionDescription": "Semua file yang berada di tempat sampah ini hanya akan disimpan sementara. Anda dapat memulihkannya sebelum indikator sisa waktu habis. Melewati batas tersebut, data akan hilang selamanya dari server.",
+    "retentionDescription": "File di sampah hanya disimpan sementara dan akan terhapus permanen setelah masa retensi berakhir.",
     "searchPlaceholder": "Cari nama file...",
     "allCategories": "Semua Kategori",
     "allTypes": "Semua Tipe",

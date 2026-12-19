@@ -69,9 +69,9 @@ const getPlacementLabel = (row: AttendanceReport) => {
 const SUMMARY_BADGES = computed<Array<{ key: keyof AttendanceReportSummary; label: string; variant: BadgeVariants['variant'] }>>(() => [
   { key: 'present', label: t('companyAdmin.reports.attendances.summary.present'), variant: 'success' },
   { key: 'late', label: t('companyAdmin.reports.attendances.summary.late'), variant: 'warning' },
-  { key: 'compensation', label: t('companyAdmin.reports.attendances.summary.compensation'), variant: 'navyOutline' },
+  { key: 'compensation', label: t('companyAdmin.reports.attendances.summary.compensation'), variant: 'teal' },
   { key: 'sick', label: t('companyAdmin.reports.attendances.summary.sick'), variant: 'teal' },
-  { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'tealOutline' },
+  { key: 'permission', label: t('companyAdmin.reports.attendances.summary.permission'), variant: 'teal' },
   { key: 'alfa', label: t('companyAdmin.reports.attendances.summary.alfa'), variant: 'destructive' },
 ]);
 </script>

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AssessmentScoreEditor from '@/components/shared/assessment/AssessmentScoreEditor.vue';
 import { editableLeafIds, type ScoreMap } from '@/lib/domain/assessment';
 import { useAuthStore } from '@/lib/stores/auth';
-import { Loader2, Save, X } from '@lucide/vue';
+import { AlertTriangle, ClipboardList, Loader2, NotebookPen, Save, X } from '@lucide/vue';
 import type { AssessorSide } from '@/types/School/AssessmentTemplates/assessmentTemplate';
 import type { AssessmentFormOptions, AssessmentScoreInput } from '@/types/School/Assessments/assessment';
 
@@ -52,7 +52,7 @@ const templates = computed(() => props.options?.templates ?? []);
 const selectedTemplate = computed(() => templates.value.find((template) => template.id === values.assessment_template_id) ?? null);
 
 const editableSides = computed<AssessorSide[]>(() =>
-  props.side === 'company' ? ['company'] : props.options?.placement.placement_type === 'School' ? ['school', 'company'] : ['school']
+  props.side === 'company' ? ['company'] : props.options?.placement.placement_type === 'School' ? ['school', 'company'] : ['school'],
 );
 
 watch(templates, (list) => {
@@ -98,37 +98,55 @@ const onSubmit = handleSubmit((formValues) => {
 
 <template>
   <form class="space-y-6" @submit.prevent="onSubmit">
-    <div v-if="loading" class="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-lg">
-      <Loader2 class="w-8 h-8 animate-spin text-teal-internity mb-2" />
-      <p class="text-sm text-slate-500">{{ t('assessment.notice.loading') }}</p>
+    <div v-if="loading" class="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
+      <Loader2 class="mb-2 size-8 animate-spin text-teal-internity" />
+      <p class="text-sm font-medium text-slate-500">{{ t('assessment.notice.loading') }}</p>
     </div>
 
-    <p v-else-if="notice" class="text-center p-8 bg-amber-50 text-amber-800 rounded-lg">{{ notice }}</p>
+    <div
+      v-else-if="notice"
+      class="flex flex-col items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center text-amber-800"
+    >
+      <AlertTriangle class="size-7 text-amber-600" />
+      <p class="max-w-md text-sm font-medium">{{ notice }}</p>
+    </div>
 
     <template v-else-if="options">
-      <div v-if="templates.length > 1" class="space-y-2">
-        <Label>{{ t('assessment.form.template') }}</Label>
-        <Select
-          :model-value="values.assessment_template_id ? String(values.assessment_template_id) : undefined"
-          @update:model-value="(value) => (values.assessment_template_id = Number(value))"
-        >
-          <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.form.templatePlaceholder')" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="template in templates" :key="template.id" :value="String(template.id)">
-              {{ template.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <section v-if="templates.length > 1" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="space-y-2">
+          <Label class="text-sm font-semibold text-navy-internity">{{ t('assessment.form.template') }}</Label>
+          <Select
+            :model-value="values.assessment_template_id ? String(values.assessment_template_id) : undefined"
+            @update:model-value="(value) => (values.assessment_template_id = Number(value))"
+          >
+            <SelectTrigger class="w-full"><SelectValue :placeholder="t('assessment.form.templatePlaceholder')" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="template in templates" :key="template.id" :value="String(template.id)">
+                {{ template.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </section>
 
-      <div v-if="selectedTemplate" class="space-y-6">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800">{{ t('assessment.form.componentsTitle', { name: selectedTemplate.name }) }}</h3>
-          <p class="text-sm text-slate-500">{{ t('assessment.form.fillRange') }}</p>
+      <section v-if="selectedTemplate" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-soft-internity text-teal-internity">
+            <ClipboardList class="size-5" />
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-navy-internity md:text-lg">
+              {{ t('assessment.form.componentsTitle', { name: selectedTemplate.name }) }}
+            </h3>
+            <p class="text-xs text-slate-500 md:text-sm">{{ t('assessment.form.fillRange') }}</p>
+          </div>
         </div>
 
-        <div v-if="!selectedTemplate.can_submit" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-amber-50 text-amber-800 rounded-lg">
-          <p class="text-sm">{{ side === 'school' ? t('assessment.notice.sideDoneSchool') : t('assessment.notice.sideDoneCompany') }}</p>
+        <div
+          v-if="!selectedTemplate.can_submit"
+          class="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p class="text-sm font-medium">{{ side === 'school' ? t('assessment.notice.sideDoneSchool') : t('assessment.notice.sideDoneCompany') }}</p>
           <Button
             v-if="canCorrect"
             type="button"
@@ -147,21 +165,24 @@ const onSubmit = handleSubmit((formValues) => {
           @update-score="updateScore"
         />
 
-        <div v-if="selectedTemplate.can_submit" class="space-y-2">
-          <Label>{{ t('assessment.form.notes') }}</Label>
+        <div v-if="selectedTemplate.can_submit" class="space-y-2 border-t border-slate-100 pt-5">
+          <Label class="flex items-center gap-1.5 text-sm font-semibold text-navy-internity">
+            <NotebookPen class="size-4 text-teal-internity" />
+            {{ t('assessment.form.notes') }}
+          </Label>
           <Textarea v-model="values.notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
         </div>
-      </div>
+      </section>
     </template>
 
-    <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
+    <div class="flex justify-end gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
       <Button type="button" variant="outline" @click="router.push(backUrl)">
-        <X class="w-4 h-4" />
+        <X class="size-4" />
         {{ t('assessment.common.cancel') }}
       </Button>
       <Button v-if="placementSelected" type="submit" variant="navy" :disabled="pending || loading || !canFill">
-        <Loader2 v-if="pending" class="w-4 h-4 mr-2 animate-spin" />
-        <Save v-else class="w-4 h-4" />
+        <Loader2 v-if="pending" class="size-4 animate-spin" />
+        <Save v-else class="size-4" />
         {{ t('assessment.form.submit') }}
       </Button>
     </div>

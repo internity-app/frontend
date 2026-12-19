@@ -32,14 +32,14 @@
     "description": "Deskripsi",
     "descriptionPlaceholder": "Masukkan deskripsi (opsional)",
     "status": "Status",
-    "statusHint": "Hanya satu template sertifikat yang aktif untuk sekolah. Mengaktifkan template ini menonaktifkan yang lain. Sertifikat baru memakai template aktif.",
+    "statusHint": "Hanya satu template yang aktif per sekolah; sertifikat baru otomatis memakai template aktif.",
     "paperSize": "Ukuran kertas",
     "orientation": "Orientasi",
     "orientations": {
       "portrait": "Potret",
       "landscape": "Lanskap"
     },
-    "canvasHint": "Ukuran desain dihitung otomatis dari kertas dan orientasi, dan isiannya ikut diskalakan saat keduanya diganti. Gambar latar sebaiknya berperbandingan sama dengan kertas supaya tidak melar.",
+    "canvasHint": "Ukuran kanvas mengikuti kertas dan orientasi. Gunakan gambar latar dengan rasio yang sama agar tidak melar.",
     "canvasRatioWarning": "Perbandingan lebar dan tinggi desain berbeda dari kertas yang dipilih, sehingga latar bisa melar di PDF. Ganti kertas atau orientasi untuk menghitung ulang ukuran desain.",
     "background": "Gambar latar",
     "backgroundHint": "PNG atau JPG, maksimal 10 MB.",
@@ -51,7 +51,7 @@
   },
   "editor": {
     "title": "Tata letak",
-    "hint": "Klik isian di pratinjau untuk memilihnya, lalu geser ke posisi yang diinginkan. Tarik kotak kecil di pojok kanan bawah untuk mengubah ukuran, dan tarik bulatan di atas isian untuk memutarnya.",
+    "hint": "Klik elemen untuk memilih, geser untuk memindahkan, tarik sudut kanan bawah untuk ukuran, atau bulatan atas untuk memutar.",
     "defaultOption": "Bawaan ({value})",
     "groups": {
       "content": "Isi",
@@ -75,7 +75,7 @@
     "fixedWidth": "Lebar tetap",
     "maxWidth": "Lebar maksimal",
     "autoWidth": "Otomatis",
-    "textWidthHint": "Teks turun ke baris berikutnya bila melewati lebar ini. Tanpa lebar, teks hanya dibatasi sisa lebar halaman dari posisinya, jadi nama panjang di tengah halaman bisa terbagi menjadi beberapa baris.",
+    "textWidthHint": "Teks otomatis pindah baris bila melewati lebar ini.",
     "textAlignHint": "Kiri: X adalah tepi kiri. Tengah: X adalah titik tengah. Kanan: X adalah tepi kanan.",
     "noBackgroundPreview": "Pilih gambar latar untuk melihat pratinjau.",
     "addElement": "Tambah isian",
@@ -87,7 +87,7 @@
     "kindText": "Teks sendiri",
     "text": "Teks",
     "textElement": "Teks",
-    "textHint": "Teks bisa memuat data otomatis. Tulis nama datanya di dalam dua kurung kurawal, misalnya student_name untuk nama siswa atau certificate_number untuk nomor sertifikat. Kode verifikasi sertifikat ditulis dengan verification_code. Template lama baru mencetak kode itu setelah teksnya ditambahkan.",
+    "textHint": "Gunakan kurung kurawal ganda untuk data otomatis, misalnya student_name atau certificate_number.",
     "x": "Jarak dari kiri (X)",
     "y": "Jarak dari atas (Y)",
     "fontSize": "Ukuran huruf",

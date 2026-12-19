@@ -452,7 +452,7 @@ const openPhotoPreview = (attendance: Attendance, kind: 'in' | 'out') => {
                     </Badge>
                     <span v-else class="text-sm text-slate-400">-</span>
                     <Badge v-if="row.is_overtime" variant="teal">{{ t('studentAttendance.attendances.overtime') }}</Badge>
-                    <Badge v-if="row.session_type === 'Overtime'" variant="tealOutline">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
+                    <Badge v-if="row.session_type === 'Overtime'" variant="teal">{{ t('studentAttendance.attendances.sessionOvertime') }}</Badge>
                     <Badge v-if="row.is_overtime_candidate" variant="warning">{{ t('studentAttendance.attendances.overtimeCandidate') }}</Badge>
                   </div>
                 </TableCell>

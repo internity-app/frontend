@@ -24,10 +24,10 @@ import { ASSESSOR_MODES, type AssessmentTemplate, type AssessmentTemplateFilters
 
 type StatusFilter = 'all' | 'active' | 'inactive';
 
-const MODE_VARIANTS: Record<AssessorMode, 'navy' | 'teal' | 'tealOutline'> = {
-  school: 'navy',
+const MODE_VARIANTS: Record<AssessorMode, 'secondary' | 'teal' | 'success'> = {
+  school: 'secondary',
   company: 'teal',
-  all: 'tealOutline',
+  all: 'success',
 };
 
 const { t } = useI18n();
@@ -165,10 +165,10 @@ const targetLabel = (isAll: boolean, targetItems: Array<{ name: string }> | unde
                   <span class="text-sm">{{ targetLabel(row.is_all_companies, row.companies, 'assessment.templates.index.allCompanies') }}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{{ t('assessment.templates.index.componentsCount', { count: row.components?.length ?? 0 }) }}</Badge>
+                  <Badge variant="secondary">{{ t('assessment.templates.index.componentsCount', { count: row.components?.length ?? 0 }) }}</Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge :variant="row.is_active ? 'success' : 'outline'">
+                  <Badge :variant="row.is_active ? 'success' : 'secondary'">
                     {{ t(`assessment.templates.status.${row.is_active ? 'active' : 'inactive'}`) }}
                   </Badge>
                 </TableCell>

@@ -131,7 +131,7 @@
     "respond": {
       "title": "Answer Proposal",
       "description": "Choose accept or reject for the students you want to answer now. Students you skip can be answered later.",
-      "finalDecisionNote": "Your answer does not create a placement right away. The final placement decision stays with the school. An answer already sent for a student cannot be changed.",
+      "finalDecisionNote": "Final placement stays with the school, and submitted answers cannot be changed.",
       "allAnswered": "All students in this proposal have been answered.",
       "notOpen": "This proposal cannot be answered in its current status.",
       "accept": "Accept",

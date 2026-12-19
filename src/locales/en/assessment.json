@@ -27,8 +27,8 @@
   },
   "score": {
     "weight": "Weight {weight}%",
-    "componentScore": "Score {score}",
-    "placeholder": "Enter a score from 0 to 100",
+    "progress": "{filled} of {total} components filled",
+    "placeholder": "0",
     "correctionPlaceholder": "Fill in to correct",
     "original": "Original score: {score}",
     "corrected": "Corrected",
@@ -38,7 +38,7 @@
       "school": "Major score",
       "company": "Company score"
     },
-    "total": "Template final score"
+    "total": "Final Score"
   },
   "validation": {
     "templateRequired": "Assessment template is required",
@@ -77,7 +77,7 @@
   },
   "school": {
     "index": {
-      "title": "Major Assessments",
+      "title": "Student Assessments",
       "subtitle": "Student assessments with their major score, company score, and final score.",
       "create": "Add Assessment",
       "searchPlaceholder": "Search student name or ID",
@@ -176,6 +176,8 @@
       "subtitle": "Update the template's components and targets."
     },
     "form": {
+      "basicInfoTitle": "Basic Template Information",
+      "basicInfoHint": "Set the template name, internship period, weight, and assessor type.",
       "readonlyNotice": "This template has already been used to score students, so its content cannot be changed. You can only activate or deactivate it.",
       "name": "Template name",
       "namePlaceholder": "Example: Internship Assessment 2026/2027",

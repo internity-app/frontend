@@ -98,7 +98,7 @@ const originals = computed(() => Object.fromEntries(
       </DetailSection>
 
       <DetailSection :title="t('assessment.detail.notes')" :icon="NotebookPen">
-        <div class="space-y-3">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <DetailCallout variant="info" :title="t('assessment.school.detail.schoolNotes')">
             {{ detail.school_notes || '-' }}
           </DetailCallout>

@@ -6,7 +6,7 @@ import type { PlacementAssessment } from '@/types/School/Assessments/assessment'
 export type AssessmentEvaluationStatus = 'all' | 'completed' | 'pending_school' | 'pending_company' | 'ungraded';
 
 export const ASSESSMENT_EVALUATION_VARIANTS: Record<AssessmentEvaluationStatus, BadgeVariants['variant']> = {
-  all: 'outline',
+  all: 'secondary',
   completed: 'success',
   pending_school: 'warning',
   pending_company: 'warning',

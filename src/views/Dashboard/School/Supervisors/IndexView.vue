@@ -43,7 +43,8 @@ const filters = ref<SupervisorFilters>({
   search: ''
 });
 
-const filterRole = ref<'all' | 'without' | number>('all');
+const filterRoleId = ref<'all' | number>('all');
+const filterHasRole = ref<'all' | 'with' | 'without'>('all');
 
 const { data: rolesData } = useAssignableRolesQuery(ref(true));
 const roleOptions = computed(() => (rolesData.value?.data ?? []).filter((role) => role.role_type === 'school'));
@@ -55,8 +56,9 @@ watch(debouncedSearch, resetPage);
 const queryFilters = computed<SupervisorFilters>(() => {
   const f: SupervisorFilters = { page: pageIndex.value, per_page: perPage.value };
   if (debouncedSearch.value.trim()) f.search = debouncedSearch.value.trim();
-  if (filterRole.value === 'without') f.has_role = false;
-  else if (filterRole.value !== 'all') f.role_id = filterRole.value;
+  if (filterRoleId.value !== 'all') f.role_id = filterRoleId.value;
+  if (filterHasRole.value === 'with') f.has_role = true;
+  else if (filterHasRole.value === 'without') f.has_role = false;
   return f;
 });
 
@@ -84,17 +86,31 @@ const handleAssigned = (result: BulkResult) => {
 };
 
 const hasActiveFilters = computed(() => {
-  return (filters.value.search !== undefined && filters.value.search.trim() !== '') || filterRole.value !== 'all';
+  return (filters.value.search !== undefined && filters.value.search.trim() !== '')
+    || filterRoleId.value !== 'all'
+    || filterHasRole.value !== 'all';
 });
 
 const handleResetFilters = () => {
   filters.value = { search: '' };
-  filterRole.value = 'all';
+  filterRoleId.value = 'all';
+  filterHasRole.value = 'all';
   resetPagination();
 };
 
 const handleRoleChange = (value: unknown) => {
-  filterRole.value = value === 'all' || value === 'without' ? value : Number(value);
+  filterRoleId.value = value === 'all' ? 'all' : Number(value);
+  if (filterRoleId.value !== 'all' && filterHasRole.value === 'without') {
+    filterHasRole.value = 'all';
+  }
+  resetPage();
+};
+
+const handleHasRoleChange = (value: unknown) => {
+  filterHasRole.value = value === 'with' || value === 'without' ? value : 'all';
+  if (filterHasRole.value === 'without') {
+    filterRoleId.value = 'all';
+  }
   resetPage();
 };
 
@@ -142,14 +158,23 @@ const handleDelete = (id: number) => {
             v-model="filters.search"
             :placeholder="t('schoolPeople.supervisors.index.searchPlaceholder')"
           />
-          <Select :model-value="String(filterRole)" @update:model-value="handleRoleChange">
+          <Select :model-value="String(filterRoleId)" :disabled="filterHasRole === 'without'" @update:model-value="handleRoleChange">
             <SelectTrigger class="w-full">
               <SelectValue :placeholder="t('schoolPeople.supervisors.index.rolePlaceholder')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{{ t('schoolPeople.supervisors.index.allRoles') }}</SelectItem>
-              <SelectItem value="without">{{ t('schoolPeople.supervisors.index.withoutRole') }}</SelectItem>
               <SelectItem v-for="role in roleOptions" :key="role.id" :value="String(role.id)">{{ role.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select :model-value="filterHasRole" @update:model-value="handleHasRoleChange">
+            <SelectTrigger class="w-full">
+              <SelectValue :placeholder="t('schoolPeople.supervisors.index.roleStatusPlaceholder')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('schoolPeople.supervisors.index.allRoleStatuses') }}</SelectItem>
+              <SelectItem value="with">{{ t('schoolPeople.supervisors.index.withRole') }}</SelectItem>
+              <SelectItem value="without">{{ t('schoolPeople.supervisors.index.withoutRole') }}</SelectItem>
             </SelectContent>
           </Select>
         </FilterContainer>

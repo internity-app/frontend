@@ -340,7 +340,7 @@ const handleDelete = (leave: Leave) => {
                     <component :is="LEAVE_STATUS_ICON[row.company_approval_status]" class="w-3.5 h-3.5" />
                     {{ statusLabel(row.company_approval_status) }}
                   </Badge>
-                  <Badge v-else variant="outline" class="px-2.5 py-1">{{ t('studentServices.leaves.notRequired') }}</Badge>
+                  <Badge v-else variant="secondary" class="px-2.5 py-1">{{ t('studentServices.leaves.notRequired') }}</Badge>
                 </TableCell>
                 <TableCell>
                   <div class="flex gap-2">

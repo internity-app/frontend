@@ -221,33 +221,29 @@
     grid-column: span 2;
   }
 
-  .filter-grid > :last-child:nth-child(3n + 1) {
+  .filter-grid > :last-child:nth-child(3n + 1):not(.filter-full):not(.filter-date-pair) {
     grid-column: span 6;
   }
 
-  .filter-grid > :last-child:nth-child(3n + 2),
-  .filter-grid > :nth-last-child(2):nth-child(3n + 1) {
+  .filter-grid > :last-child:nth-child(3n + 2):not(.filter-full):not(.filter-date-pair),
+  .filter-grid > :nth-last-child(2):nth-child(3n + 1):not(.filter-full):not(.filter-date-pair) {
     grid-column: span 3;
   }
 }
 
 .filter-grid > .filter-full {
-  grid-column: span 6;
+  grid-column: 1 / -1;
 }
 
 .filter-grid > .filter-date-pair {
-  grid-column: span 6;
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 1rem;
 }
 
 @media (min-width: 40rem) {
-  .filter-grid > .filter-full {
-  grid-column: span 6;
-}
-
-.filter-grid > .filter-date-pair {
+  .filter-grid > .filter-date-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

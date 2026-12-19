@@ -4,7 +4,7 @@ export type PlatformAnnouncementType = 'maintenance' | 'incident' | 'announcemen
 export type PlatformAnnouncementSeverity = 'info' | 'warning' | 'critical';
 
 export const PLATFORM_ANNOUNCEMENT_SEVERITY_VARIANTS: Record<PlatformAnnouncementSeverity, BadgeVariants['variant']> = {
-  info: 'outline',
+  info: 'secondary',
   warning: 'warning',
   critical: 'destructive',
 };

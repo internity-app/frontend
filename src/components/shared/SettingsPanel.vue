@@ -145,7 +145,7 @@ const isDirty = (def: SettingDefinition): boolean => {
             <Badge v-if="findStored(def.key)" variant="teal">
               {{ t('ui.settings.customized') }}
             </Badge>
-            <Badge v-else variant="outline">
+            <Badge v-else variant="secondary">
               {{ t('ui.settings.systemDefault', { value: def.defaultValue, unit: t(`ui.settings.units.${def.unit}`) }) }}
             </Badge>
           </div>

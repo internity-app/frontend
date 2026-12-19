@@ -116,41 +116,49 @@ const hasChanges = computed(() =>
       :icon="ClipboardCheck"
     />
 
-    <div v-if="isLoading" class="flex items-center justify-center p-12 bg-white rounded-md border shadow-sm">
+    <div v-if="isLoading" class="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-12 shadow-sm">
       <Loader2 class="w-8 h-8 animate-spin text-teal-internity" />
     </div>
 
-    <form v-else-if="detail" class="bg-white rounded-md border shadow-sm p-6 space-y-6" @submit.prevent="onSubmit">
-      <div class="flex flex-col pb-6 border-b border-slate-100">
-        <span class="font-bold text-navy-internity">{{ detail.internship_placement?.student?.full_name || '-' }}</span>
-        <span class="text-xs text-slate-500">{{ t('assessment.detail.nis', { value: detail.internship_placement?.student?.student_number || '-' }) }}</span>
-        <span class="text-xs text-slate-500">{{ t('assessment.detail.template', { value: detail.assessment_template?.name || '-' }) }}</span>
-      </div>
+    <form v-else-if="detail" class="space-y-6" @submit.prevent="onSubmit">
+      <section class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between md:p-6">
+        <div>
+          <h3 class="text-base font-bold text-navy-internity md:text-lg">{{ detail.internship_placement?.student?.full_name || '-' }}</h3>
+          <p class="mt-0.5 text-xs text-slate-500">{{ t('assessment.detail.nis', { value: detail.internship_placement?.student?.student_number || '-' }) }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-medium text-slate-600">
+          {{ t('assessment.detail.template', { value: detail.assessment_template?.name || '-' }) }}
+        </div>
+      </section>
 
       <InfoNote v-if="isLocked" variant="warning">
         {{ t('assessment.notice.locked') }}
       </InfoNote>
 
-      <p v-else class="text-sm text-slate-500">{{ t('assessment.school.edit.hint') }}</p>
+      <InfoNote v-else>
+        {{ t('assessment.school.edit.hint') }}
+      </InfoNote>
 
-      <fieldset :disabled="isLocked" class="space-y-6 disabled:opacity-75">
-        <AssessmentScoreEditor
-          :components="components"
-          :editable-sides="sides"
-          :entered="entered"
-          :stored="stored"
-          :locked-ids="unscoredCompanyIds"
-          show-original
-          @update-score="updateScore"
-        />
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <fieldset :disabled="isLocked" class="space-y-6 disabled:opacity-75">
+          <AssessmentScoreEditor
+            :components="components"
+            :editable-sides="sides"
+            :entered="entered"
+            :stored="stored"
+            :locked-ids="unscoredCompanyIds"
+            show-original
+            @update-score="updateScore"
+          />
 
-        <div class="space-y-2">
-          <Label>{{ t('assessment.form.notes') }}</Label>
-          <Textarea v-model="values.school_notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
-        </div>
-      </fieldset>
+          <div class="space-y-2 border-t border-slate-100 pt-5">
+            <Label class="text-sm font-semibold text-navy-internity">{{ t('assessment.form.notes') }}</Label>
+            <Textarea v-model="values.school_notes" rows="3" :placeholder="t('assessment.form.notesPlaceholder')" />
+          </div>
+        </fieldset>
+      </section>
 
-      <div class="pt-6 flex justify-end gap-3 border-t border-slate-100">
+      <div class="flex justify-end gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <Button type="button" variant="outline" @click="router.push('/dashboard/school/assessments')">
           <X class="w-4 h-4" />
           {{ t('assessment.common.cancel') }}

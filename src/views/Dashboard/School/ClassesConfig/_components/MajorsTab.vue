@@ -209,7 +209,7 @@ const handleDelete = (id: number) => {
               <TableRow v-for="(row, idx) in items" :key="row.id">
                 <TableCell class="text-center">{{ (pageIndex - 1) * perPage + idx + 1 }}</TableCell>
                 <TableCell>
-                  <Badge variant="neutralSoft" class="font-semibold text-navy-internity">{{ row.code }}</Badge>
+                  <Badge variant="secondary" class="font-semibold text-navy-internity">{{ row.code }}</Badge>
                 </TableCell>
                 <TableCell>
                   <span class="font-semibold text-navy-internity">{{ row.name }}</span>
